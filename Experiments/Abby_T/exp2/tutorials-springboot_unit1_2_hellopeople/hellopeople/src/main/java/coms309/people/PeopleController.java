@@ -3,10 +3,7 @@ package coms309.people;
 import org.springframework.web.bind.annotation.*;
 
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Controller used to showcase Create and Read from a LIST
@@ -14,6 +11,16 @@ import java.util.UUID;
  * @author Vivek Bengre
  */
 
+/*
+Second edition of this file...
+@author Abby Taylor
+@date 9/7/2025 (last edited)
+
+This file contains the controller for showcasing from Vivek Bengre, but it also contains
+a custom controller for controlling, editing, and storing inventories for
+various "characters". The use of this controller is something that could be updated and
+expanded upon in the future development of our game.
+ */
 @RestController
 public class PeopleController {
 
@@ -106,6 +113,91 @@ public class PeopleController {
     public HashMap<String, Person> deletePerson(@PathVariable String firstName) {
         peopleList.remove(firstName);
         return peopleList;
+    }
+}
+
+/*
+This class is for the inventory class setup.
+Within there will be the builder and the get functions.
+ */
+class InventoryResponse{
+    //create the two private instances
+    private String player;
+    private List<String> items;
+
+    //public constructor for the player and their inventory
+    public InventoryResponse(String player, List<String> items) {
+        this.player = player;
+        this.items = items;
+    }
+
+    //get the player name
+    public String getPlayer() {
+        return player;
+    }
+
+    //get the items list
+    public List<String> getItems() {
+        return items;
+    }
+}
+
+/*
+This is the rest controller used for building the inventory. Within are functions for
+getting all inventories, getting one players, adding to a players, and deleting from a players.
+ */
+@RestController
+@RequestMapping("/inventory")
+class InventoryController {
+    //the final inventory parameter for all
+    private final Map<String, List<String>> inventories = new HashMap<>();
+
+    // GET all inventories for all players
+    @GetMapping("/all") //http://localhost:8080/inventory/all
+    public List<InventoryResponse> getAllInventories() {
+        //create new ArrayList for all players inventories
+        List<InventoryResponse> all = new ArrayList<>();
+        //for all entries in the inventories list declared above
+        for (Map.Entry<String, List<String>> entry : inventories.entrySet()) {
+            //add all entries into the new ArrayList
+            all.add(new InventoryResponse(entry.getKey(), entry.getValue()));
+        }
+        //return the ArrayList
+        return all;
+    }
+
+    // GET inventory for one player and their items
+    @GetMapping("/{player}") //http://localhost:8080/inventory/player
+    public InventoryResponse getInventory(@PathVariable String player) {
+        //create a new item list for the player
+        List<String> items = inventories.getOrDefault(player, new ArrayList<>());
+        //return the inventory for said player
+        return new InventoryResponse(player, items);
+    }
+
+    // POST add item to a players inventory
+    @PostMapping("/{player}/{item}") //http:localhost:8080/inventory/player/item
+    public InventoryResponse addItem(@PathVariable String player, @PathVariable String item) {
+        //if the player is absent, add them with their own inventory list
+        inventories.putIfAbsent(player, new ArrayList<>());
+        //get the player's array and add the item to the array
+        inventories.get(player).add(item);
+        //return the inventory
+        return new InventoryResponse(player, inventories.get(player));
+    }
+
+    // DELETE remove item from a players inventory
+    @DeleteMapping("/{player}/{item}") //http://localhost:8080/player/item
+    public InventoryResponse removeItem(@PathVariable String player, @PathVariable String item) {
+        //get the players inventory
+        List<String> items = inventories.get(player);
+        //if there is the item
+        if (items != null) {
+            //remove it from the list
+            items.remove(item);
+        }
+        //return the new list with the deleted item gone
+        return new InventoryResponse(player, inventories.getOrDefault(player, new ArrayList<>()));
     }
 }
 
