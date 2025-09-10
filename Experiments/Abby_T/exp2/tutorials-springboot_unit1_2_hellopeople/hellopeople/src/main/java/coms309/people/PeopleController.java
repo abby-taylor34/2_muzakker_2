@@ -187,7 +187,7 @@ class InventoryController {
     }
 
     // DELETE remove item from a players inventory
-    @DeleteMapping("/{player}/{item}") //http://localhost:8080/player/item
+    @DeleteMapping("/{player}/{item}") //http://localhost:8080/inventory/player/item
     public InventoryResponse removeItem(@PathVariable String player, @PathVariable String item) {
         //get the players inventory
         List<String> items = inventories.get(player);
