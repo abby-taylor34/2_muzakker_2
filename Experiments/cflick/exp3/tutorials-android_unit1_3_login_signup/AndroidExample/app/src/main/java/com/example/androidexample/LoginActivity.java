@@ -4,6 +4,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -36,10 +37,24 @@ public class LoginActivity extends AppCompatActivity {
                 String password = passwordEditText.getText().toString();
 
                 /* when login button is pressed, use intent to switch to Login Activity */
-                Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                Intent intent = new Intent(LoginActivity.this, GameActivity.class);
                 intent.putExtra("USERNAME", username);  // key-value to pass to the MainActivity
                 intent.putExtra("PASSWORD", password);  // key-value to pass to the MainActivity
-                startActivity(intent);  // go to MainActivity with the key-value data
+                startActivity(intent);  // go to GameActivity with the key-value data
+            }
+            boolean onKeyUp(int keyCode, KeyEvent event) { // go to canvas when enter key is pressed
+                String username = usernameEditText.getText().toString();
+                String password = passwordEditText.getText().toString();
+                switch (keyCode) {
+                    case KeyEvent.KEYCODE_ENTER:
+                        Intent intent = new Intent(LoginActivity.this, GameActivity.class);
+                        intent.putExtra("USERNAME", username);  // key-value to pass to the MainActivity
+                        intent.putExtra("PASSWORD", password);  // key-value to pass to the MainActivity
+                        startActivity(intent);  // go to MainActivity with the key-value data
+                        return true;
+                    default:
+                        return onKeyUp(keyCode, event);
+                }
             }
         });
 
