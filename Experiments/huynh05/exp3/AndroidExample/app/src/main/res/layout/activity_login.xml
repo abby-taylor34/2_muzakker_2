@@ -41,6 +41,7 @@
             android:layout_width="wrap_content"
             android:layout_height="50dp"
             android:textColor="@color/white"
+            android:fontFamily="serif"
             android:hint="Enter Username Here">
         </EditText>
 
@@ -66,6 +67,7 @@
             android:layout_width="wrap_content"
             android:inputType="textPassword"
             android:layout_height="50dp"
+            android:fontFamily="serif"
             android:textColor="@color/white"
             android:hint="Enter Password Here">
         </EditText>

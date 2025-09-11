@@ -17,11 +17,11 @@ public class SignupActivity extends AppCompatActivity {
     private Button loginButton;         // define login button variable
     private Button signupButton;        // define signup button variable
 
-    private String username;
+    private String username;            // holds username
 
-    private String confirm;
+    private String confirm;             // holds password
 
-    private String password;
+    private String password;            // holds confirmed password
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

@@ -65,7 +65,7 @@ public class MainActivity extends AppCompatActivity {
             usernameText.setVisibility(View.INVISIBLE);             // set username text invisible initially
             playButton.setVisibility(View.INVISIBLE);
         } else {
-            messageText.setText("Welcome");
+            messageText.setText("Welcome to Mimicry,");
             usernameText.setText(extras.getString("USERNAME")); // this will come from LoginActivity
             signupButton.setVisibility(View.INVISIBLE);             // set signup button invisible
         }
