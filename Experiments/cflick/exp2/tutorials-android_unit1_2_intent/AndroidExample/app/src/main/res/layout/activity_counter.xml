@@ -15,23 +15,26 @@
         android:layout_marginTop="100dp"
         android:text="0"
         android:textAlignment="center"
-        android:textColor="#E91E63"
+        android:textColor="#23C4C2"
+        android:background="@color/cardview_dark_background"
         android:textSize="150sp"></TextView>
 
     <Button
         android:id="@+id/counter_increase_btn"
-        android:layout_width="250dp"
-        android:layout_height="80dp"
+        android:layout_width="300dp"
+        android:layout_height="120dp"
         android:layout_gravity="center"
         android:layout_marginTop="100dp"
+        android:textSize="60sp"
         android:text="Increase">
     </Button>
 
     <Button
         android:id="@+id/counter_upgrade_btn"
-        android:layout_width="250dp"
-        android:layout_height="80dp"
+        android:layout_width="300dp"
+        android:layout_height="120dp"
         android:layout_gravity="center"
+        android:textSize="40sp"
         android:layout_marginTop="10dp"
         android:text="Upgrade"></Button>
 

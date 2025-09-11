@@ -5,10 +5,11 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+import android.graphics.Color;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-public class CounterActivity extends AppCompatActivity implements Runnable{
+public class CounterActivity extends AppCompatActivity implements Runnable {
 
     private TextView numberTxt; // define number textview variable
     private Button increaseBtn; // define increase button variable
@@ -19,8 +20,8 @@ public class CounterActivity extends AppCompatActivity implements Runnable{
 
     private Thread gameThread = new Thread(this);
 
-    private Integer[] counter = {50};    // counter variable
-    private int counterIncrement = 10; //addition per second
+    private Integer[] counter = {90};    // counter variable
+    private int counterIncrement = 0; //addition per second
 
     private int seconds = 0; //Counts number of seconds till win
 
@@ -43,7 +44,7 @@ public class CounterActivity extends AppCompatActivity implements Runnable{
         increaseBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if(!win) {
+                if (!win) {
                     counter[0]++;
                     displayCount(counter);
                 }
@@ -54,7 +55,7 @@ public class CounterActivity extends AppCompatActivity implements Runnable{
         upgradeBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if(counter[0] > 10 && !win){
+                if (counter[0] > 10 && !win) {
                     counter[0] = counter[0] - 10;
                     counterIncrement++;
                     String upgradeBtnText = "upgrades + " + counterIncrement;
@@ -79,7 +80,7 @@ public class CounterActivity extends AppCompatActivity implements Runnable{
     @Override
     public void run() {
         long lastSecondCheck = System.currentTimeMillis();
-        try{
+        try {
             while (!win) {
                 long now = System.currentTimeMillis();
                 if (now - lastSecondCheck >= 1000) { //1 second has passed
@@ -98,18 +99,23 @@ public class CounterActivity extends AppCompatActivity implements Runnable{
 
     }
 
-    public void displayCount(Integer[] counter){
-        numberTxt.setText(String.valueOf(counter[0]));
+
+    public void displayCount(Integer[] counter) {
+        if (!win) {
+            numberTxt.setText(String.valueOf(counter[0]));
+        }
+
     }
 
-    public void winCheck(Integer[] counter){
-        if(counter[0] >= 100){
+    public void winCheck(Integer[] counter) {
+        if (counter[0] >= 100) {
+            win = true;
             displayWin();
         }
     }
 
     public void displayWin() {
-        numberTxt.setTextSize(46F);
-        numberTxt.setText(winner);
+        runOnUiThread(() -> numberTxt.setTextSize(100F));
+        runOnUiThread(() -> numberTxt.setText(winner));
     }
 }
