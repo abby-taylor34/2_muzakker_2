@@ -3,12 +3,11 @@ package com.example.androidexample;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
-
-import org.w3c.dom.Text;
 
 /*
 
@@ -56,10 +55,13 @@ public class MainActivity extends AppCompatActivity {
         /* extract data passed into this activity from another activity */
         Bundle extras = getIntent().getExtras();
         if(extras == null) {
-            messageText.setText("Intent Example");
+            String counterio = "Counter.io";
+            messageText.setText(counterio);
         } else {
             String number = extras.getString("NUM");  // this will come from LoginActivity
-            messageText.setText("The number of seconds taken was " + number);
+            String win = "The number of seconds taken was " + number;
+            runOnUiThread(() -> messageText.setTextSize(50F));
+            runOnUiThread(() -> messageText.setText(win));
         }
 
         /* click listener on counter button pressed */
