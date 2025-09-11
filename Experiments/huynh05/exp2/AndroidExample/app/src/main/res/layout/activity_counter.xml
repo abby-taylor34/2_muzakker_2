@@ -1,49 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.appcompat.widget.LinearLayoutCompat
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     xmlns:android="http://schemas.android.com/apk/res/android"
     tools:context=".MainActivity"
+    android:background="@color/brown"
     android:layout_height="match_parent"
     android:layout_width="match_parent"
     android:orientation="vertical">
 
     <TextView
-        android:id="@+id/number"
+        android:id="@+id/characterName_select"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="100dp"
         android:layout_gravity="center"
-        android:textSize="150sp"
-        android:textColor="#E91E63"
-        android:text="0" >
-    </TextView>
+        android:layout_marginTop="50sp"
+        android:textSize="40sp"
+        android:fontFamily="serif"
+        android:textColor="@color/white"
+        android:text="Test"
+        />
+
+    <ImageButton
+        android:id="@+id/up"
+        android:layout_width="150sp"
+        android:layout_height="80sp"
+        android:layout_gravity="center"
+        android:layout_marginTop="20sp"
+        android:backgroundTint="@color/dark_brown"
+        app:srcCompat="@android:drawable/arrow_up_float" />
+
+    <ImageView
+        android:id="@+id/characterImage_select"
+        android:layout_width="300sp"
+        android:layout_height="300sp"
+        android:layout_gravity="center"
+        android:layout_marginTop="10sp"
+        app:srcCompat="@android:drawable/btn_dialog" />
+
+    <ImageButton
+        android:id="@+id/down"
+        android:layout_width="150sp"
+        android:layout_height="80sp"
+        android:layout_marginTop="10sp"
+        android:layout_gravity="center"
+        android:backgroundTint="@color/dark_brown"
+        app:srcCompat="@android:drawable/arrow_down_float" />
 
     <Button
-        android:id="@+id/counter_increase_btn"
-        android:layout_width="250dp"
-        android:layout_height="80dp"
-        android:layout_gravity="center"
-        android:layout_marginTop="100dp"
-        android:text="Increase">
-    </Button>
-
-    <Button
-        android:id="@+id/counter_decrease_btn"
-        android:layout_width="250dp"
-        android:layout_height="80dp"
-        android:layout_gravity="center"
-        android:layout_marginTop="10dp"
-        android:text="Decrease">
-    </Button>
-
-    <Button
-        android:id="@+id/counter_back_btn"
+        android:id="@+id/backBtn"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:layout_marginTop="50dp"
+        android:fontFamily="serif"
+        android:backgroundTint="@color/dark_brown"
         android:text="Back to Main" >
 
     </Button>
+
+
+
 
 </androidx.appcompat.widget.LinearLayoutCompat>
