@@ -1,4 +1,4 @@
-package coms309.player;
+package coms309.person;
 
 
 import lombok.Getter;
