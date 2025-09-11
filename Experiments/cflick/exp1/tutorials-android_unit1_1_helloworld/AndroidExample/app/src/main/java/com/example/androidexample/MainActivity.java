@@ -47,7 +47,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);             // link to Main activity XML
 
-        Button buttonToCounter = findViewById(R.id.acitivity_main_counter);
+        Button buttonToCounter = findViewById(R.id.counter_increment);
         buttonToCounter.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
