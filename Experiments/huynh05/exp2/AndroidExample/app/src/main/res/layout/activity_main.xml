@@ -25,7 +25,7 @@
         android:textSize="40sp"
         android:fontFamily="serif"
         android:textColor="@color/white"
-        android:text="Test" />
+        />
 
     <Button
         android:id="@+id/toCharacterSelect"

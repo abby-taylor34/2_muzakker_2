@@ -16,9 +16,7 @@
         android:layout_marginTop="50sp"
         android:textSize="40sp"
         android:fontFamily="serif"
-        android:textColor="@color/white"
-        android:text="Test"
-        />
+        android:textColor="@color/white" />
 
     <ImageButton
         android:id="@+id/up"

@@ -42,13 +42,11 @@ import org.w3c.dom.Text;
 
 public class MainActivity extends AppCompatActivity {
 
-//    private TextView messageText;     // define message textview variable
-//    private Button counterButton;     // define counter button variable
-    private TextView characterName;
+    private TextView characterName; // displays character's name
 
-    private ImageView characterImage;
+    private ImageView characterImage; // displays character's image
 
-    private Button selectBtn;
+    private Button selectBtn; // button to enter character select
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,30 +66,27 @@ public class MainActivity extends AppCompatActivity {
         /*
         extract data into this activity from other activity
          */
+        Bundle extras = getIntent().getExtras();
+        if (extras == null) { // no data returned yet, original display
+            characterName.setText("No character selected");
+        } else { // data is returned, display chosen character and their name
+            int resId = extras.getInt("CHARACTER");
+            String characterName_string = "Character: " + getResources().getResourceEntryName(resId);
+            characterImage.setImageResource(resId);
+            characterName.setText(characterName_string);
+        }
 
+        /*
+        click listener on character selection button to transfer activities
+         */
+        selectBtn.setOnClickListener(new View.OnClickListener(){
 
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(MainActivity.this, CharacterSelectActivity.class);
+                startActivity(intent);
+            }
+        });
 
-//        /* initialize UI elements */
-//        counterButton = findViewById(R.id.main_counter_btn);// link to counter button in the Main activity XML
-//
-//        /* extract data passed into this activity from another activity */
-//        Bundle extras = getIntent().getExtras();
-//        if(extras == null) {
-//            messageText.setText("Intent Example");
-//        } else {
-//            String number = extras.getString("NUM");  // this will come from LoginActivity
-//            messageText.setText("The number was " + number);
-//        }
-//
-//        /* click listener on counter button pressed */
-//        counterButton.setOnClickListener(new View.OnClickListener() {
-//            @Override
-//            public void onClick(View v) {
-//
-//                /* when counter button is pressed, use intent to switch to Counter Activity */
-//                Intent intent = new Intent(MainActivity.this, CounterActivity.class);
-//                startActivity(intent);
-//            }
-//        });
     }
 }
