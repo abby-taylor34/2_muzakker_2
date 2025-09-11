@@ -1,4 +1,4 @@
-package coms309.people;
+package coms309.player;
 
 import org.springframework.web.bind.annotation.*;
 
@@ -108,7 +108,7 @@ public class PeopleController {
     // We return the entire list -- converted to JSON
     // in this case because of @ResponseBody
     // Note: To DELETE we use delete method
-    
+
     @DeleteMapping("/people/{firstName}")
     public HashMap<String, Person> deletePerson(@PathVariable String firstName) {
         peopleList.remove(firstName);
