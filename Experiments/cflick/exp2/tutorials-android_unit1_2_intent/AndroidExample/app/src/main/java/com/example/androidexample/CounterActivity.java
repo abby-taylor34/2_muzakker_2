@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+import android.graphics.Color;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -19,8 +20,8 @@ public class CounterActivity extends AppCompatActivity implements Runnable {
 
     private Thread gameThread = new Thread(this);
 
-    private Integer[] counter = {40};    // counter variable
-    private int counterIncrement = 10; //addition per second
+    private Integer[] counter = {90};    // counter variable
+    private int counterIncrement = 0; //addition per second
 
     private int seconds = 0; //Counts number of seconds till win
 
@@ -114,7 +115,7 @@ public class CounterActivity extends AppCompatActivity implements Runnable {
     }
 
     public void displayWin() {
-        runOnUiThread(() -> numberTxt.setTextSize(46F));
+        runOnUiThread(() -> numberTxt.setTextSize(100F));
         runOnUiThread(() -> numberTxt.setText(winner));
     }
 }
