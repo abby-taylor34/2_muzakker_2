@@ -1,22 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.appcompat.widget.LinearLayoutCompat
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     xmlns:android="http://schemas.android.com/apk/res/android"
     tools:context=".MainActivity"
     android:layout_height="match_parent"
     android:layout_width="match_parent"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:background="@color/dark_red">
 
     <TextView
         android:id="@+id/main_msg_txt"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Home Page"
+        android:text="MIMICRY"
         android:layout_gravity="center"
         android:layout_marginTop="100dp"
         android:layout_marginBottom="50dp"
-        android:textSize="30dp"
-        android:textColor="#fc0303">
+        android:textSize="45dp"
+        android:textColor="@color/red"
+        android:fontFamily="serif">
     </TextView>
 
     <TextView
@@ -28,19 +30,9 @@
         android:layout_marginTop="10dp"
         android:layout_marginBottom="100dp"
         android:textSize="30dp"
-        android:textColor="#000000">
+        android:textColor="@color/white">
     </TextView>
 
-
-    <Button
-        android:id="@+id/main_login_btn"
-        android:layout_width="150dp"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:text="Login"
-        android:textSize="20sp"
-        android:textColor="#ffffff">
-    </Button>
 
     <Button
         android:id="@+id/main_signup_btn"
@@ -48,9 +40,33 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:text="Signup"
-        android:textSize="20sp"
-        android:textColor="#ffffff">
+        android:textSize="30sp"
+        android:textColor="@color/red"
+        android:backgroundTint="@color/black"
+        android:fontFamily="serif">
     </Button>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <ImageButton
+            android:id="@+id/playButton"
+            android:layout_width="144dp"
+            android:layout_height="106dp"
+            android:layout_gravity="center"
+            android:layout_marginStart="133dp"
+            android:layout_marginTop="74dp"
+            android:layout_marginEnd="134dp"
+            android:layout_marginBottom="74dp"
+            android:backgroundTint="@color/red"
+            android:tint="@color/dark_red"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@android:drawable/ic_media_play" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 
 </androidx.appcompat.widget.LinearLayoutCompat>
