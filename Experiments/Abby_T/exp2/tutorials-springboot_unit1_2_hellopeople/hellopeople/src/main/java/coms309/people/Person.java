@@ -1,4 +1,4 @@
-package coms309.person;
+package coms309.people;
 
 
 import lombok.Getter;
