@@ -10,6 +10,9 @@ import lombok.Setter;
  *
  * @author Vivek Bengre
  */
+
+// AUTHOR OF MODIFIED EDITION: ANNA HLUSAK
+
 @Getter // Lombok Shortcut for generating getter methods (Matches variable names set ie firstName -> getFirstName)
 @Setter // Similarly for setters as well
 @NoArgsConstructor // Default constructor
