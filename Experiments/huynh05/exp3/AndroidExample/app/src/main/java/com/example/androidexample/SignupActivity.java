@@ -17,6 +17,12 @@ public class SignupActivity extends AppCompatActivity {
     private Button loginButton;         // define login button variable
     private Button signupButton;        // define signup button variable
 
+    private String username;            // holds username
+
+    private String confirm;             // holds password
+
+    private String password;            // holds confirmed password
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -46,12 +52,16 @@ public class SignupActivity extends AppCompatActivity {
             public void onClick(View v) {
 
                 /* grab strings from user inputs */
-                String username = usernameEditText.getText().toString();
-                String password = passwordEditText.getText().toString();
-                String confirm = confirmEditText.getText().toString();
+                username = usernameEditText.getText().toString();
+                password = passwordEditText.getText().toString();
+                confirm = confirmEditText.getText().toString();
 
-                if (password.equals(confirm)){
+                if (password.equals(confirm)){ // if password and confirm match, transfer to login screen and transfer account info to LoginActivity
                     Toast.makeText(getApplicationContext(), "Signing up", Toast.LENGTH_LONG).show();
+                    Intent intent = new Intent(SignupActivity.this, LoginActivity.class);
+                    intent.putExtra("finalUsername", username);
+                    intent.putExtra("finalPassword", password);
+                    startActivity(intent);
                 }
                 else {
                     Toast.makeText(getApplicationContext(), "Password don't match", Toast.LENGTH_LONG).show();

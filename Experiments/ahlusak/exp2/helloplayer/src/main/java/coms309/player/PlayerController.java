@@ -12,6 +12,8 @@ import java.util.List;
  * @author Vivek Bengre
  */
 
+// AUTHOR OF MODIFIED EDITION: ANNA HLUSAK
+
 @RestController
 @RequestMapping("/players")
 public class PlayerController {
