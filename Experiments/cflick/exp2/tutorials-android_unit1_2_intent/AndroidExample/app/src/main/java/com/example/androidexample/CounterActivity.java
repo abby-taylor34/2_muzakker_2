@@ -20,7 +20,7 @@ public class CounterActivity extends AppCompatActivity implements Runnable {
 
     private Thread gameThread = new Thread(this);
 
-    private Integer[] counter = {90};    // counter variable
+    private Integer[] counter = {0};    // counter variable
     private int counterIncrement = 0; //addition per second
 
     private int seconds = 0; //Counts number of seconds till win
