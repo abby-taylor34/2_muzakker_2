@@ -10,8 +10,12 @@ import java.util.*;
 @author Abby Taylor
 @date 9/7/2025 (last edited)
 
-This is the controller for my experiment 1 run. In this controller, you'll find three different
-applications all pertaining to different forms of http://localhost:8080/param
+This is the controller for my experiment 1 run. In this WelcomeController, you will find different applications
+for the first simple Hello and welcome to COMS 309 function which include your name being added and the current
+date being added as well.
+
+In the Mimicry Controller, you will find a welcome page, instructions page, and a randomly generated
+encounter page for combat and other situations that may arise during your time at Mimicry!
  */
 @RestController
 class WelcomeController {
@@ -65,27 +69,54 @@ class WelcomeController {
 
 }
 
+/*
+In this controller, we introduce the baseline groundwork for some admin parts of Mimicry.
+We see a start screen that tells you what can be accomplished in this controller, a encounter screen
+where it randomly generates an encounter, and a instructions screen that can be personalized with a name
+of the player.
+ */
 @RestController
-@RequestMapping("/mimicry")
+@RequestMapping("/mimicry") //http://localhost:8080/mimicry/____
 class MimicryController {
 
-    @GetMapping("/encounter/player")
-    public String encounter(){
+    /*
+    Start screen where it says hello and welcome and tells you what can lie ahead if you so
+    choose it!
+     */
+    @GetMapping("/start")
+    public String start() { //http://localhost:8080/mimicry/start
+        return "Hello and welcome to Mimicry! From here, you can start your journey by finding the instructions " +
+                "or picking a random encounter!";
+    }
+
+    /*
+    Randomly generates an encounter from an array of handpicked encounter Strings.
+     */
+    @GetMapping("/encounter")
+    public String encounter(){ //http://localhost:8080/mimicry/encounter
+        //new String[] encounters for the random encounter
         String[] encounters = new String[5];
+        //each handpicked for the array
         encounters[0] = "You have opened a chest!";
         encounters[1] = "Time for a battle...";
         encounters[2] = "You picked up a coin!";
         encounters[3] = "Sword added to inventory";
         encounters[4] = "Cannot open yet; level 10 needed";
-
+        //new Random generator
         Random rand = new Random();
+        //encounterNum is going to be the array address to be picked
         int encounterNum = rand.nextInt(4);
+        //new String using the encounters and the encounterNum
         String newEncounter = encounters[encounterNum];
+        //return String newEncounter
         return newEncounter;
     }
 
+    /*
+    Generates the instructions with a personal touch of your name!
+     */
     @GetMapping("/instructions/{name}")
-    public String instructions(@PathVariable String name){
+    public String instructions(@PathVariable String name){ //http://localhost:8080/mimicry/instructions/_name_
         return "Hello " + name + " and welcome to Mimicry! We here at Mimicry are so glad " +
                 "you have came! Your adventure starts soon, but before hand, we must help " +
                 "get you prepared for the journey ahead! Some basic rules are necessary for you" +

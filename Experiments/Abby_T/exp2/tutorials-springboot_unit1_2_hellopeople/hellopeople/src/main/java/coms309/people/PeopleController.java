@@ -1,4 +1,4 @@
-package coms309.person;
+package coms309.people;
 
 import org.springframework.web.bind.annotation.*;
 
@@ -121,11 +121,11 @@ This class is for the inventory class setup.
 Within there will be the builder and the get functions.
  */
 class InventoryResponse{
-    //create the two private instances
+    //create the two private instances for player and items
     private String player;
     private List<String> items;
 
-    //public constructor for the player and their inventory
+    //constructor for the player and their inventory
     public InventoryResponse(String player, List<String> items) {
         this.player = player;
         this.items = items;
