@@ -23,7 +23,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     //private float x;
     //private float y; //For the coordinates of the clicks
 
-    private ArrayList<PointF> squarePos = new ArrayList<>(); //To hold the created squares
+    private ArrayList<RndSquare> squares = new ArrayList<>(); //To hold the created squares
 
     private Random rand = new Random();
 
@@ -39,8 +39,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private void render(){
         Canvas c = surfaceHolder.lockCanvas();
 
-        for(PointF pos : squarePos){
-            c.drawRect(pos.x, pos.y , pos.x + 50, pos.y + 50, redPaint);
+        for(RndSquare square : squares){
+            square.draw(c);
         }
 
 
@@ -50,11 +50,15 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        //if(event.getAction() == MotionEvent.ACTION_DOWN){
-        squarePos.add(new PointF(event.getX(), event.getY()));
+        if(event.getAction() == MotionEvent.ACTION_DOWN){
+            PointF pos = new PointF(event.getX(), event.getY());
+            int color = Color.rgb(rand.nextInt(255),rand.nextInt(255), rand.nextInt(255));
+            int size = 25 + rand.nextInt(100);
 
-        render();
-        //}
+            squares.add(new RndSquare(pos, color, size));
+
+            render();
+        }
         //x = event.getX(); //updates the x and y coordinates
 
         //y = event.getY();
@@ -78,6 +82,22 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     @Override
     public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
 
+    }
+
+    private class RndSquare{
+        private PointF pos;
+        private int size;
+        private Paint paint;
+        public RndSquare(PointF pos, int color, int size){
+            this.pos = pos;
+            this.size = size;
+            paint = new Paint();
+            paint.setColor(color);
+        }
+
+        public void draw(Canvas c){
+            c.drawRect(pos.x, pos.y , pos.x + size, pos.y + size, paint);
+        }
     }
 
 }
