@@ -36,7 +36,7 @@ public class LoginActivity extends AppCompatActivity {
                     //String password = passwordEditText.getText().toString();
 
                     /* when login button is pressed, use intent to switch to Login Activity */
-                    Intent intent = new Intent(LoginActivity.this, publicLobbyActivity.class);
+                    Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                     //intent.putExtra("USERNAME", username);  // key-value to pass to the MainActivity
                     //intent.putExtra("PASSWORD", password);  // key-value to pass to the MainActivity
                     startActivity(intent);  // go to GameActivity with the key-value data

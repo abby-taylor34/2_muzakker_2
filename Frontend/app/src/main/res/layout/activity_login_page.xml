@@ -89,12 +89,5 @@
 
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/textView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Press &quot;q&quot; to exit once logged in to exit"
-        android:textAlignment="center" />
-
 
 </androidx.appcompat.widget.LinearLayoutCompat>
