@@ -15,6 +15,9 @@
             android:name=".publicLobbyActivity"
             android:exported="false" />
         <activity
+            android:name=".BestiaryActivity"
+            android:exported="false" />
+        <activity
             android:name=".GameActivity"
             android:exported="false" />
         <activity
