@@ -13,4 +13,10 @@ public class UsersController {
     //set up the print Strings for the success and failure of adding aspects
     private final String success = "{\"message\":\"success\"}";
     private final String failure = "{\"message\":\"failure\"}";
+
+    //function for adding a user and their information (such as a login)
+
+    //function for changing user information
+
+    //function for deleting user information
 }
