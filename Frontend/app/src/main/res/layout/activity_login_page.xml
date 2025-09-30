@@ -89,5 +89,15 @@
 
     </LinearLayout>
 
+    <TextView
+        android:id="@+id/message_response"
+        android:layout_width="match_parent"
+        android:layout_height="98dp"
+        android:textAlignment="center"
+        android:text="Here is what the result is"
+        android:textColor="#ffffff"
+        android:textSize="20sp">
+    </TextView>
+
 
 </androidx.appcompat.widget.LinearLayoutCompat>
