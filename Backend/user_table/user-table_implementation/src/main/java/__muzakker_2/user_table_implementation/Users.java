@@ -3,36 +3,44 @@ package __muzakker_2.user_table_implementation;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "Users", uniqueConstraints = {@UniqueConstraint(columnNames = {"user_id"})})
+@Table(name = "users", uniqueConstraints = {@UniqueConstraint(columnNames = {"user_id"})})
 public class Users {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)  // Auto-increment PK
-    private Long id;
+    private Long user_id;
 
-    @Column(nullable = false, unique = true)
-    private String user_id;
+    @Column(nullable = false, unique = true) //makes sure that someone needs a user_id and that it cannot be the same as others
+    private String username;
 
+    @Column(nullable = false, unique = true) //makes sure that everyone has one and it needs to be unique
     private String user_email;
+
+    @Column(nullable = false) //everyone must have a password
     private String user_password;
-    private String user_identifier;
+
+    private String user_identifier; //two factor identification isn't necessary??
+
+    /*
     private int user_highscore;
+    later implementation for tracking the users highscore through the game
+     */
 
     public Users(){}
 
-    public Users(String id, String email, String password, String identifier) {
-        this.user_id = id;
+    public Users(String user, String email, String password, String identifier) {
+        this.username = user;
         this.user_email = email;
         this.user_password = password;
         this.user_identifier = identifier;
     }
 
-    public String getUser_id() {
-        return user_id;
+    public String getUsername() {
+        return username;
     }
 
-    public void setUser_id(String id) {
-        this.user_id = id;
+    public void setUsername(String user) {
+        this.username = user;
     }
 
     public String getUser_email() {
@@ -57,13 +65,5 @@ public class Users {
 
     public void setUser_identifier(String identifier) {
         this.user_identifier = identifier;
-    }
-
-    public int getUser_highscore() {
-        return user_highscore;
-    }
-
-    public void setUser_highscore(int highscore) {
-        this.user_highscore = highscore;
     }
 }
