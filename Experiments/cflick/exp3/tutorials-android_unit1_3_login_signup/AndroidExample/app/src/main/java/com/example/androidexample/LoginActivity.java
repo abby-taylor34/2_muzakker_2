@@ -45,16 +45,14 @@ public class LoginActivity extends AppCompatActivity {
             boolean onKeyUp(int keyCode, KeyEvent event) { // go to canvas when enter key is pressed
                 String username = usernameEditText.getText().toString();
                 String password = passwordEditText.getText().toString();
-                switch (keyCode) {
-                    case KeyEvent.KEYCODE_ENTER:
-                        Intent intent = new Intent(LoginActivity.this, GameActivity.class);
-                        intent.putExtra("USERNAME", username);  // key-value to pass to the MainActivity
-                        intent.putExtra("PASSWORD", password);  // key-value to pass to the MainActivity
-                        startActivity(intent);  // go to MainActivity with the key-value data
-                        return true;
-                    default:
-                        return onKeyUp(keyCode, event);
+                if (keyCode == KeyEvent.KEYCODE_ENTER) {
+                    Intent intent = new Intent(LoginActivity.this, GameActivity.class);
+                    intent.putExtra("USERNAME", username);  // key-value to pass to the MainActivity
+                    intent.putExtra("PASSWORD", password);  // key-value to pass to the MainActivity
+                    startActivity(intent);  // go to MainActivity with the key-value data
+                    return true;
                 }
+                return onKeyUp(keyCode, event);
             }
         });
 
