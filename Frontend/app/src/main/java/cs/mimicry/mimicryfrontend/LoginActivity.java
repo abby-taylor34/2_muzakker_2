@@ -26,6 +26,15 @@ public class LoginActivity extends AppCompatActivity {
             loginButton = findViewById(R.id.login_login_btn);    // link to login button in the Login activity XML
             signupButton = findViewById(R.id.login_signup_btn);  // link to signup button in the Login activity XML
 
+            signupButton.setOnClickListener(new View.OnClickListener() {
+
+                @Override
+                public void onClick(View v) {
+                    Intent intent = new Intent(LoginActivity.this, SignupActivity.class);
+                    startActivity(intent);
+                }
+            });
+
             /* click listener on login button pressed */
             loginButton.setOnClickListener(new View.OnClickListener() {
                 @Override
