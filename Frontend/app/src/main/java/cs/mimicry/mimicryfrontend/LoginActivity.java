@@ -43,6 +43,8 @@ public class LoginActivity extends AppCompatActivity {
     //private String checkUser;
     private String checkPass;
 
+    private boolean loggedIn;
+
 
     private TextView testText;
 
@@ -100,7 +102,7 @@ public class LoginActivity extends AppCompatActivity {
 //                    return onKeyUp(keyCode, event);
 //                }
     }
-    private void loginUser() throws JSONException {
+    void loginUser() throws JSONException {
         //String email = .getText().toString().trim();
         String username = usernameEditText.getText().toString().trim();
         String password = passwordEditText.getText().toString().trim();
@@ -124,9 +126,20 @@ public class LoginActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         //handling the successful JSON object response here
-                        try {
-                            String checkUser = response.getString("name"); //extracting data from the JSON
-                            testText.setText("Response: " + checkUser);
+                        try { //BIG NOTE IN LINE UNDERNEATH
+                            //testText.setText("this is working");
+                            String checkUser = response.getString("name"); //BIG NOTE<<<<< this is likely password I just set it up weird for my mock server
+                            String checkPass = response.getString("password"); //extracting password from the JSON
+                            testText.setText(checkPass);
+                            if(checkPass.equals(password)){
+                                loggedIn = true;
+                                Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                                startActivity(intent);
+                            } else {
+                                testText.setText("Error, username or password incorrect");
+                            }
+
+
                         } catch (JSONException e) {
                             e.printStackTrace();
                         }
@@ -138,11 +151,10 @@ public class LoginActivity extends AppCompatActivity {
                 testText.setText("Error: " + error.getMessage());
                 Log.e("Volley", "Error: " + error.getMessage());
             }
-        });
 
+
+        });
         Volley.newRequestQueue(this).add(stringRequest);
-        //Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-        //startActivity(intent);
 
     }
 }
