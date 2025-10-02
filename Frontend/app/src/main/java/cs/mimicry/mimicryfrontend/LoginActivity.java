@@ -54,7 +54,7 @@ public class LoginActivity extends AppCompatActivity {
             signupButton = findViewById(R.id.login_signup_btn);  // link to signup button in the Login activity XML
             msgResponse_1 = findViewById(R.id.message_response_1);
             msgResponse_2 = findViewById(R.id.message_response_2);
-            msgResponse_2 = findViewById(R.id.message_response_3);
+            msgResponse_3 = findViewById(R.id.message_response_3);
 
             signupButton.setOnClickListener(new View.OnClickListener() {
                 @Override
