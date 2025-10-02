@@ -16,6 +16,9 @@
             android:name=".publicLobbyActivity"
             android:exported="false" />
         <activity
+            android:name=".MyAccountActivity"
+            android:exported="false" />
+        <activity
             android:name=".GameActivity"
             android:exported="false" />
         <activity

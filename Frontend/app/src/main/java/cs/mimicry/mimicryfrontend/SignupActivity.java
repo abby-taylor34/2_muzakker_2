@@ -70,13 +70,14 @@ public class SignupActivity extends AppCompatActivity {
             return;
         }
 
-        String url = "https://76d1e436-4ac8-4b19-a2a6-3149117dae71.mock.pstmn.io/users"; // current postman mock server url for POST
+        String url = "https://48fb4c40-8f05-4a6d-a9d4-6029b9c019f2.mock.pstmn.io/user"; // current postman mock server url for POST
         JSONObject jsonBody = new JSONObject(); // create JSONObject for POST request
 
         // adding key value pairs to jsonBody (email, username, password)
         jsonBody.put("email", email);
         jsonBody.put("username", username);
         jsonBody.put("password", password);
+        // make http request to create new user
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, jsonBody, response -> Toast.makeText(getApplicationContext(), "Response: " + response.toString(), Toast.LENGTH_SHORT).show(),
                 error -> Toast.makeText(getApplicationContext(), "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show());
         Volley.newRequestQueue(this).add(request);

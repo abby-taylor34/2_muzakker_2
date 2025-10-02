@@ -13,6 +13,8 @@ public class MainActivity extends AppCompatActivity {
 
     private Button start_button;
 
+    private Button my_account_button;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -22,11 +24,21 @@ public class MainActivity extends AppCompatActivity {
 
         start_button = findViewById(R.id.start_button_main);
 
+        my_account_button = findViewById(R.id.my_account_btn);
+
         start_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(MainActivity.this, publicLobbyActivity.class);
                 startActivity(intent);
+            }
+        });
+
+        my_account_button.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(MainActivity.this, MyAccountActivity.class);
             }
         });
 
