@@ -31,16 +31,13 @@
             android:layout_marginTop="30sp"
             >
 
-
             <TextView
                 android:text="Username: "
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:textSize="20sp"
-                android:layout_marginEnd="10sp"
                 android:layout_marginStart="175sp"
-
                 />
 
             <TextView
@@ -49,8 +46,7 @@
                 android:layout_height="50sp"
                 android:text="placeholder"
                 android:textSize="20sp"
-                android:layout_marginHorizontal="10sp"
-
+                android:layout_marginHorizontal="20sp"
                 />
 
             <Button
@@ -62,16 +58,29 @@
                 />
         </LinearLayout>
 
-        <Button
-            android:id="@+id/delete_account_btn"
-            android:layout_width="165sp"
+        <LinearLayout
+            android:layout_width="700sp"
             android:layout_height="40sp"
-            android:text="Delete Account"
-            android:layout_gravity="center"
-            android:layout_marginTop="120sp"
+            android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textSize="20sp"
+            android:layout_marginStart="175sp"
+            android:text="Email: "
             />
 
+
+
+
+
+        </LinearLayout>
+
 </LinearLayout>
+
+
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -80,18 +89,27 @@
 
         <Button
             android:id="@+id/my_account_back_btn"
-            android:layout_width="130sp"
+            android:layout_width="0sp"
             android:layout_height="40sp"
-            android:layout_marginRight="450sp"
             android:text="Back"
+            android:layout_weight="1"
+            />
+
+        <Button
+            android:id="@+id/delete_account_btn"
+            android:layout_width="0sp"
+            android:layout_height="40sp"
+            android:text="Delete Account"
+            android:layout_marginHorizontal="145sp"
+            android:layout_weight="1"
             />
 
         <Button
             android:id="@+id/apply_changes_btn"
             android:text="Apply Changes"
-            android:layout_width="150sp"
+            android:layout_width="0sp"
             android:layout_height="40sp"
-            android:layout_gravity="right"
+            android:layout_weight="1"
             />
 
     </LinearLayout>
