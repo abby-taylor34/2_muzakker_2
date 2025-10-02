@@ -70,7 +70,7 @@ public class SignupActivity extends AppCompatActivity {
             return;
         }
 
-        String url = "https://01baaf9b-57f2-4f51-88e3-e70329965494.mock.pstmn.io/users"; // current postman mock server url for POST
+        String url = "https://76d1e436-4ac8-4b19-a2a6-3149117dae71.mock.pstmn.io/users"; // current postman mock server url for POST
         JSONObject jsonBody = new JSONObject(); // create JSONObject for POST request
 
         // adding key value pairs to jsonBody (email, username, password)
