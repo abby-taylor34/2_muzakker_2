@@ -32,11 +32,11 @@ public class SignupActivity extends AppCompatActivity {
         /*
         Initialize UI elements
          */
-        emailEdt.findViewById(R.id.signup_email_edt);
-        usernameEdt.findViewById(R.id.signup_username_edt);
-        passwordEdt.findViewById(R.id.signup_password_edt);
-        loginBtn.findViewById(R.id.signup_login_btn);
-        signupBtn.findViewById(R.id.signup_signup_btn);
+        emailEdt = findViewById(R.id.signup_email_edt);
+        usernameEdt = findViewById(R.id.signup_username_edt);
+        passwordEdt = findViewById(R.id.signup_password_edt);
+        loginBtn = findViewById(R.id.signup_login_btn);
+        signupBtn = findViewById(R.id.signup_signup_btn);
 
         signupBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -53,14 +53,15 @@ public class SignupActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(SignupActivity.this, LoginActivity.class);
+                startActivity(intent);
             }
         });
     }
 
     private void signupUser() throws JSONException {
         String email = emailEdt.getText().toString().trim();
-        String username = emailEdt.getText().toString().trim();
-        String password = emailEdt.getText().toString().trim();
+        String username = usernameEdt.getText().toString().trim();
+        String password = passwordEdt.getText().toString().trim();
 
 
         // To check if the user is missing fields for signup
