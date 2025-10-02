@@ -40,9 +40,15 @@ public class LoginActivity extends AppCompatActivity {
     private Button loginButton;         // define login button variable
     private Button signupButton;        // define signup button variable
 
-    private TextView msgResponse_1;
-    private TextView msgResponse_2;
-    private TextView msgResponse_3;
+    //private String checkUser;
+    private String checkPass;
+
+
+    private TextView testText;
+
+//    private TextView msgResponse_1;
+//    private TextView msgResponse_2;
+//    private TextView msgResponse_3;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,46 +60,18 @@ public class LoginActivity extends AppCompatActivity {
             passwordEditText = findViewById(R.id.login_password_edt);
             loginButton = findViewById(R.id.login_login_btn);    // link to login button in the Login activity XML
             signupButton = findViewById(R.id.login_signup_btn);  // link to signup button in the Login activity XML
+            testText = findViewById(R.id.testText);
 
             loginButton.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    loginUser();
+                    try {
+                        loginUser();
+                    } catch (JSONException e) {
+                        throw new RuntimeException(e);
+                    }
                 }
             });
-
-        private void loginUser() throws JSONException {
-            //String email = .getText().toString().trim();
-            String username = usernameEditText.getText().toString().trim();
-            String password = passwordEditText.getText().toString().trim();
-
-
-            // To check if the user is missing fields for signup
-            if (/*email.isEmpty() ||*/ username.isEmpty() || password.isEmpty()) {
-                Toast.makeText(this, "Missing fields", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            String url = "https://76d1e436-4ac8-4b19-a2a6-3149117dae71.mock.pstmn.io/users"; // current postman mock server url for POST
-            JSONObject jsonBody = new JSONObject(); // create JSONObject for POST request
-
-            // adding key value pairs to jsonBody (email, username, password)
-            //jsonBody.put("email", email);
-            try {
-                jsonBody.get(username);
-                try {
-                    jsonBody.get(password);
-                } catch (JSONException e) {
-                    throw new RuntimeException(e);
-                }
-            } catch (JSONException e) {
-                throw new RuntimeException(e);
-            }
-            JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, jsonBody, response -> Toast.makeText(getApplicationContext(), "Response: " + response.toString(), Toast.LENGTH_SHORT).show(),
-                    error -> Toast.makeText(getApplicationContext(), "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show());
-            Volley.newRequestQueue(this).add(request);
-
-        }
 
                 /*
                 Initialize UI elements
@@ -121,5 +99,50 @@ public class LoginActivity extends AppCompatActivity {
 //                    }
 //                    return onKeyUp(keyCode, event);
 //                }
+    }
+    private void loginUser() throws JSONException {
+        //String email = .getText().toString().trim();
+        String username = usernameEditText.getText().toString().trim();
+        String password = passwordEditText.getText().toString().trim();
+
+
+        // To check if the user is missing fields for signup
+        if (/*email.isEmpty() ||*/ username.isEmpty() || password.isEmpty()) {
+            Toast.makeText(this, "Missing fields", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String url = "https://76d1e436-4ac8-4b19-a2a6-3149117dae71.mock.pstmn.io/users"; // current postman mock server url for POST
+        //JSONObject jsonBody = new JSONObject(); // create JSONObject for POST request
+
+        // adding key value pairs to jsonBody (email, username, password)
+        //jsonBody.put("email", email);
+
+        //JSONObject jsonBody = new JSONObject();;
+        JsonObjectRequest stringRequest = new JsonObjectRequest(Request.Method.GET, url, null,
+                new Response.Listener<JSONObject>() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        //handling the successful JSON object response here
+                        try {
+                            String checkUser = response.getString("name"); //extracting data from the JSON
+                            testText.setText("Response: " + checkUser);
+                        } catch (JSONException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                // Handle errors that occur due to Volley
+                testText.setText("Error: " + error.getMessage());
+                Log.e("Volley", "Error: " + error.getMessage());
+            }
+        });
+
+        Volley.newRequestQueue(this).add(stringRequest);
+        //Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+        //startActivity(intent);
+
     }
 }
