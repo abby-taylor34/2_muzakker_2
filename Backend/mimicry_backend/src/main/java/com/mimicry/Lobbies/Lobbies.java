@@ -1,11 +1,11 @@
-package Lobbies;
+package com.mimicry.Lobbies;
 
 
 import jakarta.persistence.*;
 
 import java.util.UUID;
 
-import User.User;
+import com.mimicry.User.User;
 
 @Entity
 @Table(name = "lobbies")
@@ -36,13 +36,13 @@ public class Lobbies {
 
     public Lobbies() {
         this.isPrivate = false;
-        this.lobbyCode = Integer.parseInt(UUID.randomUUID().toString().substring(0, 6));; //randomize it
+        this.lobbyCode = (int) (Math.random() * 900000) + 100000; //randomize it
         this.playerCount = 0;
     }
 
     public Lobbies(Long ownerId){
         this.isPrivate = true;
-        this.lobbyCode = Integer.parseInt(UUID.randomUUID().toString().substring(0, 6));;
+        this.lobbyCode = (int) (Math.random() * 900000) + 100000;
         this.playerCount = 1; //since the owner is one player
         this.ownerId = ownerId;
     }

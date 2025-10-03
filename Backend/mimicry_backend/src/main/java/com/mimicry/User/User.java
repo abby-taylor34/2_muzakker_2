@@ -1,4 +1,4 @@
-package User;
+package com.mimicry.User;
 
 import jakarta.persistence.*;
 
@@ -6,9 +6,9 @@ import jakarta.persistence.*;
  * Author: Abby Taylor
  * Date: 10/01/2025
  *
- * The User class provides the basic construction for the User object. Each User has a id, username, email, password,
- * times they changed their username, and a admin parameter. User username and email cannot be empty and must be unique
- * (one per User, no two accounts can match), as well as password also must exist. The times a user changes their username
+ * The com.mimicry.com.mimicry.Lobbies.Lobbies.User class provides the basic construction for the com.mimicry.com.mimicry.Lobbies.Lobbies.User object. Each com.mimicry.com.mimicry.Lobbies.Lobbies.User has a id, username, email, password,
+ * times they changed their username, and a admin parameter. com.mimicry.com.mimicry.Lobbies.Lobbies.User username and email cannot be empty and must be unique
+ * (one per com.mimicry.com.mimicry.Lobbies.Lobbies.User, no two accounts can match), as well as password also must exist. The times a user changes their username
  * is kept track of and is available for frontend development per their request. The admin boolean is to differentiate the account
  * types available via the project specifications.
  */
@@ -17,10 +17,10 @@ import jakarta.persistence.*;
 @Table (name = "user")
 public class User {
     /**
-    The id serves the purpose of being a unique identifier for each User entered into the database.
-    This id is used for getting, updating, and deleting certain User profiles via their id.
-    This parameter also automatically increases by one and is assigned to each User object
-    when the User is put into the database.
+    The id serves the purpose of being a unique identifier for each com.mimicry.com.mimicry.Lobbies.Lobbies.User entered into the database.
+    This id is used for getting, updating, and deleting certain com.mimicry.com.mimicry.Lobbies.Lobbies.User profiles via their id.
+    This parameter also automatically increases by one and is assigned to each com.mimicry.com.mimicry.Lobbies.Lobbies.User object
+    when the com.mimicry.com.mimicry.Lobbies.Lobbies.User is put into the database.
      */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,27 +28,27 @@ public class User {
     private Long id;
 
     /**
-    The User username is another form of a unique identifier for a User. Many of the functions of their username
-    will be used in terms of identifying owners of Lobbies and for things such as inviting people to Lobbies
+    The com.mimicry.com.mimicry.Lobbies.Lobbies.User username is another form of a unique identifier for a com.mimicry.com.mimicry.Lobbies.Lobbies.User. Many of the functions of their username
+    will be used in terms of identifying owners of com.mimicry.com.mimicry.Lobbies.Lobbies and for things such as inviting people to com.mimicry.com.mimicry.Lobbies.Lobbies
     in future implementations.
 
-    Only one User object can have their unique username.
+    Only one com.mimicry.com.mimicry.Lobbies.Lobbies.User object can have their unique username.
      */
     @Column(name = "username", nullable = false, unique = true)
     private String username;
 
     /**
-    The User's email is also another form of a unique identifier for a User. The email will function as a hub for
+    The com.mimicry.com.mimicry.Lobbies.Lobbies.User's email is also another form of a unique identifier for a com.mimicry.com.mimicry.Lobbies.Lobbies.User. The email will function as a hub for
     developer communication with further implementation and can be used as a recovery address for things such as
     lost passwords or usernames.
 
-    Only one User object can have their unique email.
+    Only one com.mimicry.com.mimicry.Lobbies.Lobbies.User object can have their unique email.
      */
     @Column(name = "user_email", nullable = false, unique = true)
     private String email;
 
     /**
-    The User's password must exist for their profile to be acceptable. At this current moment (10/1), implementation
+    The com.mimicry.com.mimicry.Lobbies.Lobbies.User's password must exist for their profile to be acceptable. At this current moment (10/1), implementation
     for encryption has not been achieved nor has any type of specifications for passwords such as one capital letter and/or
     a special character.
      */
@@ -56,7 +56,7 @@ public class User {
     private String password;
 
     /**
-    The User's times they have changed their username was a suggestion via Frontend developer Cole Flickinger.
+    The com.mimicry.com.mimicry.Lobbies.Lobbies.User's times they have changed their username was a suggestion via Frontend developer Cole Flickinger.
     With this implementation, it will allow Frontend to track how many times they have changed their username
     and perhaps invoke a limit if being abused.
      */
@@ -64,7 +64,7 @@ public class User {
     private int times_user_changes;
 
     /**
-    The User's admin status was another suggestion via Front developer Cole Flickinger.
+    The com.mimicry.com.mimicry.Lobbies.Lobbies.User's admin status was another suggestion via Front developer Cole Flickinger.
     With this feature, it will allow the Mimicry team and other collaborators to have specific access to rooms and
     features within the system when logging in. The complete implementation has not been completely done, so more
     to come.
@@ -73,7 +73,7 @@ public class User {
     private boolean is_admin;
 
     /**
-     * This is the public constructor for taking in objects used in JSON body format to assign to a new User.
+     * This is the public constructor for taking in objects used in JSON body format to assign to a new com.mimicry.com.mimicry.Lobbies.Lobbies.User.
      *
      * @param username
      * @param email
@@ -94,7 +94,7 @@ public class User {
     }
 
     /**
-     * This function gets the current User's id for which they are trying to fetch.
+     * This function gets the current com.mimicry.com.mimicry.Lobbies.Lobbies.User's id for which they are trying to fetch.
      *
      * Mainly used in the Controller for things like GET, PUT, DELETE
      * @return int id
@@ -104,7 +104,7 @@ public class User {
     }
 
     /**
-     * Sets the User's id.
+     * Sets the com.mimicry.com.mimicry.Lobbies.Lobbies.User's id.
      *
      * @param id
      */
@@ -113,7 +113,7 @@ public class User {
     }
 
     /**
-     * This function gets the current User's username for which they are trying to fetch.
+     * This function gets the current com.mimicry.com.mimicry.Lobbies.Lobbies.User's username for which they are trying to fetch.
      *
      * @return String username
      */
@@ -122,7 +122,7 @@ public class User {
     }
 
     /**
-     * Sets the User's username.
+     * Sets the com.mimicry.com.mimicry.Lobbies.Lobbies.User's username.
      *
      * @param username
      */
@@ -131,7 +131,7 @@ public class User {
     }
 
     /**
-     * This function gets the current User's email for which they are trying to fetch.
+     * This function gets the current com.mimicry.com.mimicry.Lobbies.Lobbies.User's email for which they are trying to fetch.
      * @return String email
      */
     public String getEmail() {
@@ -139,7 +139,7 @@ public class User {
     }
 
     /**
-     * Sets the User's email.
+     * Sets the com.mimicry.com.mimicry.Lobbies.Lobbies.User's email.
      *
      * @param email
      */
@@ -148,7 +148,7 @@ public class User {
     }
 
     /**
-     * This function gets the current User's password for which they are trying to fetch.
+     * This function gets the current com.mimicry.com.mimicry.Lobbies.Lobbies.User's password for which they are trying to fetch.
      *
      * @return String password
      */
@@ -157,7 +157,7 @@ public class User {
     }
 
     /**
-     * Sets the User's password
+     * Sets the com.mimicry.com.mimicry.Lobbies.Lobbies.User's password
      *
      * @param password
      */
@@ -166,7 +166,7 @@ public class User {
     }
 
     /**
-     * This function gets the current User's times they have tried to change their username for which
+     * This function gets the current com.mimicry.com.mimicry.Lobbies.Lobbies.User's times they have tried to change their username for which
      * they are trying to fetch.
      *
      * @return int times_user_changed
@@ -176,7 +176,7 @@ public class User {
     }
 
     /**
-     * Sets the User's times_user_changes
+     * Sets the com.mimicry.com.mimicry.Lobbies.Lobbies.User's times_user_changes
      *
      * @param times_user_changes
      */
@@ -185,7 +185,7 @@ public class User {
     }
 
     /**
-     * This function gets the current User's admin status for which they are trying to fetch.
+     * This function gets the current com.mimicry.com.mimicry.Lobbies.Lobbies.User's admin status for which they are trying to fetch.
      *
      * @return boolean is_admin
      */
@@ -194,7 +194,7 @@ public class User {
     }
 
     /**
-     * Sets the User's admin status.
+     * Sets the com.mimicry.com.mimicry.Lobbies.Lobbies.User's admin status.
      *
      * @param is_admin
      */

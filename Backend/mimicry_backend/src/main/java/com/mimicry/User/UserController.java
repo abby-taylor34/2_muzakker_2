@@ -1,5 +1,6 @@
-package User;
+package com.mimicry.User;
 
+import com.mimicry.Lobbies.LobbiesRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -10,8 +11,8 @@ import java.util.List;
  * Author: Abby Taylor
  * Date: 10/01/2025
  *
- * The public UserController class deals with the implementation of CRUD for the existing User table.
- * All aspects of the User class are implemented here for their seperate functions.
+ * The public UserController class deals with the implementation of CRUD for the existing com.mimicry.com.mimicry.Lobbies.Lobbies.User table.
+ * All aspects of the com.mimicry.com.mimicry.Lobbies.Lobbies.User class are implemented here for their seperate functions.
  * This is seen as a RestController for now until the implementation of Websockets for our game, and the current
  * url to access more base level stuff is http://localhost:8080/user when using Postman.
  *
@@ -24,18 +25,22 @@ public class UserController {
      * The UserRepository is autowired to this Controller class so we can access the repository functions
      * for finding, deleting, and saving users.
      */
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+
+
+    public UserController(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     /**
      * Both of these string objects exist as good shortcuts for our methods for checking is the
-     * username or email already exists during User signup.
+     * username or email already exists during com.mimicry.com.mimicry.Lobbies.Lobbies.User signup.
      */
     private final String username_exists = "Username already exists!";
     private final String email_exists = "Email already exists!";
 
     /**
-     * addUser takes in a JSON body for a User object in the format of below:
+     * addUser takes in a JSON body for a com.mimicry.com.mimicry.Lobbies.Lobbies.User object in the format of below:
      * {
      *     "username" : __
      *     "email" : __
@@ -52,7 +57,7 @@ public class UserController {
      */
     @PostMapping
     public ResponseEntity<String> addUser(@RequestBody User user){
-        //if the userRepository already has the username listed in the User input
+        //if the userRepository already has the username listed in the com.mimicry.com.mimicry.Lobbies.Lobbies.User input
         if (userRepository.existsByUsername(user.getUsername())) {
             //return that the username already exists due to uniqueness
             return ResponseEntity.badRequest().body(username_exists);
@@ -65,7 +70,7 @@ public class UserController {
         //try to save the new user object to the repository and print a success message as well as the user id
         try{
             User newUser = userRepository.save(user);
-            return ResponseEntity.ok("User has been created successfully! ID: "+ newUser.getId());
+            return ResponseEntity.ok("com.mimicry.com.mimicry.Lobbies.Lobbies.User has been created successfully! ID: "+ newUser.getId());
         }
         //or catch the exception if it fails and print the message to the console
         catch (Exception e){
@@ -94,14 +99,14 @@ public class UserController {
         //if the existingUser is empty ot doesn't exist
         if (existingUser == null){
             //return the string saying it doesn't exist
-            return ResponseEntity.badRequest().body("User does not exist.");
+            return ResponseEntity.badRequest().body("com.mimicry.com.mimicry.Lobbies.Lobbies.User does not exist.");
         }
-        //if the repository detects that the inputted username matches a User without the same id
+        //if the repository detects that the inputted username matches a com.mimicry.com.mimicry.Lobbies.Lobbies.User without the same id
         if (userRepository.existsByUsernameAndIdNot(updatedUser.getUsername(), id)){
             //return that the username already exists
             return ResponseEntity.badRequest().body(username_exists);
         }
-        //if the repository detects that the inputted email matches a User without the same id
+        //if the repository detects that the inputted email matches a com.mimicry.com.mimicry.Lobbies.Lobbies.User without the same id
         if (userRepository.existsByEmailAndIdNot(updatedUser.getEmail(), id)){
             //return that the email already exists
             return ResponseEntity.badRequest().body(email_exists);
@@ -118,14 +123,14 @@ public class UserController {
         //save the user back to the repository
         userRepository.save(existingUser);
         //return the success string
-        return ResponseEntity.ok("User has been updated successfully!");
+        return ResponseEntity.ok("com.mimicry.com.mimicry.Lobbies.Lobbies.User has been updated successfully!");
     }
 
     /**
      * getAllUsers finds every user within the repository and prints them in List format.
      *
      * http://localhost:8080/user GET
-     * @return the list of all User's
+     * @return the list of all com.mimicry.com.mimicry.Lobbies.Lobbies.User's
      */
     @GetMapping
     public List<User> getAllUsers(){
@@ -138,7 +143,7 @@ public class UserController {
      *
      * http://localhost:8080/user/{id} GET
      * @param id
-     * @return a User object if found or failure if not
+     * @return a com.mimicry.com.mimicry.Lobbies.Lobbies.User object if found or failure if not
      */
     @GetMapping("/{id}")
     public User getUserById(@PathVariable Long id){
@@ -161,12 +166,12 @@ public class UserController {
             //delete the user from the repository
             userRepository.deleteById(id);
             //print the success string
-            return ResponseEntity.ok("User has been deleted successfully!");
+            return ResponseEntity.ok("com.mimicry.com.mimicry.Lobbies.Lobbies.User has been deleted successfully!");
         }
         //otherwise
         else{
             //print the failure string
-            return ResponseEntity.badRequest().body("User does not exist.");
+            return ResponseEntity.badRequest().body("com.mimicry.com.mimicry.Lobbies.Lobbies.User does not exist.");
         }
     }
 
@@ -207,19 +212,19 @@ public class UserController {
         //if the user doesn't exist
         if (adminUser == null){
             //print the failure string
-            return ResponseEntity.badRequest().body("User does not exist.");
+            return ResponseEntity.badRequest().body("com.mimicry.com.mimicry.Lobbies.Lobbies.User does not exist.");
         }
         //if the user is already an admin
         if (adminUser.isIs_admin()){
             //state that they are an admin already
-            return ResponseEntity.ok("User is already an admin.");
+            return ResponseEntity.ok("com.mimicry.com.mimicry.Lobbies.Lobbies.User is already an admin.");
         }
         //set the user's admin status to be true
         adminUser.setIs_admin(true);
         //save the user in the repository
         userRepository.save(adminUser);
         //print the success string
-        return ResponseEntity.ok("User has been changed to admin.");
+        return ResponseEntity.ok("com.mimicry.com.mimicry.Lobbies.Lobbies.User has been changed to admin.");
     }
 
     /**
@@ -238,19 +243,19 @@ public class UserController {
         //if the user does not exist
         if (notAdminUser == null){
             //print the failure string
-            return ResponseEntity.badRequest().body("User does not exist.");
+            return ResponseEntity.badRequest().body("com.mimicry.com.mimicry.Lobbies.Lobbies.User does not exist.");
         }
         //if the user is already not an admin
         if (!notAdminUser.isIs_admin()){
             //state that they are already not an admin
-            return ResponseEntity.badRequest().body("User is already not an admin.");
+            return ResponseEntity.badRequest().body("com.mimicry.com.mimicry.Lobbies.Lobbies.User is already not an admin.");
         }
         //set the user's admin status to false
         notAdminUser.setIs_admin(false);
         //save the user to the repository
         userRepository.save(notAdminUser);
         //print the success string
-        return ResponseEntity.ok("User has been changed to notAdmin.");
+        return ResponseEntity.ok("com.mimicry.com.mimicry.Lobbies.Lobbies.User has been changed to notAdmin.");
     }
 
 }

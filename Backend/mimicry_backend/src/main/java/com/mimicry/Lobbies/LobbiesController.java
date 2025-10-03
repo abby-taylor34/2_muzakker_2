@@ -1,11 +1,11 @@
-package Lobbies;
+package com.mimicry.Lobbies;
 
 
-import User.User;
+import com.mimicry.User.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import User.UserRepository;
+import com.mimicry.User.UserRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,9 +13,13 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/lobbies")
 public class LobbiesController {
-    @Autowired
-    LobbiesRepository lobbiesRepository;
-    UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final LobbiesRepository lobbiesRepository;
+
+    public LobbiesController(UserRepository userRepository, LobbiesRepository lobbiesRepository) {
+        this.userRepository = userRepository;
+        this.lobbiesRepository = lobbiesRepository;
+    }
 
     @PostMapping
     public Lobbies createLobby() {
@@ -26,7 +30,7 @@ public class LobbiesController {
     @PostMapping("/private/{ownerId}")
     public Lobbies createPrivateLobby(@PathVariable Long ownerId) {
         User owner = userRepository.findById(ownerId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new RuntimeException("com.mimicry.com.mimicry.Lobbies.Lobbies.User not found"));
         Lobbies lobby = new Lobbies(owner.getId());
         return lobbiesRepository.save(lobby);
     }
@@ -38,8 +42,8 @@ public class LobbiesController {
 
     // --- Join Lobby by Code ---
     @PostMapping("/join/{code}")
-    public String joinLobby(@PathVariable String code) {
-        Lobbies lobby = lobbiesRepository.findByLCode(code);
+    public String joinLobby(@PathVariable int code) {
+        Lobbies lobby = lobbiesRepository.findByLobbyCode(code);
         if (lobby != null && lobby.addPlayer()) {
             lobbiesRepository.save(lobby);
             return "Joined successfully!";
@@ -49,8 +53,8 @@ public class LobbiesController {
 
     // --- Leave Lobby by Code ---
     @PostMapping("/leave/{code}")
-    public String leaveLobby(@PathVariable String code) {
-        Lobbies lobby = lobbiesRepository.findByLCode(code);
+    public String leaveLobby(@PathVariable int code) {
+        Lobbies lobby = lobbiesRepository.findByLobbyCode(code);
         if (lobby != null) {
             lobby.removePlayer();
             lobbiesRepository.save(lobby);
@@ -93,6 +97,7 @@ public class LobbiesController {
                 .orElseThrow(() -> new RuntimeException("Lobby not found"));
         lobby.setPrivate(true);
         lobby.setOwnerId(ownerId);
+        lobby.addPlayer();
         return lobbiesRepository.save(lobby);
     }
 
