@@ -32,11 +32,11 @@ public class StringReqActivity extends AppCompatActivity {
 
     /** Uncomment to use: if sending a [GET] StringRequest */
     /** Use public API on the Internet */
-    private static final String URL_STRING_REQ = "https://jsonplaceholder.typicode.com/users/1";
+//    private static final String URL_STRING_REQ = "https://jsonplaceholder.typicode.com/users/1";
 
     /** Uncomment to use: if sending a [GET] StringRequest */
     /** Use API created with POSTMAN-mockserver */
-//    public static final String URL_STRING_REQ = "https://2aa87adf-ff7c-45c8-89bc-f3fbfaa16d15.mock.pstmn.io/users/1";
+    public static final String URL_STRING_REQ = "https://156b5b22-2c53-4f9c-990a-b1cf3d9c25f8.mock.pstmn.io/users/1";
 
 
     /** Uncomment to use: if sending a [GET] StringRequest */
