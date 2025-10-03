@@ -1,16 +1,21 @@
 package Lobbies;
 
 
+import User.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import User.UserRepository;
+
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/lobbies")
 public class LobbiesController {
     @Autowired
     LobbiesRepository lobbiesRepository;
+    UserRepository userRepository;
 
     @PostMapping
     public Lobbies createLobby() {
@@ -18,10 +23,12 @@ public class LobbiesController {
         return lobbiesRepository.save(newLobby);
     }
 
-    @PostMapping("/private")
+    @PostMapping("/private/{ownerId}")
     public Lobbies createPrivateLobby(@PathVariable Long ownerId) {
-        Lobbies newPrivateLobby = new Lobbies(ownerId);
-        return lobbiesRepository.save(newPrivateLobby);
+        User owner = userRepository.findById(ownerId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        Lobbies lobby = new Lobbies(owner.getId());
+        return lobbiesRepository.save(lobby);
     }
 
     @GetMapping
@@ -29,22 +36,104 @@ public class LobbiesController {
         return lobbiesRepository.findAll();
     }
 
-    @GetMapping("/private")
-    public List<Lobbies> getAllPrivateLobbies() {
-        //implement
+    // --- Join Lobby by Code ---
+    @PostMapping("/join/{code}")
+    public String joinLobby(@PathVariable String code) {
+        Lobbies lobby = lobbiesRepository.findByLCode(code);
+        if (lobby != null && lobby.addPlayer()) {
+            lobbiesRepository.save(lobby);
+            return "Joined successfully!";
+        }
+        return "Lobby full or not found.";
     }
 
-    //GetMapping for the private room owned by specific owner
+    // --- Leave Lobby by Code ---
+    @PostMapping("/leave/{code}")
+    public String leaveLobby(@PathVariable String code) {
+        Lobbies lobby = lobbiesRepository.findByLCode(code);
+        if (lobby != null) {
+            lobby.removePlayer();
+            lobbiesRepository.save(lobby);
+            return "Left lobby.";
+        }
+        return "Lobby not found.";
+    }
 
-    //PutMapping for updating a room
+    // Get private room by ownerId
+    @GetMapping("/private/{ownerId}")
+    public List<Lobbies> getPrivateRoomsByOwner(@PathVariable Long ownerId) {
+        return lobbiesRepository.findAll().stream()
+                .filter(l -> l.isPrivate() && ownerId.equals(l.getOwnerId()))
+                .toList();
+    }
 
-    //PutMapping for changing the status of a room from public to private
+    @GetMapping("/private")
+    public List<Lobbies> getPrivateRooms(){
+        return lobbiesRepository.findAll().stream().filter(l -> l.isPrivate()).toList();
+    }
 
-    //PutMapping for changing the status of a room from private to public
+    // Update a lobby (replace with request body)
+    @PutMapping("/{id}")
+    public Lobbies updateLobby(@PathVariable Long id, @RequestBody Lobbies updatedLobby) {
+        Optional<Lobbies> existing = lobbiesRepository.findById(id);
+        if (existing.isPresent()) {
+            Lobbies lobby = existing.get();
+            lobby.setOwnerId(updatedLobby.getOwnerId());
+            lobby.setPrivate(updatedLobby.isPrivate());
+            lobby.setPlayerCount(updatedLobby.getPlayerCount());
+            return lobbiesRepository.save(lobby);
+        }
+        throw new RuntimeException("Lobby not found");
+    }
 
-    //DeleteMapping for a public room by it's own roomId
+    // Change public → private
+    @PutMapping("/{id}/makePrivate")
+    public Lobbies makePrivate(@PathVariable Long id, @RequestParam Long ownerId) {
+        Lobbies lobby = lobbiesRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Lobby not found"));
+        lobby.setPrivate(true);
+        lobby.setOwnerId(ownerId);
+        return lobbiesRepository.save(lobby);
+    }
 
-    //DeleteMapping for a private room by it's roomId and it's ownerId
+    // Change private → public
+    @PutMapping("/{id}/makePublic")
+    public Lobbies makePublic(@PathVariable Long id) {
+        Lobbies lobby = lobbiesRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Lobby not found"));
+        lobby.setPrivate(false);
+        lobby.setOwnerId(null); // no specific owner for public lobby
+        return lobbiesRepository.save(lobby);
+    }
 
-    //DeleteMapping for all rooms in the list
+    // Delete public lobby by roomId
+    @DeleteMapping("/public/{id}")
+    public String deletePublicLobby(@PathVariable Long id) {
+        Lobbies lobby = lobbiesRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Lobby not found"));
+        if (!lobby.isPrivate()) {
+            lobbiesRepository.deleteById(id);
+            return "Public lobby deleted.";
+        }
+        return "Lobby is private, cannot delete here.";
+    }
+
+    // Delete private lobby by roomId + ownerId
+    @DeleteMapping("/private/{id}/{ownerId}")
+    public String deletePrivateLobby(@PathVariable Long id, @PathVariable Long ownerId) {
+        Lobbies lobby = lobbiesRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Lobby not found"));
+        if (lobby.isPrivate() && ownerId.equals(lobby.getOwnerId())) {
+            lobbiesRepository.deleteById(id);
+            return "Private lobby deleted.";
+        }
+        return "Not authorized or not private.";
+    }
+
+    // Delete ALL lobbies
+    @DeleteMapping("/masswipe")
+    public String deleteAllLobbies() {
+        lobbiesRepository.deleteAll();
+        return "All lobbies deleted.";
+    }
 }
