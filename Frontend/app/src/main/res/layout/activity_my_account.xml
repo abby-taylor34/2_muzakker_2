@@ -60,22 +60,26 @@
 
         <LinearLayout
             android:layout_width="700sp"
-            android:layout_height="40sp"
+            android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:textSize="20sp"
-            android:layout_marginStart="175sp"
-            android:text="Email: "
-            />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textSize="20sp"
+                android:layout_marginStart="175sp"
+                android:text="Email: "
+                />
 
-
-
-
-
+            <TextView
+                android:id="@+id/my_account_email"
+                android:layout_width="wrap_content"
+                android:layout_height="50sp"
+                android:textSize="20sp"
+                android:text="xxx@iastate.edu"
+                android:layout_marginHorizontal="20sp"
+                />
         </LinearLayout>
 
 </LinearLayout>
