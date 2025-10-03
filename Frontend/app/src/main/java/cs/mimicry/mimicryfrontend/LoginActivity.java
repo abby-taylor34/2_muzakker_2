@@ -79,12 +79,13 @@ public class LoginActivity extends AppCompatActivity {
                 Initialize UI elements
                  */
 
-//            signupButton.setOnClickListener(new View.OnClickListener() {
-//                    @Override
-//                    public void onClick(View v) {
-//                        Intent intent = new Intent(SignupActivity.this, LoginActivity.class);
-//                    }
-//                });
+            signupButton.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        Intent intent = new Intent(LoginActivity.this, SignupActivity.class);
+                        startActivity(intent);
+                    }
+                });
 
 
             /* click listener on login button pressed */

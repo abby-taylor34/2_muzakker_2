@@ -5,8 +5,16 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public class MyAccountActivity extends AppCompatActivity {
 
@@ -52,7 +60,11 @@ public class MyAccountActivity extends AppCompatActivity {
         delete_account_btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                deleteUser();
+                try {
+                    deleteUser();
+                } catch (JSONException e) {
+                    throw new RuntimeException(e);
+                }
             }
         });
 
@@ -61,8 +73,14 @@ public class MyAccountActivity extends AppCompatActivity {
     /**
      * Will confirm account deletion, and send DELETE http request when confirmed
      */
-    private void deleteUser() {
-
+    private void deleteUser() throws JSONException {
+        String url = "https://48fb4c40-8f05-4a6d-a9d4-6029b9c019f2.mock.pstmn.io/user/:id";
+        String password = "1234";
+        JSONObject jsonBody = new JSONObject();
+        jsonBody.put("password", password);
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, url, jsonBody, response -> Toast.makeText(getApplicationContext(), "Response: " + response.toString(), Toast.LENGTH_SHORT).show(),
+                error -> Toast.makeText(getApplicationContext(), "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show());
+        Volley.newRequestQueue(this).add(request);
     }
 
     /**
