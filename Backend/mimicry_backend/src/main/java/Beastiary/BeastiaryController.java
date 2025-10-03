@@ -42,7 +42,7 @@ public class BeastiaryController {
 
         List<Map<String, Object>> response = new ArrayList<>();
         for (Monster m : allMonsters) {
-            Map<String, Object> monsterData = new HashMap<>();
+            Map<String, Object> monsterData = new LinkedHashMap<>();
             monsterData.put("id", m.getId());
             monsterData.put("name", m.getName());
             monsterData.put("description", m.getDescription());
@@ -72,18 +72,18 @@ public class BeastiaryController {
         Monster monster = monsterRepository.findById(monsterId).orElse(null);
 
         if (player == null || monster == null) {
-            return ResponseEntity.badRequest().body("Player or Monster not found.");
+            return ResponseEntity.badRequest().body("Player or monster not found.");
         }
 
         boolean alreadyDiscovered = beastiaryRepository.existsByPlayerAndMonster(player, monster);
         if (alreadyDiscovered) {
-            return ResponseEntity.ok("Monster already discovered.");
+            return ResponseEntity.ok(player.getUsername() + " has already discovered " + monster.getName() + ".");
         }
 
         Beastiary entry = new Beastiary(player, monster);
         beastiaryRepository.save(entry);
 
-        return ResponseEntity.ok("Monster discovered!");
+        return ResponseEntity.ok(player.getUsername() + " discovered " + monster.getName() + "!");
     }
 
     // ---------------------
@@ -105,6 +105,51 @@ public class BeastiaryController {
 
         entry.incrementKillCount();
         beastiaryRepository.save(entry);
-        return ResponseEntity.ok("Kill count incremented.");
+        return ResponseEntity.ok(player.getUsername() + " killed a(n) " + monster.getName() + "!");
     }
+
+    // -------------------
+    // Reset all kill counts and discoveries
+    // --------------------
+    @DeleteMapping("/player/{playerId}/erase-all")
+    public ResponseEntity<String> eraseAll(@PathVariable Long playerId) {
+        User player = userRepository.findById(playerId).orElse(null);
+        if (player == null) {
+            return ResponseEntity.status(404).body("Player not found.");
+        }
+
+        List<Beastiary> entries = beastiaryRepository.findByPlayer(player);
+        if (entries.isEmpty()) {
+            return ResponseEntity.ok("No discovered monsters to reset.");
+        }
+
+        beastiaryRepository.deleteAll(entries);
+
+        return ResponseEntity.ok("All kills deleted and monsters marked as undiscovered.");
+    }
+
+    // -------------------
+    // Reset specific class of kill count and discovery
+    // --------------------
+    @DeleteMapping("/player/{playerId}/erase-specific/{monsterId}")
+    public ResponseEntity<String> eraseSpecific(@PathVariable Long playerId, @PathVariable Long monsterId) {
+        User player = userRepository.findById(playerId).orElse(null);
+        Monster monster = monsterRepository.findById(monsterId).orElse(null);
+
+        if (player == null || monster == null) {
+            return ResponseEntity.status(404).body("Player or monster not found.");
+        }
+
+        Optional<Beastiary> entryOpt = beastiaryRepository.findByPlayerAndMonster(player, monster);
+        if (entryOpt.isEmpty()) {
+            return ResponseEntity.ok(player.getUsername() + " has not discovered " + monster.getName() + ".");
+        }
+
+        beastiaryRepository.delete(entryOpt.get());
+
+        return ResponseEntity.ok("Kills deleted for " + monster.getName() + " and " + monster.getName() + " marked as undiscovered for " + player.getUsername() + ".");
+    }
+
+
+
 }
