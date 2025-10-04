@@ -27,7 +27,7 @@ public class LobbiesController {
      * and the initialzation of a LobbiesController with each repository.
      *
      * In the future, this would look the same for each file that relates to each other in some way.
-     * E.X.: Beastiary would have Users table implemented this same way.
+     * E.X.: com.mimicry.Beastiary would have Users table implemented this same way.
      *
      */
     private final UserRepository userRepository;

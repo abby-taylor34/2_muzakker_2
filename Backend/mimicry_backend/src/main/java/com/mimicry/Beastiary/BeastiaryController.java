@@ -1,9 +1,9 @@
-package Beastiary;
+package com.mimicry.Beastiary;
 
-import Monster.Monster;
-import Monster.MonsterRepository;
-import User.User;
-import User.UserRepository;
+import com.mimicry.Monster.Monster;
+import com.mimicry.Monster.MonsterRepository;
+import com.mimicry.User.User;
+import com.mimicry.User.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -100,7 +100,7 @@ public class BeastiaryController {
 
         Beastiary entry = beastiaryRepository.findByPlayerAndMonster(player, monster).orElse(null);
         if (entry == null) {
-            return ResponseEntity.badRequest().body("Monster not yet discovered.");
+            return ResponseEntity.badRequest().body("com.mimicry.Monster not yet discovered.");
         }
 
         entry.incrementKillCount();
