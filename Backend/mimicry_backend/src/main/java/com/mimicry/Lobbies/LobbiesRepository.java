@@ -1,0 +1,19 @@
+package com.mimicry.Lobbies;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+/**
+ * Author: Abby Taylor
+ * Date: 10/03/2025
+ *
+ * LobbiesRepository extends a Jpa application to connect to our remote mySQL database. This repository contains
+ * one custom function to help find Lobbies by their given code.  custom
+ */
+@Repository
+public interface LobbiesRepository extends JpaRepository<Lobbies, Long> {
+    //helps find Lobbies by their inputted code in Lobbies.java
+    Lobbies findByLobbyCode(int lobbyCode);
+}

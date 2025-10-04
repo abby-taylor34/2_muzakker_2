@@ -1,11 +1,11 @@
-package User;
+package com.mimicry.User;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 /**
  * UserRepository creates connection between mySQL and the current IntelliJ project.
- * The interface allows for certain checks and functions to exist, as well as incrementing the unique User id.
+ * The interface allows for certain checks and functions to exist, as well as incrementing the unique com.mimicry.com.mimicry.Lobbies.Lobbies.User id.
  */
 @Repository
 public interface UserRepository extends JpaRepository<User,Long> {
