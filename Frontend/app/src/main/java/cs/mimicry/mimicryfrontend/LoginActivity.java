@@ -114,7 +114,9 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        String url = "https://76d1e436-4ac8-4b19-a2a6-3149117dae71.mock.pstmn.io/users"; // current postman mock server url for POST
+        //String url = "https://76d1e436-4ac8-4b19-a2a6-3149117dae71.mock.pstmn.io/byUser/" + username; // current postman mock server url for POST
+        //String url = "http://coms-3090-035.class.las.iastate.edu:8080/byUser/" + username;
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/14";
         //JSONObject jsonBody = new JSONObject(); // create JSONObject for POST request
 
         // adding key value pairs to jsonBody (email, username, password)
@@ -128,7 +130,7 @@ public class LoginActivity extends AppCompatActivity {
                         //handling the successful JSON object response here
                         try { //BIG NOTE IN LINE UNDERNEATH
                             //testText.setText("this is working");
-                            String checkUser = response.getString("name"); //BIG NOTE<<<<< this is likely password I just set it up weird for my mock server
+                            String checkUser = response.getString("username"); //BIG NOTE<<<<< this is likely password I just set it up weird for my mock server
                             String checkPass = response.getString("password"); //extracting password from the JSON
                             testText.setText(checkPass);
                             if(checkPass.equals(password)){
