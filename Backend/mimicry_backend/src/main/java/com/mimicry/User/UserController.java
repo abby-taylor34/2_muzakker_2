@@ -151,6 +151,11 @@ public class UserController {
         return userRepository.findById(id).orElse(null);
     }
 
+    @GetMapping("/{username}")
+    public User getUserByUsername(@PathVariable String username){
+        return userRepository.
+    }
+
     /**
      * deleterUserById finds the user specified and removes them from the repository.
      *
