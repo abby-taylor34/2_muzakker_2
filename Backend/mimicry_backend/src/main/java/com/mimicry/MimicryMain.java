@@ -16,14 +16,14 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
  * To run this class, build and run the mvn as normal and press run on this main file. It should compile and then use
  * Postman for editing as normal for BOTH User and Lobbies table on PORT 8080.
  *
- * This main class currently only spans across Users and Lobbies implements but can be added to more for Beastiary and Monster.
+ * This main class currently only spans across Users and Lobbies implements but can be added to more for com.mimicry.Beastiary and com.mimicry.Monster.
  */
 @SpringBootApplication
-@ComponentScan(basePackages = {"com.mimicry.User", "com.mimicry.Lobbies"})
-@EnableJpaRepositories(basePackages = {"com.mimicry.User", "com.mimicry.Lobbies"})
-@EntityScan(basePackages = {"com.mimicry.User", "com.mimicry.Lobbies"})
-public class UserLobbiesMain {
+@ComponentScan(basePackages = {"com.mimicry.User", "com.mimicry.Lobbies", "com.mimicry.Beastiary", "com.mimicry.Monster"})
+@EnableJpaRepositories(basePackages = {"com.mimicry.User", "com.mimicry.Lobbies", "com.mimicry.Beastiary", "com.mimicry.Monster"})
+@EntityScan(basePackages = {"com.mimicry.User", "com.mimicry.Lobbies", "com.mimicry.Beastiary", "com.mimicry.Monster"})
+public class MimicryMain {
     public static void main(String[] args) {
-        SpringApplication.run(UserLobbiesMain.class, args);
+        SpringApplication.run(MimicryMain.class, args);
     }
 }

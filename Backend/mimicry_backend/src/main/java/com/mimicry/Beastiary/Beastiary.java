@@ -1,9 +1,8 @@
-package Beastiary;
+package com.mimicry.Beastiary;
 
-import User.User;
-import Monster.Monster;
+import com.mimicry.User.User;
+import com.mimicry.Monster.Monster;
 import jakarta.persistence.*;
-import lombok.Setter;
 
 @Entity
 @Table (name = "beastiary")
@@ -18,7 +17,7 @@ public class Beastiary {
     @JoinColumn(name = "player_id", nullable = false)
     private User player;
 
-    // Reference the Monster entity to know which monster this entry is for
+    // Reference the com.mimicry.Monster entity to know which monster this entry is for
     @ManyToOne
     @JoinColumn(name = "monster_id", nullable = false)
     private Monster monster;

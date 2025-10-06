@@ -1,4 +1,4 @@
-package Monster;
+package com.mimicry.Monster;
 
 import jakarta.persistence.*;
 

@@ -1,10 +1,9 @@
-package Beastiary;
+package com.mimicry.Beastiary;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
-import User.User;
-import Monster.Monster;
-import Beastiary.Beastiary;
+import com.mimicry.User.User;
+import com.mimicry.Monster.Monster;
+
 import java.util.List;
 import java.util.Optional;
 
