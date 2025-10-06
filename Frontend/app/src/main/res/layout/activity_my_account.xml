@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    tools:context=".MyAccountActivity">
+    tools:context=".userInterface.MyAccountActivity">
 
     <TextView
         android:layout_width="wrap_content"
@@ -81,6 +81,13 @@
                 android:layout_marginHorizontal="20sp"
                 />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/testText"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:text="test text">
+        </TextView>
 
 </LinearLayout>
 
