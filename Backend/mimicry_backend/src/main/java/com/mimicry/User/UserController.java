@@ -1,17 +1,20 @@
-package User;
+package com.mimicry.User;
 
+import com.mimicry.Lobbies.LobbiesRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Author: Abby Taylor
  * Date: 10/01/2025
  *
- * The public UserController class deals with the implementation of CRUD for the existing User table.
- * All aspects of the User class are implemented here for their seperate functions.
+ * The public UserController class deals with the implementation of CRUD for the existing com.mimicry.com.mimicry.Lobbies.Lobbies.User table.
+ * All aspects of the com.mimicry.com.mimicry.Lobbies.Lobbies.User class are implemented here for their seperate functions.
  * This is seen as a RestController for now until the implementation of Websockets for our game, and the current
  * url to access more base level stuff is http://localhost:8080/user when using Postman.
  *
@@ -24,18 +27,22 @@ public class UserController {
      * The UserRepository is autowired to this Controller class so we can access the repository functions
      * for finding, deleting, and saving users.
      */
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+
+
+    public UserController(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     /**
      * Both of these string objects exist as good shortcuts for our methods for checking is the
-     * username or email already exists during User signup.
+     * username or email already exists during com.mimicry.com.mimicry.Lobbies.Lobbies.User signup.
      */
     private final String username_exists = "Username already exists!";
     private final String email_exists = "Email already exists!";
 
     /**
-     * addUser takes in a JSON body for a User object in the format of below:
+     * addUser takes in a JSON body for a com.mimicry.com.mimicry.Lobbies.Lobbies.User object in the format of below:
      * {
      *     "username" : __
      *     "email" : __
@@ -52,7 +59,7 @@ public class UserController {
      */
     @PostMapping
     public ResponseEntity<String> addUser(@RequestBody User user){
-        //if the userRepository already has the username listed in the User input
+        //if the userRepository already has the username listed in the com.mimicry.com.mimicry.Lobbies.Lobbies.User input
         if (userRepository.existsByUsername(user.getUsername())) {
             //return that the username already exists due to uniqueness
             return ResponseEntity.badRequest().body(username_exists);
@@ -96,12 +103,12 @@ public class UserController {
             //return the string saying it doesn't exist
             return ResponseEntity.badRequest().body("User does not exist.");
         }
-        //if the repository detects that the inputted username matches a User without the same id
+        //if the repository detects that the inputted username matches a com.mimicry.com.mimicry.Lobbies.Lobbies.User without the same id
         if (userRepository.existsByUsernameAndIdNot(updatedUser.getUsername(), id)){
             //return that the username already exists
             return ResponseEntity.badRequest().body(username_exists);
         }
-        //if the repository detects that the inputted email matches a User without the same id
+        //if the repository detects that the inputted email matches a com.mimicry.com.mimicry.Lobbies.Lobbies.User without the same id
         if (userRepository.existsByEmailAndIdNot(updatedUser.getEmail(), id)){
             //return that the email already exists
             return ResponseEntity.badRequest().body(email_exists);
@@ -125,7 +132,7 @@ public class UserController {
      * getAllUsers finds every user within the repository and prints them in List format.
      *
      * http://localhost:8080/user GET
-     * @return the list of all User's
+     * @return the list of all com.mimicry.com.mimicry.Lobbies.Lobbies.User's
      */
     @GetMapping
     public List<User> getAllUsers(){
@@ -138,12 +145,27 @@ public class UserController {
      *
      * http://localhost:8080/user/{id} GET
      * @param id
-     * @return a User object if found or failure if not
+     * @return a com.mimicry.com.mimicry.Lobbies.Lobbies.User object if found or failure if not
      */
     @GetMapping("/{id}")
     public User getUserById(@PathVariable Long id){
         //use the userRepository to find the user by their id or null output if not found
         return userRepository.findById(id).orElse(null);
+    }
+
+    /**
+     * getUserByUsername() gets the User's information via their unique username. This was implemented
+     * at the request of out Frontend developers.
+     *
+     * @param username
+     * @return ResponseEntity
+     */
+    @GetMapping("/byUser/{username}")
+    public ResponseEntity<?> getUserByUsername(@PathVariable String username){
+        return userRepository.findByUsername(username)
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Map.of("error", "User not found: " + username)));
     }
 
     /**
