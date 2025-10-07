@@ -75,9 +75,9 @@ public class MyAccountActivity extends AppCompatActivity {
      */
     private void deleteUser() throws JSONException {
         String url = "https://48fb4c40-8f05-4a6d-a9d4-6029b9c019f2.mock.pstmn.io/user/:id";
-        String password = "1234";
+        String id = "1234";
         JSONObject jsonBody = new JSONObject();
-        jsonBody.put("password", password);
+        jsonBody.put("password", id);
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, url, jsonBody, response -> Toast.makeText(getApplicationContext(), "Response: " + response.toString(), Toast.LENGTH_SHORT).show(),
                 error -> Toast.makeText(getApplicationContext(), "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show());
         Volley.newRequestQueue(this).add(request);

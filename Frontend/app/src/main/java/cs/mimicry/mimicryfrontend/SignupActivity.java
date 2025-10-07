@@ -74,8 +74,8 @@ public class SignupActivity extends AppCompatActivity {
         JSONObject jsonBody = new JSONObject(); // create JSONObject for POST request
 
         // adding key value pairs to jsonBody (email, username, password)
-        jsonBody.put("email", email);
         jsonBody.put("username", username);
+        jsonBody.put("email", email);
         jsonBody.put("password", password);
         // make http request to create new user
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, jsonBody, response -> Toast.makeText(getApplicationContext(), "Response: " + response.toString(), Toast.LENGTH_SHORT).show(),
