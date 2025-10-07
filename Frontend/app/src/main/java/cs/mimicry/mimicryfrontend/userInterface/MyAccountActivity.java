@@ -1,6 +1,7 @@
 package cs.mimicry.mimicryfrontend.userInterface;
 
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -17,6 +18,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import cs.mimicry.mimicryfrontend.R;
+import cs.mimicry.mimicryfrontend.backendInfo.User;
 
 public class MyAccountActivity extends AppCompatActivity {
 
@@ -42,6 +44,18 @@ public class MyAccountActivity extends AppCompatActivity {
         apply_changes_btn = findViewById(R.id.apply_changes_btn);
         email = findViewById(R.id.my_account_email);
         testText = findViewById(R.id.testText);
+
+        Intent intent = getIntent();
+        if (intent != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                User user = getIntent().getParcelableExtra("UserInfoToEdit", User.class);
+                assert user != null;
+                email.setText(user.getEmail());
+                username.setText(user.getUsername());
+            }
+        }
+
+
 
 
         // Here we would probably grab the client's username from backend to setText() for username variable
