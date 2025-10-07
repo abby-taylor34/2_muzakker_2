@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend;
+package cs.mimicry.mimicryfrontend.userInterface;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -16,14 +16,16 @@ import com.android.volley.toolbox.Volley;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import cs.mimicry.mimicryfrontend.R;
+
 public class MyAccountActivity extends AppCompatActivity {
 
     private TextView username;
     private Button delete_account_btn;
-    private Button change_username_btn;
     private Button back_btn;
     private Button apply_changes_btn;
     private TextView email;
+    private TextView testText;
 
 
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,10 +38,11 @@ public class MyAccountActivity extends AppCompatActivity {
          */
         username = findViewById(R.id.my_account_username);
         delete_account_btn = findViewById(R.id.delete_account_btn); // Add implementation to confirm account deletion i.e. typing delete to confirm deletion in hidden TextEdit
-        change_username_btn = findViewById(R.id.change_username_btn);
         back_btn = findViewById(R.id.my_account_back_btn);
         apply_changes_btn = findViewById(R.id.apply_changes_btn);
         email = findViewById(R.id.my_account_email);
+        testText = findViewById(R.id.testText);
+
 
         // Here we would probably grab the client's username from backend to setText() for username variable
 

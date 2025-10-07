@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend;
+package cs.mimicry.mimicryfrontend.userInterface;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -15,6 +15,8 @@ import com.android.volley.toolbox.Volley;
 
 import org.json.JSONException;
 import org.json.JSONObject;
+
+import cs.mimicry.mimicryfrontend.R;
 
 public class SignupActivity extends AppCompatActivity {
 
