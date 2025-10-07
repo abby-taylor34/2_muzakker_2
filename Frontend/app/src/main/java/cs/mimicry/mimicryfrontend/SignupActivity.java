@@ -1,0 +1,88 @@
+package cs.mimicry.mimicryfrontend;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+public class SignupActivity extends AppCompatActivity {
+
+    private EditText emailEdt; // Email edit text box
+    private EditText usernameEdt; // Username edit text box
+    private EditText passwordEdt; // Password edit text box
+    private Button loginBtn; // Button to access login page
+    private Button signupBtn; // Button to signup after all parameters are filled
+
+    protected void onCreate(Bundle savedInstanceState) {
+
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_signup_page);
+
+        /*
+        Initialize UI elements
+         */
+        emailEdt = findViewById(R.id.signup_email_edt);
+        usernameEdt = findViewById(R.id.signup_username_edt);
+        passwordEdt = findViewById(R.id.signup_password_edt);
+        loginBtn = findViewById(R.id.signup_login_btn);
+        signupBtn = findViewById(R.id.signup_signup_btn);
+
+        signupBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    signupUser();
+                } catch (JSONException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        });
+
+        loginBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(SignupActivity.this, LoginActivity.class);
+                startActivity(intent);
+            }
+        });
+    }
+
+    private void signupUser() throws JSONException {
+        String email = emailEdt.getText().toString().trim();
+        String username = usernameEdt.getText().toString().trim();
+        String password = passwordEdt.getText().toString().trim();
+
+
+        // To check if the user is missing fields for signup
+        if (email.isEmpty() || username.isEmpty() || password.isEmpty()) {
+            Toast.makeText(this, "Missing fields", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String url = "https://48fb4c40-8f05-4a6d-a9d4-6029b9c019f2.mock.pstmn.io/user"; // current postman mock server url for POST
+        JSONObject jsonBody = new JSONObject(); // create JSONObject for POST request
+
+        // adding key value pairs to jsonBody (email, username, password)
+        jsonBody.put("email", email);
+        jsonBody.put("username", username);
+        jsonBody.put("password", password);
+        // make http request to create new user
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, jsonBody, response -> Toast.makeText(getApplicationContext(), "Response: " + response.toString(), Toast.LENGTH_SHORT).show(),
+                error -> Toast.makeText(getApplicationContext(), "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show());
+        Volley.newRequestQueue(this).add(request);
+
+
+
+    }
+}
