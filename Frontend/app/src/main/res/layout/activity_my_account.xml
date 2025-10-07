@@ -48,14 +48,6 @@
                 android:textSize="20sp"
                 android:layout_marginHorizontal="20sp"
                 />
-
-            <Button
-                android:id="@+id/change_username_btn"
-                android:layout_width="165sp"
-                android:layout_height="40sp"
-                android:text="Change username"
-                android:layout_marginHorizontal="20sp"
-                />
         </LinearLayout>
 
         <LinearLayout

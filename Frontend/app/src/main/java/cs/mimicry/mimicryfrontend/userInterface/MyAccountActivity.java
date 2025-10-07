@@ -22,7 +22,6 @@ public class MyAccountActivity extends AppCompatActivity {
 
     private TextView username;
     private Button delete_account_btn;
-    private Button change_username_btn;
     private Button back_btn;
     private Button apply_changes_btn;
     private TextView email;
@@ -39,7 +38,6 @@ public class MyAccountActivity extends AppCompatActivity {
          */
         username = findViewById(R.id.my_account_username);
         delete_account_btn = findViewById(R.id.delete_account_btn); // Add implementation to confirm account deletion i.e. typing delete to confirm deletion in hidden TextEdit
-        change_username_btn = findViewById(R.id.change_username_btn);
         back_btn = findViewById(R.id.my_account_back_btn);
         apply_changes_btn = findViewById(R.id.apply_changes_btn);
         email = findViewById(R.id.my_account_email);
