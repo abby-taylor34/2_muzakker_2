@@ -161,7 +161,7 @@ public class UserController {
      * @return ResponseEntity
      */
     @GetMapping("/byUser/{username}")
-    public ResponseEntity<?> getUserByUsername(@PathVariable String username){
+    public ResponseEntity<?> getUserByUsername(@PathVariable("username") String username){
         return userRepository.findByUsername(username)
                 .<ResponseEntity<?>>map(ResponseEntity::ok)
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND)
