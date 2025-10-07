@@ -111,8 +111,8 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         //String url = "https://76d1e436-4ac8-4b19-a2a6-3149117dae71.mock.pstmn.io/byUser/" + username; // current postman mock server url for POST
-        //String url = "http://coms-3090-035.class.las.iastate.edu:8080/byUser/" + username;
-        String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/14";
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/byUser/" + username;
+        //String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/14";
         //JSONObject jsonBody = new JSONObject(); // create JSONObject for POST request
 
         // adding key value pairs to jsonBody (email, username, password)
@@ -125,20 +125,20 @@ public class LoginActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         //handling the successful JSON object response here
-                        try { //BIG NOTE IN LINE UNDERNEATH
-                            //testText.setText("this is working");
-                            String checkUser = response.getString("username"); //BIG NOTE<<<<< this is likely password I just set it up weird for my mock server
-                            String checkPass = response.getString("password"); //extracting password from the JSON
+                        try {
+                            testText.setText("hello");
+                            String checkUser = response.getString("username");
+                            String checkPass = response.getString("password");
                             String email = response.getString("email");
                             int id = response.getInt("id");
-                            int times_user_changed = response.getInt("times_user_changed");
+                            int times_user_changes = response.getInt("times_user_changes");
                             boolean is_admin = response.getBoolean("is_admin");
-                            //testText.setText(checkPass);
+                            testText.setText(checkPass);
                             if(checkPass.equals(password)){
                                 //loggedIn = true;
                                 Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                                 startActivity(intent);
-                                user = new User(id, username, email, password, times_user_changed, is_admin);
+                                user = new User(id, username, email, password, times_user_changes, is_admin);
                             } else {
                                 testText.setText("Error, username or password incorrect");
                             }
