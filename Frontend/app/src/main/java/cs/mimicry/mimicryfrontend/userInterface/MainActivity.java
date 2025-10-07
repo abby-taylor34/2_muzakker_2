@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend;
+package cs.mimicry.mimicryfrontend.userInterface;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -8,6 +8,9 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.view.View;
 import android.widget.Button;
+
+import cs.mimicry.mimicryfrontend.R;
+import cs.mimicry.mimicryfrontend.backendInfo.User;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -38,7 +41,11 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onClick(View v) {
+                Intent userIntent = getIntent();
+                User user = (User) userIntent.getParcelableExtra("UserInfoToStart");
+                //start_button.setText(user.getUsername());
                 Intent intent = new Intent(MainActivity.this, MyAccountActivity.class);
+                intent.putExtra("UserInfoToEdit", user);
                 startActivity(intent);
             }
         });
