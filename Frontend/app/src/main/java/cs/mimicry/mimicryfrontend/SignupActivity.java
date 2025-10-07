@@ -63,7 +63,6 @@ public class SignupActivity extends AppCompatActivity {
         String username = usernameEdt.getText().toString().trim();
         String password = passwordEdt.getText().toString().trim();
 
-
         // To check if the user is missing fields for signup
         if (email.isEmpty() || username.isEmpty() || password.isEmpty()) {
             Toast.makeText(this, "Missing fields", Toast.LENGTH_SHORT).show();
