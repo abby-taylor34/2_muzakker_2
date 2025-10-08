@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">MimicryFrontend</string>
+    <string name="my_account_activity_username">Placeholder</string>
 </resources>

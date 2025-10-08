@@ -17,6 +17,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import cs.mimicry.mimicryfrontend.R;
+import cs.mimicry.mimicryfrontend.backendInfo.User;
 
 public class MyAccountActivity extends AppCompatActivity {
 
@@ -36,6 +37,10 @@ public class MyAccountActivity extends AppCompatActivity {
         /*
         Initialize UI elements
          */
+
+        Intent userIntent = getIntent();
+        User user = (User) userIntent.getParcelableExtra("UserInfoToEdit");
+
         username = findViewById(R.id.my_account_username);
         delete_account_btn = findViewById(R.id.delete_account_btn); // Add implementation to confirm account deletion i.e. typing delete to confirm deletion in hidden TextEdit
         back_btn = findViewById(R.id.my_account_back_btn);
@@ -56,7 +61,11 @@ public class MyAccountActivity extends AppCompatActivity {
         apply_changes_btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                applyChanges();
+                try {
+                    updateUser();
+                } catch (JSONException e) {
+                    throw new RuntimeException(e);
+                }
             }
         });
 
@@ -89,7 +98,9 @@ public class MyAccountActivity extends AppCompatActivity {
     /**
      * Apply changed username by sending PUT http request, but must check if username is unique
      */
-    private void applyChanges() {
+    private void updateUser() throws JSONException{
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/";
+
 
     }
 }
