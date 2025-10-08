@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
@@ -69,13 +70,18 @@ public class UserController {
             //return that the email already exists due to uniqueness
             return ResponseEntity.badRequest().body(email_exists);
         }
-        //try to save the new user object to the repository and print a success message as well as the user id
-        try{
+
+        try {
+            //save the user to the repository
             User newUser = userRepository.save(user);
-            return ResponseEntity.ok("User has been created successfully! ID: "+ newUser.getId());
-        }
-        //or catch the exception if it fails and print the message to the console
-        catch (Exception e){
+            //make the URI location of the newly created User (e.g. /user/{id})
+            URI location = URI.create("/user/" + newUser.getId());
+            //return 201 created check
+            return ResponseEntity
+                    .created(location)
+                    .body("User has been created successfully! ID: " + newUser.getId());
+        } catch (Exception e) {
+            //if bad, give back the badRequest
             return ResponseEntity.badRequest().body("Failed to create user: " + e.getMessage());
         }
     }
