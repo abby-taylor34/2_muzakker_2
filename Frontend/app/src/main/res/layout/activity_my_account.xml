@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    tools:context=".MyAccountActivity">
+    tools:context=".userInterface.MyAccountActivity">
 
     <TextView
         android:layout_width="wrap_content"
@@ -40,20 +40,12 @@
                 android:layout_marginStart="175sp"
                 />
 
-            <TextView
+            <EditText
                 android:id="@+id/my_account_username"
                 android:layout_width="wrap_content"
                 android:layout_height="50sp"
                 android:text="placeholder"
                 android:textSize="20sp"
-                android:layout_marginHorizontal="20sp"
-                />
-
-            <Button
-                android:id="@+id/change_username_btn"
-                android:layout_width="165sp"
-                android:layout_height="40sp"
-                android:text="Change username"
                 android:layout_marginHorizontal="20sp"
                 />
         </LinearLayout>
@@ -81,6 +73,13 @@
                 android:layout_marginHorizontal="20sp"
                 />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/testText"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:text="test text">
+        </TextView>
 
 </LinearLayout>
 

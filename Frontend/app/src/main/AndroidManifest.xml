@@ -14,16 +14,19 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MimicryFrontend">
         <activity
-            android:name=".publicLobbyActivity"
+            android:name=".userInterface.publicLobbyActivity"
             android:exported="false" />
         <activity
-            android:name=".MyAccountActivity"
+            android:name=".userInterface.MyAccountActivity"
             android:exported="false" />
         <activity
-            android:name=".GameActivity"
+            android:name=".gameEngine.GameActivity"
             android:exported="false" />
         <activity
-            android:name=".LoginActivity"
+            android:name=".userInterface.SignupActivity"
+            android:exported="false"/>
+        <activity
+            android:name=".userInterface.LoginActivity"
             android:exported="true" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -31,7 +34,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".MainActivity"
+            android:name=".userInterface.MainActivity"
             android:exported="false"/>
     </application>
 

@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend;
+package cs.mimicry.mimicryfrontend.gameEngine;
 
 import android.content.Context;
 import android.graphics.Canvas;

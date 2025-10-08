@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.mimicry.User.UserRepository;
 
+import java.net.URI;
 import java.util.List;
 import java.util.Optional;
 
@@ -51,8 +52,10 @@ public class LobbiesController {
         Lobbies newLobby = new Lobbies();
         //save the lobby to the repository
         lobbiesRepository.save(newLobby);
-        //print a ResponseEntity success string
-        return ResponseEntity.ok("New public lobby created! ID: " + newLobby.getId());
+        //create a new URI location for the current lobby made
+        URI location =  URI.create("/lobbies/" + newLobby.getId());
+        //return a 201 created check and the body information
+        return ResponseEntity.created(location).body("New public lobby created! ID: " + newLobby.getId());
     }
 
     /**
@@ -73,8 +76,10 @@ public class LobbiesController {
         Lobbies lobby = new Lobbies(owner.getId());
         //save the lobby to the repository
         lobbiesRepository.save(lobby);
-        //print a success string with the ownerId and the owner_username
-        return ResponseEntity.ok("Private lobby created! ID: " + lobby.getId() + "  OwnerId: " + owner.getId() + "  Owner username: " + owner.getUsername());
+        //make the URI location of the successful POST
+        URI location =  URI.create("/lobbies/private" + lobby.getId());
+        //return a 201 created check and the body information
+        return ResponseEntity.created(location).body("Private lobby successfully created! Lobby ID: " + lobby.getId() + " OwnerId: " + owner.getId() + " Owner username: " + owner.getUsername());
     }
 
     /**

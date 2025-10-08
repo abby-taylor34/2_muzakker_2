@@ -1,10 +1,12 @@
-package cs.mimicry.mimicryfrontend;
+package cs.mimicry.mimicryfrontend.gameEngine;
 
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.KeyEvent;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
 public class GameActivity extends AppCompatActivity {
 
