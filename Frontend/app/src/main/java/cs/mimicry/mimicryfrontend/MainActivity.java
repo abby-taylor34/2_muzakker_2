@@ -26,14 +26,6 @@ public class MainActivity extends AppCompatActivity {
         start_button = findViewById(R.id.start_button_main);
         bestiary_button = findViewById(R.id.bestiary_button);
 
-        bestiary_button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MainActivity.this, BestiaryActivity.class);
-                startActivity(intent);
-            }
-        });
-
         my_account_button = findViewById(R.id.my_account_btn);
 
         start_button.setOnClickListener(new View.OnClickListener() {
