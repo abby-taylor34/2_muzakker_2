@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend;
+package cs.mimicry.mimicryfrontend.userInterface;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -15,6 +15,8 @@ import com.android.volley.toolbox.Volley;
 
 import org.json.JSONException;
 import org.json.JSONObject;
+
+import cs.mimicry.mimicryfrontend.R;
 
 public class SignupActivity extends AppCompatActivity {
 
@@ -63,23 +65,30 @@ public class SignupActivity extends AppCompatActivity {
         String username = usernameEdt.getText().toString().trim();
         String password = passwordEdt.getText().toString().trim();
 
-
         // To check if the user is missing fields for signup
         if (email.isEmpty() || username.isEmpty() || password.isEmpty()) {
             Toast.makeText(this, "Missing fields", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        String url = "https://48fb4c40-8f05-4a6d-a9d4-6029b9c019f2.mock.pstmn.io/user"; // current postman mock server url for POST
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/user";
         JSONObject jsonBody = new JSONObject(); // create JSONObject for POST request
 
         // adding key value pairs to jsonBody (email, username, password)
-        jsonBody.put("email", email);
         jsonBody.put("username", username);
+        jsonBody.put("email", email);
         jsonBody.put("password", password);
         // make http request to create new user
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, jsonBody, response -> Toast.makeText(getApplicationContext(), "Response: " + response.toString(), Toast.LENGTH_SHORT).show(),
-                error -> Toast.makeText(getApplicationContext(), "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show());
+                error -> {
+                    String message;
+                    if (error.networkResponse != null) {
+                        message = "HTTP " + error.networkResponse.statusCode;
+                    } else {
+                        message = error.toString();
+                    }
+                    Toast.makeText(this, "Signup failed: " + message, Toast.LENGTH_SHORT).show();
+                });
         Volley.newRequestQueue(this).add(request);
 
 
