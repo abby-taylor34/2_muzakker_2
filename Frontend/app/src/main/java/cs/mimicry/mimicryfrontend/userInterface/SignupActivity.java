@@ -80,7 +80,15 @@ public class SignupActivity extends AppCompatActivity {
         jsonBody.put("password", password);
         // make http request to create new user
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, jsonBody, response -> Toast.makeText(getApplicationContext(), "Response: " + response.toString(), Toast.LENGTH_SHORT).show(),
-                error -> Toast.makeText(getApplicationContext(), "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show());
+                error -> {
+                    String message;
+                    if (error.networkResponse != null) {
+                        message = "HTTP " + error.networkResponse.statusCode;
+                    } else {
+                        message = error.toString();
+                    }
+                    Toast.makeText(this, "Signup failed: " + message, Toast.LENGTH_SHORT).show();
+                });
         Volley.newRequestQueue(this).add(request);
 
 
