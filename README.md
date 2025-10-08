@@ -58,8 +58,8 @@ This is Mimicry!
 ## Description
 As a team (2muzakker2), we decided to develop a fun game using Android Studio and IntelliJ simutaneously to bring a fun and unqiue experience to all! This is a 4 player PVP format adventure/combat game involving the mechanics of our custom Java game engine. More to come further in development... 
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## Project status
+We are currently in development and use for Demo2 for COMS 3090. 
 
 ## Visuals
 Coming soon...
@@ -182,26 +182,42 @@ If you recieve a Port:8080 error due to something already running, run these fol
 
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Backend links for the POST GET PUT and DELETE...
 
 ## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+We have four primary developers and one head TA. For backend and frontend, two people are in charge of each.
+
+Backend contacts:
+
+    abbyt34@iastate.edu
+    hlusak@iastate.edu
+
+Frontend Contacts:
+
+    cflick@iastate.edu
+    huynh05@iastate.edu
 
 ## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+We are currently preparing for Demo2 for COMS 3090. For this demo, we have implemented User, Lobbies, Beastiary, and Monster classes/tables/screens. This creates a signup, login, edit, and delete process for our app. 
+
+For Full Development: 
+
+    In the near future, we hope to finish all pixel art for features and screens. We will then implement and run the pixel art within screens and applications once that is done.
+    We are also working towards developing full README's for each aspect of the project tabs (Frontend, Backend, Experiments, and Documents).
+
+For Backend Development: 
+
+    The current work is finished for now with Anna developing a Player table for later implementation for stat tracking and such. 
+    We are looking forward to continuing our expansion of tables for things needed such as Maps that connect to Lobbies in a way to provide a randomized map for each lobby we take in so you can get see all versions. 
+
+For Frontend Development: 
+
+    The current objective is to finish all pages involved in Lobbies and Beastiary.
+    A future objective is to finish implementing and editting the Java Game Engine that Cole is writing with proper documentation. 
 
 ## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+We are not currently open to contributions. 
 
 ## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+We are incredibly grateful for this opportunity to be able to development an incredible app in tandem with a very useful class! We would love to thank the various professors and TAs that have helped us develop this project so far. -Anna, Abby, Cole, Corbyn
 
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
