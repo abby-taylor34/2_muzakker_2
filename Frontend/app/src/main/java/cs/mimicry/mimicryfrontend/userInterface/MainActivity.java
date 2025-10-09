@@ -23,6 +23,8 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+        Intent userIntent = getIntent();
+        User user = (User) userIntent.getParcelableExtra("UserInfoToStart");
         //setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
 
         start_button = findViewById(R.id.start_button_main);
@@ -41,9 +43,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onClick(View v) {
-                Intent userIntent = getIntent();
-                User user = (User) userIntent.getParcelableExtra("UserInfoToStart");
-                //start_button.setText(user.getUsername());
+                //start_button.setText(user.getUsername()); //For testing
                 Intent intent = new Intent(MainActivity.this, MyAccountActivity.class);
                 intent.putExtra("UserInfoToEdit", user);
                 startActivity(intent);
