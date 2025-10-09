@@ -9,6 +9,7 @@
     tools:context=".userInterface.publicLobbyActivity">
 
     <TextView
+        android:id="@+id/testText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
@@ -73,34 +74,12 @@
         android:isScrollContainer="true"
         android:scrollbars="vertical">
             <LinearLayout
+                android:id="@+id/linLay"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
 
-                <TextView
-                    android:id="@+id/scrolltext"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:textAlignment="center"
-                    android:layout_weight="1"
-                    android:padding="4dp"
-                    android:textSize="12sp"
-                    android:text="here is some dummy text" />
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:textAlignment="center"
-                    android:layout_weight="1"
-                    android:padding="4dp"
-                    android:textSize="12sp"
-                    android:text="Player count 1/4" />
-                <Button
-                    android:id="@+id/public_lobby_scroll_view_join_button"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textSize="12sp"
-                    android:text="Join"/>
 
             </LinearLayout>
     </ScrollView>
