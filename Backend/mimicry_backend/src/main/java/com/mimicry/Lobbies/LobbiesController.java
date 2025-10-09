@@ -165,6 +165,27 @@ public class LobbiesController {
     }
 
     /**
+     * getLobbies() gets a lobby by the specific lobbyCode someone recieves when making a Lobbies object
+     * in order for the frontend developers to make a search bar for lobbys in their pages
+     *
+     * @param lobbyCode
+     * @return ResponseEntity<Lobbies> object
+     */
+    @GetMapping("/{lobbyCode}")
+    public ResponseEntity<Lobbies> getLobbies(@PathVariable int lobbyCode) {
+        //find the lobby by using the findByLobbyCode method outlined in the repository
+        Lobbies found =  lobbiesRepository.findByLobbyCode(lobbyCode);
+        //if the lobby exists
+        if (found != null) {
+            //return the JSON object
+            return ResponseEntity.ok(found);
+        } else {
+            //if it doesn't exist, return whatever error code it throws
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    /**
      * getPrivateRooms() gets the list of filtered out Lobbies that are marked as private within
      * the repository.
      *
