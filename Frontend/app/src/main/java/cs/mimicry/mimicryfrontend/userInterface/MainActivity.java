@@ -52,5 +52,17 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        bestiary_button.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View v) {
+                Intent userIntent = getIntent();
+                User user = (User) userIntent.getParcelableExtra("UserInfoToStart");
+                Intent intent = new Intent(MainActivity.this, BestiaryActivity.class);
+                intent.putExtra("UserInfoToBestiary", user);
+                startActivity(intent);
+            }
+        });
+
     }
 }

@@ -14,7 +14,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MimicryFrontend">
         <activity
-            android:name=".userInterface.bestiaryActivity"
+            android:name=".userInterface.BestiaryActivity"
             android:exported="false"/>
         <activity
             android:name=".userInterface.publicLobbyActivity"
