@@ -68,11 +68,18 @@
             android:gravity="center"/>
 
         <TextView
+            android:id="@+id/bestiary_book_beast_item"
+            android:layout_width="match_parent"
+            android:layout_height="20dp"
+            android:fontFamily="serif"
+            android:gravity="center"/>
+
+        <TextView
             android:id="@+id/bestiary_book_beast_discovered"
             android:layout_height="20dp"
             android:layout_width="match_parent"
             android:fontFamily="serif"
-            android:gravity="center"/>
+            android:gravity="center" />
 
         <TextView
             android:id="@+id/bestiary_book_beast_description"

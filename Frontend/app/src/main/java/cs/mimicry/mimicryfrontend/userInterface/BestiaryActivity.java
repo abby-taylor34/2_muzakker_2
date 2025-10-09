@@ -12,6 +12,7 @@ import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.BestiaryBeastEntry;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -29,9 +30,13 @@ public class BestiaryActivity extends AppCompatActivity {
     private List<BestiaryBeastEntry> userBestiary = new ArrayList<>();
     private int index;
     private int id;
+    private ImageView bestiaryBook;
+    private ImageButton flipLeft;
+    private ImageButton flipRight;
     private ImageView beastImg;
     private ImageView itemImg;
     private TextView monsterName;
+    private TextView itemName;
     private TextView discovered;
     private TextView killCount;
     private TextView description;
@@ -43,13 +48,29 @@ public class BestiaryActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_bestiary);
 
+        /*
+        Initialize UI elements
+         */
+        bestiaryBook = findViewById(R.id.bestiary_book);
+        // flip left and right
+        beastImg = findViewById(R.id.beast_image);
+        itemImg = findViewById(R.id.beast_item_image);
+        monsterName = findViewById(R.id.bestiary_book_beast_name);
+        itemName = findViewById(R.id.bestiary_book_beast_item);
+        discovered = findViewById(R.id.bestiary_book_beast_discovered);
+        killCount = findViewById(R.id.bestiary_book_beast_killcount);
+        description = findViewById(R.id.bestiary_book_beast_description);
+
+
+
+
         Intent userIntent = getIntent();
         if (userIntent != null) {
-            user = (User) userIntent.getParcelableExtra("UserInfoToStart");
+            user = (User) userIntent.getParcelableExtra("UserInfoToBestiary");
             assert user != null;
             id = user.getId();
         }
-        populateBestiary();
+
 
 
 
