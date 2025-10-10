@@ -104,7 +104,7 @@ public class LobbiesController {
      *
      * @return ResponseEntity String
      */
-    @PostMapping("/join/{lobbyCode}")
+    @GetMapping("/join/{lobbyCode}")
     public ResponseEntity<String> joinLobby(@PathVariable int lobbyCode) {
         //find the lobby by the code given within the repository
         Lobbies lobby = lobbiesRepository.findByLobbyCode(lobbyCode);
@@ -129,7 +129,7 @@ public class LobbiesController {
      * @param lobbyCode
      * @return ResponseEntity String
      */
-    @PostMapping("/leave/{lobbyCode}")
+    @GetMapping("/leave/{lobbyCode}")
     public ResponseEntity<String> leaveLobby(@PathVariable int lobbyCode) {
         //find the lobby by the lobbyCode provided within the repository
         Lobbies lobby = lobbiesRepository.findByLobbyCode(lobbyCode);
