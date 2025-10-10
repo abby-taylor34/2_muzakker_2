@@ -15,6 +15,7 @@ import cs.mimicry.mimicryfrontend.backendInfo.User;
 public class MainActivity extends AppCompatActivity {
 
     private Button start_button;
+    private Button bestiary_button;
 
     private Button my_account_button;
     private Button create_lobby_button;
@@ -29,6 +30,7 @@ public class MainActivity extends AppCompatActivity {
         //setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
 
         start_button = findViewById(R.id.start_button_main);
+        bestiary_button = findViewById(R.id.bestiary_button);
 
         my_account_button = findViewById(R.id.my_account_btn);
 
@@ -49,6 +51,18 @@ public class MainActivity extends AppCompatActivity {
                 //start_button.setText(user.getUsername()); //For testing
                 Intent intent = new Intent(MainActivity.this, MyAccountActivity.class);
                 intent.putExtra("UserInfoToEdit", user);
+                startActivity(intent);
+            }
+        });
+
+        bestiary_button.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View v) {
+                Intent userIntent = getIntent();
+                User user = (User) userIntent.getParcelableExtra("UserInfoToStart");
+                Intent intent = new Intent(MainActivity.this, BestiaryActivity.class);
+                intent.putExtra("UserInfoToBestiary", user);
                 startActivity(intent);
             }
         });

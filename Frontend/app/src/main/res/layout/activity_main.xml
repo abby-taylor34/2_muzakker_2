@@ -52,6 +52,7 @@
             android:textSize="20dp" />
 
         <Button
+            android:id="@+id/bestiary_button"
             android:layout_width="0dp"
             android:layout_height="100dp"
             android:layout_weight="1"
