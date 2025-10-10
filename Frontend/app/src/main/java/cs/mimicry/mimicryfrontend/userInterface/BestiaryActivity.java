@@ -26,9 +26,14 @@ import com.android.volley.toolbox.JsonArrayRequest;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+/**
+ * @author Corbyn Huynh
+ * This class has all implementations for showing the player's bestiary book. It shows players
+ * all monsters in the game and shows information such as: description, beast item name, the
+ * amount of times that the player has killed the beast, and if the player has encountered
+ * the beast in-game yet.
+ */
 public class BestiaryActivity extends AppCompatActivity {
-
-    private static final String TAG = "BestiaryActivity";
     final private String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080/beastiary/player/";
     private User user;
     private List<BestiaryBeastEntry> userBestiary = new ArrayList<>();
@@ -45,21 +50,18 @@ public class BestiaryActivity extends AppCompatActivity {
     private TextView killCount;
     private TextView description;
 
-
-
     protected void onCreate(Bundle savedInstanceState) {
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_bestiary);
 
+        // Getting user information from MainActivity
         Intent userIntent = getIntent();
         if (userIntent != null) {
             user = (User) userIntent.getParcelableExtra("UserInfoToBestiary");
             assert user != null;
             id = user.getId();
         }
-
-
 
         /*
         Initialize UI elements
@@ -75,17 +77,10 @@ public class BestiaryActivity extends AppCompatActivity {
         killCount = findViewById(R.id.bestiary_book_beast_killcount);
         description = findViewById(R.id.bestiary_book_beast_description);
 
-//        bestiaryBook.setImageResource(R.drawable.bestiary_closed);
-//        beastImg.setVisibility(View.INVISIBLE);
-//        itemImg.setVisibility(View.INVISIBLE);
-//        beastName.setVisibility(View.INVISIBLE);
-//        itemName.setVisibility(View.INVISIBLE);
-//        description.setVisibility(View.INVISIBLE);
-//        killCount.setVisibility(View.INVISIBLE);
-//        discovered.setVisibility(View.INVISIBLE);
-
+        // Populating userBestiary with player's bestiary from backend
         populateBestiary();
 
+        // flip to previous page
         flipLeft.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -94,6 +89,7 @@ public class BestiaryActivity extends AppCompatActivity {
             }
         });
 
+        // flip to the next page
         flipRight.setOnClickListener(new View.OnClickListener() {
 
             @Override
@@ -105,11 +101,16 @@ public class BestiaryActivity extends AppCompatActivity {
 
     }
 
+    /**
+     * Populates userBestiary ArrayList<> using a GET call to backend
+     */
     private void populateBestiary() {
         String url = BASE_URL + id;
         JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null,
                 response -> {
 
+                    // iterating through the received JSONArray to create each beast
+                    // using the BestiaryBeastEntry
                     for (int i = 0; i < response.length(); i++) {
                         try {
                             JSONObject obj = response.getJSONObject(i);
@@ -127,10 +128,10 @@ public class BestiaryActivity extends AppCompatActivity {
                         } catch (JSONException e) {
                             throw new RuntimeException(e);
                         }
-                        Log.d(TAG, Integer.toString(userBestiary.size()));
                     }
+                    // Starts the initial UI elements with the bestiary book cover image
                     if (!userBestiary.isEmpty()) {
-                        index = 0;
+                        index = -1;
                         displayPage(index);
                     } else {
                         Toast.makeText(this, "No bestiary entries found.", Toast.LENGTH_SHORT);
@@ -141,7 +142,12 @@ public class BestiaryActivity extends AppCompatActivity {
         VolleySingleton.getInstance(this).addToRequestQueue(req);
     }
 
+    /**
+     * Displays the assets for each respective "page" of the bestiary
+     * @param page the page we want to display
+     */
     private void displayPage(int page) {
+        // for when the page is -1, hides all open book assets and shows book cover
         if (page < 0) {
             bestiaryBook.setImageResource(R.drawable.bestiary_closed);
             beastImg.setVisibility(View.INVISIBLE);
@@ -151,7 +157,7 @@ public class BestiaryActivity extends AppCompatActivity {
             description.setVisibility(View.INVISIBLE);
             killCount.setVisibility(View.INVISIBLE);
             discovered.setVisibility(View.INVISIBLE);
-        } else {
+        } else { // the page is part of the open book, reveal all open book assets and match them to their entry
             bestiaryBook.setImageResource(R.drawable.bestiary_open);
             // here would be code to display the beast image textures
             beastName.setText(userBestiary.get(page).getName());
@@ -163,9 +169,22 @@ public class BestiaryActivity extends AppCompatActivity {
             } else {
                 this.discovered.setText(R.string.notDiscovered);
             }
+            beastImg.setVisibility(View.VISIBLE);
+            itemImg.setVisibility(View.VISIBLE);
+            beastName.setVisibility(View.VISIBLE);
+            itemName.setVisibility(View.VISIBLE);
+            description.setVisibility(View.VISIBLE);
+            killCount.setVisibility(View.VISIBLE);
+            discovered.setVisibility(View.VISIBLE);
         }
     }
 
+    /**
+     * Calculates the next page based on flipping direction, and makes sure that page index
+     * does not fall out of bounds
+     * @param direction true if flipped right, false if flipped left
+     * @return the correct page int according to flip
+     */
     private int getPageNumber(boolean direction) {
         int newIndex = index;
         if (direction) {
@@ -173,7 +192,7 @@ public class BestiaryActivity extends AppCompatActivity {
         } else {
             newIndex -= 1;
         }
-        if (newIndex < 0 || newIndex >= userBestiary.size()) {
+        if (newIndex < -1 || newIndex >= userBestiary.size()) {
             return index;
         }
         return newIndex;
