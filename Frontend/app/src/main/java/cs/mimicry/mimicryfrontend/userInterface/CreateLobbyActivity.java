@@ -84,9 +84,9 @@ public class CreateLobbyActivity extends AppCompatActivity {
     }
 
     void createPublicLobby() throws JSONException {
-        String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies";
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies/" + user.getId();
         JSONObject jsonLobby = new JSONObject(); // create JSONObject for POST request
-        jsonLobby.put("isPrivate", false);
+        //jsonLobby.put("isPrivate", false);
 
         // make http request to create new user
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, jsonLobby, response -> Toast.makeText(getApplicationContext(), "Response: " + response.toString(), Toast.LENGTH_SHORT).show(),
