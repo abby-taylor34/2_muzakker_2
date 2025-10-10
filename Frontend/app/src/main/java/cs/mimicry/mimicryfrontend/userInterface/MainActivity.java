@@ -30,6 +30,7 @@ public class MainActivity extends AppCompatActivity {
         //setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
 
         start_button = findViewById(R.id.start_button_main);
+
         bestiary_button = findViewById(R.id.bestiary_button);
 
         my_account_button = findViewById(R.id.my_account_btn);
@@ -50,8 +51,8 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View v) {
                 //start_button.setText(user.getUsername()); //For testing
                 Intent intent = new Intent(MainActivity.this, MyAccountActivity.class);
-                intent.putExtra("UserInfoToEdit", user);
-                startActivity(intent);
+                intent.putExtra("UserInfoToEdit", user); //Here we get the user info so that we don't have
+                startActivity(intent);                         //to continuously call get functions for user info
             }
         });
 
