@@ -31,7 +31,7 @@ import cs.mimicry.mimicryfrontend.gameEngine.GameActivity;
 
 public class publicLobbyActivity extends AppCompatActivity {
 
-    private Button scroll_view_join_button;
+    private Button go_to_private_lobby;
     private TextView testText;
 
     private LinearLayout linLay;
@@ -43,16 +43,18 @@ public class publicLobbyActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_public_lobby);
-        //My current idea for this is that we can create the linear layout for the scroll view
-        // in here and iterate through the database for however many lobbies are created.
-        //Following this, we can add a refresh button to the lobbies page that will reload
-        //the public lobbies only. I think there is also a way to dynamically program this
-        //so that only the lobbies with changes are affected. Regardless we will have to render everything
-        //This also might be lowkey difficult, I'm realizing tee hee
-
-        //Thinking about how to do this: We need to put linearLayouts inside of the scrollview
 
         linLay = findViewById(R.id.linLay);
+
+        go_to_private_lobby = findViewById(R.id.go_to_private_lobby_button);
+
+        go_to_private_lobby.setOnClickListener(new View.OnClickListener(){
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(publicLobbyActivity.this, privateLobbyActivity.class);
+                startActivity(intent);
+            }
+        });
 
 
         JsonArrayRequest stringRequest = new JsonArrayRequest(Request.Method.GET, url, null,
@@ -86,6 +88,13 @@ public class publicLobbyActivity extends AppCompatActivity {
                                     Button joinLobbyButton = new Button(getApplicationContext());
                                     joinLobbyButton.setText("Join!");
                                     joinLobbyButton.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                                    joinLobbyButton.setOnClickListener(new View.OnClickListener() {
+                                        @Override
+                                        public void onClick(View v) {
+                                            Intent intent = new Intent(publicLobbyActivity.this, GameActivity.class);
+                                            startActivity(intent);
+                                        }
+                                    });
 
                                     row.addView(lobbyNumberText);
                                     row.addView(playerCountText);

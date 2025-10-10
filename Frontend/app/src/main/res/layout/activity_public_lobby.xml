@@ -8,13 +8,21 @@
     android:orientation="vertical"
     tools:context=".userInterface.publicLobbyActivity">
 
+    <Button
+        android:id="@+id/go_to_private_lobby_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|right"
+        android:text="Private Lobbies">
+    </Button>
+
     <TextView
         android:id="@+id/testText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
         android:layout_marginTop="50dp"
         android:layout_marginBottom="50dp"
+        android:layout_gravity="center"
         android:text="Public Lobbies"
         android:textColor="#0000B4"
         android:textSize="30dp"></TextView>
