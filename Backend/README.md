@@ -97,3 +97,27 @@ DELETE Functions:
 
     deleteAllLobbies() is a function used to delete all Lobbies in the repository. This is used for testing purposes only. 
     This function can be found using "http://localhost:8080/lobbies/masswipe"
+
+## Beastiary Controller and Implementations 
+POST Functions: 
+
+    discoverMonster() is a function used when a player encounters a Monster so they can see which Monsters they have encountered and fought in their Beastiary. 
+    This function can be found using "http://localhost:8080/beastiary/player/{playerId}/discover/{monsterId}"
+
+PUT Functions: 
+
+    incrementKillCount() is a function used when a player kills a certain Monster so they can see which Monsters they have encountered and killed in their Beastiary.
+    This function can be found using "http://localhost:8080/beastiary/player/{playerId}/kill/{monsterId}
+
+GET Functions: 
+
+    getBeastiary() is a function used to get the specific playerId's Beastiary book with all their information in it. 
+    This function can be found using "http://localhost:8080/beastiary/player/{playerId}"
+
+DELETE Functions: 
+
+    eraseAll() is a function used to erase all kill counters and discoveries for a specifc players Beastiary.
+    This function can be found using "http://localhost:8080/beastiary/player/{playerId}/erase-all"
+
+    eraseSpecific() is a function used to reset a specic class of kill count and discovery. 
+    This function can be found using "http://localhost:8080/beastiary/player/{playerId}/erase-specific/{monsterId}"
