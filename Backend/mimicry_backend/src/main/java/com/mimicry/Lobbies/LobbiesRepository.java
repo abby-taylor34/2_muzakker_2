@@ -16,4 +16,6 @@ import java.util.List;
 public interface LobbiesRepository extends JpaRepository<Lobbies, Long> {
     //helps find Lobbies by their inputted code in Lobbies.java
     Lobbies findByLobbyCode(int lobbyCode);
+    //helps make sure that owner's can't own more than one Lobbies object
+    boolean existsByOwnerId(Long ownerId);
 }
