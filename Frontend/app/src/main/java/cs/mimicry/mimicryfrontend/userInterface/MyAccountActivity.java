@@ -1,5 +1,6 @@
 package cs.mimicry.mimicryfrontend.userInterface;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
@@ -31,6 +32,12 @@ import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 
+/**
+ * @author Corbyn Huynh and Cole Flickinger
+ * Represents a screen that shows the user their account information such as current username
+ * and the account's associated email. Also allows for user to delete their account from our application,
+ * along with the ability to change their username.
+ */
 public class MyAccountActivity extends AppCompatActivity {
 
     private EditText username;
@@ -58,7 +65,6 @@ public class MyAccountActivity extends AppCompatActivity {
         email = findViewById(R.id.my_account_email);
         testText = findViewById(R.id.testText);
 
-        // Here we would probably grab the client's username from backend to setText() for username variable
         Intent intent = getIntent();
         if (intent != null) {
             user = (User) getIntent().getParcelableExtra("UserInfoToEdit");
@@ -71,7 +77,10 @@ public class MyAccountActivity extends AppCompatActivity {
         back_btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                Intent userIntent = getIntent();
+                User user = (User) userIntent.getParcelableExtra("UserInfoToEdit");
                 Intent intent = new Intent(MyAccountActivity.this, MainActivity.class);
+                intent.putExtra("UserInfoToStart", user);
                 startActivity(intent);
             }
         });
@@ -87,15 +96,21 @@ public class MyAccountActivity extends AppCompatActivity {
             }
         });
 
-        delete_account_btn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                try {
-                    deleteUser();
-                } catch (JSONException e) {
-                    throw new RuntimeException(e);
-                }
-            }
+        //
+        delete_account_btn.setOnClickListener(v -> {
+            new AlertDialog.Builder(this)
+                    .setTitle("Delete account?")
+                    .setMessage("You will permanently delete your current user account. Confirm?")
+                    .setPositiveButton("Delete account", (dialogue, which) -> {
+                        try {
+                            deleteUser();
+                        } catch (JSONException e) {
+                            throw new RuntimeException(e);
+                        }
+                    })
+                    .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
+                    .setIcon(android.R.drawable.ic_dialog_alert)
+                    .show();
         });
 
     }
