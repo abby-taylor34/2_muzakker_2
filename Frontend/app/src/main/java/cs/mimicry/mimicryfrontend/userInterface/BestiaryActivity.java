@@ -1,5 +1,6 @@
 package cs.mimicry.mimicryfrontend.userInterface;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -43,6 +44,7 @@ public class BestiaryActivity extends AppCompatActivity {
     private ImageButton flipLeft;
     private ImageButton flipRight;
     private ImageButton back_btn;
+    private ImageButton clear_bestiary_btn;
     private ImageView beastImg;
     private ImageView itemImg;
     private TextView beastName;
@@ -71,6 +73,7 @@ public class BestiaryActivity extends AppCompatActivity {
         flipLeft = findViewById(R.id.flip_left);
         flipRight = findViewById(R.id.flip_right);
         back_btn = findViewById(R.id.bestiary_back_btn);
+        clear_bestiary_btn = findViewById(R.id.bestiary_clear_btn);
         beastImg = findViewById(R.id.beast_image);
         itemImg = findViewById(R.id.beast_item_image);
         beastName = findViewById(R.id.bestiary_book_beast_name);
@@ -113,6 +116,18 @@ public class BestiaryActivity extends AppCompatActivity {
 
             }
         });
+        // clear user's bestiary (resetting)
+        clear_bestiary_btn.setOnClickListener(v -> {
+            new AlertDialog.Builder(this)
+                    .setTitle("Clear bestiary?")
+                    .setMessage("You will permanently clear your bestiary stats. Confirm?")
+                    .setPositiveButton("Yes, clear my bestiary", (dialogue, which) -> {
+                        clearBestiary();
+                    })
+                    .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
+                    .setIcon(android.R.drawable.ic_dialog_alert)
+                    .show();
+        });
     }
 
     /**
@@ -154,6 +169,10 @@ public class BestiaryActivity extends AppCompatActivity {
                     Toast.makeText(this, "Error: " + error.toString(), Toast.LENGTH_SHORT).show();
         });
         VolleySingleton.getInstance(this).addToRequestQueue(req);
+    }
+
+    private void clearBestiary() {
+
     }
 
     /**
