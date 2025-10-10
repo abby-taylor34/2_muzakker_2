@@ -129,7 +129,7 @@ If you recieve a Port:8080 error due to something already running, run these fol
 
 
 ## Usage
-Backend links for the POST GET PUT and DELETE...
+See Frontend and Backend README's for the information you seek!
 
 ## Support
 We have four primary developers and one head TA. For backend and frontend, two people are in charge of each.
