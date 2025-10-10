@@ -92,4 +92,12 @@
             </LinearLayout>
     </ScrollView>
 
+    <Button
+        android:id="@+id/public_lobby_back_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|left"
+        android:text="Back Button">
+    </Button>
+
 </androidx.appcompat.widget.LinearLayoutCompat>

@@ -39,7 +39,7 @@ public class privateLobbyActivity extends AppCompatActivity {
 
     private EditText privateLobbyEditText;
 
-    private TextView testText;
+    private Button privateLobbyBackButton;
 
     private User user;
 
@@ -56,7 +56,7 @@ public class privateLobbyActivity extends AppCompatActivity {
 
         privateLobbyEditText = findViewById(R.id.join_private_edit_text);
 
-        testText = findViewById(R.id.testText);
+        privateLobbyBackButton = findViewById(R.id.private_lobby_back_button);
 
         privateLobbyJoinButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -66,6 +66,15 @@ public class privateLobbyActivity extends AppCompatActivity {
                 } catch (JSONException e) {
                     throw new RuntimeException(e);
                 }
+            }
+        });
+
+        privateLobbyBackButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(privateLobbyActivity.this, publicLobbyActivity.class);
+                intent.putExtra("UserInfoToEdit", user);
+                startActivity(intent);
             }
         });
     }
@@ -78,7 +87,7 @@ public class privateLobbyActivity extends AppCompatActivity {
                 Request.Method.GET,
                 url,
                 response -> {
-                    testText.setText("Response: " + response);
+                    Log.d("Volley", "Success");
                 },
                 error -> {
                     Log.e("Volley", "Error: " + error.getMessage());

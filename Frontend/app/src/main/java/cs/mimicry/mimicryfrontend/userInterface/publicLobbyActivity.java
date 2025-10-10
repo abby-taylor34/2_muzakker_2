@@ -36,6 +36,7 @@ public class publicLobbyActivity extends AppCompatActivity {
 
     private LinearLayout linLay;
 
+    private Button publicLobbyBackButton;
     private static final String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies";
 
     @Override
@@ -51,10 +52,21 @@ public class publicLobbyActivity extends AppCompatActivity {
 
         go_to_private_lobby = findViewById(R.id.go_to_private_lobby_button);
 
+        publicLobbyBackButton = findViewById(R.id.public_lobby_back_button);
+
         go_to_private_lobby.setOnClickListener(new View.OnClickListener(){
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(publicLobbyActivity.this, privateLobbyActivity.class);
+                intent.putExtra("UserInfoToEdit", user);
+                startActivity(intent);
+            }
+        });
+
+        publicLobbyBackButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(publicLobbyActivity.this, MainActivity.class);
                 intent.putExtra("UserInfoToEdit", user);
                 startActivity(intent);
             }

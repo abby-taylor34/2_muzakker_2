@@ -26,6 +26,8 @@ public class CreateLobbyActivity extends AppCompatActivity {
 
     private Button createPublicLobby;
     private Button createPrivateLobby;
+    private Button deleteLobby;
+    private Button createLobbyBackButton;
     User user;
 
     @Override
@@ -39,6 +41,8 @@ public class CreateLobbyActivity extends AppCompatActivity {
 
         createPrivateLobby = findViewById(R.id.create_private_button);
         createPublicLobby = findViewById(R.id.create_public_button);
+        createLobbyBackButton = findViewById(R.id.create_lobby_back_button);
+        deleteLobby = findViewById(R.id.create_lobby_delete_button);
 
         createPrivateLobby.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -60,6 +64,22 @@ public class CreateLobbyActivity extends AppCompatActivity {
                 } catch (JSONException e) {
                     throw new RuntimeException(e);
                 }
+            }
+        });
+
+        deleteLobby.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                deleteLobby();
+            }
+        });
+
+        createLobbyBackButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(CreateLobbyActivity.this, MainActivity.class);
+                intent.putExtra("UserInfoToEdit", user);
+                startActivity(intent);
             }
         });
 
@@ -100,5 +120,9 @@ public class CreateLobbyActivity extends AppCompatActivity {
                     Toast.makeText(this, "Signup failed: " + message, Toast.LENGTH_SHORT).show();
                 });
         Volley.newRequestQueue(this).add(request);
+    }
+
+    void deleteLobby() {
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies/" + user.getId();
     }
 }

@@ -24,10 +24,11 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:layout_marginTop="10dp"
+        android:layout_marginBottom="20dp"
         android:orientation="horizontal">
 
         <Button
-            android:id="@+id/create_public_button"
+            android:id="@+id/create_private_button"
             android:layout_width="196dp"
             android:layout_height="98dp"
             android:layout_marginRight="10dp"
@@ -36,7 +37,7 @@
             android:textSize="20sp"></Button>
 
         <Button
-            android:id="@+id/create_private_button"
+            android:id="@+id/create_public_button"
             android:layout_width="196dp"
             android:layout_height="98dp"
             android:layout_marginLeft="10dp"
@@ -45,5 +46,23 @@
             android:textSize="20sp"></Button>
 
     </LinearLayout>
+
+    <Button
+        android:id="@+id/create_lobby_delete_button"
+        android:layout_width="196dp"
+        android:layout_height="98dp"
+        android:textSize="20sp"
+        android:layout_gravity="center"
+        android:layout_marginBottom="30dp"
+        android:text="Back Button">
+    </Button>
+
+    <Button
+        android:id="@+id/create_lobby_back_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|left"
+        android:text="Back Button">
+    </Button>
 
 </androidx.appcompat.widget.LinearLayoutCompat>
