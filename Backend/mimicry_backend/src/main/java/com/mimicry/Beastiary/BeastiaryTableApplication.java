@@ -10,8 +10,6 @@
 //import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 //import java.util.Arrays;
 //
-//// In order to run this table application, ensure user table application is also running simultaneously.
-//// Within run configurations, establish a CLI argument "--server.port=8080" for the beastiary and "--server.port=8081" for the user!
 //
 //@SpringBootApplication
 //@EntityScan(basePackages = {"Beastiary", "Monster", "User"})

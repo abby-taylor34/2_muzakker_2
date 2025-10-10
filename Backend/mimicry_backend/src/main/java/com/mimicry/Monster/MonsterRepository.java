@@ -5,12 +5,19 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
+/**
+ * Repository interface for accessing Monster entities in the database.
+ * Extends JpaRepository to provide standard CRUD operations.
+ * Additional query methods can be defined by following Spring Data JPA conventions.
+ *
+ * AUTHOR: ANNA HLUSAK
+ */
 @Repository
 public interface MonsterRepository extends JpaRepository<Monster, Long> {
 
-    // Optional: find a monster by its name
+    // Find a monster by its name. Returns an Optional in case no monster is found.
     Optional<Monster> findByName(String name);
 
-    // Optional: check if a monster exists by name
+    // Check if a monster exists by its name. Returns true if present.
     boolean existsByName(String name);
 }
