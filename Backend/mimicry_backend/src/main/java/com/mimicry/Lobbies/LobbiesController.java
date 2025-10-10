@@ -321,30 +321,27 @@ public class LobbiesController {
      * deleteLobby() finds any lobby according to their OwnerId and LobbyId to delete it. It checks to make sure
      * that the ownerId and lobbyId exist in the database and deletes by their lobbyId connected to the ownerId.
      *
-     * @param id
+     * @param ownerId
      * @param ownerId
      * @return ResponseEntity String
      */
-    @DeleteMapping("/{id}/{ownerId}")
-    public ResponseEntity<String> deleteLobby(@PathVariable Long id, @PathVariable Long ownerId) {
-        //if the lobby doesn't exist by it's id, make sure to give an error
-        if (!lobbiesRepository.existsById(id)) {
-            return ResponseEntity.badRequest().body("Lobby Id not found. Did you type in the Lobby Code?");
-        }
+    @DeleteMapping("/{ownerId}")
+    public ResponseEntity<String> deleteLobby(@PathVariable Long ownerId) {
         //if the lobby doesn't exist by it's ownerId, make sure to give an error
-        if (!lobbiesRepository.existsById(ownerId)) {
+        if (!lobbiesRepository.existsByOwnerId(ownerId)) {
             return ResponseEntity.badRequest().body("Owner Id not found.");
         }
-        //find the Lobbies object in the repository by it's own lobbyId
-        Lobbies lobby = lobbiesRepository.findById(id)
+        //find the Lobbies object in the repository by it's ownerId
+        Lobbies lobby = lobbiesRepository.findByOwnerId(ownerId)
                 .orElseThrow(() -> new RuntimeException("Lobby not found"));
         //if the ownerId is attached to the lobby
         if (ownerId.equals(lobby.getOwnerId())) {
+            //convert the id taken from the object
+            Long id = (long) lobby.getId();
             //delete the lobby
             lobbiesRepository.deleteById(id);
             //return a success string
             return ResponseEntity.ok("Lobby successfully deleted!");
-
         }
         //if the ownerId is not attached to the lobby, print a failure string
         return ResponseEntity.badRequest().body("This lobby is not connected to " + ownerId + " ownerId. Please try again.");
