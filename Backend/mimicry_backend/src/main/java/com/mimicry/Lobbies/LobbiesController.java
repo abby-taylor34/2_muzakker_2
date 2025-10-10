@@ -46,10 +46,18 @@ public class LobbiesController {
      *
      * @return ResponseEntity String
      */
-    @PostMapping
-    public ResponseEntity<String> createLobby() {
+    @PostMapping("/{ownerId}")
+    public ResponseEntity<String> createLobby(@PathVariable Long ownerId) {
+        //check if this owner already owns ANY lobby (public or private)
+        if (lobbiesRepository.existsByOwnerId(ownerId)) {
+            return ResponseEntity.badRequest().body("User already owns a lobby");
+        }
         //create a new public lobby using provided constructors in Lobbies.java
         Lobbies newLobby = new Lobbies();
+        //make sure the private field is false
+        newLobby.setPrivate(false);
+        //make sure the public lobby
+        newLobby.setOwnerId(ownerId);
         //save the lobby to the repository
         lobbiesRepository.save(newLobby);
         //create a new URI location for the current lobby made
@@ -69,6 +77,10 @@ public class LobbiesController {
      */
     @PostMapping("/private/{ownerId}")
     public ResponseEntity<String> createPrivateLobby(@PathVariable Long ownerId) {
+        //check if this owner already owns ANY lobby (public or private)
+        if (lobbiesRepository.existsByOwnerId(ownerId)) {
+            return ResponseEntity.badRequest().body("User already owns a lobby");
+        }
         //find the owner in the userRepository to make sure they exist
         User owner = userRepository.findById(ownerId)
                 .orElseThrow(() -> new RuntimeException("User not found, unable to make private room."));

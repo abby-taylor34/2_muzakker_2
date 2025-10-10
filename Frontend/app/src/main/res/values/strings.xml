@@ -3,4 +3,5 @@
     <string name="kill_count">Kill count: </string>
     <string name="isDiscovered">Discovered: Found!</string>
     <string name="notDiscovered">Discovered: Not found!</string>
+    <string name="my_account_activity_username">Placeholder</string>
 </resources>
