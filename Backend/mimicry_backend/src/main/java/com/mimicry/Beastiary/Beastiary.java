@@ -4,6 +4,13 @@ import com.mimicry.User.User;
 import com.mimicry.Monster.Monster;
 import jakarta.persistence.*;
 
+/**
+ * Represents an entry in a player's Beastiary.
+ * Each entry tracks a specific monster and how many times the player has defeated it.
+ * Maps to the "beastiary" table in the database using JPA.
+ *
+ * AUTHOR: ANNA HLUSAK
+ */
 @Entity
 @Table (name = "beastiary")
 public class Beastiary {
@@ -27,12 +34,23 @@ public class Beastiary {
 
     public Beastiary() {}
 
+    /**
+     * Creates a Beastiary entry for a given player and monster.
+     * Initializes the kill count to 0.
+     *
+     * @param player The player who owns this entry
+     * @param monster The monster being tracked
+     */
     public Beastiary(User player, Monster monster) {
         this.player = player;
         this.monster = monster;
         this.killCount = 0;
         }
 
+    /**
+     * Getters and Setters for all fields.
+     * Used by JPA and frameworks like Spring Boot for data binding.
+     */
     public Long getId() { return id; }
     public User getPlayer() { return player; }
     public void setPlayer(User player) { this.player = player; }

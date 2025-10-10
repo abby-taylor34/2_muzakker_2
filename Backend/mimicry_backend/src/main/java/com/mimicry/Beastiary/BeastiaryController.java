@@ -11,6 +11,13 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * REST controller for managing a player's Beastiary.
+ * Handles discovery of monsters, tracking kill counts, and resetting entries.
+ * Provides endpoints to retrieve, update, and delete Beastiary data for specific players.
+ *
+ * AUTHOR: ANNA HLUSAK
+ */
 @RestController
 @RequestMapping("/beastiary")
 public class BeastiaryController {
@@ -24,9 +31,13 @@ public class BeastiaryController {
     @Autowired
     private UserRepository userRepository;
 
-    // ------------------
-    // Get a player's beastiary (discovered + undiscovered monsters)
-    // -------------------
+    /**
+     * Returns a list of all monsters for a given player, including both discovered and undiscovered monsters.
+     * Each entry contains monster information along with discovery status and kill count.
+     *
+     * @param playerId The ID of the player whose Beastiary is requested
+     * @return ResponseEntity containing a list of maps with monster data
+     */
     @GetMapping("/player/{playerId}")
     public ResponseEntity<List<Map<String, Object>>> getBeastiary(@PathVariable Long playerId) {
         User player = userRepository.findById(playerId).orElse(null);
@@ -63,9 +74,14 @@ public class BeastiaryController {
         return ResponseEntity.ok(response);
     }
 
-    // --------------------
-    // Player discovers a new monster
-    // --------------------
+    /**
+     * Records that a player has discovered a new monster.
+     * If the monster has already been discovered, returns a message indicating so.
+     *
+     * @param playerId The ID of the player
+     * @param monsterId The ID of the monster
+     * @return ResponseEntity with a success or error message
+     */
     @PostMapping("/player/{playerId}/discover/{monsterId}")
     public ResponseEntity<String> discoverMonster(@PathVariable Long playerId, @PathVariable Long monsterId) {
         User player = userRepository.findById(playerId).orElse(null);
@@ -86,9 +102,14 @@ public class BeastiaryController {
         return ResponseEntity.ok(player.getUsername() + " discovered " + monster.getName() + "!");
     }
 
-    // ---------------------
-    // Increment kill count for a monster
-    // --------------------
+    /**
+     * Increments the kill count for a specific monster in a player's Beastiary.
+     * Returns an error if the monster has not been discovered yet.
+     *
+     * @param playerId The ID of the player
+     * @param monsterId The ID of the monster
+     * @return ResponseEntity with a success or error message
+     */
     @PutMapping("/player/{playerId}/kill/{monsterId}")
     public ResponseEntity<String> incrementKillCount(@PathVariable Long playerId, @PathVariable Long monsterId) {
         User player = userRepository.findById(playerId).orElse(null);
@@ -108,9 +129,12 @@ public class BeastiaryController {
         return ResponseEntity.ok(player.getUsername() + " killed a(n) " + monster.getName() + "!");
     }
 
-    // -------------------
-    // Reset all kill counts and discoveries
-    // --------------------
+    /**
+     * Deletes all Beastiary entries for a given player, effectively marking all monsters as undiscovered.
+     *
+     * @param playerId The ID of the player
+     * @return ResponseEntity with a success or error message
+     */
     @DeleteMapping("/player/{playerId}/erase-all")
     public ResponseEntity<String> eraseAll(@PathVariable Long playerId) {
         User player = userRepository.findById(playerId).orElse(null);
@@ -128,9 +152,13 @@ public class BeastiaryController {
         return ResponseEntity.ok("All kills deleted and monsters marked as undiscovered.");
     }
 
-    // -------------------
-    // Reset specific class of kill count and discovery
-    // --------------------
+    /**
+     * Deletes a specific Beastiary entry for a player, resetting discovery and kill count for a single monster.
+     *
+     * @param playerId The ID of the player
+     * @param monsterId The ID of the monster to reset
+     * @return ResponseEntity with a success or error message
+     */
     @DeleteMapping("/player/{playerId}/erase-specific/{monsterId}")
     public ResponseEntity<String> eraseSpecific(@PathVariable Long playerId, @PathVariable Long monsterId) {
         User player = userRepository.findById(playerId).orElse(null);
