@@ -155,6 +155,11 @@ public class MyAccountActivity extends AppCompatActivity {
             @Override
             public byte[] getBody() {
                 try {
+                    /*
+                    Since we were running into issues between String Requests that would conflict with the
+                    JSON objects we were using, I found https://stackoverflow.com/questions/10267910/jsonexception-value-of-type-java-lang-string-cannot-be-converted-to-jsonobject
+                    which helped quite a bit with this.
+                     */
                     JSONObject jsonBody = new JSONObject();
                     jsonBody.put("username", newUsername);
                     jsonBody.put("email", user.getEmail());
