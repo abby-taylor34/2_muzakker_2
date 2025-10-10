@@ -42,6 +42,7 @@ public class BestiaryActivity extends AppCompatActivity {
     private ImageView bestiaryBook;
     private ImageButton flipLeft;
     private ImageButton flipRight;
+    private ImageButton back_btn;
     private ImageView beastImg;
     private ImageView itemImg;
     private TextView beastName;
@@ -69,6 +70,7 @@ public class BestiaryActivity extends AppCompatActivity {
         bestiaryBook = findViewById(R.id.bestiary_book);
         flipLeft = findViewById(R.id.flip_left);
         flipRight = findViewById(R.id.flip_right);
+        back_btn = findViewById(R.id.bestiary_back_btn);
         beastImg = findViewById(R.id.beast_image);
         itemImg = findViewById(R.id.beast_item_image);
         beastName = findViewById(R.id.bestiary_book_beast_name);
@@ -99,6 +101,18 @@ public class BestiaryActivity extends AppCompatActivity {
             }
         });
 
+        // back button to main menu
+        back_btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent userIntent = getIntent();
+                User user = (User) userIntent.getParcelableExtra("UserInfoToBestiary");
+                Intent intent = new Intent(BestiaryActivity.this, BestiaryActivity.class);
+                intent.putExtra("UserInfoToMain", user);
+                startActivity(intent);
+
+            }
+        });
     }
 
     /**
