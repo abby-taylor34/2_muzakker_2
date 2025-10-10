@@ -17,17 +17,22 @@ public class MainActivity extends AppCompatActivity {
     private Button start_button;
 
     private Button my_account_button;
+    private Button create_lobby_button;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+        Intent userIntent = getIntent();
+        User user = (User) userIntent.getParcelableExtra("UserInfoToStart");
         //setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
 
         start_button = findViewById(R.id.start_button_main);
 
         my_account_button = findViewById(R.id.my_account_btn);
+
+        create_lobby_button = findViewById(R.id.create_lobby_button);
 
         start_button.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -41,11 +46,18 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onClick(View v) {
-                Intent userIntent = getIntent();
-                User user = (User) userIntent.getParcelableExtra("UserInfoToStart");
-                //start_button.setText(user.getUsername());
+                //start_button.setText(user.getUsername()); //For testing
                 Intent intent = new Intent(MainActivity.this, MyAccountActivity.class);
                 intent.putExtra("UserInfoToEdit", user);
+                startActivity(intent);
+            }
+        });
+
+        create_lobby_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(MainActivity.this, CreateLobbyActivity.class);
+                intent.putExtra("startPageToCreateLobby", user);
                 startActivity(intent);
             }
         });

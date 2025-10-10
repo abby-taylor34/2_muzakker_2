@@ -26,27 +26,13 @@ import cs.mimicry.mimicryfrontend.backendInfo.User;
 
 public class LoginActivity extends AppCompatActivity {
 
-
-    public static final String URL_STRING_REQ = "https://9b874784-8496-409d-8dbb-e71eceee482a.mock.pstmn.io/users/1";
-    public static final String URL_JSON_OBJECT = "hello idk how this works lol";
     public User userInfo;
-
     private EditText usernameEditText;  // define username edittext variable
     private EditText passwordEditText;  // define password edittext variable
     private Button loginButton;         // define login button variable
     private Button signupButton;        // define signup button variable
-
-    //private String checkUser;
-    private String checkPass;
-
     private boolean loggedIn;
-
-
     private TextView testText;
-
-//    private TextView msgResponse_1;
-//    private TextView msgResponse_2;
-//    private TextView msgResponse_3;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,33 +57,13 @@ public class LoginActivity extends AppCompatActivity {
                 }
             });
 
-                /*
-                Initialize UI elements
-                 */
-
             signupButton.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
                         Intent intent = new Intent(LoginActivity.this, SignupActivity.class);
                         startActivity(intent);
                     }
-                });
-
-
-            /* click listener on login button pressed */
-
-//                boolean onKeyUp(int keyCode, KeyEvent event) { // go to canvas when enter key is pressed
-//                    String username = usernameEditText.getText().toString();
-//                    String password = passwordEditText.getText().toString();
-//                    if (keyCode == KeyEvent.KEYCODE_ENTER) {
-//                        Intent intent = new Intent(LoginPage.this, GameActivity.class);
-//                        intent.putExtra("USERNAME", username);  // key-value to pass to the MainActivity
-//                        intent.putExtra("PASSWORD", password);  // key-value to pass to the MainActivity
-//                        startActivity(intent);  // go to MainActivity with the key-value data
-//                        return true;
-//                    }
-//                    return onKeyUp(keyCode, event);
-//                }
+            });
     }
     void loginUser() throws JSONException {
         //String email = .getText().toString().trim();
@@ -111,30 +77,20 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        //String url = "https://76d1e436-4ac8-4b19-a2a6-3149117dae71.mock.pstmn.io/byUser/" + username; // current postman mock server url for POST
         String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/byUser/" + username;
         //String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/14";
-        //JSONObject jsonBody = new JSONObject(); // create JSONObject for POST request
-
-        // adding key value pairs to jsonBody (email, username, password)
-        //jsonBody.put("email", email);
-
-        //JSONObject jsonBody = new JSONObject();;
-        //User user = new User(username, password, url);
         JsonObjectRequest stringRequest = new JsonObjectRequest(Request.Method.GET, url, null,
                 new Response.Listener<JSONObject>() {
                     @Override
                     public void onResponse(JSONObject response) {
                         //handling the successful JSON object response here
                         try {
-                            testText.setText("hello");
                             String checkUser = response.getString("username");
                             String checkPass = response.getString("password");
                             String email = response.getString("email");
                             int id = response.getInt("id");
                             int times_user_changes = response.getInt("times_user_changes");
                             boolean is_admin = response.getBoolean("is_admin");
-                            testText.setText(checkPass);
                             if(checkUser.equals(username)){
                                 if(checkPass.equals(password)){
                                     userInfo = new User(id, username, email, password, times_user_changes, is_admin);
