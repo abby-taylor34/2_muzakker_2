@@ -11,13 +11,22 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import cs.mimicry.mimicryfrontend.R;
+import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 
+import cs.mimicry.mimicryfrontend.R;
+import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
+
+/**
+ * @author Corbyn Huynh
+ * This activity allows for the client to create a user in our backend.
+ */
 public class SignupActivity extends AppCompatActivity {
 
     private EditText emailEdt; // Email edit text box
@@ -40,6 +49,7 @@ public class SignupActivity extends AppCompatActivity {
         loginBtn = findViewById(R.id.signup_login_btn);
         signupBtn = findViewById(R.id.signup_signup_btn);
 
+        // Button to request user creation
         signupBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -51,6 +61,7 @@ public class SignupActivity extends AppCompatActivity {
             }
         });
 
+        // button to go to login screen
         loginBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -60,6 +71,11 @@ public class SignupActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * Sends http POST request to backend to create a user. Will display toast message if there is an error,
+     * or will send user to login if login was successful.
+     * @throws JSONException
+     */
     private void signupUser() throws JSONException {
         String email = emailEdt.getText().toString().trim();
         String username = usernameEdt.getText().toString().trim();
@@ -78,20 +94,49 @@ public class SignupActivity extends AppCompatActivity {
         jsonBody.put("username", username);
         jsonBody.put("email", email);
         jsonBody.put("password", password);
-        // make http request to create new user
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, jsonBody, response -> Toast.makeText(getApplicationContext(), "Response: " + response.toString(), Toast.LENGTH_SHORT).show(),
+
+        StringRequest request = new StringRequest(Request.Method.POST, url,
+                response -> {
+                Toast.makeText(getApplicationContext(), "Success: " + response, Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(SignupActivity.this, LoginActivity.class);
+                startActivity(intent);
+                },
                 error -> {
                     String message;
                     if (error.networkResponse != null) {
-                        message = "HTTP " + error.networkResponse.statusCode;
+                        int statusCode = error.networkResponse.statusCode;
+                        try {
+                            String responseBody = new String(error.networkResponse.data, "utf-8");
+                            if (statusCode == 400) {
+                                if (responseBody.contains("username_exists")) {
+                                    message = "Username already exists.";
+                                } else if (responseBody.contains("email_exists")) {
+                                    message = "Email already exists.";
+                                } else {
+                                    message = responseBody;
+                                }
+                            } else {
+                                message = "Error " + statusCode + ": " + responseBody;
+                            }
+                        } catch (UnsupportedEncodingException e) {
+                            message = "Error " + statusCode;
+                        }
                     } else {
                         message = error.toString();
                     }
-                    Toast.makeText(this, "Signup failed: " + message, Toast.LENGTH_SHORT).show();
-                });
-        Volley.newRequestQueue(this).add(request);
+                    Toast.makeText(SignupActivity.this, "Signup failed: " + message, Toast.LENGTH_SHORT).show();
 
-
-
+                })
+        {
+            @Override
+            public byte[] getBody() {
+                return jsonBody.toString().getBytes(StandardCharsets.UTF_8);
+            }
+            @Override
+            public String getBodyContentType() {
+                return "application/json; charset=utf-8";
+            }
+        };
+        VolleySingleton.getInstance(this).addToRequestQueue(request);
     }
 }
