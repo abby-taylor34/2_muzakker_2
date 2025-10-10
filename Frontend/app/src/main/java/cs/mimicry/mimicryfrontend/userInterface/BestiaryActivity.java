@@ -23,6 +23,8 @@ import android.widget.Toast;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonArrayRequest;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.StringRequest;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -35,7 +37,7 @@ import org.json.JSONObject;
  * the beast in-game yet.
  */
 public class BestiaryActivity extends AppCompatActivity {
-    final private String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080/beastiary/player/";
+    final private String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080/beastiary";
     private User user;
     private List<BestiaryBeastEntry> userBestiary = new ArrayList<>();
     private int index = -1;
@@ -111,12 +113,13 @@ public class BestiaryActivity extends AppCompatActivity {
                 Intent userIntent = getIntent();
                 User user = (User) userIntent.getParcelableExtra("UserInfoToBestiary");
                 Intent intent = new Intent(BestiaryActivity.this, BestiaryActivity.class);
-                intent.putExtra("UserInfoToMain", user);
+                intent.putExtra("UserInfoToStart", user);
                 startActivity(intent);
 
             }
         });
-        // clear user's bestiary (resetting)
+        // clear user's bestiary (resetting) with an AlertDialog to confirm if user is sure to clear
+        // their bestiary.
         clear_bestiary_btn.setOnClickListener(v -> {
             new AlertDialog.Builder(this)
                     .setTitle("Clear bestiary?")
@@ -134,7 +137,7 @@ public class BestiaryActivity extends AppCompatActivity {
      * Populates userBestiary ArrayList<> using a GET call to backend
      */
     private void populateBestiary() {
-        String url = BASE_URL + id;
+        String url = BASE_URL + "/player/" + id;
         JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null,
                 response -> {
 
@@ -171,8 +174,26 @@ public class BestiaryActivity extends AppCompatActivity {
         VolleySingleton.getInstance(this).addToRequestQueue(req);
     }
 
+    /**
+     * Sends http DELETE request to backend to clear user's bestiary,
+     * sends user back to the bestiary cover page.
+     */
     private void clearBestiary() {
-
+        String url = BASE_URL + "/player/" + id + "/erase-all";
+        StringRequest request = new StringRequest(
+                Request.Method.DELETE,
+                url,
+                response -> {
+                    Toast.makeText(this, "Bestiary wiped!", Toast.LENGTH_SHORT).show();
+                    userBestiary.clear();
+                    displayPage(-1);
+                    populateBestiary();
+                },
+                error -> {
+                    Toast.makeText(this, "Error wiping bestiary!", Toast.LENGTH_SHORT).show();
+                }
+        );
+        VolleySingleton.getInstance(this).addToRequestQueue(request);
     }
 
     /**
@@ -192,7 +213,6 @@ public class BestiaryActivity extends AppCompatActivity {
             discovered.setVisibility(View.INVISIBLE);
         } else { // the page is part of the open book, reveal all open book assets and match them to their entry
             bestiaryBook.setImageResource(R.drawable.bestiary_open);
-            // here would be code to display the beast image textures
             beastName.setText(userBestiary.get(page).getName());
             itemName.setText(userBestiary.get(page).getItem());
             description.setText(userBestiary.get(page).getDescription());
