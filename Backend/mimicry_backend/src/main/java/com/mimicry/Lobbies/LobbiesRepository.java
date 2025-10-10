@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Author: Abby Taylor
@@ -18,4 +19,6 @@ public interface LobbiesRepository extends JpaRepository<Lobbies, Long> {
     Lobbies findByLobbyCode(int lobbyCode);
     //helps make sure that owner's can't own more than one Lobbies object
     boolean existsByOwnerId(Long ownerId);
+    //helps find lobbies by their singular owner for deleting
+    Optional<Lobbies> findByOwnerId(Long ownerId);
 }

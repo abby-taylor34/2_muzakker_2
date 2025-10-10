@@ -58,6 +58,8 @@ public class LobbiesController {
         newLobby.setPrivate(false);
         //make sure the public lobby
         newLobby.setOwnerId(ownerId);
+        //make sure the player exists in the lobby
+        newLobby.addPlayer();
         //save the lobby to the repository
         lobbiesRepository.save(newLobby);
         //create a new URI location for the current lobby made
@@ -128,7 +130,7 @@ public class LobbiesController {
             return ResponseEntity.ok("Joined lobby! ID: " + lobby.getId() + "  Amount of players: " + lobby.getPlayerCount());
         }
         //if the lobby is not found or full, print the failure string
-        return ResponseEntity.ok("Lobby is full or not found.");
+        return ResponseEntity.badRequest().body("Lobby is full or not found.");
     }
 
     /**
@@ -155,7 +157,7 @@ public class LobbiesController {
             return ResponseEntity.ok("You have left lobby " + lobby.getLobbyCode() + ". Amount of players: " + lobby.getPlayerCount());
         }
         //print out the failure stack if the lobby does not exist or another failure occurs
-        return ResponseEntity.badRequest().build();
+        return ResponseEntity.badRequest().body("Lobby is not found.");
     }
 
     /**
@@ -193,7 +195,7 @@ public class LobbiesController {
             return ResponseEntity.ok(found);
         } else {
             //if it doesn't exist, return whatever error code it throws
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.badRequest().build();
         }
     }
 
@@ -313,6 +315,39 @@ public class LobbiesController {
         }
         //if none run, print a failure string
         return ResponseEntity.ok("Not authorized to delete lobby or is not private.");
+    }
+
+    /**
+     * deleteLobby() finds any lobby according to their OwnerId and LobbyId to delete it. It checks to make sure
+     * that the ownerId and lobbyId exist in the database and deletes by their lobbyId connected to the ownerId.
+     *
+     * @param id
+     * @param ownerId
+     * @return ResponseEntity String
+     */
+    @DeleteMapping("/{id}/{ownerId}")
+    public ResponseEntity<String> deleteLobby(@PathVariable Long id, @PathVariable Long ownerId) {
+        //if the lobby doesn't exist by it's id, make sure to give an error
+        if (!lobbiesRepository.existsById(id)) {
+            return ResponseEntity.badRequest().body("Lobby Id not found. Did you type in the Lobby Code?");
+        }
+        //if the lobby doesn't exist by it's ownerId, make sure to give an error
+        if (!lobbiesRepository.existsById(ownerId)) {
+            return ResponseEntity.badRequest().body("Owner Id not found.");
+        }
+        //find the Lobbies object in the repository by it's own lobbyId
+        Lobbies lobby = lobbiesRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Lobby not found"));
+        //if the ownerId is attached to the lobby
+        if (ownerId.equals(lobby.getOwnerId())) {
+            //delete the lobby
+            lobbiesRepository.deleteById(id);
+            //return a success string
+            return ResponseEntity.ok("Lobby successfully deleted!");
+
+        }
+        //if the ownerId is not attached to the lobby, print a failure string
+        return ResponseEntity.badRequest().body("This lobby is not connected to " + ownerId + " ownerId. Please try again.");
     }
 
     /**
