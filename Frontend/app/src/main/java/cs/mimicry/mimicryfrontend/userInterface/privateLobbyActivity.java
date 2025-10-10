@@ -35,11 +35,16 @@ public class privateLobbyActivity extends AppCompatActivity {
 
     private TextView testText;
 
+    private User user;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_private_lobby);
+
+        Intent userIntent = getIntent();
+        user = (User) userIntent.getParcelableExtra("UserInfoToStart");
 
         privateLobbyJoinButton = findViewById(R.id.join_private_button);
 
@@ -50,25 +55,33 @@ public class privateLobbyActivity extends AppCompatActivity {
         privateLobbyJoinButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                joinPrivateLobby();
+                try {
+                    joinPrivateLobby();
+                } catch (JSONException e) {
+                    throw new RuntimeException(e);
+                }
             }
         });
     }
 
-    void joinPrivateLobby(){
+    void joinPrivateLobby() throws JSONException {
         String lobbyCodeString = privateLobbyEditText.getText().toString().trim();
         int lobbyCode = Integer.parseInt(lobbyCodeString);
         String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies/join/" + lobbyCode;
-        JSONObject jsonBody = new JSONObject(); // create JSONObject for POST request
+        JSONObject jsonBody = new JSONObject(); // create JSONObject for PUT request
+        //jsonBody.put();
+        //jsonBody.put();
+        //jsonBody.put();
+
 
         // make http request to create new user
-        JsonObjectRequest stringRequest = new JsonObjectRequest(Request.Method.POST, url, jsonBody,
+        JsonObjectRequest stringRequest = new JsonObjectRequest(Request.Method.PUT, url, jsonBody,
                 new Response.Listener<JSONObject>() {
                     @Override
                     public void onResponse(JSONObject response) {
                         //handling the successful JSON object response here
                         try {
-                            int privateCode = response.getInt("lobbyCode");
+                            String privateCode = response.getString("lobbyCode");
                             testText.setText("private lobby code: " + privateCode);
 
                         } catch (JSONException e) {

@@ -46,12 +46,16 @@ public class publicLobbyActivity extends AppCompatActivity {
 
         linLay = findViewById(R.id.linLay);
 
+        Intent userIntent = getIntent();
+        User user = (User) userIntent.getParcelableExtra("UserInfoToStart");
+
         go_to_private_lobby = findViewById(R.id.go_to_private_lobby_button);
 
         go_to_private_lobby.setOnClickListener(new View.OnClickListener(){
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(publicLobbyActivity.this, privateLobbyActivity.class);
+                intent.putExtra("UserInfoToEdit", user);
                 startActivity(intent);
             }
         });
