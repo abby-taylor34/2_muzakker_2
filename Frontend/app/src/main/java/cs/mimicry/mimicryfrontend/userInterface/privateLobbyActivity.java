@@ -15,14 +15,20 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 
 import org.json.JSONException;
 import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
@@ -68,36 +74,44 @@ public class privateLobbyActivity extends AppCompatActivity {
         String lobbyCodeString = privateLobbyEditText.getText().toString().trim();
         int lobbyCode = Integer.parseInt(lobbyCodeString);
         String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies/join/" + lobbyCode;
-        JSONObject jsonBody = new JSONObject(); // create JSONObject for PUT request
-        //jsonBody.put();
-        //jsonBody.put();
-        //jsonBody.put();
-
-
-        // make http request to create new user
-        JsonObjectRequest stringRequest = new JsonObjectRequest(Request.Method.PUT, url, jsonBody,
-                new Response.Listener<JSONObject>() {
-                    @Override
-                    public void onResponse(JSONObject response) {
-                        //handling the successful JSON object response here
-                        try {
-                            String privateCode = response.getString("lobbyCode");
-                            testText.setText("private lobby code: " + privateCode);
-
-                        } catch (JSONException e) {
-                            e.printStackTrace();
-                        }
-                    }
-                }, new Response.ErrorListener() {
+        StringRequest putRequest = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> {
+                    testText.setText("Response: " + response);
+                },
+                error -> {
+                    Log.e("Volley", "Error: " + error.getMessage());
+                }
+        ) {
             @Override
-            public void onErrorResponse(VolleyError error) {
-                // Handle errors that occur due to Volley
-                testText.setText("Error: " + error.getMessage());
-                Log.e("Volley", "Error: " + error.getMessage());
+            public String getBodyContentType() {
+                // This tells Volley the type of your request body
+                return "application/json; charset=utf-8";
             }
 
+            @Override
+            public byte[] getBody() {
+                try {
+                    JSONObject jsonBody = new JSONObject();
+                    jsonBody.put("email", user.getEmail());
+                    jsonBody.put("password", "123");
 
-        });
-        Volley.newRequestQueue(this).add(stringRequest);
+                    // Convert JSON to bytes
+                    return jsonBody.toString().getBytes(StandardCharsets.UTF_8);
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                    return null;
+                }
+            }
+
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Content-Type", "application/json"); // redundant but sometimes required
+                return headers;
+            }
+        };
+        Volley.newRequestQueue(this).add(putRequest);
     }
 }
