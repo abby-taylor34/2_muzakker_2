@@ -30,8 +30,7 @@
         app:layout_constraintBottom_toBottomOf="@+id/bestiary_book"
         app:layout_constraintEnd_toEndOf="@+id/bestiary_book"
         app:layout_constraintStart_toStartOf="@+id/bestiary_book"
-        app:layout_constraintTop_toTopOf="@+id/bestiary_book"
-        tools:srcCompat="@tools:sample/avatars" />
+        app:layout_constraintTop_toTopOf="@+id/bestiary_book" />
 
     <ImageView
         android:id="@+id/beast_item_image"
@@ -43,8 +42,7 @@
         app:layout_constraintBottom_toBottomOf="@+id/bestiary_book"
         app:layout_constraintEnd_toEndOf="@+id/bestiary_book"
         app:layout_constraintStart_toStartOf="@+id/bestiary_book"
-        app:layout_constraintTop_toTopOf="@+id/bestiary_book"
-        tools:srcCompat="@tools:sample/avatars" />
+        app:layout_constraintTop_toTopOf="@+id/bestiary_book" />
 
     <LinearLayout
         android:layout_width="170dp"

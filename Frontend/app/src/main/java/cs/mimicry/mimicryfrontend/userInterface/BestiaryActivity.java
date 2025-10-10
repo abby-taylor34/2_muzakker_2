@@ -183,6 +183,12 @@ public class BestiaryActivity extends AppCompatActivity {
             } else {
                 this.discovered.setText(R.string.notDiscovered);
             }
+            String beastImgName = userBestiary.get(page).getBeastImgPath();
+            int beastResId = getResources().getIdentifier(beastImgName, "drawable", getPackageName());
+            beastImg.setImageResource(beastResId);
+            String itemImgName = userBestiary.get(page).getItemImgPath();
+            int itemResId = getResources().getIdentifier(itemImgName, "drawable", getPackageName());
+            itemImg.setImageResource(itemResId);
             beastImg.setVisibility(View.VISIBLE);
             itemImg.setVisibility(View.VISIBLE);
             beastName.setVisibility(View.VISIBLE);
