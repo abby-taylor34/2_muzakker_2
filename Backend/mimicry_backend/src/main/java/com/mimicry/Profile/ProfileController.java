@@ -11,7 +11,7 @@ public class ProfileController {
 
     @GetMapping("/player/{playerId}")
     public Profile getProfile(@PathVariable Long playerId) {
-        // logic to retrieve the profile of the respective user
+
     }
 
     @GetMapping("/player/{playerId}/friends")
