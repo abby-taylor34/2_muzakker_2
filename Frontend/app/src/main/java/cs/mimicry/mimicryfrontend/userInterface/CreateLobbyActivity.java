@@ -105,7 +105,7 @@ public class CreateLobbyActivity extends AppCompatActivity {
                     }
                     Toast.makeText(this, "Signup failed: " + message, Toast.LENGTH_SHORT).show();
                 });
-        request.getBody();
+        //equest.getBody();
         Volley.newRequestQueue(this).add(request);
     }
 

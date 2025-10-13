@@ -27,16 +27,24 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
     private Random rand = new Random();
 
+    private GameLoop gameLoop;
+
     public GamePanel(Context context){
         super(context);
         surfaceHolder = getHolder();
         surfaceHolder.addCallback(this); //this is the surfaceholder that we already implemented. We do it this way so it's less messy
 
         redPaint.setColor(Color.RED);
+
+        gameLoop = new GameLoop(this);
+    }
+
+    public void move(){
+
     }
 
     //Big method for drawing on the class
-    private void render(){
+    public void render(){
         Canvas c = surfaceHolder.lockCanvas();
 
         for(RndSquare square : squares){
@@ -48,6 +56,10 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         surfaceHolder.unlockCanvasAndPost(c); //Saying take this canvas and draw it
     }
 
+    public void update(double delta){
+
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         if(event.getAction() == MotionEvent.ACTION_DOWN){
@@ -57,7 +69,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
             squares.add(new RndSquare(pos, color, size));
 
-            render();
+            //render();
         }
         //x = event.getX(); //updates the x and y coordinates
 
@@ -76,7 +88,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
     @Override
     public void surfaceCreated(@NonNull SurfaceHolder holder) {
-        render();
+        gameLoop.startGameLoop();
     }
 
     @Override
