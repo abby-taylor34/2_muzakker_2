@@ -8,6 +8,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.Set;
 
+// THIS IS NOT YET MAPPED TO THE MIMICRY MAIN! CANNOT TEST UNTIL LATER
+
 @Entity
 @Table(name = "profile")
 public class Profile {
@@ -18,11 +20,12 @@ public class Profile {
 
     @OneToOne
     @JoinColumn(name = "player_id", nullable = false)
-    private User player;  // Links to the User table for username etc.
-
+    private User player;
     private String status;             // ONLINE / OFFLINE
     private LocalDateTime lastActive;  // Last online timestamp
     private LocalDate joinDate;        // When the user joined
+    private int totalKills = 0;
+    private int totalGamesWon = 0;
 
     @ManyToMany
     @JoinTable(
@@ -59,7 +62,16 @@ public class Profile {
     public Set<User> getFriends() { return friends; }
     public void setFriends(Set<User> friends) { this.friends = friends; }
 
+    // NOT IMPLEMENTED SINCE THE GAME HAS NOT BEEN CREATED
+    public int getTotalKills() { return totalKills; }
+    public void setTotalKills(int totalKills) { this.totalKills = totalKills; }
+
+    // NOT IMPLEMENTED SINCE THE GAME HAS NOT BEEN CREATED
+    public int getTotalGamesWon() { return totalGamesWon; }
+    public void setTotalGamesWon(int totalGamesWon) { this.totalGamesWon = totalGamesWon; }
+
     public int getMembershipDurationInDays() {
         return (int) ChronoUnit.DAYS.between(joinDate, LocalDate.now());
     }
+
 }
