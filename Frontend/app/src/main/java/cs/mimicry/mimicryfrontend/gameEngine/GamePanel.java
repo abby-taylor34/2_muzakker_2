@@ -11,8 +11,10 @@ import android.view.SurfaceView;
 
 import androidx.annotation.NonNull;
 
-import java.util.ArrayList;
 import java.util.Random;
+
+import cs.mimicry.mimicryfrontend.gameEngine.entities.GameCharacters;
+import cs.mimicry.mimicryfrontend.gameEngine.inputs.TouchEvents;
 
 public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
@@ -20,12 +22,21 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
     private SurfaceHolder surfaceHolder; //Allows us to acess the surfaceHolder from other methods besides surfaceCreated
 
-    //private float x;
-    //private float y; //For the coordinates of the clicks
-
-    private ArrayList<RndSquare> squares = new ArrayList<>(); //To hold the created squares
-
+    private float x;
+    private float y; //For the coordinates of the clicks
+    private boolean movePlayer;
+    private PointF lastTouchDiff;
     private Random rand = new Random();
+
+    private TouchEvents touchEvents;
+
+    private int playerAnimationIndexY;
+    private int playerFaceDir;
+
+    private int animationTick;
+    //6 animations per second from 60 / animationSpeed
+    private int animationSpeed = 10;
+
 
     private GameLoop gameLoop;
 
@@ -33,6 +44,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         super(context);
         surfaceHolder = getHolder();
         surfaceHolder.addCallback(this); //this is the surfaceholder that we already implemented. We do it this way so it's less messy
+        touchEvents = new TouchEvents(this);
 
         redPaint.setColor(Color.RED);
 
@@ -47,37 +59,64 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     public void render(){
         Canvas c = surfaceHolder.lockCanvas();
 
-        for(RndSquare square : squares){
-            square.draw(c);
-        }
+        //c.drawBitmap(GameCharacters.PLAYER.getSpriteSheet(), 500, 500, null);
+        c.drawColor(Color.BLACK);
 
+        touchEvents.draw(c);
 
+        c.drawBitmap(GameCharacters.PLAYER.getSprite(playerAnimationIndexY, playerFaceDir), x, y, null);
 
         surfaceHolder.unlockCanvasAndPost(c); //Saying take this canvas and draw it
     }
 
     public void update(double delta){
 
+        updateAnimation();
+
+        updatePlayerMove(delta);
+
+    }
+
+    private void updatePlayerMove(double delta){
+        if(!movePlayer){
+            return;
+        }
+        float baseSpeed = (float)delta * 300;
+        //Change in Y / Change in X
+        //Now we put it into arctan
+
+        float ratio = Math.abs(lastTouchDiff.y) / Math.abs(lastTouchDiff.x);
+        double angle = Math.atan(ratio); //Returns the angle in radians
+
+        float xSpeed = (float)Math.cos(angle);
+        float ySpeed = (float)Math.sin(angle);
+
+        if(lastTouchDiff.x < 0){
+            xSpeed *= -1;
+        }
+        if(lastTouchDiff.y < 0) {
+            ySpeed *= -1;
+        }
+
+        x = x +  xSpeed * baseSpeed;
+        //System.out.println(baseSpeed);
+        y = y + ySpeed * baseSpeed;
+    }
+
+    private void updateAnimation(){
+        animationTick++;
+        if(animationTick >= animationSpeed){
+            animationTick = 0;
+            playerAnimationIndexY++;
+            if(playerAnimationIndexY >= 4){
+                playerAnimationIndexY = 0;
+            }
+        }
     }
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if(event.getAction() == MotionEvent.ACTION_DOWN){
-            PointF pos = new PointF(event.getX(), event.getY());
-            int color = Color.rgb(rand.nextInt(255),rand.nextInt(255), rand.nextInt(255));
-            int size = 25 + rand.nextInt(100);
-
-            squares.add(new RndSquare(pos, color, size));
-
-            //render();
-        }
-        //x = event.getX(); //updates the x and y coordinates
-
-        //y = event.getY();
-
-
-
-        return true;
+        return touchEvents.touchEvent(event);
 
     }
 
@@ -96,20 +135,16 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
     }
 
-    private class RndSquare{
-        private PointF pos;
-        private int size;
-        private Paint paint;
-        public RndSquare(PointF pos, int color, int size){
-            this.pos = pos;
-            this.size = size;
-            paint = new Paint();
-            paint.setColor(color);
-        }
-
-        public void draw(Canvas c){
-            c.drawRect(pos.x, pos.y , pos.x + size, pos.y + size, paint);
-        }
+    //We want to check to see if the player wants to move or not
+    public void setPlayerMoveTrue(PointF lastTouchDiff){
+        movePlayer = true;
+        this.lastTouchDiff = lastTouchDiff;
     }
+
+    public void setPlayerMoveFalse(){
+        movePlayer = false;
+    }
+
+
 
 }
