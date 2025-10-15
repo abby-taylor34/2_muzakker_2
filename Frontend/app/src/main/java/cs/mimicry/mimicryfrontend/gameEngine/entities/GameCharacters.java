@@ -5,15 +5,15 @@ import android.graphics.BitmapFactory;
 
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.gameEngine.GameActivity;
+import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
+import cs.mimicry.mimicryfrontend.gameEngine.helpers.interfaces.BitmapMethods;
 
-public enum GameCharacters {
-    PLAYER(R.drawable.test_player);
+public enum GameCharacters implements BitmapMethods {
+    PLAYER(R.drawable.ninja_sprite_sheet);
     private Bitmap spriteSheet; //Default image object
 
     private Bitmap[][] sprites = new Bitmap[7][4];
 
-    //Gets rid of the scaling that the phone is natually trying to make us do
-    private BitmapFactory.Options option = new BitmapFactory.Options();
     GameCharacters(int resourceId) {
         option.inScaled = false;
         /*
@@ -24,7 +24,7 @@ public enum GameCharacters {
 
         for(int j = 0; j < sprites.length; j++){
             for(int i = 0; i < sprites[j].length; i++){
-                sprites[j][i] = getScaledMap(Bitmap.createBitmap(spriteSheet, 64 * i, 64 * j, 64, 64));
+                sprites[j][i] = getScaledMap(Bitmap.createBitmap(spriteSheet, GameConstants.Sprite.DEFAULT_SIZE * i, GameConstants.Sprite.DEFAULT_SIZE * j, GameConstants.Sprite.DEFAULT_SIZE, GameConstants.Sprite.DEFAULT_SIZE));
             }
         }
     }
@@ -35,12 +35,5 @@ public enum GameCharacters {
 
     public Bitmap getSprite(int yPos, int xPos){
         return sprites[yPos][xPos];
-    }
-
-    /*
-    Scales the sprite up by 5 times;
-     */
-    public Bitmap getScaledMap(Bitmap bitmap){
-        return Bitmap.createScaledBitmap(bitmap, bitmap.getWidth() * 5, bitmap.getHeight() * 5, false);
     }
 }

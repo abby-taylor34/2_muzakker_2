@@ -3,6 +3,7 @@ package cs.mimicry.mimicryfrontend.gameEngine;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.DisplayMetrics;
 import android.view.KeyEvent;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -12,6 +13,9 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 public class GameActivity extends AppCompatActivity {
     private static Context gameContext;
 
+    private static int GAME_WIDTH;
+    private static int GAME_HEIGHT;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -19,6 +23,12 @@ public class GameActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         gameContext = this;
+
+        DisplayMetrics dm = new DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getRealMetrics(dm);
+
+        GAME_WIDTH = dm.widthPixels;
+        GAME_HEIGHT = dm.heightPixels;
 
         setContentView(new GamePanel(this));
 

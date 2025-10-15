@@ -11,9 +11,12 @@ import android.view.SurfaceView;
 
 import androidx.annotation.NonNull;
 
+import java.util.Arrays;
 import java.util.Random;
 
 import cs.mimicry.mimicryfrontend.gameEngine.entities.GameCharacters;
+import cs.mimicry.mimicryfrontend.gameEngine.environments.GameMap;
+import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.TouchEvents;
 
 public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
@@ -31,11 +34,14 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private TouchEvents touchEvents;
 
     private int playerAnimationIndexY;
-    private int playerFaceDir;
+    private int playerFaceDir = GameConstants.Face_dir.DOWN;
 
     private int animationTick;
     //6 animations per second from 60 / animationSpeed
     private int animationSpeed = 10;
+
+    //Testing map
+    private GameMap testMap;
 
 
     private GameLoop gameLoop;
@@ -49,6 +55,15 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         redPaint.setColor(Color.RED);
 
         gameLoop = new GameLoop(this);
+
+        int[][] testArrayWithIds = new int[10][10];
+
+        for(int j = 0; j < testArrayWithIds.length; j++){
+            Arrays.fill(testArrayWithIds[j], 0);
+            System.out.println("I'm working");
+        }
+
+        testMap = new GameMap(testArrayWithIds);
     }
 
     public void move(){
@@ -58,9 +73,12 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     //Big method for drawing on the class
     public void render(){
         Canvas c = surfaceHolder.lockCanvas();
+        c.drawColor(Color.BLACK);
+
+        testMap.draw(c);
 
         //c.drawBitmap(GameCharacters.PLAYER.getSpriteSheet(), 500, 500, null);
-        c.drawColor(Color.BLACK);
+        //c.drawColor(Color.BLACK);
 
         touchEvents.draw(c);
 
@@ -91,6 +109,20 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         float xSpeed = (float)Math.cos(angle);
         float ySpeed = (float)Math.sin(angle);
 
+        if(xSpeed > ySpeed){
+            if(lastTouchDiff.x > 0){
+                playerFaceDir = GameConstants.Face_dir.RIGHT;
+            } else {
+                playerFaceDir = GameConstants.Face_dir.LEFT;
+            }
+        } else {
+            if(lastTouchDiff.y > 0){
+                playerFaceDir = GameConstants.Face_dir.DOWN;
+            } else {
+                playerFaceDir = GameConstants.Face_dir.UP;
+            }
+        }
+
         if(lastTouchDiff.x < 0){
             xSpeed *= -1;
         }
@@ -104,6 +136,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     }
 
     private void updateAnimation(){
+        if(!movePlayer){
+            return;
+        }
         animationTick++;
         if(animationTick >= animationSpeed){
             animationTick = 0;
@@ -143,8 +178,13 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
     public void setPlayerMoveFalse(){
         movePlayer = false;
+        resetAnimation();
     }
 
+    private void resetAnimation() {
+        animationTick = 0;
+        playerAnimationIndexY = 0;
+    }
 
 
 }

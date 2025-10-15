@@ -11,7 +11,7 @@ import cs.mimicry.mimicryfrontend.gameEngine.GamePanel;
 public class TouchEvents {
 
     private GamePanel gamePanel;
-    private float xCenter = 540, yCenter = 1300, radius = 100;
+    private float xCenter = 250, yCenter = 700, radius = 100;
     private Paint circlePaint, yellowPaint;
 
     private float touchX, touchY;
