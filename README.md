@@ -6,7 +6,7 @@
 As a team (2muzakker2), we decided to develop a fun game using Android Studio and IntelliJ simutaneously to bring a fun and unqiue experience to all! This is a 4 player PVP format adventure/combat game involving the mechanics of our custom Java game engine. More to come further in development... 
 
 ## Project status
-We are currently in development and use for Demo2 for COMS 3090. 
+We are currently in development and use for Demo3 for COMS 3090. The current notion for Demo3 is four more main features (Lobby Waiting Room, Game Engine, Map Table and Distribution, and Player Profile and Friends System) and two websockets (one for the Player Profile and Friends, one for the Lobby Waiting Room). 
 
 ## Visuals
 Coming soon...
@@ -149,18 +149,21 @@ We are currently preparing for Demo2 for COMS 3090. For this demo, we have imple
 
 For Full Development: 
 
-    In the near future, we hope to finish all pixel art for features and screens. We will then implement and run the pixel art within screens and applications once that is done.
+    We are current in development of all maps for the game as well as finishing/implementing the Game Engine within the server. 
+
     We are also working towards developing full README's for each aspect of the project tabs (Frontend, Backend, Experiments, and Documents).
 
 For Backend Development: 
 
-    The current work is finished for now with Anna developing a Player table for later implementation for stat tracking and such. 
-    We are looking forward to continuing our expansion of tables for things needed such as Maps that connect to Lobbies in a way to provide a randomized map for each lobby we take in so you can get see all versions. 
+    Anna is current working directly with the Player Profile and Friends List table/page. She is also involved with helping with the Game Engine and developing the websocket for the Lobby Waiting Room.
+
+    Abby is currently developing the first of our Maps based on the Stone Golem mob as well as the Maps table. She is also involved with developing the websocket for the Player Profile and developing the Lobby Waiting Room. 
 
 For Frontend Development: 
 
-    The current objective is to finish all pages involved in Lobbies and Beastiary.
-    A future objective is to finish implementing and editting the Java Game Engine that Cole is writing with proper documentation. 
+    Cole is currently working on and finishing his own Java Game Engine. He will also be involved in the development of the possible Map Discovery Screen and the websocket pertaining to the Lobby Waiting Room. 
+
+    Corbyn is working on pixel art, buttons, and screens as well as development for the Profile screen and the Lobby Waiting room. He is also involved in the websocket for the Player Profile and Friends List. 
 
 ## Contributing
 We are not currently open to contributions. 
