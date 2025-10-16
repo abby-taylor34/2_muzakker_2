@@ -1,5 +1,12 @@
 package cs.mimicry.mimicryfrontend.gameEngine.entities;
 
+/**
+ * @Author: Cole Flickinger
+ * Date last Edited: 15/10/2025
+ * This is for rendering of the characters from the spritesheet in the drawable
+ * I'm using bitmaps here because that's what the tutorial I used tells me to do
+ */
+
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 
@@ -14,6 +21,12 @@ public enum GameCharacters implements BitmapMethods {
 
     private Bitmap[][] sprites = new Bitmap[7][4];
 
+    /**
+     * We gather the spritesheet through a gaggle of method calls.
+     * Further down we render each sprite separately onto their own bitmap
+     * where we scale them up and retain their info
+     * @param resourceId
+     */
     GameCharacters(int resourceId) {
         option.inScaled = false;
         /*
@@ -29,10 +42,20 @@ public enum GameCharacters implements BitmapMethods {
         }
     }
 
+    /**
+     * Getter for the sprite sheet
+     * @return
+     */
     public Bitmap getSpriteSheet(){
         return spriteSheet;
     }
 
+    /**
+     * Returns a sprite at a certain position in the sprites 2D array
+     * @param yPos
+     * @param xPos
+     * @return
+     */
     public Bitmap getSprite(int yPos, int xPos){
         return sprites[yPos][xPos];
     }

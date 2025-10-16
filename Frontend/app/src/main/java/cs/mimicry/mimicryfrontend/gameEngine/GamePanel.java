@@ -1,5 +1,12 @@
 package cs.mimicry.mimicryfrontend.gameEngine;
 
+/**
+ * @Author: Cole Flickinger
+ * Date last editted: 10/25/2025
+ * This is the class that acts as the manager for everything.
+ * Used to draw and update the game on a canvas/surfaceView
+ */
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -20,32 +27,30 @@ import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.TouchEvents;
 
 public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
-
     private Paint redPaint = new Paint();
-
     private SurfaceHolder surfaceHolder; //Allows us to acess the surfaceHolder from other methods besides surfaceCreated
-
     private float x;
     private float y; //For the coordinates of the clicks
     private boolean movePlayer;
     private PointF lastTouchDiff;
     private Random rand = new Random();
-
     private TouchEvents touchEvents;
-
     private int playerAnimationIndexY;
     private int playerFaceDir = GameConstants.Face_dir.DOWN;
-
     private int animationTick;
+
     //6 animations per second from 60 / animationSpeed
     private int animationSpeed = 10;
 
     //Testing map
     private GameMap testMap;
 
-
     private GameLoop gameLoop;
 
+    /**
+     * Here we run the actual game engine and initialize our variables
+     * @param context
+     */
     public GamePanel(Context context){
         super(context);
         surfaceHolder = getHolder();
@@ -59,21 +64,17 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         int[][] testArrayWithIds = new int[10][10];
 
         for(int j = 0; j < testArrayWithIds.length; j++){
-            Arrays.fill(testArrayWithIds[j], 0);
-            System.out.println("I'm working");
+            Arrays.fill(testArrayWithIds[j], 0);//Fills the array with 0's for map value testing
         }
-
         testMap = new GameMap(testArrayWithIds);
     }
 
-    public void move(){
-
-    }
-
-    //Big method for drawing on the class
+    /**
+     * Renders the game on a canvas
+     */
     public void render(){
         Canvas c = surfaceHolder.lockCanvas();
-        c.drawColor(Color.BLACK);
+        c.drawColor(Color.BLACK); //This is a temporary fix I think
 
         testMap.draw(c);
 
@@ -95,6 +96,17 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
     }
 
+    /**
+     * Updates the player position from our delta.
+     * We mutliply by 300 as a sort of magic number, simply multiplies the amount moved by
+     * a bunch in order to get actual results.
+     * From this, we find the angle of movement from the ratio
+     * of the point we got from our TouchEvents touchEvent method.
+     * Inside of this, we check to see if the angle that we're moving
+     * at is greater or less than in certain directions in order to see
+     * what direction the character should be facing.
+     * @param delta
+     */
     private void updatePlayerMove(double delta){
         if(!movePlayer){
             return;
@@ -135,20 +147,29 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         y = y + ySpeed * baseSpeed;
     }
 
+    /**
+     * Updates the animation based on a spritesheet, we send this information
+     * to our updatePlayerMove method.
+     */
     private void updateAnimation(){
-        if(!movePlayer){
+        if(!movePlayer){ //If the player isn't moving, don't animate
             return;
         }
         animationTick++;
         if(animationTick >= animationSpeed){
-            animationTick = 0;
+            animationTick = 0; //Start animation
             playerAnimationIndexY++;
             if(playerAnimationIndexY >= 4){
-                playerAnimationIndexY = 0;
+                playerAnimationIndexY = 0; //Reset animation
             }
         }
     }
 
+    /**
+     * See TouchEvents class
+     * @param event The motion event.
+     * @return
+     */
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         return touchEvents.touchEvent(event);
@@ -170,12 +191,18 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
     }
 
-    //We want to check to see if the player wants to move or not
+    /**
+     * Gets the points where the user clicks/touches to use
+     * @param lastTouchDiff
+     */
     public void setPlayerMoveTrue(PointF lastTouchDiff){
         movePlayer = true;
         this.lastTouchDiff = lastTouchDiff;
     }
 
+    /**
+     * Sets player movement on the gamePanel to false
+     */
     public void setPlayerMoveFalse(){
         movePlayer = false;
         resetAnimation();
