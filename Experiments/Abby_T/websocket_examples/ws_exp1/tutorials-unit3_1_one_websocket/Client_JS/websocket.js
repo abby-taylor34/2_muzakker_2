@@ -17,14 +17,17 @@ function connect() {
     ws.onclose = () => log("Disconnected from server");
     ws.onerror = (error) => log("WebSocket error: " + error);
 
-    ws.onmessage = (event) => {
-        try {
-            const data = JSON.parse(event.data);
-            // Display structured notifications
-            log(`[${data.action}] From: ${data.from}, Message: ${data.message}`);
-        } catch (e) {
-            // fallback for plain text messages
-            log("Message: " + event.data);
+    ws.onmessage = function(event) {
+        var data = JSON.parse(event.data);
+        var log = document.getElementById("log");
+
+        if(data.type === "ERROR") {
+            log.innerHTML += "Error: " + data.message + "\n";
+        } else if(data.type === "INFO") {
+            log.innerHTML += data.message + "\n";
+        } else if(data.type === "FRIEND_UPDATE") {
+            // could update friends list / incoming requests here
+            log.innerHTML += "Update: " + data.message + "\n";
         }
     };
 }
@@ -43,48 +46,41 @@ function send() {
 
 // Send a friend request
 function sendFriendRequest(friendUsername) {
-    const username = document.getElementById("username").value.trim();
-    if (!friendUsername) return;
+    var username = document.getElementById("username").value;
+    if(!friendUsername) return;
 
-    const message = {
-        action: "friend_request",
+    var msg = {
+        action: "ADD_FRIEND",
         from: username,
-        to: friendUsername,
-        message: "Friend request sent"
+        to: friendUsername
     };
-    ws.send(JSON.stringify(message));
-    log("Friend request sent to " + friendUsername);
+    ws.send(JSON.stringify(msg));
 }
 
-// Accept a friend request
-function acceptFriendRequest(requesterUsername) {
-    const username = document.getElementById("username").value.trim();
-    if (!requesterUsername) return;
+function acceptFriendRequest(friendUsername) {
+    var username = document.getElementById("username").value;
+    if(!friendUsername) return;
 
-    const message = {
-        action: "accept_request",
+    var msg = {
+        action: "ACCEPT_FRIEND",
         from: username,
-        to: requesterUsername,
-        message: "Friend request accepted"
+        to: friendUsername
     };
-    ws.send(JSON.stringify(message));
-    log("Accepted friend request from " + requesterUsername);
+    ws.send(JSON.stringify(msg));
 }
 
-// Remove a friend
 function removeFriend(friendUsername) {
-    const username = document.getElementById("username").value.trim();
-    if (!friendUsername) return;
+    var username = document.getElementById("username").value;
+    if(!friendUsername) return;
 
-    const message = {
-        action: "remove_friend",
+    var msg = {
+        action: "REMOVE_FRIEND",
         from: username,
-        to: friendUsername,
-        message: "Friend removed"
+        to: friendUsername
     };
-    ws.send(JSON.stringify(message));
-    log("Removed friend " + friendUsername);
+    ws.send(JSON.stringify(msg));
 }
+
 
 // Logging helper
 function log(message) {
