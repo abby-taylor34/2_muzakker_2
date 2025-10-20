@@ -13,8 +13,8 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 public class GameActivity extends AppCompatActivity {
     private static Context gameContext;
 
-    private static int GAME_WIDTH;
-    private static int GAME_HEIGHT;
+    public static int GAME_WIDTH;
+    public static int GAME_HEIGHT;
 
 
     @Override

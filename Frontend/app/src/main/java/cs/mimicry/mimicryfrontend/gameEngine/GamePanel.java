@@ -7,6 +7,9 @@ package cs.mimicry.mimicryfrontend.gameEngine;
  * Used to draw and update the game on a canvas/surfaceView
  */
 
+import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_HEIGHT;
+import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_WIDTH;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -23,14 +26,18 @@ import java.util.Random;
 
 import cs.mimicry.mimicryfrontend.gameEngine.entities.GameCharacters;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.GameMap;
+import cs.mimicry.mimicryfrontend.gameEngine.environments.MapManager;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.TouchEvents;
+import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
 public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private Paint redPaint = new Paint();
     private SurfaceHolder surfaceHolder; //Allows us to acess the surfaceHolder from other methods besides surfaceCreated
-    private float x;
-    private float y; //For the coordinates of the clicks
+    private float playerX = GAME_WIDTH/2;
+    private float playerY = GAME_HEIGHT/2; //For the coordinates of the player
+    private float cameraX;
+    private float cameraY;
     private boolean movePlayer;
     private PointF lastTouchDiff;
     private Random rand = new Random();
@@ -43,7 +50,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private int animationSpeed = 10;
 
     //Testing map
-    private GameMap testMap;
+    private MapManager mapManager;
 
     private GameLoop gameLoop;
 
@@ -61,12 +68,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         gameLoop = new GameLoop(this);
 
-        int[][] testArrayWithIds = new int[10][10];
-
-        for(int j = 0; j < testArrayWithIds.length; j++){
-            Arrays.fill(testArrayWithIds[j], 0);//Fills the array with 0's for map value testing
-        }
-        testMap = new GameMap(testArrayWithIds);
+        mapManager = new MapManager();
     }
 
     /**
@@ -76,14 +78,14 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         Canvas c = surfaceHolder.lockCanvas();
         c.drawColor(Color.BLACK); //This is a temporary fix I think
 
-        testMap.draw(c);
+        mapManager.draw(c);
 
         //c.drawBitmap(GameCharacters.PLAYER.getSpriteSheet(), 500, 500, null);
         //c.drawColor(Color.BLACK);
 
         touchEvents.draw(c);
 
-        c.drawBitmap(GameCharacters.PLAYER.getSprite(playerAnimationIndexY, playerFaceDir), x, y, null);
+        c.drawBitmap(GameCharacters.PLAYER.getSprite(playerAnimationIndexY, playerFaceDir), playerX, playerY, null);
 
         surfaceHolder.unlockCanvasAndPost(c); //Saying take this canvas and draw it
     }
@@ -93,6 +95,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         updateAnimation();
 
         updatePlayerMove(delta);
+
+        mapManager.setCameraValues(cameraX, cameraY);
 
     }
 
@@ -142,9 +146,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
             ySpeed *= -1;
         }
 
-        x = x +  xSpeed * baseSpeed;
+        cameraX += xSpeed * baseSpeed * -1;
         //System.out.println(baseSpeed);
-        y = y + ySpeed * baseSpeed;
+        cameraY += ySpeed * baseSpeed * -1;
     }
 
     /**
