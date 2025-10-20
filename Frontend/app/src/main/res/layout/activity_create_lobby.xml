@@ -54,7 +54,7 @@
         android:textSize="20sp"
         android:layout_gravity="center"
         android:layout_marginBottom="30dp"
-        android:text="Back Button">
+        android:text="Delete Lobby">
     </Button>
 
     <Button

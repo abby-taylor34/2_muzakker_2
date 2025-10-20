@@ -14,13 +14,16 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import cs.mimicry.mimicryfrontend.R;
+import cs.mimicry.mimicryfrontend.backendInfo.Lobby;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
+import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 
 public class CreateLobbyActivity extends AppCompatActivity {
 
@@ -29,6 +32,8 @@ public class CreateLobbyActivity extends AppCompatActivity {
     private Button deleteLobby;
     private Button createLobbyBackButton;
     User user;
+
+    Lobby lobby;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -100,13 +105,13 @@ public class CreateLobbyActivity extends AppCompatActivity {
                     }
                     Toast.makeText(this, "Signup failed: " + message, Toast.LENGTH_SHORT).show();
                 });
+        //equest.getBody();
         Volley.newRequestQueue(this).add(request);
     }
 
     void createPublicLobby() throws JSONException {
         String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies/" + user.getId();
         JSONObject jsonLobby = new JSONObject(); // create JSONObject for POST request
-        //jsonLobby.put("isPrivate", false);
 
         // make http request to create new user
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, jsonLobby, response -> Toast.makeText(getApplicationContext(), "Response: " + response.toString(), Toast.LENGTH_SHORT).show(),
@@ -117,12 +122,25 @@ public class CreateLobbyActivity extends AppCompatActivity {
                     } else {
                         message = error.toString();
                     }
-                    Toast.makeText(this, "Signup failed: " + message, Toast.LENGTH_SHORT).show();
+                    //Toast.makeText(this, "Signup failed: " + message, Toast.LENGTH_SHORT).show();
                 });
         Volley.newRequestQueue(this).add(request);
     }
 
     void deleteLobby() {
         String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies/" + user.getId();
+        /*
+        We're going to have to fix the way we create and call lobbies for deletion if we want to do it from the
+        frontend like this. As unfortunate as that is.
+         */
+
+        StringRequest deleteReq = new StringRequest(
+                Request.Method.DELETE, url,
+                response -> Toast.makeText(this, "Lobby deleted", Toast.LENGTH_SHORT).show(),
+                error -> Toast.makeText(this, "Error deleting lobby", Toast.LENGTH_SHORT).show()
+        );
+        VolleySingleton.getInstance(this).addToRequestQueue(deleteReq);
+
+
     }
 }
