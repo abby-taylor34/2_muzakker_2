@@ -1,6 +1,8 @@
 package com.example.demo.exp;
 
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -8,6 +10,9 @@ import java.util.List;
 
 @Service
 public class FriendsService {
+
+    private static final Logger logger = LoggerFactory.getLogger(FriendsService.class);
+
     @Autowired
     private FriendsRepository friendsRepository;
 
@@ -34,6 +39,9 @@ public class FriendsService {
 
         Friends request = new Friends(username, friendUsername);
         friendsRepository.save(request);
+
+        FriendsWebsocket.sendNotification(new FriendsNotification(username, friendUsername, "Friend request recieved."));
+        logger.info("Friend request sent from {} to {}.", username, friendUsername);
         return "Friend request sent successfully!";
     }
 
@@ -51,6 +59,10 @@ public class FriendsService {
             reverse.setAccepted(true);
             friendsRepository.save(reverse);
 
+            FriendsWebsocket.sendNotification(new FriendsNotification(username, requester, "You friend request was accepted."));
+            FriendsWebsocket.sendNotification(new FriendsNotification(requester, username, "Friend request accepted."));
+            logger.info("Friend request accepted from {} to {}.", username, requester);
+
             return "Friend request accepted";
         }
         return "No pending request found";
@@ -65,6 +77,9 @@ public class FriendsService {
         friendsRepository.findByUsernameAndFriendUsername(friendUsername, username)
                 .ifPresent(friendsRepository::delete);
 
+        FriendsWebsocket.sendNotification(new FriendsNotification(username, friendUsername, "Friend removed."));
+        FriendsWebsocket.sendNotification(new FriendsNotification(friendUsername, username, "Friend removed."));
+        logger.info("{}} removed {}.", username, friendUsername);
         return "Friend removed";
     }
 }

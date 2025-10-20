@@ -13,11 +13,11 @@ public class Friends {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column
+    @Column(nullable = false)
     private String username;
-    @Column
+    @Column(nullable = false)
     private String friendUsername;
-    @Column
+    @Column(nullable = false)
     //true for yes, false for pending
     private boolean accepted;
 

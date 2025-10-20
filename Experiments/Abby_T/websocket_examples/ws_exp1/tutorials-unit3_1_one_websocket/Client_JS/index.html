@@ -1,7 +1,7 @@
 <html>
 
 <head>
-  <title>Chat</title>
+  <title>Friends</title>
 </head>
 
 <body>
@@ -10,28 +10,32 @@
       <td>
         <input type="text" id="wsserver"
 	style = "width: 15rem;"
-        placeholder="ws://localhost:8080/chat/"
-	value ="ws://localhost:8080/chat/"	
+        placeholder="ws://localhost:8080/friends/"
+	value ="ws://localhost:8080/friends/"
 />
       </td>
     </tr>
     <tr>
       <td>
-        <input type="text" id="username" style:"width=100%;" placeholder="Username" />
+        <input type="text" id="username" placeholder="Username" />
         <button type="button" onclick="connect();">Connect</button>
       </td>
     </tr>
+
     <tr>
       <td>
         <textarea readonly="true" rows="10" cols="80" id="log"></textarea>
       </td>
     </tr>
-    <tr>
-      <td>
-        <input type="text" size="51" id="msg" placeholder="Message" />
-        <button type="button" onclick="send();">Send</button>
-      </td>
-    </tr>
+      <!-- Friend actions -->
+      <tr>
+          <td>
+              <input type="text" size="51" id="friendUsername" placeholder="Friend's Username" />
+              <button type="button" onclick="sendFriendRequest(document.getElementById('friendUsername').value);">Add Friend</button>
+              <button type="button" onclick="acceptFriendRequest(document.getElementById('friendUsername').value);">Accept Friend</button>
+              <button type="button" onclick="removeFriend(document.getElementById('friendUsername').value);">Remove Friend</button>
+          </td>
+      </tr>
   </table>
 </body>
 <script src="websocket.js"></script>
