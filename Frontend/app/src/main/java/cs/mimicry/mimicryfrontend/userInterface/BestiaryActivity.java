@@ -216,7 +216,7 @@ public class BestiaryActivity extends AppCompatActivity {
             beastName.setText(userBestiary.get(page).getName());
             itemName.setText(userBestiary.get(page).getItem());
             description.setText(userBestiary.get(page).getDescription());
-            killCount.setText(R.string.kill_count + userBestiary.get(page).getKillCount());
+            killCount.setText(R.string.kill_count + String.valueOf(userBestiary.get(page).getKillCount())); // test for String.valueOf concatenation warning
             if (userBestiary.get(page).getDiscovered()) {
                 this.discovered.setText(R.string.isDiscovered);
             } else {
