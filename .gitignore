@@ -114,6 +114,10 @@ proguard/
 
 # Log Files
 
+# Ignore build and output folders
+/target/
+/build/
+
 # Android Studio
 /*/build/
 /*/local.properties
