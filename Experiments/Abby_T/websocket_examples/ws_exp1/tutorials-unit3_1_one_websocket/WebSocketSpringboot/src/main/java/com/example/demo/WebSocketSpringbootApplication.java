@@ -19,7 +19,7 @@ import org.springframework.context.annotation.ComponentScan;
  * all http controllers work except the websocket ones
  */
 @SpringBootApplication
-@ComponentScan(basePackages = {"com.example.demo.exp"})
+@ComponentScan(basePackages = {"com.example.demo"})
 public class WebSocketSpringbootApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(WebSocketSpringbootApplication.class, args);

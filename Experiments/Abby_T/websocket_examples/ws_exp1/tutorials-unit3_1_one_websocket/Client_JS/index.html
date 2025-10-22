@@ -1,43 +1,55 @@
-<html>
-
+<<html>
 <head>
-  <title>Friends</title>
+    <title>Friends</title>
 </head>
-
 <body>
-  <table style="width: 100%">
+<table style="width: 100%">
     <tr>
-      <td>
-        <input type="text" id="wsserver"
-	style = "width: 15rem;"
-        placeholder="ws://localhost:8080/friends/"
-	value ="ws://localhost:8080/friends/"
-/>
-      </td>
+        <td>
+            <input type="text" id="wsserver" style="width: 15rem;" placeholder="ws://localhost:8080" value="ws://localhost:8080" />
+        </td>
     </tr>
     <tr>
-      <td>
-        <input type="text" id="username" placeholder="Username" />
-        <button type="button" onclick="connect();">Connect</button>
-      </td>
+        <td>
+            <input type="text" id="username" placeholder="Username" />
+            <button type="button" onclick="connect();">Connect</button>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <textarea readonly rows="10" cols="80" id="log"></textarea>
+        </td>
     </tr>
 
+    <!-- Friend actions -->
     <tr>
-      <td>
-        <textarea readonly="true" rows="10" cols="80" id="log"></textarea>
-      </td>
+        <td>
+            <input type="text" size="51" id="friendUsername" placeholder="Friend's Username" />
+            <button type="button" onclick="sendFriendRequest();">Add Friend</button>
+            <button type="button" onclick="acceptFriendRequest();">Accept Friend</button>
+            <button type="button" onclick="removeFriend();">Remove Friend</button>
+        </td>
     </tr>
-      <!-- Friend actions -->
-      <tr>
-          <td>
-              <input type="text" size="51" id="friendUsername" placeholder="Friend's Username" />
-              <button type="button" onclick="sendFriendRequest(document.getElementById('friendUsername').value);">Add Friend</button>
-              <button type="button" onclick="acceptFriendRequest(document.getElementById('friendUsername').value);">Accept Friend</button>
-              <button type="button" onclick="removeFriend(document.getElementById('friendUsername').value);">Remove Friend</button>
-          </td>
-      </tr>
-  </table>
+
+    <!-- Broadcast -->
+    <tr>
+        <td>
+            <input type="text" id="broadcastMsg" placeholder="Broadcast message" style="width: 50%;" />
+            <button type="button" onclick="sendBroadcast();">Send Broadcast</button>
+        </td>
+    </tr>
+
+    <!-- Friends & Requests lists -->
+    <tr>
+        <td>
+            <h4>Friends:</h4>
+            <ul id="friendsList"></ul>
+            <h4>Pending Requests:</h4>
+            <ul id="requestsList"></ul>
+        </td>
+    </tr>
+</table>
 </body>
 <script src="websocket.js"></script>
-
 </html>
+
