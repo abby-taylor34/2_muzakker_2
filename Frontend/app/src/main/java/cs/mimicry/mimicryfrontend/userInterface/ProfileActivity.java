@@ -30,6 +30,7 @@ public class ProfileActivity extends AppCompatActivity {
     private List<ProfileFriend> friendList = new ArrayList<>();
     private int id;
 
+    private boolean isLoggedInUser; // if true, display the current logged in user's profile, else display as friend profile (Hide delete account button, search bar, and friends list)
     private ImageButton back_btn;
     private Button search;
     private EditText search_bar;
