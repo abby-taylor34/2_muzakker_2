@@ -42,4 +42,9 @@ public class FriendsController {
     public String removeFriend(@RequestParam String username, @RequestParam String friendUsername) {
         return friendsService.removeFriend(username, friendUsername);
     }
+
+    @PostMapping("/admin/broadcast")
+    public String sendAdminBroadcast(@RequestParam String message) {
+        return friendsService.sendBroadcast(message);
+    }
 }

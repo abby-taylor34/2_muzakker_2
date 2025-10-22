@@ -1,5 +1,6 @@
 package com.example.demo.exp;
 
+import com.example.demo.websocket.FriendsWebsocket;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,8 +60,10 @@ public class FriendsService {
             reverse.setAccepted(true);
             friendsRepository.save(reverse);
 
-            FriendsWebsocket.sendNotification(new FriendsNotification(username, requester, "You friend request was accepted."));
-            FriendsWebsocket.sendNotification(new FriendsNotification(requester, username, "Friend request accepted."));
+            FriendsNotification f1 = new FriendsNotification(username, requester, "Your friend request to " + requester + " was accepted.");
+            FriendsNotification f2 = new FriendsNotification(requester, username, "Friend request to " + username + " was accepted.");
+            FriendsWebsocket.sendNotification(f1);
+            FriendsWebsocket.sendNotification(f2);
             logger.info("Friend request accepted from {} to {}.", username, requester);
 
             return "Friend request accepted";
@@ -81,5 +84,22 @@ public class FriendsService {
         FriendsWebsocket.sendNotification(new FriendsNotification(friendUsername, username, "Friend removed."));
         logger.info("{}} removed {}.", username, friendUsername);
         return "Friend removed";
+    }
+
+    //get the users friends list
+    @Transactional
+    public List<Friends> viewFriends(String username) {
+        return findByFriendUsernameAndAcceptedTrue(username);
+    }
+
+    //get the users requests list
+    @Transactional
+    public List<Friends> viewRequests(String username){
+        return findByFriendUsernameAndAcceptedFalse(username);
+    }
+
+    @Transactional
+    public String sendBroadcast(String message) {
+        return FriendsWebsocket.sendBroadcast(message);
     }
 }
