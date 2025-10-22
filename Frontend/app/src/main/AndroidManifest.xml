@@ -15,6 +15,9 @@
         android:theme="@style/Theme.MimicryFrontend"
         android:usesCleartextTraffic="true">
         <activity
+            android:name=".userInterface.ProfileActivity"
+            android:exported="false"/>
+        <activity
             android:name=".userInterface.CreateLobbyActivity"
             android:exported="false" />
         <activity
