@@ -17,13 +17,54 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/linearLayout"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/profile_username"
+            android:layout_width="match_parent"
+            android:layout_height="35dp"
+            android:text="Username: "
+            android:fontFamily="serif"
+            android:textSize="16dp"
+            android:gravity="center"
+
+            />
+
+        <TextView
+            android:id="@+id/profile_last_online"
+            android:layout_width="match_parent"
+            android:layout_height="35dp"
+            android:text="Last online: "
+            android:fontFamily="serif"
+            android:textSize="16dp"
+            android:gravity="center"
+            android:layout_marginTop="5dp"
+            />
+
+        <TextView
+            android:id="@+id/profile_account_age"
+            android:layout_width="match_parent"
+            android:layout_height="35dp"
+            android:text="Account age: "
+            android:textSize="16dp"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:layout_marginTop="5dp"
+            />
+
+        <ImageView
+            android:id="@+id/profile_pfp"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginTop="5dp"
+            />
+
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/linearLayout"
         android:layout_width="411dp"
         android:layout_height="320dp"
-        android:layout_marginStart="0dp"
         android:layout_marginTop="67dp"
         android:layout_marginEnd="30dp"
         android:layout_marginBottom="19dp"
@@ -31,7 +72,47 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/linearLayout2"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/profile_monsters_killed"
+            android:layout_width="match_parent"
+            android:layout_height="35dp"
+            android:text="Monsters killed: "
+            android:textSize="16dp"
+            android:fontFamily="serif"
+            android:gravity="center"
+            />
+
+        <TextView
+            android:id="@+id/profile_games_won"
+            android:layout_width="match_parent"
+            android:layout_height="35dp"
+            android:text="Games won: "
+            android:fontFamily="serif"
+            android:textSize="16dp"
+            android:gravity="center"
+            android:layout_marginTop="5dp"
+            />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="35dp"
+            android:text="Friends"
+            android:textSize="16dp"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:layout_marginTop="5dp"
+            />
+
+        <ScrollView
+            android:id="@+id/profile_friends_list"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginTop="5dp"
+            />
+
+    </LinearLayout>
 
     <ImageButton
         android:id="@+id/profile_back_btn"
@@ -63,5 +144,20 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.0" />
+
+    <Button
+        android:id="@+id/profile_search_btn"
+        android:layout_width="100dp"
+        android:layout_height="50dp"
+        android:layout_marginTop="13dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="7dp"
+        android:layout_marginStart="10dp"
+        android:background="@drawable/rectangle_btn_shape"
+        android:text="Search"
+        app:layout_constraintBottom_toTopOf="@+id/linearLayout"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/profile_search_edt"
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
