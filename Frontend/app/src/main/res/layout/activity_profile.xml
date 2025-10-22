@@ -96,6 +96,7 @@
             />
 
         <TextView
+            android:id="@+id/profile_friends_txt"
             android:layout_width="match_parent"
             android:layout_height="35dp"
             android:text="Friends"
@@ -128,7 +129,7 @@
         app:srcCompat="@drawable/back_btn" />
 
     <EditText
-        android:id="@+id/profile_search_edt"
+        android:id="@+id/profile_search_bar"
         android:layout_width="250dp"
         android:layout_height="50dp"
         android:layout_marginStart="362dp"
