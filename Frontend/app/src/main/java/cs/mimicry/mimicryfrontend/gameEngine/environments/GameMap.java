@@ -16,10 +16,20 @@ import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 public class GameMap {
     private int[][] spriteIds;
 
+    /**
+     * We initialize the spriteIds from the 2D array
+     * @param spriteIds
+     */
     public GameMap(int[][] spriteIds){
         this.spriteIds = spriteIds;
     }
 
+    /**
+     * Here we can get specific sprites from the spritemap
+     * @param xIndex
+     * @param yIndex
+     * @return
+     */
     public int getSpriteId(int xIndex, int yIndex){
         return spriteIds[xIndex][yIndex];
     }

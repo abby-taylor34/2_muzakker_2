@@ -1,5 +1,10 @@
 package cs.mimicry.mimicryfrontend.gameEngine.environments;
 
+/**
+ * @Author: Cole Flickinger
+ * Date last Editted: 10/22/2025
+ */
+
 import android.graphics.Canvas;
 
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
@@ -10,15 +15,27 @@ public class MapManager {
 
     private float cameraX, cameraY;
 
+    /**
+     * Constructor for the map manager
+     */
     public MapManager(){
         initTestMap();
     }
 
+    /**
+     * Setter for the camera values so we can render from the proper place
+     * @param cameraX
+     * @param cameraY
+     */
     public void setCameraValues(float cameraX, float cameraY){
         this.cameraX = cameraX;
         this.cameraY = cameraY;
     }
 
+    /**
+     * Here we draw the map based off how we get the bitmaps from the Id's in spriteIDs and scale it accordingly
+     * @param c
+     */
     public void draw(Canvas c){
         for(int j = 0; j < currentMap.getArrayHeight(); j++){
             for(int i = 0; i < currentMap.getArrayWidth(); i++){
@@ -27,6 +44,9 @@ public class MapManager {
         }
     }
 
+    /**
+     * Initializes the map via a 2D array, we will likely not be doing things this way in the actual game
+     */
     private void initTestMap(){
         int[][] spriteIds = {
                 {454, 276, 275, 275, 190, 275, 275, 279, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
