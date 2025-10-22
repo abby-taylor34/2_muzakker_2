@@ -8,6 +8,7 @@ local.properties
 
 # Log/OS Files
 *.log
+*.log.*
 
 # Android Studio generated files and folders
 captures/
@@ -59,6 +60,7 @@ gen-external-apklibs
 *.zip
 *.tar.gz
 *.rar
+*.gz
 
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
@@ -112,6 +114,10 @@ out/
 proguard/
 
 # Log Files
+
+# Ignore build and output folders
+/target/
+/build/
 
 # Android Studio
 /*/build/
