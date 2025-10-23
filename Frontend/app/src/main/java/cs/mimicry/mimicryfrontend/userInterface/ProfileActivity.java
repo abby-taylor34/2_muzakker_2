@@ -9,6 +9,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,6 +42,7 @@ public class ProfileActivity extends AppCompatActivity {
     private TextView games_won;
     private TextView friends;
     private ImageView profile_picture;
+    private RecyclerView friends_recyclerview;
 
 
     // I need to implement logic to tell the application whether to display current client's profile
@@ -65,6 +67,7 @@ public class ProfileActivity extends AppCompatActivity {
         games_won = findViewById(R.id.profile_games_won);
         friends = findViewById(R.id.profile_friends_txt);
         profile_picture = findViewById(R.id.profile_pfp);
+        friends_recyclerview = findViewById(R.id.profile_friends_recyclerview);
 
         getFriends();
 
