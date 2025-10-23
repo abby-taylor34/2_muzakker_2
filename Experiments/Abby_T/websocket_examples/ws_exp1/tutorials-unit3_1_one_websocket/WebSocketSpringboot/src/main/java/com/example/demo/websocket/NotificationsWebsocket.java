@@ -82,6 +82,8 @@ public class NotificationsWebsocket {
                 try {
                     String json = mapper.writeValueAsString(notification);
                     session.getBasicRemote().sendText(json);
+                    notification.setSent(true); // mark as sent
+                    getRepo().save(notification);
                 } catch (IOException e) {
                     logger.error("Error sending stored notifications to {}", username, e);
                 }

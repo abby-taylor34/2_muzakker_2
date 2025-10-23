@@ -29,6 +29,8 @@ public class Notifications {
     @Column
     private LocalDateTime timestamp;
 
+    private boolean sent;
+
     /**
      *
      * These would become a column that perhaps is within the Profile later, but for now I will implement
@@ -87,5 +89,17 @@ public class Notifications {
     }
     public void setTaggedNotification(boolean taggedNotification) {
         this.taggedNotification = taggedNotification;
+    }
+    public void setSent(boolean b) {
+        this.sent = b;
+    }
+    public LocalDateTime getTimestamp() {
+        return timestamp;
+    }
+    public void setTimestamp(LocalDateTime timestamp) {
+        this.timestamp = timestamp;
+    }
+    public boolean isSent() {
+        return sent;
     }
 }
