@@ -2,13 +2,10 @@ package com.mimicry.Profile;
 
 import com.mimicry.User.User;
 import jakarta.persistence.*;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.HashSet;
-import java.util.Set;
-
-// THIS IS NOT YET MAPPED TO THE MIMICRY MAIN! CANNOT TEST UNTIL LATER
 
 @Entity
 @Table(name = "profile")
@@ -19,21 +16,15 @@ public class Profile {
     private Long id;
 
     @OneToOne
-    @JoinColumn(name = "player_id", nullable = false)
+    @JoinColumn(name = "player_id", nullable = false, unique = true)
     private User player;
+
     private String status;             // ONLINE / OFFLINE
     private LocalDateTime lastActive;  // Last online timestamp
-    private LocalDate joinDate;        // When the user joined
+    private LocalDate joinDate;        // Account creation date
     private int totalKills = 0;
     private int totalGamesWon = 0;
-
-    @ManyToMany
-    @JoinTable(
-            name = "user_friends",
-            joinColumns = @JoinColumn(name = "profile_id"),
-            inverseJoinColumns = @JoinColumn(name = "friend_id")
-    )
-    private Set<User> friends = new HashSet<>();
+    private String profilePicture;     // optional cosmetic avatar
 
     public Profile() {}
 
@@ -44,7 +35,7 @@ public class Profile {
         this.joinDate = joinDate;
     }
 
-    // Getters and Setters
+    // ---------------- Getters & Setters ----------------
     public Long getId() { return id; }
 
     public User getPlayer() { return player; }
@@ -59,19 +50,17 @@ public class Profile {
     public LocalDate getJoinDate() { return joinDate; }
     public void setJoinDate(LocalDate joinDate) { this.joinDate = joinDate; }
 
-    public Set<User> getFriends() { return friends; }
-    public void setFriends(Set<User> friends) { this.friends = friends; }
-
-    // NOT IMPLEMENTED SINCE THE GAME HAS NOT BEEN CREATED
     public int getTotalKills() { return totalKills; }
     public void setTotalKills(int totalKills) { this.totalKills = totalKills; }
 
-    // NOT IMPLEMENTED SINCE THE GAME HAS NOT BEEN CREATED
     public int getTotalGamesWon() { return totalGamesWon; }
     public void setTotalGamesWon(int totalGamesWon) { this.totalGamesWon = totalGamesWon; }
 
+    public String getProfilePicture() { return profilePicture; }
+    public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
+
+    // ---------------- Helper Methods ----------------
     public int getMembershipDurationInDays() {
         return (int) ChronoUnit.DAYS.between(joinDate, LocalDate.now());
     }
-
 }
