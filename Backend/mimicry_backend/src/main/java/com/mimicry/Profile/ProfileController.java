@@ -60,45 +60,6 @@ public class ProfileController {
     }
 
     /**
-     * Send a friend request
-     */
-    @PostMapping("/player/{playerId}/friend-request/{targetId}")
-    public ResponseEntity<?> sendFriendRequest(@PathVariable Long playerId, @PathVariable Long targetId) {
-        try {
-            friendshipService.sendRequest(playerId, targetId);
-            return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
-    }
-
-    /**
-     * Accept a friend request
-     */
-    @PostMapping("/friendship/{friendshipId}/accept")
-    public ResponseEntity<?> acceptFriend(@PathVariable Long friendshipId, @RequestParam Long receiverId) {
-        try {
-            friendshipService.acceptRequest(friendshipId, receiverId);
-            return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
-    }
-
-    /**
-     * Reject a friend request
-     */
-    @DeleteMapping("/friendship/{friendshipId}/reject")
-    public ResponseEntity<?> rejectFriend(@PathVariable Long friendshipId, @RequestParam Long receiverId) {
-        try {
-            friendshipService.rejectRequest(friendshipId, receiverId);
-            return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
-    }
-
-    /**
      * Update profile status
      */
     @PutMapping("/player/{playerId}/activity-status")
