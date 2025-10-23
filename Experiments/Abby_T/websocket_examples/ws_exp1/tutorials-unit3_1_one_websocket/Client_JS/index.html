@@ -1,55 +1,76 @@
-<<html>
+<!DOCTYPE html>
+<html>
 <head>
-    <title>Friends</title>
+    <title>Local WebSocket Test</title>
 </head>
+
+<tr>
+    <td>
+        <input type="text" id="wsserver" style="width: 15rem;" placeholder="ws://localhost:8080" value="ws://localhost:8080" />
+        <span id="wsurl-display"></span>
+    </td>
+</tr>
+
 <body>
-<table style="width: 100%">
-    <tr>
-        <td>
-            <input type="text" id="wsserver" style="width: 15rem;" placeholder="ws://localhost:8080" value="ws://localhost:8080" />
-        </td>
-    </tr>
-    <tr>
-        <td>
-            <input type="text" id="username" placeholder="Username" />
-            <button type="button" onclick="connect();">Connect</button>
-        </td>
-    </tr>
-    <tr>
-        <td>
-            <textarea readonly rows="10" cols="80" id="log"></textarea>
-        </td>
-    </tr>
+<input type="text" id="username" placeholder="Your username" />
+<button onclick="connect()">Connect</button>
+<br><br>
 
-    <!-- Friend actions -->
-    <tr>
-        <td>
-            <input type="text" size="51" id="friendUsername" placeholder="Friend's Username" />
-            <button type="button" onclick="sendFriendRequest();">Add Friend</button>
-            <button type="button" onclick="acceptFriendRequest();">Accept Friend</button>
-            <button type="button" onclick="removeFriend();">Remove Friend</button>
-        </td>
-    </tr>
+<input type="text" id="toUser" placeholder="Recipient username" />
+<input type="text" id="message" placeholder="Message" />
+<button onclick="sendNotification()">Send</button>
 
-    <!-- Broadcast -->
-    <tr>
-        <td>
-            <input type="text" id="broadcastMsg" placeholder="Broadcast message" style="width: 50%;" />
-            <button type="button" onclick="sendBroadcast();">Send Broadcast</button>
-        </td>
-    </tr>
+<br><br>
+<textarea id="log" rows="10" cols="50" readonly></textarea>
 
-    <!-- Friends & Requests lists -->
-    <tr>
-        <td>
-            <h4>Friends:</h4>
-            <ul id="friendsList"></ul>
-            <h4>Pending Requests:</h4>
-            <ul id="requestsList"></ul>
-        </td>
-    </tr>
-</table>
+<script>
+    let ws;
+
+    function log(msg){
+        console.log(msg);
+        const logBox = document.getElementById("log");
+        logBox.value += msg + "\n";
+        logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function connect() {
+        const username = document.getElementById("username").value.trim();
+        if (!username) { alert("Enter username"); return; }
+
+        ws = new WebSocket("ws://localhost:8080/notifications");
+
+        ws.onopen = () => {
+            log("✅ Connected to server");
+            // send init message
+            ws.send(JSON.stringify({ type: "init", username }));
+        };
+
+        ws.onmessage = (event) => {
+            const notif = JSON.parse(event.data);
+            log(`🔔 From ${notif.fromUsername}: ${notif.message}`);
+        };
+
+        ws.onerror = (err) => log("❌ WebSocket error: " + JSON.stringify(err));
+        ws.onclose = () => log("🔌 Disconnected");
+    }
+
+    function sendNotification() {
+        const fromUsername = document.getElementById("username").value.trim();
+        const toUsername = document.getElementById("toUser").value.trim();
+        const message = document.getElementById("message").value.trim();
+        if (!fromUsername || !toUsername || !message) { alert("Fill all fields"); return; }
+
+        ws.send(JSON.stringify({
+            type: "notify",
+            fromUsername,
+            toUsername,
+            message
+        }));
+        log(`📤 Sent: ${message} -> ${toUsername}`);
+    }
+</script>
 </body>
-<script src="websocket.js"></script>
 </html>
+
+
 
