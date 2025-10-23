@@ -4,6 +4,8 @@ import com.mimicry.User.User;
 import com.mimicry.User.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -52,11 +54,13 @@ public class FriendshipService {
         Friendship f = friendshipRepository.findById(friendshipId)
                 .orElseThrow(() -> new IllegalArgumentException("Friendship not found"));
 
+        // ensure the receiverId matches the receiver
         if (!f.getReceiver().getId().equals(receiverId)) {
-            throw new IllegalArgumentException("You are not allowed to accept this request.");
+            throw new IllegalStateException("Only the receiver can accept the request");
         }
 
         f.setStatus(FriendshipStatus.ACCEPTED);
+        f.setUpdatedAt(LocalDateTime.now());
         return friendshipRepository.save(f);
     }
 

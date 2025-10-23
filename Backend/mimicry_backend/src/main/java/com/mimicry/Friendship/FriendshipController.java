@@ -2,18 +2,19 @@ package com.mimicry.Friendship;
 
 import com.mimicry.User.User;
 import com.mimicry.User.UserRepository;
-import com.mimicry.Profile.Profile;
 import com.mimicry.Profile.ProfileRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.security.Principal;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+/**
+ * Controller for handling friend requests and relationships.
+ * Now uses manual requesterId / receiverId in all endpoints.
+ */
 @RestController
 @RequestMapping("/friendship")
 public class FriendshipController {
@@ -28,19 +29,14 @@ public class FriendshipController {
     private ProfileRepository profileRepository;
 
     /**
-     * Send friend request to targetId (current authenticated user is requester).
-     * POST /friendship/request/{targetId}
+     * Send a friend request from requesterId to receiverId.
+     * POST /friendship/{requesterId}/request/{receiverId}
      */
-    @PostMapping("/request/{targetId}")
-    public ResponseEntity<?> sendRequest(Principal principal, @PathVariable Long targetId) {
-        User me = userRepository.findByUsername(principal.getName())
-                .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found"));
-
+    @PostMapping("/{requesterId}/request/{receiverId}")
+    public ResponseEntity<?> sendRequest(@PathVariable Long requesterId, @PathVariable Long receiverId) {
         try {
-            Friendship created = friendshipService.sendRequest(me.getId(), targetId);
-
-            FriendshipResponseDTO dto = toDTO(created, me.getId());
-            return ResponseEntity.ok(dto);
+            Friendship created = friendshipService.sendRequest(requesterId, receiverId);
+            return ResponseEntity.ok(toDTO(created, requesterId));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         } catch (IllegalStateException e) {
@@ -49,133 +45,88 @@ public class FriendshipController {
     }
 
     /**
-     * Accept friend request where requesterId is the user who sent it.
-     * Only the receiver (authenticated user) may accept.
-     * POST /friendship/accept/{requesterId}
+     * Accept a pending friend request.
+     * POST /friendship/{requesterId}/accept/{receiverId}
      */
-    @PostMapping("/accept/{requesterId}")
-    public ResponseEntity<?> acceptRequest(Principal principal, @PathVariable Long requesterId) {
-        User me = userRepository.findByUsername(principal.getName())
-                .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found"));
-
-        // find the pending Friendship by requester and receiver (me)
-        Optional<Friendship> opt = userRepository.findById(requesterId)
-                .flatMap(requester -> friendshipService.findByRequesterAndReceiver(requester.getId(), me.getId()));
-
-        if (opt.isEmpty()) {
+    @PostMapping("/{requesterId}/accept/{receiverId}")
+    public ResponseEntity<?> acceptRequest(@PathVariable Long requesterId, @PathVariable Long receiverId) {
+        Optional<Friendship> pending = friendshipService.findPendingBetween(requesterId, receiverId);
+        if (pending.isEmpty()) {
             return ResponseEntity.badRequest().body("No pending request from that user.");
         }
-
-        Friendship f = opt.get();
-        try {
-            Friendship accepted = friendshipService.acceptRequest(f.getId(), me.getId());
-            return ResponseEntity.ok(toDTO(accepted, me.getId()));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        Friendship accepted = friendshipService.acceptRequest(pending.get().getId(), receiverId);
+        return ResponseEntity.ok(toDTO(accepted, receiverId));
     }
 
     /**
-     * Reject friend request (deletes the pending row). Only receiver may reject.
-     * POST /friendship/reject/{requesterId}
+     * Reject a pending friend request.
+     * POST /friendship/{requesterId}/reject/{receiverId}
      */
-    @PostMapping("/reject/{requesterId}")
-    public ResponseEntity<?> rejectRequest(Principal principal, @PathVariable Long requesterId) {
-        User me = userRepository.findByUsername(principal.getName())
-                .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found"));
-
-        Optional<Friendship> opt = userRepository.findById(requesterId)
-                .flatMap(requester -> friendshipService.findByRequesterAndReceiver(requester.getId(), me.getId()));
-
-        if (opt.isEmpty()) {
+    @PostMapping("/{requesterId}/reject/{receiverId}")
+    public ResponseEntity<?> rejectRequest(@PathVariable Long requesterId, @PathVariable Long receiverId) {
+        Optional<Friendship> pending = friendshipService.findPendingBetween(requesterId, receiverId);
+        if (pending.isEmpty()) {
             return ResponseEntity.badRequest().body("No pending request from that user.");
         }
-
-        friendshipService.rejectRequest(opt.get().getId(), me.getId());
+        friendshipService.rejectRequest(pending.get().getId(), receiverId);
         return ResponseEntity.ok().build();
     }
 
     /**
-     * Unfriend an existing accepted friend.
-     * DELETE /friendship/unfriend/{friendId}
-     * (friendId = the other user's id)
+     * Unfriend an existing friendship.
+     * DELETE /friendship/{user1Id}/unfriend/{user2Id}
      */
-    @DeleteMapping("/unfriend/{friendId}")
-    public ResponseEntity<?> unfriend(Principal principal, @PathVariable Long friendId) {
-        User me = userRepository.findByUsername(principal.getName())
-                .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found"));
-
-        // find accepted friendship between me and friendId (either direction)
-        Optional<Friendship> accepted = userRepository.findById(friendId)
-                .flatMap(other -> friendshipService.findAcceptedBetween(me.getId(), other.getId()));
-
+    @DeleteMapping("/{user1Id}/unfriend/{user2Id}")
+    public ResponseEntity<?> unfriend(@PathVariable Long user1Id, @PathVariable Long user2Id) {
+        Optional<Friendship> accepted = friendshipService.findAcceptedBetween(user1Id, user2Id);
         if (accepted.isEmpty()) {
             return ResponseEntity.badRequest().body("You are not friends.");
         }
-
         friendshipService.deleteFriendship(accepted.get().getId());
         return ResponseEntity.ok().build();
     }
 
     /**
-     * Get relationship status (and friendship DTO if present) between authenticated user and profileId.
-     * GET /friendship/status/{profileId}
+     * Check relationship status between two users.
+     * GET /friendship/{user1Id}/status/{user2Id}
      */
-    @GetMapping("/status/{profileId}")
-    public ResponseEntity<?> relationshipStatus(Principal principal, @PathVariable Long profileId) {
-        User me = userRepository.findByUsername(principal.getName())
-                .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found"));
+    @GetMapping("/{user1Id}/status/{user2Id}")
+    public ResponseEntity<?> relationshipStatus(@PathVariable Long user1Id, @PathVariable Long user2Id) {
+        Optional<Friendship> accepted = friendshipService.findAcceptedBetween(user1Id, user2Id);
+        if (accepted.isPresent()) return ResponseEntity.ok(toDTO(accepted.get(), user1Id));
 
-        // Profile might be looked up via ProfileRepository (profileId is profile.id) or via userId.
-        // This example assumes profileId is a user id (if you use profileId, adapt accordingly).
-        // Try to find user with id = profileId
-        Optional<User> maybeUser = userRepository.findById(profileId);
-        if (maybeUser.isEmpty()) {
-            return ResponseEntity.badRequest().body("User not found");
-        }
-        User other = maybeUser.get();
+        Optional<Friendship> pending = friendshipService.findPendingBetween(user1Id, user2Id);
+        if (pending.isPresent()) return ResponseEntity.ok(toDTO(pending.get(), user1Id));
 
-        // Check accepted
-        Optional<Friendship> accepted = friendshipService.findAcceptedBetween(me.getId(), other.getId());
-        if (accepted.isPresent()) {
-            return ResponseEntity.ok(toDTO(accepted.get(), me.getId()));
-        }
-
-        // Check pending in either direction
-        Optional<Friendship> pending = friendshipService.findPendingBetween(me.getId(), other.getId());
-        if (pending.isPresent()) {
-            return ResponseEntity.ok(toDTO(pending.get(), me.getId()));
-        }
-
-        // no relation
-        return ResponseEntity.ok().body("NONE");
+        return ResponseEntity.ok("NONE");
     }
 
     /**
-     * Helper: convert Friendship -> FriendshipResponseDTO with "other user" resolved.
-     * actorId is the id of the currently authenticated user (so we can pick the 'other' user)
+     * Get all accepted friends for a given user.
+     * GET /friendship/player/{userId}
      */
-    private FriendshipResponseDTO toDTO(Friendship f, Long actorId) {
-        Long otherUserId = f.getRequester().getId().equals(actorId) ? f.getReceiver().getId() : f.getRequester().getId();
-        String otherUsername = f.getRequester().getId().equals(actorId) ? f.getReceiver().getUsername() : f.getRequester().getUsername();
-        return new FriendshipResponseDTO(f.getId(), otherUserId, otherUsername, f.getStatus().name(), f.getCreatedAt(), f.getUpdatedAt());
-    }
-
-    /**
-     * Additionally: expose the player's accepted friends list for a given player id:
-     * GET /friendship/player/{playerId}
-     */
-    @GetMapping("/player/{playerId}")
-    public ResponseEntity<?> getAcceptedFriends(@PathVariable Long playerId) {
+    @GetMapping("/player/{userId}")
+    public ResponseEntity<?> getAcceptedFriends(@PathVariable Long userId) {
         try {
-            List<com.mimicry.Friendship.FriendDTO> list = friendshipService.getAcceptedFriends(playerId);
-            // Optionally transform FriendDTO -> FriendshipResponseDTO
+            List<FriendDTO> list = friendshipService.getAcceptedFriends(userId);
             List<FriendshipResponseDTO> transformed = list.stream()
-                    .map(fd -> new FriendshipResponseDTO(fd.getFriendshipId(), fd.getUserId(), fd.getUsername(), "ACCEPTED", null, null))
+                    .map(fd -> new FriendshipResponseDTO(fd.getFriendshipId(), fd.getUserId(),
+                            fd.getUsername(), "ACCEPTED", null, null))
                     .collect(Collectors.toList());
             return ResponseEntity.ok(transformed);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
+    }
+
+    /**
+     * Helper: convert Friendship -> FriendshipResponseDTO.
+     * @param f Friendship entity
+     * @param actorId the "current actor" id for determining the other user
+     */
+    private FriendshipResponseDTO toDTO(Friendship f, Long actorId) {
+        Long otherUserId = f.getRequester().getId().equals(actorId) ? f.getReceiver().getId() : f.getRequester().getId();
+        String otherUsername = f.getRequester().getId().equals(actorId) ? f.getReceiver().getUsername() : f.getRequester().getUsername();
+        return new FriendshipResponseDTO(f.getId(), otherUserId, otherUsername, f.getStatus().name(), f.getCreatedAt(), f.getUpdatedAt());
     }
 }
