@@ -14,7 +14,6 @@ import cs.mimicry.mimicryfrontend.backendInfo.BestiaryBeastEntry;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 
-import android.util.Log;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -23,7 +22,6 @@ import android.widget.Toast;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonArrayRequest;
-import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
 
 import org.json.JSONException;
@@ -38,22 +36,22 @@ import org.json.JSONObject;
  */
 public class BestiaryActivity extends AppCompatActivity {
     final private String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080/beastiary";
-    private User user;
-    private List<BestiaryBeastEntry> userBestiary = new ArrayList<>();
-    private int index = -1;
-    private int id;
-    private ImageView bestiaryBook;
-    private ImageButton flipLeft;
-    private ImageButton flipRight;
-    private ImageButton back_btn;
-    private ImageButton clear_bestiary_btn;
-    private ImageView beastImg;
-    private ImageView itemImg;
-    private TextView beastName;
-    private TextView itemName;
-    private TextView discovered;
-    private TextView killCount;
-    private TextView description;
+    private User user; // the user who is accessing their bestiary
+    private List<BestiaryBeastEntry> userBestiary = new ArrayList<>(); // list of user's beast information
+    private int index = -1; // "page" of the bestiary we are looking at; -1 = cover page
+    private int id; // the user's id for information access
+    private ImageView bestiaryBook; // the image view holder for the bestiary book textures
+    private ImageButton flipLeft; // holder for left flip btn
+    private ImageButton flipRight; // holder for right flip btn
+    private ImageButton back_btn; // holder for back btn
+    private ImageButton clear_bestiary_btn; // holder for clear bestiary btn
+    private ImageView beastImg; // holder for beast image
+    private ImageView itemImg; // holder for beast item image
+    private TextView beastName; // holder for beast's name
+    private TextView itemName; // holder for beast's item name
+    private TextView discovered; // holder for discovered text
+    private TextView killCount; // holder for killcount text
+    private TextView description; // holder for description text
 
     protected void onCreate(Bundle savedInstanceState) {
 
@@ -213,8 +211,8 @@ public class BestiaryActivity extends AppCompatActivity {
             discovered.setVisibility(View.INVISIBLE);
         } else { // the page is part of the open book, reveal all open book assets and match them to their entry
             bestiaryBook.setImageResource(R.drawable.bestiary_open);
-            beastName.setText(userBestiary.get(page).getName());
-            itemName.setText(userBestiary.get(page).getItem());
+            beastName.setText("Name: " + userBestiary.get(page).getName());
+            itemName.setText("Item: " + userBestiary.get(page).getItem());
             description.setText(userBestiary.get(page).getDescription());
             killCount.setText(R.string.kill_count + String.valueOf(userBestiary.get(page).getKillCount())); // test for String.valueOf concatenation warning
             if (userBestiary.get(page).getDiscovered()) {
