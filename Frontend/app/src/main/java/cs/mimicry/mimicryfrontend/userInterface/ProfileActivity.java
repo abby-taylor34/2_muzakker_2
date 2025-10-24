@@ -27,11 +27,11 @@ import cs.mimicry.mimicryfrontend.backendInfo.User;
 public class ProfileActivity extends AppCompatActivity {
 
     final private String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080/";
-    private User user;
+    private User owner_user;
     private List<ProfileFriend> friendList = new ArrayList<>();
     private int id;
 
-    private boolean isLoggedInUser; // if true, display the current logged in user's profile, else display as friend profile (Hide delete account button, search bar, and friends list)
+    private boolean isOwner; // if true, display the current logged in user's profile, else display as friend profile (Hide delete account button, search bar, and friends list)
     private ImageButton back_btn;
     private Button search;
     private EditText search_bar;
@@ -88,6 +88,10 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     // anticipated methods
+
+    private void getProfile() {
+        
+    }
 
     private void getFriends() {
         // logic for GET http request to get JSONarray of user's friends
