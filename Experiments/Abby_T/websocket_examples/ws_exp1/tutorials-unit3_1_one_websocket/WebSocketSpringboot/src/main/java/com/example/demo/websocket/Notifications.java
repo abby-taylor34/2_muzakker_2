@@ -1,6 +1,9 @@
 package com.example.demo.websocket;
 
+import jakarta.annotation.PostConstruct;
 import jakarta.persistence.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.web.socket.config.annotation.EnableWebSocket;
 
 import java.time.LocalDateTime;
@@ -22,26 +25,10 @@ public class Notifications {
     private String fromUsername;
     @Column
     private String toUsername;
-    /**
-    For the saved notification implementation for the Profile eventually
-     **/
-    private boolean taggedNotification;
     @Column
     private LocalDateTime timestamp;
-
-    private boolean sent;
-
-    /**
-     *
-     * These would become a column that perhaps is within the Profile later, but for now I will implement
-     * it as a method and such.
-     * For the notifications, it would be the current list of notifications and the user would be able to
-     * perhaps press a clear button and delete them off the log.
-     * The tagged notifications would be if someone saved a notification or flagged it to keep it permenantley.
-     *
-     */
-    private List<String> notifications = new ArrayList<>();
-    private List<String> taggedNotifications = new ArrayList<>();
+    @Enumerated(EnumType.STRING)
+    private NotificationType type;
 
     /**
      * The constructor for a new Notification in the table and for the users.
@@ -53,12 +40,15 @@ public class Notifications {
      * @param toUsername
      * @param timestamp
      */
-    public Notifications(String message, String fromUsername, String toUsername, LocalDateTime timestamp) {
+    public Notifications(String message, String fromUsername, String toUsername, LocalDateTime timestamp,  NotificationType type) {
         this.message = message;
         this.fromUsername = fromUsername;
         this.toUsername = toUsername;
         this.timestamp = timestamp;
+        this.type = type;
     }
+
+    public Notifications() {}
 
     public Long getId() {
         return id;
@@ -84,22 +74,16 @@ public class Notifications {
     public void setToUsername(String toUsername) {
         this.toUsername = toUsername;
     }
-    public boolean isTaggedNotification() {
-        return taggedNotification;
-    }
-    public void setTaggedNotification(boolean taggedNotification) {
-        this.taggedNotification = taggedNotification;
-    }
-    public void setSent(boolean b) {
-        this.sent = b;
-    }
     public LocalDateTime getTimestamp() {
         return timestamp;
     }
     public void setTimestamp(LocalDateTime timestamp) {
         this.timestamp = timestamp;
     }
-    public boolean isSent() {
-        return sent;
+    public NotificationType getType() {
+        return type;
+    }
+    public void setType(NotificationType type) {
+        this.type = type;
     }
 }

@@ -1,76 +1,118 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Local WebSocket Test</title>
+    <title>Notification Client</title>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs/lib/stomp.min.js"></script>
+    <style> /* Basic styling omitted for brevity */ </style>
 </head>
-
-<tr>
-    <td>
-        <input type="text" id="wsserver" style="width: 15rem;" placeholder="ws://localhost:8080" value="ws://localhost:8080" />
-        <span id="wsurl-display"></span>
-    </td>
-</tr>
-
 <body>
-<input type="text" id="username" placeholder="Your username" />
+
+<h2>Connect as User</h2>
+<input type="text" id="username" placeholder="Enter your username" />
 <button onclick="connect()">Connect</button>
-<br><br>
 
-<input type="text" id="toUser" placeholder="Recipient username" />
-<input type="text" id="message" placeholder="Message" />
-<button onclick="sendNotification()">Send</button>
+<div id="messageForm" style="display:none">
+    <h3>Send Notification</h3>
+    <input type="text" id="toUser" placeholder="Recipient username" />
+    <input type="text" id="message" placeholder="Message" />
+    <select id="type">
+        <option value="FRIEND_REQUEST">Friend Request</option>
+        <option value="FRIEND_ACCEPT">Friend Accept</option>
+        <option value="ADMIN_BROADCAST">Admin Broadcast</option>
+        <option value="GENERAL">General</option>
+    </select>
+    <button onclick="sendNotification()">Send</button>
+</div>
 
-<br><br>
-<textarea id="log" rows="10" cols="50" readonly></textarea>
+<h3>Incoming Notifications</h3>
+<div id="notifications"></div>
 
 <script>
-    let ws;
-
-    function log(msg){
-        console.log(msg);
-        const logBox = document.getElementById("log");
-        logBox.value += msg + "\n";
-        logBox.scrollTop = logBox.scrollHeight;
-    }
+    let stompClient = null;
+    let currentUser = null;
 
     function connect() {
-        const username = document.getElementById("username").value.trim();
-        if (!username) { alert("Enter username"); return; }
+      currentUser = document.getElementById('username').value.trim();
+      if (!currentUser) {
+        alert("Enter username!");
+        return;
+      }
 
-        ws = new WebSocket("ws://localhost:8080/notifications");
+      const socket = new SockJS('http://localhost:8080/notifications');
+      stompClient = Stomp.over(socket);
+      stompClient.debug = null;  // Disable debug logs
 
-        ws.onopen = () => {
-            log("✅ Connected to server");
-            // send init message
-            ws.send(JSON.stringify({ type: "init", username }));
-        };
+      stompClient.connect({}, function (frame) {
+        console.log('Connected: ' + frame);
+        document.getElementById('messageForm').style.display = 'block';
 
-        ws.onmessage = (event) => {
-            const notif = JSON.parse(event.data);
-            log(`🔔 From ${notif.fromUsername}: ${notif.message}`);
-        };
+        stompClient.subscribe('/topic/notifications', function (msg) {
+          showNotification('[Public] ' + formatNotification(msg.body));
+        });
 
-        ws.onerror = (err) => log("❌ WebSocket error: " + JSON.stringify(err));
-        ws.onclose = () => log("🔌 Disconnected");
+        stompClient.subscribe('/user/queue/notifications', function (msg) {
+          showNotification('[Private] ' + formatNotification(msg.body));
+        });
+      }, function (error) {
+        alert('Connection failed: ' + error);
+      });
     }
 
     function sendNotification() {
-        const fromUsername = document.getElementById("username").value.trim();
-        const toUsername = document.getElementById("toUser").value.trim();
-        const message = document.getElementById("message").value.trim();
-        if (!fromUsername || !toUsername || !message) { alert("Fill all fields"); return; }
+      if (!stompClient || !stompClient.connected) {
+        alert("Not connected!");
+        return;
+      }
+      const toUser = document.getElementById('toUser').value.trim();
+      const message = document.getElementById('message').value.trim();
+      const type = document.getElementById('type').value;
 
-        ws.send(JSON.stringify({
-            type: "notify",
-            fromUsername,
-            toUsername,
-            message
-        }));
-        log(`📤 Sent: ${message} -> ${toUsername}`);
+      if (!message) {
+        alert("Enter message");
+        return;
+      }
+      if (type !== 'ADMIN_BROADCAST' && !toUser) {
+        alert("Enter recipient username");
+        return;
+      }
+
+      const notification = {
+        message,
+        fromUsername: currentUser,
+        toUsername: toUser,
+        timestamp: new Date().toISOString(),
+        type
+      };
+
+      stompClient.send('/app/sendNotification', {}, JSON.stringify(notification));
+    }
+
+    function showNotification(msg) {
+      const div = document.getElementById('notifications');
+      const p = document.createElement('p');
+      p.textContent = msg;
+      div.appendChild(p);
+      div.scrollTop = div.scrollHeight;
+    }
+
+    function formatNotification(body) {
+      try {
+        const notif = JSON.parse(body);
+        return `${notif.type} from ${notif.fromUsername} to ${notif.toUsername || 'All'}: ${notif.message}`;
+      } catch {
+        return body;
+      }
     }
 </script>
+
 </body>
 </html>
+
+
+
+
+
 
 
 
