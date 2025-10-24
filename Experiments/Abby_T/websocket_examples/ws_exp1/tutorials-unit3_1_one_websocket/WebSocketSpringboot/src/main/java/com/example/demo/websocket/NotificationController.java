@@ -1,5 +1,7 @@
 // NotificationController.java
 package com.example.demo.websocket;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.SendTo;
@@ -9,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import java.security.Principal;
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 @Controller
@@ -22,12 +25,19 @@ public class NotificationController {
 
     @MessageMapping("/sendNotification")
     public Notifications handleNotification(Notifications message) {
-        message.setTimestamp(LocalDateTime.now());
+        Logger logger = LoggerFactory.getLogger(this.getClass());
+
+        logger.info("Received notification: type={}, from-{}, to={}, message={}", message.getType(), message.getFromUsername(), message.getToUsername(), message.getToUsername(),message.getMessage());
+
+        message.setTimestamp(new Date());
         notificationsRepository.save(message);
+
         if (message.getType() == NotificationType.ADMIN_BROADCAST) {
+            logger.info("Broadcasting to topic/notifications");
             // Broadcast to all subscribed clients
             simpMessagingTemplate.convertAndSend("/topic/notifications", message);
         } else {
+            logger.info("Sending private message to user {}", message.getToUsername());
             // Send private notification to toUsername
             simpMessagingTemplate.convertAndSendToUser(
                     message.getToUsername(),
@@ -36,6 +46,11 @@ public class NotificationController {
             );
         }
         return message;
+    }
+
+    @MessageMapping("/someEndpoint")
+    public void handleMessage(Notifications message, Principal principal){
+        System.out.println("Connected user: " + principal.getName());
     }
 //    @MessageMapping("/sendMessage") // Endpoint matching the JavaScript destination
 //    @SendTo("/topic/notifications") // Broadcast to subscribers of this topic

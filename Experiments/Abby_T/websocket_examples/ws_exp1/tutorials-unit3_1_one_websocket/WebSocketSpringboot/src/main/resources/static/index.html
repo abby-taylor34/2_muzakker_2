@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Notification Client</title>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs/lib/stomp.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        h2, h3 {
+            color: #333;
+        }
+        input, select, button {
+            margin: 5px;
+            padding: 8px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #notifications {
+            border: 2px solid #007bff;
+            padding: 10px;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 10px;
+            background-color: white;
+            border-radius: 4px;
+        }
+        #notifications p {
+            margin: 5px 0;
+            padding: 8px;
+            background-color: #e7f3ff;
+            border-left: 4px solid #007bff;
+            border-radius: 3px;
+        }
+        .connected {
+            color: green;
+            font-weight: bold;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+        #messageForm {
+            border: 2px solid #28a745;
+            padding: 15px;
+            margin-top: 20px;
+            background-color: white;
+            border-radius: 4px;
+        }
+        #console {
+            border: 2px solid #333;
+            padding: 10px;
+            min-height: 150px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+            background-color: #1e1e1e;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+        #console p {
+            margin: 2px 0;
+        }
+        .connection-section {
+            background-color: white;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="connection-section">
+    <h2>Connect as User</h2>
+    <input type="text" id="username" placeholder="Enter your username" />
+    <button onclick="connect()">Connect</button>
+    <button onclick="disconnect()">Disconnect</button>
+    <br>
+    <span id="connectionStatus"></span>
+</div>
+
+<div id="messageForm" style="display:none">
+    <h3>Send Notification</h3>
+    <input type="text" id="toUser" placeholder="Recipient username" />
+    <input type="text" id="message" placeholder="Message" />
+    <select id="type">
+        <option value="FRIEND_REQUEST">Friend Request</option>
+        <option value="FRIEND_ACCEPT">Friend Accept</option>
+        <option value="ADMIN_BROADCAST">Admin Broadcast</option>
+        <option value="GENERAL">General</option>
+    </select>
+    <button onclick="sendNotification()">Send</button>
+</div>
+
+<h3>Incoming Notifications</h3>
+<div id="notifications">
+    <p style="color: #999; font-style: italic;">No notifications yet...</p>
+</div>
+
+<h3>Debug Console</h3>
+<div id="console">
+    <p>Waiting for connection...</p>
+</div>
+
+<script>
+    let stompClient = null;
+    let currentUser = null;
+
+    function logToConsole(msg) {
+        const consoleDiv = document.getElementById('console');
+        const p = document.createElement('p');
+        const timestamp = new Date().toLocaleTimeString();
+        p.textContent = timestamp + ' - ' + msg;
+        consoleDiv.appendChild(p);
+        consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        console.log(msg);
+    }
+
+    function connect() {
+      currentUser = document.getElementById('username').value.trim();
+      if (!currentUser) {
+        alert("Enter username!");
+        return;
+      }
+
+      logToConsole('🔌 Attempting to connect as: ' + currentUser);
+
+      try {
+        const socket = new SockJS(`http://localhost:8080/notifications?username=${encodeURIComponent(currentUser)}`);
+        logToConsole('✓ SockJS instance created');
+
+        stompClient = Stomp.over(socket); //assign to global value
+
+        stompClient.connect({}, function (frame) {
+          logToConsole('✅ CONNECTED successfully!');
+          document.getElementById('messageForm').style.display = 'block';
+          document.getElementById('connectionStatus').innerHTML =
+            '<span class="connected">✓ Connected as ' + currentUser + '</span>';
+          connected = true;
+
+
+          // Subscribe to broadcast
+          stompClient.subscribe('/topic/notifications', function (msg) {
+            logToConsole('📢 Received BROADCAST message');
+            showNotification('[Broadcast] ' + formatNotification(msg.body));
+          });
+          logToConsole('✓ Subscribed to /topic/notifications');
+
+          // Subscribe to private
+          stompClient.subscribe('/user/queue/notifications', msg => {
+            logToConsole('📨 Received PRIVATE message');
+            showNotification('[Private] ' + formatNotification(msg.body));
+          });
+          logToConsole('✓ Subscribed to /user/queue/notifications');
+
+        }, function (error) {
+          logToConsole('❌ Connection ERROR: ' + error);
+          document.getElementById('connectionStatus').innerHTML =
+            '<span class="error">✗ Connection failed: ' + error + '</span>';
+        });
+      } catch (e) {
+        logToConsole('❌ Exception during connection: ' + e.message);
+        alert('Connection error: ' + e.message);
+      }
+    }
+
+    function disconnect() {
+        if (stompClient !== null) {
+            stompClient.disconnect();
+            logToConsole('🔌 Disconnected');
+        }
+        document.getElementById('messageForm').style.display = 'none';
+        document.getElementById('connectionStatus').innerHTML = '';
+        currentUser = null;
+        connected = false;
+    }
+
+    function sendNotification() {
+      if (!stompClient || !stompClient.connected) {
+        alert("Not connected!");
+        return;
+      }
+      const toUser = document.getElementById('toUser').value.trim();
+      const message = document.getElementById('message').value.trim();
+      const type = document.getElementById('type').value;
+
+      if (!message) {
+        alert("Enter message");
+        return;
+      }
+      if (type !== 'ADMIN_BROADCAST' && !toUser) {
+        alert("Enter recipient username");
+        return;
+      }
+
+      const notification = {
+        message: message,
+        fromUsername: currentUser,
+        toUsername: toUser || null,
+        timestamp: new Date().toISOString(),
+        type: type
+      };
+
+      logToConsole('📤 Sending: ' + type + ' to ' + (toUser || 'ALL'));
+      stompClient.send('/app/sendNotification', {}, JSON.stringify(notification));
+    }
+
+    function showNotification(msg) {
+      const div = document.getElementById('notifications');
+
+      // Remove placeholder text if it exists
+      if (div.children.length === 1 && div.children[0].textContent.includes('No notifications')) {
+        div.innerHTML = '';
+      }
+
+      const p = document.createElement('p');
+      const timestamp = new Date().toLocaleTimeString();
+      p.textContent = '[' + timestamp + '] ' + msg;
+      div.appendChild(p);
+      div.scrollTop = div.scrollHeight;
+    }
+
+    function formatNotification(body) {
+      try {
+        const notif = JSON.parse(body);
+        return notif.type + ' from ' + notif.fromUsername + ' to ' + (notif.toUsername || 'All') + ': ' + notif.message;
+      } catch (e) {
+        return body;
+      }
+    }
+
+    // Log when page loads
+    logToConsole('Page loaded. Enter username and click Connect.');
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+

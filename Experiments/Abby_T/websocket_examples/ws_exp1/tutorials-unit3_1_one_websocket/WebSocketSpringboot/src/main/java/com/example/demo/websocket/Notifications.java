@@ -1,14 +1,9 @@
 package com.example.demo.websocket;
 
-import jakarta.annotation.PostConstruct;
 import jakarta.persistence.*;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.messaging.handler.annotation.MessageMapping;
-import org.springframework.web.socket.config.annotation.EnableWebSocket;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Date;
 
 @Entity
 @Table(name = "Notifications")
@@ -26,7 +21,7 @@ public class Notifications {
     @Column
     private String toUsername;
     @Column
-    private LocalDateTime timestamp;
+    private Date timestamp;
     @Enumerated(EnumType.STRING)
     private NotificationType type;
 
@@ -40,7 +35,7 @@ public class Notifications {
      * @param toUsername
      * @param timestamp
      */
-    public Notifications(String message, String fromUsername, String toUsername, LocalDateTime timestamp,  NotificationType type) {
+    public Notifications(String message, String fromUsername, String toUsername, Date timestamp, NotificationType type) {
         this.message = message;
         this.fromUsername = fromUsername;
         this.toUsername = toUsername;
@@ -74,10 +69,10 @@ public class Notifications {
     public void setToUsername(String toUsername) {
         this.toUsername = toUsername;
     }
-    public LocalDateTime getTimestamp() {
+    public Date getTimestamp() {
         return timestamp;
     }
-    public void setTimestamp(LocalDateTime timestamp) {
+    public void setTimestamp(Date timestamp) {
         this.timestamp = timestamp;
     }
     public NotificationType getType() {
