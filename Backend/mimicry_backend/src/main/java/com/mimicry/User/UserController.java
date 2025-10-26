@@ -1,12 +1,16 @@
 package com.mimicry.User;
 
 import com.mimicry.Lobbies.LobbiesRepository;
+import com.mimicry.Profile.Profile;
+import com.mimicry.Profile.ProfileRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -30,9 +34,19 @@ public class UserController {
      */
     private final UserRepository userRepository;
 
+    /**
+     * Added by Anna. Connects the profile repository and within the addUser command, allows a new profile for
+     * the respective user to be created. While it once utilized the UserRepository directly, now the UserService as shown
+     * below directly calls for the UserRepository within its class.
+     */
+    @Autowired
+    private ProfileRepository profileRepository;
 
-    public UserController(UserRepository userRepository) {
+    private final UserService userService;
+
+    public UserController(UserRepository userRepository, UserService userService) {
         this.userRepository = userRepository;
+        this.userService = userService;
     }
 
     /**
@@ -73,7 +87,8 @@ public class UserController {
 
         try {
             //save the user to the repository
-            User newUser = userRepository.save(user);
+            User newUser = userService.createUser(user);
+
             //make the URI location of the newly created User (e.g. /user/{id})
             URI location = URI.create("/user/" + newUser.getId());
             //return 201 created check
@@ -280,5 +295,4 @@ public class UserController {
         //print the success string
         return ResponseEntity.ok("User has been changed to notAdmin.");
     }
-
 }
