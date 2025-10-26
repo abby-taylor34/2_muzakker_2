@@ -155,7 +155,7 @@ For Full Development:
 
 For Backend Development: 
 
-    Anna is current working directly with the Profile, Friends, and Game Engine tables. She is also involved with developing the websocket for the Lobby Waiting Room and designing the Waypoint Critter map.
+    Anna is currently working directly with the Profile, Friends, and Game Engine tables. She is also involved with developing the websocket for the Lobby Waiting Room and designing the Waypoint Critter map.
 
     Abby is currently developing the first of our Maps based on the Stone Golem mob as well as the Maps table. She is also involved with developing the websocket for the Player Profile and developing the Lobby Waiting Room. 
 
