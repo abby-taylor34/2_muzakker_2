@@ -31,18 +31,16 @@ public class ProfileActivity extends AppCompatActivity {
     private List<ProfileFriend> friendList = new ArrayList<>();
     private int id;
 
-    private boolean isOwner; // if true, display the current logged in user's profile, else display as friend profile (Hide delete account button, search bar, and friends list)
+    private boolean isOwner; // if true, display the current logged in user's profile, else display
+    // as friend profile (Hide delete account button, search bar, and friends list)
+
     private ImageButton back_btn;
-    private Button search;
-    private EditText search_bar;
-    private TextView username;
-    private TextView last_online;
-    private TextView account_age;
-    private TextView monsters_killed;
-    private TextView games_won;
-    private TextView friends;
+    private Button search, apply, notifications, delete_account, add_friend, remove_friend;
+    private EditText search_bar, username;
+    private TextView last_online, account_age, monsters_killed, games_won, friends;
     private ImageView profile_picture;
-    private RecyclerView friends_recyclerview;
+    private RecyclerView friends_recycler_view;
+
 
 
     // I need to implement logic to tell the application whether to display current client's profile
@@ -59,15 +57,20 @@ public class ProfileActivity extends AppCompatActivity {
          */
         back_btn = findViewById(R.id.profile_back_btn);
         search_bar = findViewById(R.id.profile_search_bar);
+        apply = findViewById(R.id.profile_apply_btn);
+        notifications = findViewById(R.id.profile_notifications_btn);
+        delete_account = findViewById(R.id.profile_delete_account_btn);
+        add_friend = findViewById(R.id.profile_add_friend_btn);
+        remove_friend = findViewById(R.id.profile_remove_friend_btn);
         search = findViewById(R.id.profile_search_btn);
-        username = findViewById(R.id.profile_username);
+        username = findViewById(R.id.profile_username_edt);
         last_online = findViewById(R.id.profile_last_online);
         account_age = findViewById(R.id.profile_account_age);
         monsters_killed = findViewById(R.id.profile_monsters_killed);
         games_won = findViewById(R.id.profile_games_won);
         friends = findViewById(R.id.profile_friends_txt);
         profile_picture = findViewById(R.id.profile_pfp);
-        friends_recyclerview = findViewById(R.id.profile_friends_recyclerview);
+        friends_recycler_view = findViewById(R.id.profile_friends_recyclerview);
 
         getFriends();
 
