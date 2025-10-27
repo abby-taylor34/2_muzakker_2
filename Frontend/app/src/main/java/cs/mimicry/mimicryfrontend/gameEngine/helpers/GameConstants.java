@@ -25,4 +25,9 @@ public final class GameConstants {
         public static final int SIZE = DEFAULT_SIZE * SCALE_MULTIPLIER; //Just the total size of something on the game panel
 
     }
+
+    public static final class Animation{
+        public static final int SPEED = 10;
+        public static final int AMOUNT = 4; //This is for how many different character sprites there are per animation in the spritesheet
+    }
 }

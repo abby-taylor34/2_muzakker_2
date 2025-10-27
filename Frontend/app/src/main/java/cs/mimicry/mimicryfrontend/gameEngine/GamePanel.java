@@ -151,23 +151,6 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         cameraY += ySpeed * baseSpeed * -1;
     }
 
-    /**
-     * Updates the animation based on a spritesheet, we send this information
-     * to our updatePlayerMove method.
-     */
-    private void updateAnimation(){
-        if(!movePlayer){ //If the player isn't moving, don't animate
-            return;
-        }
-        animationTick++;
-        if(animationTick >= animationSpeed){
-            animationTick = 0; //Start animation
-            playerAnimationIndexY++;
-            if(playerAnimationIndexY >= 4){
-                playerAnimationIndexY = 0; //Reset animation
-            }
-        }
-    }
 
     /**
      * See TouchEvents class
