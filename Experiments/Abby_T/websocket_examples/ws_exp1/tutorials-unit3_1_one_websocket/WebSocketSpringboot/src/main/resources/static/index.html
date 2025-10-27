@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Notification Client - Plain WebSocket</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        h2, h3 {
+            color: #333;
+        }
+        input, select, button {
+            margin: 5px;
+            padding: 8px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        #notifications {
+            border: 2px solid #007bff;
+            padding: 10px;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 10px;
+            background-color: white;
+            border-radius: 4px;
+        }
+        #notifications p {
+            margin: 5px 0;
+            padding: 8px;
+            background-color: #e7f3ff;
+            border-left: 4px solid #007bff;
+            border-radius: 3px;
+        }
+        .broadcast {
+            background-color: #fff3cd !important;
+            border-left-color: #ffc107 !important;
+        }
+        .private {
+            background-color: #d1ecf1 !important;
+            border-left-color: #17a2b8 !important;
+        }
+        .connected {
+            color: green;
+            font-weight: bold;
+        }
+        .disconnected {
+            color: red;
+            font-weight: bold;
+        }
+        #messageForm {
+            border: 2px solid #28a745;
+            padding: 15px;
+            margin-top: 20px;
+            background-color: white;
+            border-radius: 4px;
+        }
+        #console {
+            border: 2px solid #333;
+            padding: 10px;
+            min-height: 150px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+            background-color: #1e1e1e;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+        #console p {
+            margin: 2px 0;
+        }
+        .connection-section {
+            background-color: white;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="connection-section">
+    <h2>Plain WebSocket Notification Client</h2>
+    <input type="text" id="username" placeholder="Enter your username" />
+    <button id="connectBtn" onclick="connect()">Connect</button>
+    <button id="disconnectBtn" onclick="disconnect()" disabled>Disconnect</button>
+    <br>
+    <span id="connectionStatus" class="disconnected">Not connected</span>
+</div>
+
+<div id="messageForm" style="display:none">
+    <h3>Send Notification</h3>
+    <input type="text" id="toUser" placeholder="Recipient username" />
+    <input type="text" id="message" placeholder="Message" />
+    <select id="type">
+        <option value="FRIEND_REQUEST">Friend Request</option>
+        <option value="FRIEND_ACCEPT">Friend Accept</option>
+        <option value="ADMIN_BROADCAST">Admin Broadcast</option>
+        <option value="FRIEND_REJECT">Friend Reject</option>
+    </select>
+    <button onclick="sendNotification()">Send</button>
+</div>
+
+<h3>Incoming Notifications</h3>
+<div id="notifications">
+    <p style="color: #999; font-style: italic;">No notifications yet...</p>
+</div>
+
+<h3>Debug Console</h3>
+<div id="console">
+    <p>Ready. Enter username and click Connect.</p>
+</div>
+
+<script>
+    let websocket = null;
+    let currentUser = null;
+
+    function logToConsole(msg) {
+        const consoleDiv = document.getElementById('console');
+        const p = document.createElement('p');
+        const timestamp = new Date().toLocaleTimeString();
+        p.textContent = timestamp + ' - ' + msg;
+        consoleDiv.appendChild(p);
+        consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        console.log(msg);
+    }
+
+    function connect() {
+        currentUser = document.getElementById('username').value.trim();
+        if (!currentUser) {
+            alert("Please enter a username!");
+            return;
+        }
+
+        logToConsole('Connecting as: ' + currentUser);
+
+        try {
+            // Create WebSocket connection with username in path
+            const wsUrl = 'ws://localhost:8080/notifications/' + encodeURIComponent(currentUser);
+            websocket = new WebSocket(wsUrl);
+
+            websocket.onopen = function(event) {
+                logToConsole('Connected successfully!');
+                document.getElementById('connectionStatus').innerHTML =
+                    '<span class="connected">✓ Connected as ' + currentUser + '</span>';
+                document.getElementById('messageForm').style.display = 'block';
+                document.getElementById('connectBtn').disabled = true;
+                document.getElementById('disconnectBtn').disabled = false;
+            };
+
+            websocket.onmessage = function(event) {
+                logToConsole('Received message: ' + event.data);
+                handleIncomingMessage(event.data);
+            };
+
+            websocket.onerror = function(error) {
+                logToConsole('WebSocket error occurred');
+                console.error('WebSocket error:', error);
+            };
+
+            websocket.onclose = function(event) {
+                logToConsole('Connection closed');
+                document.getElementById('connectionStatus').innerHTML =
+                    '<span class="disconnected">✗ Disconnected</span>';
+                document.getElementById('messageForm').style.display = 'none';
+                document.getElementById('connectBtn').disabled = false;
+                document.getElementById('disconnectBtn').disabled = true;
+                websocket = null;
+            };
+
+        } catch (error) {
+            logToConsole('Error creating WebSocket: ' + error.message);
+            alert('Connection error: ' + error.message);
+        }
+    }
+
+    function disconnect() {
+        if (websocket !== null) {
+            websocket.close();
+            logToConsole('Disconnecting...');
+        }
+    }
+
+    function sendNotification() {
+        if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+            alert("Not connected!");
+            return;
+        }
+
+        const toUser = document.getElementById('toUser').value.trim();
+        const message = document.getElementById('message').value.trim();
+        const type = document.getElementById('type').value;
+
+        if (type == 'ADMIN_BROADCAST' && !message) {
+            alert("Please enter a message");
+            return;
+        }
+
+        if (type !== 'ADMIN_BROADCAST' && !toUser) {
+            alert("Please enter recipient username (or select Admin Broadcast)");
+            return;
+        }
+
+        const notification = {
+            message: message,
+            fromUsername: currentUser,
+            toUsername: toUser || null,
+            type: type
+        };
+
+        const jsonMessage = JSON.stringify(notification);
+        logToConsole('Sending: ' + type + ' to ' + (toUser || 'ALL'));
+        websocket.send(jsonMessage);
+
+        // Clear input fields
+        document.getElementById('message').value = '';
+        if (type !== 'ADMIN_BROADCAST') {
+            document.getElementById('toUser').value = '';
+        }
+    }
+
+    function handleIncomingMessage(data) {
+        try {
+            const notification = JSON.parse(data);
+
+            // Handle system messages
+            if (notification.type === 'SYSTEM') {
+                logToConsole('System: ' + notification.message);
+                return;
+            }
+
+            // Handle error messages
+            if (notification.type === 'ERROR') {
+                logToConsole('Error: ' + notification.message);
+                return;
+            }
+
+            // Display notification
+            const isPrivate = notification.type !== 'ADMIN_BROADCAST';
+            const prefix = isPrivate ? '[Private]' : '[Broadcast]';
+            const displayMsg = prefix + ' ' + notification.type + ' from ' +
+                              notification.fromUsername +
+                              (notification.toUsername ? ' to ' + notification.toUsername : ' to All') +
+                              ' ' + notification.message;
+
+            showNotification(displayMsg, isPrivate);
+
+        } catch (error) {
+            logToConsole('Error parsing message: ' + error.message);
+            showNotification(data, false);
+        }
+    }
+
+    function showNotification(msg, isPrivate) {
+        const div = document.getElementById('notifications');
+
+        // Remove placeholder
+        if (div.children.length === 1 && div.children[0].textContent.includes('No notifications')) {
+            div.innerHTML = '';
+        }
+
+        const p = document.createElement('p');
+        p.className = isPrivate ? 'private' : 'broadcast';
+        const timestamp = new Date().toLocaleTimeString();
+        p.textContent = '[' + timestamp + '] ' + msg;
+        div.appendChild(p);
+        div.scrollTop = div.scrollHeight;
+    }
+
+    // Allow sending with Enter key
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('message').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendNotification();
+            }
+        });
+
+        document.getElementById('username').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                connect();
+            }
+        });
+    });
+
+    logToConsole('Page loaded successfully');
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+

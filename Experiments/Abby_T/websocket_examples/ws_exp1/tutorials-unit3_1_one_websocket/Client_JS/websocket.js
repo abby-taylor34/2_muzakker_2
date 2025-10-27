@@ -1,28 +1,48 @@
 var ws;
 
 function connect() {
-    var username = document.getElementById("username").value;
-    var wsserver = document.getElementById("wsserver").value;
-    var url = wsserver + username;
-    //var url = "ws://echo.websocket.org";
+    const username = document.getElementById("username").value.trim();
+    const wsserver = document.getElementById("wsserver").value.trim().replace(/\/$/, "");
+    if (!username) return alert("Enter username");
 
-    ws = new WebSocket(url);
+    const ws = new WebSocket(`${wsserver}/notifications/${encodeURIComponent(username)}`);
 
-    ws.onmessage = function(event) { // Called when client receives a message from the server
-        console.log(event.data);
-
-        // display on browser
-        var log = document.getElementById("log");
-        log.innerHTML += "message from server: " + event.data + "\n";
+    ws.onopen = () => console.log("✅ Connected as", username);
+    ws.onmessage = (event) => {
+        const notif = JSON.parse(event.data);
+        console.log(`[Notification] From ${notif.fromUsername}: ${notif.message}`);
     };
-
-    ws.onopen = function(event) { // called when connection is opened
-        var log = document.getElementById("log");
-        log.innerHTML += "Connected to " + event.currentTarget.url + "\n";
-    };
+    ws.onerror = (err) => console.error("WebSocket error", err);
+    ws.onclose = () => console.log("🔌 Disconnected");
 }
 
-function send() {  // this is how to send messages
-    var content = document.getElementById("msg").value;
-    ws.send(content);
+function sendNotification() {
+    const from = document.getElementById("username").value.trim();
+    const to = document.getElementById("toUser").value.trim();
+    const message = document.getElementById("message").value.trim();
+
+    if (!from || !to || !message) return alert("Fill all fields");
+
+    fetch(`http://localhost:8080/notification?fromUsername=${from}&toUsername=${to}&message=${message}`, {
+        method: "POST"
+    })
+    .then(res => res.text())
+    .then(console.log)
+    .catch(err => console.error("❌ Failed to send notification", err));
 }
+
+
+function log(message) {
+    console.log(message);
+    const logBox = document.getElementById("log");
+    if (logBox) {
+        logBox.value += message + "\n";
+        logBox.scrollTop = logBox.scrollHeight;
+    }
+}
+
+
+
+
+
+
