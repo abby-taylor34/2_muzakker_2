@@ -5,5 +5,6 @@ public enum NotificationType {
     FRIEND_ACCEPT,
     FRIEND_REJECT,
     ADMIN_BROADCAST,
-    SERVER_MESSAGE
+    SERVER_MESSAGE,
+    CLEAR_NOTIFICATIONS
 }

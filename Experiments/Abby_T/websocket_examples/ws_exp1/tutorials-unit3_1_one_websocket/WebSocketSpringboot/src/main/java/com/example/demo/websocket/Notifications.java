@@ -1,5 +1,6 @@
 package com.example.demo.websocket;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -60,6 +61,11 @@ public class Notifications {
     @Enumerated(EnumType.STRING)
     private NotificationType type;
 
+    /**
+     * For the boolean sent, it tracks if the user has recieved the labeled notification while they are
+     * LOGGED IN. This is used for the implementation of pastNotifications which will track any notification
+     * recieved when not logged in and display them when the user returns.
+     */
     @Column(name = "sent", nullable = false)
     private boolean sent;
 
