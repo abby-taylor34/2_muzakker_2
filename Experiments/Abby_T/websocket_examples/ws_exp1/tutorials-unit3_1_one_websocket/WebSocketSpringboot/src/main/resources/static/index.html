@@ -1,9 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Notification Client</title>
-    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/stompjs/lib/stomp.min.js"></script>
+    <title>Notification Client - Plain WebSocket</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -30,6 +28,10 @@
         button:hover {
             background-color: #0056b3;
         }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
         #notifications {
             border: 2px solid #007bff;
             padding: 10px;
@@ -47,11 +49,19 @@
             border-left: 4px solid #007bff;
             border-radius: 3px;
         }
+        .broadcast {
+            background-color: #fff3cd !important;
+            border-left-color: #ffc107 !important;
+        }
+        .private {
+            background-color: #d1ecf1 !important;
+            border-left-color: #17a2b8 !important;
+        }
         .connected {
             color: green;
             font-weight: bold;
         }
-        .error {
+        .disconnected {
             color: red;
             font-weight: bold;
         }
@@ -89,12 +99,12 @@
 <body>
 
 <div class="connection-section">
-    <h2>Connect as User</h2>
+    <h2>Plain WebSocket Notification Client</h2>
     <input type="text" id="username" placeholder="Enter your username" />
-    <button onclick="connect()">Connect</button>
-    <button onclick="disconnect()">Disconnect</button>
+    <button id="connectBtn" onclick="connect()">Connect</button>
+    <button id="disconnectBtn" onclick="disconnect()" disabled>Disconnect</button>
     <br>
-    <span id="connectionStatus"></span>
+    <span id="connectionStatus" class="disconnected">Not connected</span>
 </div>
 
 <div id="messageForm" style="display:none">
@@ -105,7 +115,7 @@
         <option value="FRIEND_REQUEST">Friend Request</option>
         <option value="FRIEND_ACCEPT">Friend Accept</option>
         <option value="ADMIN_BROADCAST">Admin Broadcast</option>
-        <option value="GENERAL">General</option>
+        <option value="FRIEND_REJECT">Friend Reject</option>
     </select>
     <button onclick="sendNotification()">Send</button>
 </div>
@@ -117,11 +127,11 @@
 
 <h3>Debug Console</h3>
 <div id="console">
-    <p>Waiting for connection...</p>
+    <p>Ready. Enter username and click Connect.</p>
 </div>
 
 <script>
-    let stompClient = null;
+    let websocket = null;
     let currentUser = null;
 
     function logToConsole(msg) {
@@ -135,120 +145,163 @@
     }
 
     function connect() {
-      currentUser = document.getElementById('username').value.trim();
-      if (!currentUser) {
-        alert("Enter username!");
-        return;
-      }
+        currentUser = document.getElementById('username').value.trim();
+        if (!currentUser) {
+            alert("Please enter a username!");
+            return;
+        }
 
-      logToConsole('🔌 Attempting to connect as: ' + currentUser);
+        logToConsole('Connecting as: ' + currentUser);
 
-      try {
-        const socket = new SockJS(`http://localhost:8080/notifications?username=${encodeURIComponent(currentUser)}`);
-        logToConsole('✓ SockJS instance created');
+        try {
+            // Create WebSocket connection with username in path
+            const wsUrl = 'ws://localhost:8080/notifications/' + encodeURIComponent(currentUser);
+            websocket = new WebSocket(wsUrl);
 
-        stompClient = Stomp.over(socket); //assign to global value
+            websocket.onopen = function(event) {
+                logToConsole('Connected successfully!');
+                document.getElementById('connectionStatus').innerHTML =
+                    '<span class="connected">✓ Connected as ' + currentUser + '</span>';
+                document.getElementById('messageForm').style.display = 'block';
+                document.getElementById('connectBtn').disabled = true;
+                document.getElementById('disconnectBtn').disabled = false;
+            };
 
-        stompClient.connect({}, function (frame) {
-          logToConsole('✅ CONNECTED successfully!');
-          document.getElementById('messageForm').style.display = 'block';
-          document.getElementById('connectionStatus').innerHTML =
-            '<span class="connected">✓ Connected as ' + currentUser + '</span>';
-          connected = true;
+            websocket.onmessage = function(event) {
+                logToConsole('Received message: ' + event.data);
+                handleIncomingMessage(event.data);
+            };
 
+            websocket.onerror = function(error) {
+                logToConsole('WebSocket error occurred');
+                console.error('WebSocket error:', error);
+            };
 
-          // Subscribe to broadcast
-          stompClient.subscribe('/topic/notifications', function (msg) {
-            logToConsole('📢 Received BROADCAST message');
-            showNotification('[Broadcast] ' + formatNotification(msg.body));
-          });
-          logToConsole('✓ Subscribed to /topic/notifications');
+            websocket.onclose = function(event) {
+                logToConsole('Connection closed');
+                document.getElementById('connectionStatus').innerHTML =
+                    '<span class="disconnected">✗ Disconnected</span>';
+                document.getElementById('messageForm').style.display = 'none';
+                document.getElementById('connectBtn').disabled = false;
+                document.getElementById('disconnectBtn').disabled = true;
+                websocket = null;
+            };
 
-          // Subscribe to private
-          stompClient.subscribe('/user/queue/notifications', msg => {
-            logToConsole('📨 Received PRIVATE message');
-            showNotification('[Private] ' + formatNotification(msg.body));
-          });
-          logToConsole('✓ Subscribed to /user/queue/notifications');
-
-        }, function (error) {
-          logToConsole('❌ Connection ERROR: ' + error);
-          document.getElementById('connectionStatus').innerHTML =
-            '<span class="error">✗ Connection failed: ' + error + '</span>';
-        });
-      } catch (e) {
-        logToConsole('❌ Exception during connection: ' + e.message);
-        alert('Connection error: ' + e.message);
-      }
+        } catch (error) {
+            logToConsole('Error creating WebSocket: ' + error.message);
+            alert('Connection error: ' + error.message);
+        }
     }
 
     function disconnect() {
-        if (stompClient !== null) {
-            stompClient.disconnect();
-            logToConsole('🔌 Disconnected');
+        if (websocket !== null) {
+            websocket.close();
+            logToConsole('Disconnecting...');
         }
-        document.getElementById('messageForm').style.display = 'none';
-        document.getElementById('connectionStatus').innerHTML = '';
-        currentUser = null;
-        connected = false;
     }
 
     function sendNotification() {
-      if (!stompClient || !stompClient.connected) {
-        alert("Not connected!");
-        return;
-      }
-      const toUser = document.getElementById('toUser').value.trim();
-      const message = document.getElementById('message').value.trim();
-      const type = document.getElementById('type').value;
+        if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+            alert("Not connected!");
+            return;
+        }
 
-      if (!message) {
-        alert("Enter message");
-        return;
-      }
-      if (type !== 'ADMIN_BROADCAST' && !toUser) {
-        alert("Enter recipient username");
-        return;
-      }
+        const toUser = document.getElementById('toUser').value.trim();
+        const message = document.getElementById('message').value.trim();
+        const type = document.getElementById('type').value;
 
-      const notification = {
-        message: message,
-        fromUsername: currentUser,
-        toUsername: toUser || null,
-        timestamp: new Date().toISOString(),
-        type: type
-      };
+        if (type == 'ADMIN_BROADCAST' && !message) {
+            alert("Please enter a message");
+            return;
+        }
 
-      logToConsole('📤 Sending: ' + type + ' to ' + (toUser || 'ALL'));
-      stompClient.send('/app/sendNotification', {}, JSON.stringify(notification));
+        if (type !== 'ADMIN_BROADCAST' && !toUser) {
+            alert("Please enter recipient username (or select Admin Broadcast)");
+            return;
+        }
+
+        const notification = {
+            message: message,
+            fromUsername: currentUser,
+            toUsername: toUser || null,
+            type: type
+        };
+
+        const jsonMessage = JSON.stringify(notification);
+        logToConsole('Sending: ' + type + ' to ' + (toUser || 'ALL'));
+        websocket.send(jsonMessage);
+
+        // Clear input fields
+        document.getElementById('message').value = '';
+        if (type !== 'ADMIN_BROADCAST') {
+            document.getElementById('toUser').value = '';
+        }
     }
 
-    function showNotification(msg) {
-      const div = document.getElementById('notifications');
+    function handleIncomingMessage(data) {
+        try {
+            const notification = JSON.parse(data);
 
-      // Remove placeholder text if it exists
-      if (div.children.length === 1 && div.children[0].textContent.includes('No notifications')) {
-        div.innerHTML = '';
-      }
+            // Handle system messages
+            if (notification.type === 'SYSTEM') {
+                logToConsole('System: ' + notification.message);
+                return;
+            }
 
-      const p = document.createElement('p');
-      const timestamp = new Date().toLocaleTimeString();
-      p.textContent = '[' + timestamp + '] ' + msg;
-      div.appendChild(p);
-      div.scrollTop = div.scrollHeight;
+            // Handle error messages
+            if (notification.type === 'ERROR') {
+                logToConsole('Error: ' + notification.message);
+                return;
+            }
+
+            // Display notification
+            const isPrivate = notification.type !== 'ADMIN_BROADCAST';
+            const prefix = isPrivate ? '[Private]' : '[Broadcast]';
+            const displayMsg = prefix + ' ' + notification.type + ' from ' +
+                              notification.fromUsername +
+                              (notification.toUsername ? ' to ' + notification.toUsername : ' to All') +
+                              ' ' + notification.message;
+
+            showNotification(displayMsg, isPrivate);
+
+        } catch (error) {
+            logToConsole('Error parsing message: ' + error.message);
+            showNotification(data, false);
+        }
     }
 
-    function formatNotification(body) {
-      try {
-        const notif = JSON.parse(body);
-        return notif.type + ' from ' + notif.fromUsername + ' to ' + (notif.toUsername || 'All') + ': ' + notif.message;
-      } catch (e) {
-        return body;
-      }
+    function showNotification(msg, isPrivate) {
+        const div = document.getElementById('notifications');
+
+        // Remove placeholder
+        if (div.children.length === 1 && div.children[0].textContent.includes('No notifications')) {
+            div.innerHTML = '';
+        }
+
+        const p = document.createElement('p');
+        p.className = isPrivate ? 'private' : 'broadcast';
+        const timestamp = new Date().toLocaleTimeString();
+        p.textContent = '[' + timestamp + '] ' + msg;
+        div.appendChild(p);
+        div.scrollTop = div.scrollHeight;
     }
 
-    // Log when page loads
-    logToConsole('Page loaded. Enter username and click Connect.');
+    // Allow sending with Enter key
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('message').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendNotification();
+            }
+        });
+
+        document.getElementById('username').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                connect();
+            }
+        });
+    });
+
+    logToConsole('Page loaded successfully');
 </script>
 
 </body>

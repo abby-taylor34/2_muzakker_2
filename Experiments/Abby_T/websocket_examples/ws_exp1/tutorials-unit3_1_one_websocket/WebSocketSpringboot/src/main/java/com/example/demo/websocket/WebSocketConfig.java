@@ -1,46 +1,20 @@
 package com.example.demo.websocket;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.messaging.Message;
-import org.springframework.messaging.MessageChannel;
-import org.springframework.messaging.simp.config.ChannelRegistration;
-import org.springframework.messaging.simp.config.MessageBrokerRegistry;
-import org.springframework.messaging.simp.stomp.StompCommand;
-import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
-import org.springframework.messaging.support.ChannelInterceptor;
-import org.springframework.messaging.support.MessageHeaderAccessor;
-import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
-import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
-import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
+import org.springframework.web.socket.server.standard.ServerEndpointExporter;
 
-import java.security.Principal;
-
-
+/**
+ * WebSocketConfig creates the general server endpoint for the NotificationServer
+ *
+ * This can be seen as http://localhost:8080/notifications/{username}
+ */
 @Configuration
-@EnableWebSocketMessageBroker
-public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
-    @Autowired
-    private AuthChannelInterceptorAdapter authChannelInterceptorAdapter;
-
-    @Override
-    public void configureClientInboundChannel(ChannelRegistration channelRegistration) {
-        channelRegistration.interceptors(authChannelInterceptorAdapter);
-    }
-
-    @Override
-    public void configureMessageBroker(MessageBrokerRegistry config) {
-        config.enableSimpleBroker("/topic", "/queue"); //prefix for broadcasting messages
-        //enable user destinations for private messaging
-        config.setUserDestinationPrefix("/user");
-        config.setApplicationDestinationPrefixes("/app"); //prefix for client-to-client-server communicatio
-
-    }
-
-    @Override
-    public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/notifications").addInterceptors(new UserHandshakeInterceptor()).setHandshakeHandler(new PrincipalHandshakeHandler()).setAllowedOriginPatterns("*").withSockJS();
+public class WebSocketConfig {
+    //make a new server endpoint
+    @Bean
+    public ServerEndpointExporter serverEndpointExporter() {
+        return new ServerEndpointExporter();
     }
 }
 

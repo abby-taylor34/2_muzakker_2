@@ -5,30 +5,63 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Date;
 
+/**
+ * @Author: Abby Taylor
+ * @Date: 10/26/2025
+ * This class creates the general structure for the Notifications class.
+ *
+ * The Notification objects are connected to a database at the moment. I use a dummy database, as outlined in the
+ * application.properties file so please make your own dummy database.
+ */
 @Entity
 @Table(name = "Notifications")
 public class Notifications {
-
+    /**
+     * The required unique object Id the system can pull from for fetching and creating.
+     * This is a column in the database.
+     */
     @Column
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /**
+     * The message in which the person sends. You will see eventually that friend request, accepts, and rejects do not require
+     * a message in index.html.
+     * MY THOUGHTS: each notification "type" (see NotificationType file) will have it's own generic message BESIDES
+     * broadcast since that is a message made by the person sending it. The backend system will check the type and
+     * extract the generic message in some means.
+     */
     @Column
     private String message;
+    /**
+     * The sender's username. For anything dealing with friends, it is included in a way to let the person receieving
+     * the message to know who the notification is from.
+     */
     @Column
     private String fromUsername;
+    /**
+     * The receievers username.
+     */
     @Column
     private String toUsername;
+    /**
+     * The current time in which the notification is sent.
+     * I originally needed to switch from the LocalDateTime() class to the Date() class due to some weird
+     * authentification stuff I was trying to do. I am unsure if that can be swapped back or not, but more
+     * to come.
+     */
     @Column
     private Date timestamp;
+    /**
+     * For the NotificationType, we have FRIEND_REQUEST, FRIEND_ACCEPT, FRIEND_REJECT, ADMIN_BROADCAST.
+     * More can be added for general types as well if we continue to develop Notifications in different ways.
+     */
     @Enumerated(EnumType.STRING)
     private NotificationType type;
 
     /**
      * The constructor for a new Notification in the table and for the users.
-     * The fromUsername will be the user sending the notification in a form of a message and it attaches
-     * a time and date from when it was sent.
      *
      * @param message
      * @param fromUsername
@@ -45,6 +78,9 @@ public class Notifications {
 
     public Notifications() {}
 
+    /**
+     * Various getters and setters for the Notifications object
+     */
     public Long getId() {
         return id;
     }
