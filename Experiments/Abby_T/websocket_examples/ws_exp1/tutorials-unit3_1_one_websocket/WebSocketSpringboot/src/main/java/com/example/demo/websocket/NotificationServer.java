@@ -10,9 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.util.Date;
-import java.util.Hashtable;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @Author: Abby Taylor
@@ -84,7 +82,13 @@ public class NotificationServer {
             usernameSessionMap.put(username, session);
 
             //edit: edited it to be a notification server
-            sendMessageToPArticularUser(username, "Welcome to the notification server, "+username);
+            sendMessageToPArticularUser(username, "Welcome to the notification server, " + username);
+            sendMessageToPArticularUser(username, "Let's see if you have any messages from while you were gone!");
+
+            /*
+             * Here is where the past notifications would be sent
+             */
+            pastNotifications(username);
         }
     }
 
@@ -125,6 +129,16 @@ public class NotificationServer {
         //log that the user is attempting to send a message
         log.info("[onMessage] " + username + ": " + message);
 
+        //if the user is not logged into the session
+        if (!usernameSessionMap.containsKey(username)) {
+            ObjectMapper objectMapper = new ObjectMapper();
+            Notifications notification = objectMapper.readValue(message, Notifications.class);
+            Date currentDate = new Date();
+            notification.setTimestamp(currentDate);
+            notification.setRead(false);
+            notificationsRepository.save(notification);
+        }
+
         //try to do the following
         try{
             //create a new ObjectMapper for parsing
@@ -135,6 +149,7 @@ public class NotificationServer {
             //set the current time and date into the Notifications object
             Date currentDate = new Date();
             notification.setTimestamp(currentDate);
+            notification.setRead(true);
 
             //if the repository is not null
             if (notificationsRepository != null) {
@@ -220,5 +235,31 @@ public class NotificationServer {
                 log.info("[Broadcast Exception] " + e.getMessage());
             }
         });
+    }
+
+    /**
+     * Implementation for storing and giving out past notifications for logged out Users
+     *
+     * The idea would be that any messages sent to the user when not in the session will be stored in a list
+     * or an array which would be sent to them onOpen
+     */
+    private void pastNotifications(String username){
+        List<Notifications> pastNotif = new ArrayList<>();
+        pastNotif = notificationsRepository.findAll();
+        List<Notifications> unreadNotifs = new ArrayList<>();
+
+        for (Notifications notifications : pastNotif) {
+            if (notifications.getType() == NotificationType.ADMIN_BROADCAST && !notifications.isRead()){
+                unreadNotifs.add(notifications);
+            }
+            if (notifications.getToUsername().equals(username) && !notifications.isRead()) {
+                unreadNotifs.add(notifications);
+            }
+        }
+        sendMessageToPArticularUser(username, " " + unreadNotifs.size() + " notifications unread: ");
+        for (Notifications notifications : unreadNotifs) {
+            notifications.setRead(true);
+            sendMessageToPArticularUser(notifications.getToUsername(), notifications.getMessage());
+        }
     }
 }
