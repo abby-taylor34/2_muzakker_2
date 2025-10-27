@@ -24,7 +24,9 @@ import androidx.annotation.NonNull;
 import java.util.Arrays;
 import java.util.Random;
 
+import cs.mimicry.mimicryfrontend.gameEngine.entities.Characters;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.GameCharacters;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.Player;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.GameMap;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.MapManager;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
@@ -34,23 +36,19 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private Paint redPaint = new Paint();
     private SurfaceHolder surfaceHolder; //Allows us to acess the surfaceHolder from other methods besides surfaceCreated
-    private float playerX = GAME_WIDTH/2;
-    private float playerY = GAME_HEIGHT/2; //For the coordinates of the player
     private float cameraX;
     private float cameraY;
     private boolean movePlayer;
     private PointF lastTouchDiff;
     private Random rand = new Random();
     private TouchEvents touchEvents;
-    private int playerAnimationIndexY;
-    private int playerFaceDir = GameConstants.Face_dir.DOWN;
-    private int animationTick;
-
-    //6 animations per second from 60 / animationSpeed
-    private int animationSpeed = 10;
 
     //Testing map
     private MapManager mapManager;
+
+    //PLAYER
+    private Player player;
+
 
     private GameLoop gameLoop;
 
@@ -69,6 +67,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         gameLoop = new GameLoop(this);
 
         mapManager = new MapManager();
+
+        player = new Player();
     }
 
     /**
@@ -83,18 +83,39 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         //c.drawBitmap(GameCharacters.PLAYER.getSpriteSheet(), 500, 500, null);
         //c.drawColor(Color.BLACK);
 
+        drawPlayer(c);
+
         touchEvents.draw(c);
 
-        c.drawBitmap(GameCharacters.PLAYER.getSprite(playerAnimationIndexY, playerFaceDir), playerX, playerY, null);
 
         surfaceHolder.unlockCanvasAndPost(c); //Saying take this canvas and draw it
     }
 
+    private void drawPlayer(Canvas c) {
+        c.drawBitmap(player.getGameCharType().getSprite(
+                player.getAnimationIndex(), player.getFaceDir()) , //Recieving the direction the player is facing
+                player.getHitbox().left, player.getHitbox().top, //Setting the hitbox
+                null); //the paint which is null
+    }
+
+    /**
+     * For further implementation, we use polymorphism(big word!) so we can render whatever character, npc or monster from this
+     * @param canvas
+     * @param c
+     */
+    private void drawCharacter(Canvas canvas, Characters c){
+        canvas.drawBitmap(c.getGameCharType().getSprite(
+                c.getAnimationIndex(), c.getFaceDir()
+                ),
+                c.getHitbox().left + cameraX, c.getHitbox().top + cameraY,
+                null);
+    }
+
     public void update(double delta){
 
-        updateAnimation();
-
         updatePlayerMove(delta);
+        player.update(delta, movePlayer);
+        //Can add the same thing for any characters
 
         mapManager.setCameraValues(cameraX, cameraY);
 
@@ -127,15 +148,15 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         if(xSpeed > ySpeed){
             if(lastTouchDiff.x > 0){
-                playerFaceDir = GameConstants.Face_dir.RIGHT;
+                player.setFaceDir( GameConstants.Face_dir.RIGHT );
             } else {
-                playerFaceDir = GameConstants.Face_dir.LEFT;
+                player.setFaceDir( GameConstants.Face_dir.LEFT );
             }
         } else {
             if(lastTouchDiff.y > 0){
-                playerFaceDir = GameConstants.Face_dir.DOWN;
+                player.setFaceDir( GameConstants.Face_dir.DOWN);
             } else {
-                playerFaceDir = GameConstants.Face_dir.UP;
+                player.setFaceDir( GameConstants.Face_dir.UP);
             }
         }
 
@@ -192,12 +213,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
      */
     public void setPlayerMoveFalse(){
         movePlayer = false;
-        resetAnimation();
-    }
-
-    private void resetAnimation() {
-        animationTick = 0;
-        playerAnimationIndexY = 0;
+        player.resetAnimation();
     }
 
 

@@ -27,7 +27,7 @@ public final class GameConstants {
     }
 
     public static final class Animation{
-        public static final int SPEED = 10;
+        public static final int SPEED = 10; //6 animations per second from 60 / animationSpeed
         public static final int AMOUNT = 4; //This is for how many different character sprites there are per animation in the spritesheet
     }
 }

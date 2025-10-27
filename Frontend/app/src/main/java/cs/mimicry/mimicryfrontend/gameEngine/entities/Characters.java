@@ -1,10 +1,11 @@
 package cs.mimicry.mimicryfrontend.gameEngine.entities;
 
 import android.graphics.PointF;
+import android.util.Log;
 
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 
-public class Characters extends Entity{
+public abstract class Characters extends Entity{
     protected int animationTick;
     protected int animationIndex;
     protected int faceDir = GameConstants.Face_dir.DOWN;
@@ -23,6 +24,7 @@ public class Characters extends Entity{
         if(animationTick >= GameConstants.Animation.SPEED){
             animationTick = 0; //Start animation
             animationIndex++;
+            Log.d("Checking animation",  ""+ animationTick);
             if(animationIndex >= GameConstants.Animation.AMOUNT){
                 animationIndex = 0; //Reset animation
             }
@@ -35,6 +37,11 @@ public class Characters extends Entity{
 
     public int getAnimationIndex() {
         return animationIndex;
+    }
+
+    public void resetAnimation() {
+        animationTick = 0;
+        animationIndex = 0;
     }
 
     public int getFaceDir() {

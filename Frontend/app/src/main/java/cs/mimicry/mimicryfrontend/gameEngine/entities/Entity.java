@@ -3,7 +3,7 @@ package cs.mimicry.mimicryfrontend.gameEngine.entities;
 import android.graphics.PointF;
 import android.graphics.RectF;
 
-public class Entity {
+public abstract class Entity {
     protected RectF hitbox;
 
     public Entity(PointF pos, float width, float height){
