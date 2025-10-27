@@ -60,8 +60,8 @@ public class Notifications {
     @Enumerated(EnumType.STRING)
     private NotificationType type;
 
-    @Column
-    private boolean read;
+    @Column(name = "sent", nullable = false)
+    private boolean sent;
 
     /**
      * The constructor for a new Notification in the table and for the users.
@@ -71,13 +71,13 @@ public class Notifications {
      * @param toUsername
      * @param timestamp
      */
-    public Notifications(String message, String fromUsername, String toUsername, Date timestamp, NotificationType type, boolean read) {
+    public Notifications(String message, String fromUsername, String toUsername, Date timestamp, NotificationType type, boolean sent) {
         this.message = message;
         this.fromUsername = fromUsername;
         this.toUsername = toUsername;
         this.timestamp = timestamp;
         this.type = type;
-        this.read = read;
+        this.sent = sent;
     }
 
     public Notifications() {}
@@ -121,10 +121,10 @@ public class Notifications {
     public void setType(NotificationType type) {
         this.type = type;
     }
-    public boolean isRead() {
-        return read;
+    public boolean isSent() {
+        return sent;
     }
-    public void setRead(boolean read) {
-        this.read = read;
+    public void setSent(boolean sent) {
+        this.sent = sent;
     }
 }

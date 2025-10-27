@@ -49,13 +49,17 @@
             border-left: 4px solid #007bff;
             border-radius: 3px;
         }
-        .broadcast {
+        #notifications p.broadcast {
             background-color: #fff3cd !important;
             border-left-color: #ffc107 !important;
         }
-        .private {
-            background-color: #d1ecf1 !important;
-            border-left-color: #17a2b8 !important;
+        #notifications p.private {
+            background-color: #d4edda !important;
+            border-left-color: #28a745 !important;
+        }
+        #notifications p.server-message {
+            background-color: #e2e3e5 !important;
+            border-left-color: #6c757d !important;
         }
         .connected {
             color: green;
@@ -115,7 +119,7 @@
         <option value="FRIEND_REQUEST">Friend Request</option>
         <option value="FRIEND_ACCEPT">Friend Accept</option>
         <option value="ADMIN_BROADCAST">Admin Broadcast</option>
-        <option value="FRIEND_REJECT">Friend Reject</option>
+        <option value="GENERAL">General</option>
     </select>
     <button onclick="sendNotification()">Send</button>
 </div>
@@ -144,6 +148,22 @@
         console.log(msg);
     }
 
+    function updateInputVisibility() {
+        const type = document.getElementById('type').value;
+        const messageInput = document.getElementById('message');
+        const toUserInput = document.getElementById('toUser');
+
+        if (type === 'ADMIN_BROADCAST') {
+            // Show message input, hide recipient input for broadcasts
+            messageInput.style.display = 'inline-block';
+            toUserInput.style.display = 'none';
+        } else {
+            // Hide message input, show recipient input for friend notifications
+            messageInput.style.display = 'none';
+            toUserInput.style.display = 'inline-block';
+        }
+    }
+
     function connect() {
         currentUser = document.getElementById('username').value.trim();
         if (!currentUser) {
@@ -151,7 +171,7 @@
             return;
         }
 
-        logToConsole('Connecting as: ' + currentUser);
+        logToConsole('🔌 Connecting as: ' + currentUser);
 
         try {
             // Create WebSocket connection with username in path
@@ -159,7 +179,7 @@
             websocket = new WebSocket(wsUrl);
 
             websocket.onopen = function(event) {
-                logToConsole('Connected successfully!');
+                logToConsole('✅ Connected successfully!');
                 document.getElementById('connectionStatus').innerHTML =
                     '<span class="connected">✓ Connected as ' + currentUser + '</span>';
                 document.getElementById('messageForm').style.display = 'block';
@@ -168,17 +188,17 @@
             };
 
             websocket.onmessage = function(event) {
-                logToConsole('Received message: ' + event.data);
+                logToConsole('📩 Received message: ' + event.data);
                 handleIncomingMessage(event.data);
             };
 
             websocket.onerror = function(error) {
-                logToConsole('WebSocket error occurred');
+                logToConsole('❌ WebSocket error occurred');
                 console.error('WebSocket error:', error);
             };
 
             websocket.onclose = function(event) {
-                logToConsole('Connection closed');
+                logToConsole('🔌 Connection closed');
                 document.getElementById('connectionStatus').innerHTML =
                     '<span class="disconnected">✗ Disconnected</span>';
                 document.getElementById('messageForm').style.display = 'none';
@@ -188,7 +208,7 @@
             };
 
         } catch (error) {
-            logToConsole('Error creating WebSocket: ' + error.message);
+            logToConsole('❌ Error creating WebSocket: ' + error.message);
             alert('Connection error: ' + error.message);
         }
     }
@@ -210,7 +230,7 @@
         const message = document.getElementById('message').value.trim();
         const type = document.getElementById('type').value;
 
-        if (type == 'ADMIN_BROADCAST' && !message) {
+        if (!message) {
             alert("Please enter a message");
             return;
         }
@@ -228,7 +248,7 @@
         };
 
         const jsonMessage = JSON.stringify(notification);
-        logToConsole('Sending: ' + type + ' to ' + (toUser || 'ALL'));
+        logToConsole('📤 Sending: ' + type + ' to ' + (toUser || 'ALL'));
         websocket.send(jsonMessage);
 
         // Clear input fields
@@ -244,13 +264,13 @@
 
             // Handle system messages
             if (notification.type === 'SYSTEM') {
-                logToConsole('System: ' + notification.message);
+                logToConsole('ℹ️ System: ' + notification.message);
                 return;
             }
 
             // Handle error messages
             if (notification.type === 'ERROR') {
-                logToConsole('Error: ' + notification.message);
+                logToConsole('⚠️ Error: ' + notification.message);
                 return;
             }
 
@@ -260,12 +280,12 @@
             const displayMsg = prefix + ' ' + notification.type + ' from ' +
                               notification.fromUsername +
                               (notification.toUsername ? ' to ' + notification.toUsername : ' to All') +
-                              ' ' + notification.message;
+                              ': ' + notification.message;
 
             showNotification(displayMsg, isPrivate);
 
         } catch (error) {
-            logToConsole('Error parsing message: ' + error.message);
+            logToConsole('⚠️ Error parsing message: ' + error.message);
             showNotification(data, false);
         }
     }

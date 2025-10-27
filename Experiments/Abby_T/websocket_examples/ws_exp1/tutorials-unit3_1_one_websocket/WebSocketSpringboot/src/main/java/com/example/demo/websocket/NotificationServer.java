@@ -1,5 +1,6 @@
 package com.example.demo.websocket;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.websocket.*;
 import jakarta.websocket.server.PathParam;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @Author: Abby Taylor
@@ -81,14 +83,23 @@ public class NotificationServer {
             // map current username with session
             usernameSessionMap.put(username, session);
 
-            //edit: edited it to be a notification server
-            sendMessageToPArticularUser(username, "Welcome to the notification server, " + username);
-            sendMessageToPArticularUser(username, "Let's see if you have any messages from while you were gone!");
+            // Send welcome message as a generic server notification
+            Notifications welcome1 = new Notifications();
+            welcome1.setType(NotificationType.SERVER_MESSAGE);
+            welcome1.setToUsername(username);
+            welcome1.setMessage("Welcome to the notification server, " + username);
+            sendMessageToPArticularUser(username, welcome1);
 
-            /*
-             * Here is where the past notifications would be sent
-             */
-            pastNotifications(username);
+            Notifications welcome2 = new Notifications();
+            welcome2.setType(NotificationType.SERVER_MESSAGE);
+            welcome2.setToUsername(username);
+            welcome2.setMessage("Let's see if you have any messages from while you were gone!");
+            sendMessageToPArticularUser(username, welcome2);
+            try {
+                sendPastNotifications(username);
+            } catch (Exception e) {
+                log.error("Error sending past notifications for {}: {}", username, e.getMessage(), e);
+            }
         }
     }
 
@@ -124,68 +135,42 @@ public class NotificationServer {
      */
     @OnMessage
     public void onMessage(Session session, String message) throws IOException {
-        //find the username of the person accessing
         String username = sessionUsernameMap.get(session);
-        //log that the user is attempting to send a message
         log.info("[onMessage] " + username + ": " + message);
 
-        //if the user is not logged into the session
-        if (!usernameSessionMap.containsKey(username)) {
-            ObjectMapper objectMapper = new ObjectMapper();
-            Notifications notification = objectMapper.readValue(message, Notifications.class);
-            Date currentDate = new Date();
-            notification.setTimestamp(currentDate);
-            notification.setRead(false);
-            notificationsRepository.save(notification);
-        }
-
-        //try to do the following
-        try{
-            //create a new ObjectMapper for parsing
+        try {
             ObjectMapper mapper = new ObjectMapper();
-            //create a new Notifications object based on the read message
             Notifications notification = mapper.readValue(message, Notifications.class);
 
-            //set the current time and date into the Notifications object
-            Date currentDate = new Date();
-            notification.setTimestamp(currentDate);
-            notification.setRead(true);
-
-            //if the repository is not null
-            if (notificationsRepository != null) {
-                //save the notification to the database and log it
-                notificationsRepository.save(notification);
-                log.info("Notification saved to database");
-            } else {
-                //if the repository is null, warn the console of such
-                log.warn("Repository is null, cannot save to database");
+            // Only set timestamp if it's null (new message from client)
+            if (notification.getTimestamp() == null) {
+                notification.setTimestamp(new Date());
             }
 
-            /**
-             * if the notification is labeled as a BROADCAST
-             *
-             * MY THOUGHTS: this is also where we would implement a check to make sure the User is labeled
-             * as an admin as well.
-             */
-            if (notification.getType() == NotificationType.ADMIN_BROADCAST){
-                //broadcast the message to all users
+            if (notification.getType() == NotificationType.ADMIN_BROADCAST) {
+                // Broadcast message: do NOT mark as sent
                 broadcast(mapper.writeValueAsString(notification));
+                notificationsRepository.save(notification); // optional, just to store it
+            } else {
+                // Private notification
+                Session recipientSession = usernameSessionMap.get(notification.getToUsername());
+                if (recipientSession != null && recipientSession.isOpen()) {
+                    // Recipient is online -> send immediately
+                    sendMessageToPArticularUser(notification.getToUsername(), notification);
+                    notification.setSent(true); // mark as sent only after delivery
+                } else {
+                    // Recipient offline -> keep sent = false
+                    notification.setSent(false);
+                }
+                notificationsRepository.save(notification);
             }
-            /**
-             * if the notification is anything else
-             *
-             * MY THOUGHTS: for this part, this is where we would develop a outside function to derive the type and call
-             * it within sendMessageToPArticularUser so we can make a generic message besides for the admin broadcast.
-             */
-            else{
-                //send a private notification to the applicable user
-                sendMessageToPArticularUser(notification.getToUsername(), mapper.writeValueAsString(notification));
-            }
-        } catch (Exception e){ //catch the error if one is thrown
-            log.error(e.getMessage());
-        }
 
+            log.info("Notification saved to database");
+        } catch (Exception e) {
+            log.error("Failed to process message: {}", e.getMessage(), e);
+        }
     }
+
 
     /**
      * This method is called upon an error with the websocket
@@ -210,13 +195,41 @@ public class NotificationServer {
      * TAKEN FROM CHATSERVER TUTORIAL.
      *
      * @param username The username of the recipient.
-     * @param message  The message to be sent.
+     * @param notification  The notification to be sent.
      */
-    private void sendMessageToPArticularUser(String username, String message) {
+    private void sendMessageToPArticularUser(String username, Notifications notification) {
+        Session session = usernameSessionMap.get(username);
+        if (session == null || !session.isOpen()) {
+            log.warn("[Notification Warning] No active session found or session closed for '{}'.", username);
+            return;
+        }
+
+        String genericMessage;
+        switch (notification.getType()) {
+            case FRIEND_REQUEST:
+                genericMessage = "[Friend Request] " + notification.getFromUsername() + " sent a friend request! Would you like to accept?";
+                break;
+            case FRIEND_ACCEPT:
+                genericMessage = "[Friend Accept] " + notification.getFromUsername() + " accepted your friend request!";
+                break;
+            case FRIEND_REJECT:
+                genericMessage = "[Friend Reject] " + notification.getFromUsername() + " rejected your friend request!";
+                break;
+            case ADMIN_BROADCAST:
+                genericMessage = "[Broadcast] " + notification.getMessage(); // keep original message for broadcast
+                break;
+            case SERVER_MESSAGE:
+                genericMessage = "[Server] " + notification.getMessage();
+                break;
+            default:
+                genericMessage = "You have a new notification!";
+        }
+
         try {
-            usernameSessionMap.get(username).getBasicRemote().sendText(message);
+            session.getBasicRemote().sendText(genericMessage);
+            log.info("[Notification Sent] To: {}, Message: {}", username, genericMessage);
         } catch (IOException e) {
-            log.info("[Notification Exception] " + e.getMessage());
+            log.error("[Notification Exception] Failed to send to {}: {}", username, e.getMessage());
         }
     }
 
@@ -243,23 +256,44 @@ public class NotificationServer {
      * The idea would be that any messages sent to the user when not in the session will be stored in a list
      * or an array which would be sent to them onOpen
      */
-    private void pastNotifications(String username){
-        List<Notifications> pastNotif = new ArrayList<>();
-        pastNotif = notificationsRepository.findAll();
-        List<Notifications> unreadNotifs = new ArrayList<>();
+    private void sendPastNotifications(String username) throws JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
 
-        for (Notifications notifications : pastNotif) {
-            if (notifications.getType() == NotificationType.ADMIN_BROADCAST && !notifications.isRead()){
-                unreadNotifs.add(notifications);
-            }
-            if (notifications.getToUsername().equals(username) && !notifications.isRead()) {
-                unreadNotifs.add(notifications);
+        // Private messages that haven't been sent
+        List<Notifications> pastPrivate = notificationsRepository.findByToUsernameAndSentFalse(username);
+
+        // Broadcasts: always send all broadcasts, no "sent" filter
+        List<Notifications> broadcasts = notificationsRepository.findByType(NotificationType.ADMIN_BROADCAST);
+
+        log.info("[Sending {} pending notifications] to {}", pastPrivate.size() + broadcasts.size(), username);
+        Notifications unreadSize = new Notifications();
+        unreadSize.setType(NotificationType.SERVER_MESSAGE);
+        unreadSize.setTimestamp(new Date());
+        unreadSize.setMessage(pastPrivate.size() + broadcasts.size() + " unread notification.");
+        sendMessageToPArticularUser(username, unreadSize);
+
+        // Send private messages
+        for (Notifications n : pastPrivate) {
+            try {
+                sendMessageToPArticularUser(username, n);
+                n.setSent(true); // mark private notifications as sent
+                notificationsRepository.save(n);
+            } catch (Exception e) {
+                log.error("Failed to send private notification to {}: {}", username, e.getMessage());
             }
         }
-        sendMessageToPArticularUser(username, " " + unreadNotifs.size() + " notifications unread: ");
-        for (Notifications notifications : unreadNotifs) {
-            notifications.setRead(true);
-            sendMessageToPArticularUser(notifications.getToUsername(), notifications.getMessage());
+
+        /*
+        For this, we would create a timestamp check to only give the user the notifications after their last login.
+        This variable can be seen in the Profile which will become a check.
+         */
+        for (Notifications n : broadcasts) {
+            try {
+                sendMessageToPArticularUser(username, n);
+            } catch (Exception e) {
+                log.error("Failed to send broadcast notification to {}: {}", username, e.getMessage());
+            }
         }
     }
+
 }
