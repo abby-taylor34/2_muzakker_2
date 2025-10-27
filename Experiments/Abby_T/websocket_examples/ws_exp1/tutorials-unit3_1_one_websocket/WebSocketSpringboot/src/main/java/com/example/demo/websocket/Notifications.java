@@ -1,5 +1,6 @@
 package com.example.demo.websocket;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -61,6 +62,14 @@ public class Notifications {
     private NotificationType type;
 
     /**
+     * For the boolean sent, it tracks if the user has recieved the labeled notification while they are
+     * LOGGED IN. This is used for the implementation of pastNotifications which will track any notification
+     * recieved when not logged in and display them when the user returns.
+     */
+    @Column(name = "sent", nullable = false)
+    private boolean sent;
+
+    /**
      * The constructor for a new Notification in the table and for the users.
      *
      * @param message
@@ -68,12 +77,13 @@ public class Notifications {
      * @param toUsername
      * @param timestamp
      */
-    public Notifications(String message, String fromUsername, String toUsername, Date timestamp, NotificationType type) {
+    public Notifications(String message, String fromUsername, String toUsername, Date timestamp, NotificationType type, boolean sent) {
         this.message = message;
         this.fromUsername = fromUsername;
         this.toUsername = toUsername;
         this.timestamp = timestamp;
         this.type = type;
+        this.sent = sent;
     }
 
     public Notifications() {}
@@ -116,5 +126,11 @@ public class Notifications {
     }
     public void setType(NotificationType type) {
         this.type = type;
+    }
+    public boolean isSent() {
+        return sent;
+    }
+    public void setSent(boolean sent) {
+        this.sent = sent;
     }
 }

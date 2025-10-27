@@ -49,13 +49,17 @@
             border-left: 4px solid #007bff;
             border-radius: 3px;
         }
-        .broadcast {
+        #notifications p.broadcast {
             background-color: #fff3cd !important;
             border-left-color: #ffc107 !important;
         }
-        .private {
-            background-color: #d1ecf1 !important;
-            border-left-color: #17a2b8 !important;
+        #notifications p.private {
+            background-color: #d4edda !important;
+            border-left-color: #28a745 !important;
+        }
+        #notifications p.server-message {
+            background-color: #e2e3e5 !important;
+            border-left-color: #6c757d !important;
         }
         .connected {
             color: green;
@@ -103,6 +107,8 @@
     <input type="text" id="username" placeholder="Enter your username" />
     <button id="connectBtn" onclick="connect()">Connect</button>
     <button id="disconnectBtn" onclick="disconnect()" disabled>Disconnect</button>
+    <div id="notifications-container"></div>
+    <button id="clearBtn">Clear Notifications</button>
     <br>
     <span id="connectionStatus" class="disconnected">Not connected</span>
 </div>
@@ -115,7 +121,7 @@
         <option value="FRIEND_REQUEST">Friend Request</option>
         <option value="FRIEND_ACCEPT">Friend Accept</option>
         <option value="ADMIN_BROADCAST">Admin Broadcast</option>
-        <option value="FRIEND_REJECT">Friend Reject</option>
+        <option value="GENERAL">General</option>
     </select>
     <button onclick="sendNotification()">Send</button>
 </div>
@@ -131,6 +137,7 @@
 </div>
 
 <script>
+    //PLEASE NOTE SOME OF THIS IS AI DEVELOPED SINCE I AM NOT A FRONTEND WIZARD
     let websocket = null;
     let currentUser = null;
 
@@ -142,6 +149,22 @@
         consoleDiv.appendChild(p);
         consoleDiv.scrollTop = consoleDiv.scrollHeight;
         console.log(msg);
+    }
+
+    function updateInputVisibility() {
+        const type = document.getElementById('type').value;
+        const messageInput = document.getElementById('message');
+        const toUserInput = document.getElementById('toUser');
+
+        if (type === 'ADMIN_BROADCAST') {
+            // Show message input, hide recipient input for broadcasts
+            messageInput.style.display = 'inline-block';
+            toUserInput.style.display = 'none';
+        } else {
+            // Hide message input, show recipient input for friend notifications
+            messageInput.style.display = 'none';
+            toUserInput.style.display = 'inline-block';
+        }
     }
 
     function connect() {
@@ -242,6 +265,17 @@
         try {
             const notification = JSON.parse(data);
 
+            // Convert timestamp to readable string (handles both millis and ISO)
+            let timeStampStr = 'Unknown time';
+            if (notification.timestamp) {
+                if (typeof notification.timestamp === 'number') {
+                    // If it's a number (epoch millis)
+                    timeStampStr = new Date(notification.timestamp).toLocaleString();
+                } else if (typeof notification.timestamp === 'string') {
+                    // If it's a string (ISO-8601)
+                    timeStampStr = new Date(notification.timestamp).toLocaleString();
+                 }
+            }
             // Handle system messages
             if (notification.type === 'SYSTEM') {
                 logToConsole('System: ' + notification.message);
@@ -257,12 +291,10 @@
             // Display notification
             const isPrivate = notification.type !== 'ADMIN_BROADCAST';
             const prefix = isPrivate ? '[Private]' : '[Broadcast]';
-            const displayMsg = prefix + ' ' + notification.type + ' from ' +
-                              notification.fromUsername +
-                              (notification.toUsername ? ' to ' + notification.toUsername : ' to All') +
-                              ' ' + notification.message;
+            // Build display message
+            const displayMsg = `${notification.type} ${prefix}: ${notification.message}`;
 
-            showNotification(displayMsg, isPrivate);
+            showNotification(displayMsg, isPrivate, timeStampStr);
 
         } catch (error) {
             logToConsole('Error parsing message: ' + error.message);
@@ -270,7 +302,7 @@
         }
     }
 
-    function showNotification(msg, isPrivate) {
+    function showNotification(msg, isPrivate, timestamp) {
         const div = document.getElementById('notifications');
 
         // Remove placeholder
@@ -280,7 +312,6 @@
 
         const p = document.createElement('p');
         p.className = isPrivate ? 'private' : 'broadcast';
-        const timestamp = new Date().toLocaleTimeString();
         p.textContent = '[' + timestamp + '] ' + msg;
         div.appendChild(p);
         div.scrollTop = div.scrollHeight;
@@ -299,6 +330,31 @@
                 connect();
             }
         });
+    });
+
+    function clearNotificationsDOM(){
+        const container = document.getElementById('notifications');
+        container.innerHTML = '';
+    }
+
+
+    // Add click listener for the Clear Notifications button
+    document.getElementById("clearBtn").addEventListener("click", function() {
+        if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+            console.log("WebSocket is not connected.");
+            return;
+        }
+
+        const username = document.getElementById('username').value.trim();
+        const clearNotification = {
+            type: "CLEAR_NOTIFICATIONS",
+            toUsername: username
+        };
+
+        websocket.send(JSON.stringify(clearNotification));
+        console.log("Clear notifications request sent.");
+
+        clearNotificationsDOM();
     });
 
     logToConsole('Page loaded successfully');
