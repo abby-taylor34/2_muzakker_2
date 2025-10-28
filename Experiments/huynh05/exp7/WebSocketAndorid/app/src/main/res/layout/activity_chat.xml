@@ -10,25 +10,14 @@ android:padding="16dp"
 android:background="?android:attr/colorBackground">
 
     <!-- Chat Display Area -->
-    <ScrollView
-    android:layout_width="match_parent"
-    android:layout_height="0dp"
-    android:orientation="horizontal"
-    android:layout_weight="1"
-    android:padding="10dp">
-
-        <TextView
-            android:id="@+id/tx1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="The coversation will appear here:"
-            android:textSize="18sp"
-            android:textColor="@color/black"
-            android:padding="10dp"
-            android:elevation="2dp"
-            android:textAlignment="center"/>
-
-    </ScrollView>
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/chatRecyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="10dp"
+        android:scrollbars="vertical"
+        />
 
     <!--Message Input and Send button-->
     <LinearLayout

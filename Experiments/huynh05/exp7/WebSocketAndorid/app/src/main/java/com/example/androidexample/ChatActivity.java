@@ -1,16 +1,16 @@
 package com.example.androidexample;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.TextView;
 
 import org.java_websocket.handshake.ServerHandshake;
 
-import java.util.Iterator;
 
 /**
  * ChatActivity handles the chat interface where users can send and receive messages
@@ -20,7 +20,8 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
 
     private Button sendBtn;
     private EditText msgEtx;
-    private TextView msgTv;
+    private RecyclerView recyclerView;
+    private MessageAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,7 +31,11 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         /* initialize UI elements */
         sendBtn = (Button) findViewById(R.id.sendBtn);
         msgEtx = (EditText) findViewById(R.id.msgEdt);
-        msgTv = (TextView) findViewById(R.id.tx1);
+        recyclerView = findViewById(R.id.chatRecyclerView);
+
+        adapter = new MessageAdapter();
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        recyclerView.setAdapter(adapter);
 
         /* connect this activity to the websocket instance */
         WebSocketManager.getInstance().setWebSocketListener(ChatActivity.this);
@@ -38,12 +43,16 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         /* send button listener */
         sendBtn.setOnClickListener(v -> {
             try {
-                // send message
-                WebSocketManager.getInstance().sendMessage(msgEtx.getText().toString());
-                //clear text box once the msg is sent
-                msgEtx.setText("");
+                String msg = msgEtx.getText().toString().trim();
+                if (!msg.isEmpty()) {
+                    WebSocketManager.getInstance().sendMessage(msg);
+                    adapter.addMessage(new Message(msg, true));
+                    recyclerView.scrollToPosition(adapter.getItemCount() - 1);
+                    msgEtx.setText("");
+                }
+
             } catch (Exception e) {
-                Log.d("ExceptionSendMessage:", e.getMessage().toString());
+                Log.e("ChatActivity", "Send failed: " + e.getMessage());
             }
         });
     }
@@ -62,8 +71,8 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
          * to occur safely from a background or non-UI thread.
          */
         runOnUiThread(() -> {
-            String s = msgTv.getText().toString();
-            msgTv.setText(s + "\n"+message);
+            adapter.addMessage(new Message(message, false));
+            recyclerView.scrollToPosition(adapter.getItemCount() - 1);
         });
     }
 
@@ -75,13 +84,7 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
      * @param reason The reason provided for closure
      */
     @Override
-    public void onWebSocketClose(int code, String reason, boolean remote) {
-        String closedBy = remote ? "server" : "local";
-        runOnUiThread(() -> {
-            String s = msgTv.getText().toString();
-            msgTv.setText(s + "---\nconnection closed by " + closedBy + "\nreason: " + reason);
-        });
-    }
+    public void onWebSocketClose(int code, String reason, boolean remote) {}
 
     @Override
     public void onWebSocketOpen(ServerHandshake handshakedata) {}
