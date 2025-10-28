@@ -46,7 +46,6 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
                 String msg = msgEtx.getText().toString().trim();
                 if (!msg.isEmpty()) {
                     WebSocketManager.getInstance().sendMessage(msg);
-                    adapter.addMessage(new Message(msg, true));
                     recyclerView.scrollToPosition(adapter.getItemCount() - 1);
                     msgEtx.setText("");
                 }

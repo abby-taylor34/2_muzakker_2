@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
@@ -20,6 +21,13 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageV
         notifyItemInserted(messages.size() - 1);
     }
 
+    public void removeMessage(int position) {
+        if (position >= 0 && position < messages.size()) {
+            messages.remove(position);
+            notifyItemRemoved(position);
+        }
+    }
+
     @NonNull
     @Override
     public MessageAdapter.MessageViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -31,7 +39,20 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageV
     @Override
     public void onBindViewHolder(@NonNull MessageAdapter.MessageViewHolder holder, int position) {
         Message msg = messages.get(position);
-        holder.messageText.setBackgroundResource(msg.sentByOwner() ? R.drawable.bg_message_sent : R.drawable.bg_message_received);
+        holder.messageTextView.setBackgroundResource(msg.sentByOwner() ? R.drawable.bg_message_sent : R.drawable.bg_message_received);
+        holder.messageTextView.setText(msg.getMessage());
+
+        holder.itemView.setOnClickListener(v -> {
+            new AlertDialog.Builder(v.getContext())
+                    .setTitle("Delete message?")
+                    .setMessage("Remove this message from your client?")
+                    .setPositiveButton("Delete", (dialog, which) -> {
+                        removeMessage(position);
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
+
+        });
     }
 
     @Override
@@ -40,10 +61,10 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageV
     }
 
     static class MessageViewHolder extends RecyclerView.ViewHolder {
-        TextView messageText;
+        TextView messageTextView;
         public MessageViewHolder(@NonNull View itemView) {
             super(itemView);
-            messageText = itemView.findViewById(R.id.messageText);
+            messageTextView = itemView.findViewById(R.id.messageText);
         }
     }
 
