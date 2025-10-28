@@ -1,7 +1,9 @@
 package cs.mimicry.mimicryfrontend.gameEngine;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.DisplayMetrics;
 import android.view.KeyEvent;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -9,39 +11,40 @@ import androidx.appcompat.app.AppCompatActivity;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
 public class GameActivity extends AppCompatActivity {
+    private static Context gameContext;
 
-    private String username;
+    public static int GAME_WIDTH;
+    public static int GAME_HEIGHT;
 
-    private String password;
-
-    private String usernameText;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
         super.onCreate(savedInstanceState);
+
+        gameContext = this;
+
+        DisplayMetrics dm = new DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getRealMetrics(dm);
+
+        GAME_WIDTH = dm.widthPixels;
+        GAME_HEIGHT = dm.heightPixels;
+
         setContentView(new GamePanel(this));
-
-
-        Bundle extras = getIntent().getExtras();
-        if(extras == null) {
-             System.out.println("Hello we don't know who you are I guess");
-        } else {
-            usernameText = extras.getString("USERNAME");
-            System.out.println("Hello there " + usernameText + "!");
-        }
 
     }
 
     public boolean onKeyUp(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_Q) { //Press Q to quit
             Intent intent = new Intent(GameActivity.this, MainActivity.class);
-            intent.putExtra("USERNAME", usernameText);  // key-value to pass to the MainActivity
-            //intent.putExtra("PASSWORD", password);  // key-value to pass to the MainActivity
             startActivity(intent);  // go to MainActivity with the key-value data
             return true;
         }
         return onKeyUp(keyCode, event);
+    }
+
+    public static Context getGameContext(){
+        return gameContext;
     }
 
 }
