@@ -33,6 +33,9 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         msgEtx = (EditText) findViewById(R.id.msgEdt);
         recyclerView = findViewById(R.id.chatRecyclerView);
 
+        /*
+        initialize adapter
+         */
         adapter = new MessageAdapter();
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(adapter);
@@ -70,6 +73,7 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
          * to occur safely from a background or non-UI thread.
          */
         runOnUiThread(() -> {
+            // adds a receiver message to the client
             adapter.addMessage(new Message(message, false));
             recyclerView.scrollToPosition(adapter.getItemCount() - 1);
         });
