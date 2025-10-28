@@ -105,8 +105,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
      */
     private void drawCharacter(Canvas canvas, Characters c){
         canvas.drawBitmap(c.getGameCharType().getSprite(
-                c.getAnimationIndex(), c.getFaceDir()
-                ),
+                c.getAnimationIndex(), c.getFaceDir()),
                 c.getHitbox().left + cameraX, c.getHitbox().top + cameraY,
                 null);
     }
