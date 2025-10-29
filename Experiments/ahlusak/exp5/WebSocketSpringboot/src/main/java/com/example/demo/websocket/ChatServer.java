@@ -1,8 +1,11 @@
 package com.example.demo.websocket;
 
 import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Hashtable;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import jakarta.websocket.OnClose;
 import jakarta.websocket.OnError;
@@ -34,12 +37,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class ChatServer {
 
-    // Store all socket session and their corresponding username
-    // Two maps for the ease of retrieval by key
-    private static Map < Session, String > sessionUsernameMap = new Hashtable < > ();
-    private static Map < String, Session > usernameSessionMap = new Hashtable < > ();
+    private static Map<Session, String> sessionUsernameMap = new Hashtable<>();
+    private static Map<String, Session> usernameSessionMap = new Hashtable<>();
 
-    // server side logger
     private final Logger logger = LoggerFactory.getLogger(ChatServer.class);
 
     /**
@@ -50,27 +50,20 @@ public class ChatServer {
      */
     @OnOpen
     public void onOpen(Session session, @PathParam("username") String username) throws IOException {
-
-        // server side log
         logger.info("[onOpen] " + username);
 
-        // Handle the case of a duplicate username
         if (usernameSessionMap.containsKey(username)) {
             session.getBasicRemote().sendText("Username already exists");
             session.close();
-        }
-        else {
-            // map current session with username
+        } else {
             sessionUsernameMap.put(session, username);
-
-            // map current username with session
             usernameSessionMap.put(username, session);
 
-            // send to the user joining in
-            sendMessageToPArticularUser(username, "Welcome to the chat server, "+username);
+            // Welcome message to user
+            sendMessageToUser(username, formatMessage("Welcome to the chat, " + username, true));
 
-            // send to everyone in the chat
-            broadcast("User: " + username + " has Joined the Chat");
+            // Notify everyone
+            broadcast(formatMessage(username + " joined the chat " + buildOnlineUsersList(), true));
         }
     }
 
@@ -81,32 +74,14 @@ public class ChatServer {
      * @param message The message received from the client.
      */
     @OnMessage
-    public void onMessage(Session session, String message) throws IOException {
-
-        // get the username by session
+    public void onMessage(Session session, String message) {
         String username = sessionUsernameMap.get(session);
-
-        // server side log
         logger.info("[onMessage] " + username + ": " + message);
 
-        // Direct message to a user using the format "@username <message>"
         if (message.startsWith("@")) {
-
-            // split by space
-            String[] split_msg =  message.split("\\s+");
-
-            // Combine the rest of message
-            StringBuilder actualMessageBuilder = new StringBuilder();
-            for (int i = 1; i < split_msg.length; i++) {
-                actualMessageBuilder.append(split_msg[i]).append(" ");
-            }
-            String destUserName = split_msg[0].substring(1);    //@username and get rid of @
-            String actualMessage = actualMessageBuilder.toString();
-            sendMessageToPArticularUser(destUserName, "[DM from " + username + "]: " + actualMessage);
-            sendMessageToPArticularUser(username, "[DM from " + username + "]: " + actualMessage);
-        }
-        else { // Message to whole chat
-            broadcast(username + ": " + message);
+            handleDirectMessage(username, message);
+        } else {
+            broadcast(formatMessage(username + ": " + message, false));
         }
     }
 
@@ -116,20 +91,14 @@ public class ChatServer {
      * @param session The WebSocket session that is being closed.
      */
     @OnClose
-    public void onClose(Session session) throws IOException {
-
-        // get the username from session-username mapping
+    public void onClose(Session session) {
         String username = sessionUsernameMap.get(session);
-
-        // server side log
         logger.info("[onClose] " + username);
 
-        // remove user from memory mappings
         sessionUsernameMap.remove(session);
         usernameSessionMap.remove(username);
 
-        // send the message to chat
-        broadcast(username + " disconnected");
+        broadcast(formatMessage(username + " disconnected " + buildOnlineUsersList(), true));
     }
 
     /**
@@ -140,12 +109,19 @@ public class ChatServer {
      */
     @OnError
     public void onError(Session session, Throwable throwable) {
-
-        // get the username from session-username mapping
         String username = sessionUsernameMap.get(session);
+        logger.info("[onError] " + username + ": " + throwable.getMessage());
+    }
 
-        // do error handling here
-        logger.info("[onError]" + username + ": " + throwable.getMessage());
+    private void handleDirectMessage(String sender, String rawMessage) {
+        String[] split = rawMessage.split("\\s+", 2);
+        String targetUser = split[0].substring(1);
+        String actualMessage = (split.length > 1) ? split[1] : "";
+
+        String formatted = formatMessage("[DM] " + sender + " → " + targetUser + ": " + actualMessage, false);
+
+        sendMessageToUser(sender, formatted);
+        sendMessageToUser(targetUser, formatted);
     }
 
     /**
@@ -154,9 +130,12 @@ public class ChatServer {
      * @param username The username of the recipient.
      * @param message  The message to be sent.
      */
-    private void sendMessageToPArticularUser(String username, String message) {
+    private void sendMessageToUser(String username, String message) {
         try {
-            usernameSessionMap.get(username).getBasicRemote().sendText(message);
+            Session session = usernameSessionMap.get(username);
+            if (session != null) {
+                session.getBasicRemote().sendText(message);
+            }
         } catch (IOException e) {
             logger.info("[DM Exception] " + e.getMessage());
         }
@@ -176,4 +155,20 @@ public class ChatServer {
             }
         });
     }
+
+    private String formatMessage(String content, boolean isSystem) {
+        return "[" + currentTimestamp() + "] " + content;
+    }
+
+    private String currentTimestamp() {
+        return new SimpleDateFormat("h:mm a").format(new Date());
+    }
+
+    private String buildOnlineUsersList() {
+        String users = usernameSessionMap.keySet().stream()
+                .sorted()
+                .collect(Collectors.joining(", "));
+        return "(Online: " + users + ")";
+    }
 }
+
