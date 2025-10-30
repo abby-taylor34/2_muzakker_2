@@ -253,12 +253,12 @@ public class UserController {
             return ResponseEntity.badRequest().body("User does not exist.");
         }
         //if the user is already an admin
-        if (adminUser.isIs_admin()){
+        if (adminUser.getType() == UserType.ADMIN){
             //state that they are an admin already
             return ResponseEntity.ok("User is already an admin.");
         }
         //set the user's admin status to be true
-        adminUser.setIs_admin(true);
+        adminUser.setType(UserType.ADMIN);
         //save the user in the repository
         userRepository.save(adminUser);
         //print the success string
@@ -284,12 +284,12 @@ public class UserController {
             return ResponseEntity.badRequest().body("User does not exist.");
         }
         //if the user is already not an admin
-        if (!notAdminUser.isIs_admin()){
+        if (notAdminUser.getType() != UserType.ADMIN){
             //state that they are already not an admin
             return ResponseEntity.badRequest().body("User is already not an admin.");
         }
         //set the user's admin status to false
-        notAdminUser.setIs_admin(false);
+        notAdminUser.setType(UserType.USER);
         //save the user to the repository
         userRepository.save(notAdminUser);
         //print the success string

@@ -163,13 +163,12 @@ public class NotificationsServer {
             //derive the Notification object from the String inputted
             Notifications notification = mapper.readValue(message, Notifications.class);
 
-            UserNotifications recipientNotifications = userNotificationRepository.findByProfileUsername(notification.getToUsername());
-            notification.setUserNotifications(recipientNotifications);
-
-            //if the user want's to clear their notifications
+            /**
+             * Handling clear notifications.
+             */
             if (notification.getType().equals(NotificationsType.CLEAR_NOTIFICATIONS)) {
                 //fetch all unread notifications for this user
-                UserNotifications recieve_notifications = userNotificationRepository.findByProfileUsername(username);
+                UserNotifications recieve_notifications = userNotificationRepository.findByProfile_Player_Username(username);
                 recieve_notifications.clearNotifications();
                 userNotificationRepository.save(recieve_notifications);
 
@@ -190,41 +189,82 @@ public class NotificationsServer {
                 notification.setTimestamp(new Date());
             }
 
-            boolean isAdmin = recipientNotifications.getProfile().getPlayer().getType() == UserType.ADMIN;
-            //if the notification type is a broadcast AND if the user is a admin type
+            // For broadcasts, check the SENDER's admin status
             if (notification.getType() == NotificationsType.ADMIN_BROADCAST) {
+                UserNotifications senderNotifications = userNotificationRepository.findByProfile_Player_Username(username);
+
+                if (senderNotifications == null) {
+                    log.error("Sender notifications not found for user {}", username);
+                    return;
+                }
+
+                boolean isAdmin = senderNotifications.getProfile().getPlayer().getType() == UserType.ADMIN;
+
                 if (!isAdmin) {
                     Notifications adminError = new Notifications();
                     adminError.setType(NotificationsType.SERVER_MESSAGE);
                     adminError.setMessage("You are not allowed to perform this action. Must be an administrator.");
                     adminError.setTimestamp(new Date());
-                    sendMessageToPArticularUser(notification.getFromUsername(), adminError);
+                    sendMessageToPArticularUser(username, adminError);
                     return;
                 }
-                //DO NOT mark the broadcast as sent since it is a public notification
-                notification.setRead(false);
-                //get the notification and save it to the repository
+
+                // Broadcast to all currently connected users
                 broadcast(mapper.writeValueAsString(notification));
-                notificationsRepository.save(notification);
-            } else{
-                UserNotifications notifs = userNotificationRepository.findByProfileUsername(notification.getToUsername());
 
-                if (notifs != null) {
-                    notification.setUserNotifications(notifs);
+                // Save a copy for EACH user so offline users get it when they log back in
+                List<UserNotifications> allUserNotifications = userNotificationRepository.findAll();
+                for (UserNotifications userNotif : allUserNotifications) {
+                    String recipientUsername  = userNotif.getProfile().getPlayer().getUsername();
+                    Session recipientSession = usernameSessionMap.get(recipientUsername);
 
-                    Session recipientSession = usernameSessionMap.get(notification.getToUsername());
-                    if (recipientSession != null || recipientSession.isOpen()) {
-                        sendMessageToPArticularUser(notification.getToUsername(), notification);
-                        notification.setRead(true);
-                    } else{
-                        notification.setRead(false);
+                    if (recipientSession == null || !recipientSession.isOpen()) {
+                        Notifications userCopy = new Notifications();
+                        userCopy.setType(notification.getType());
+                        userCopy.setMessage(notification.getMessage());
+                        userCopy.setFromUsername(notification.getFromUsername());
+                        userCopy.setToUsername(recipientUsername);
+                        userCopy.setTimestamp(notification.getTimestamp());
+                        userCopy.setUserNotifications(userNotif);
+                        userCopy.setRead(false);
+
+                        notificationsRepository.save(userCopy);
                     }
                 }
 
-                notificationsRepository.save(notification);
+                log.info("Broadcast notification saved for all users");
+                return;
             }
-            //log the usage to the console
-            log.info("Notification saved to database");
+
+// For regular messages, get recipient notifications
+            UserNotifications recipientNotifications = userNotificationRepository.findByProfile_Player_Username(notification.getToUsername());
+            if (recipientNotifications == null) {
+                log.error("Recipient notifications not found for user {}", notification.getToUsername());
+                return;
+            }
+
+            notification.setUserNotifications(recipientNotifications);
+
+// Send to the RECIPIENT (toUsername), not the sender (fromUsername)
+            Session recipientSession = usernameSessionMap.get(notification.getToUsername());
+            log.info("Attempting to send to: {}, Session exists: {}, Session open: {}",
+                    notification.getToUsername(),
+                    recipientSession != null,
+                    recipientSession != null ? recipientSession.isOpen() : "N/A");
+
+            if (recipientSession != null && recipientSession.isOpen()) {
+                // Recipient is online - send immediately
+                sendMessageToPArticularUser(notification.getToUsername(), notification);
+                notification.setRead(true);
+                log.info("Message sent to online user: {}", notification.getToUsername());
+            } else {
+                // Recipient is offline - save as unread
+                notification.setRead(false);
+                log.info("Recipient offline, saving as unread for: {}", notification.getToUsername());
+            }
+
+            notificationsRepository.save(notification);
+            log.info("Notification saved to database for user: {}", notification.getToUsername());
         } catch (Exception e) {
             log.error("Failed to process message: {}", e.getMessage(), e);
         }
@@ -331,15 +371,26 @@ public class NotificationsServer {
         //create a new mapper object to read strings
         ObjectMapper mapper = new ObjectMapper();
 
-        UserNotifications recieverNotifications = userNotificationRepository.findByProfileUsername(username);
+        UserNotifications recieverNotifications = userNotificationRepository.findByProfile_Player_Username(username);
         //fetch private messages that haven't been sent via repository methods
-        List<Notifications> pastPrivate = notificationsRepository.findByToUsernameAndReadFalse(username);
+        List<Notifications> pastPrivate = notificationsRepository.findUnreadByUsername(username);
         //fetch all admin broadcasts that have not been seen via repository methods
-        List<Notifications> broadcasts = notificationsRepository.findByTypeAndReadFalse(NotificationsType.ADMIN_BROADCAST);
+        List<Notifications> broadcasts = notificationsRepository.findByToUsernameAndTypeAndReadFalse(username, NotificationsType.ADMIN_BROADCAST);
 
         //find the session associated with this user and check if it exists
         Session session = usernameSessionMap.get(username);
         if (session == null || !session.isOpen()) return;
+
+        // ✅ ADDED: Remove duplicates based on message content and timestamp
+        Set<String> seenBroadcasts = new HashSet<>();
+        List<Notifications> uniqueBroadcasts = new ArrayList<>();
+        for (Notifications n : broadcasts) {
+            String key = n.getMessage() + "|" + n.getTimestamp();
+            if (!seenBroadcasts.contains(key)) {
+                seenBroadcasts.add(key);
+                uniqueBroadcasts.add(n);
+            }
+        }
 
         //this section will notify the user how many pastNotifications are present to be viewed
         //this comes through as a SERVER_MESSAGE type
@@ -373,13 +424,8 @@ public class NotificationsServer {
         for (Notifications n : broadcasts) {
             try {
                 sendMessageToPArticularUser(username, n);
-                /**
-                 * For this, I made it so the broadcasts will continue to populate until the user
-                 * clears them or until we figure out what check we want to do for clearing broadcasts.
-                 *
-                 * The mark as unread was INTENTIONAL
-                 */
-                //do NOT mark broadcasts as sent since they are public broadcasts
+                n.setRead(true);
+                notificationsRepository.save(n);
             } catch (Exception e) {
                 log.error("Failed to send broadcast notification to {}: {}", username, e.getMessage());
             }

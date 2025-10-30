@@ -2,6 +2,7 @@ package com.mimicry.Lobbies;
 
 
 import com.mimicry.User.User;
+import com.mimicry.User.UserType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -58,6 +59,11 @@ public class LobbiesController {
         newLobby.setPrivate(false);
         //make sure the public lobby
         newLobby.setOwnerId(ownerId);
+        //set the owners user type to a lobby admin
+        User owner = userRepository.findById(ownerId)
+                .orElseThrow(() -> new RuntimeException("User not found, unable to make private room."));
+        owner.setType(UserType.LOBBY_ADMIN);
+        userRepository.save(owner);
         //make sure the player exists in the lobby
         newLobby.addPlayer();
         //save the lobby to the repository
@@ -86,6 +92,8 @@ public class LobbiesController {
         //find the owner in the userRepository to make sure they exist
         User owner = userRepository.findById(ownerId)
                 .orElseThrow(() -> new RuntimeException("User not found, unable to make private room."));
+        owner.setType(UserType.LOBBY_ADMIN);
+        userRepository.save(owner);
         //fetch the ownerId to assign it in a private Lobbies constructor
         Lobbies lobby = new Lobbies(owner.getId());
         //save the lobby to the repository
@@ -361,5 +369,23 @@ public class LobbiesController {
         lobbiesRepository.deleteAll();
         //print success string
         return "All lobbies deleted.";
+    }
+
+    /**
+     * NEW METHOD AS OF 10/30/2025
+     *
+     * This makes it so when a owner is no longer the owner of a room, their type get's reversed back to a normal
+     * user. For frontend purposes.
+     *
+     * @param ownerId
+     * @return
+     */
+    @PutMapping("/revertUserType")
+    public ResponseEntity<String> revertUserType(@RequestParam Long ownerId) {
+        User user = userRepository.findById(ownerId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        user.setType(UserType.USER);
+        userRepository.save(user);
+        return ResponseEntity.ok("User type successfully reverted!");
     }
 }

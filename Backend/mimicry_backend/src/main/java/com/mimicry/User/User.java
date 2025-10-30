@@ -79,12 +79,12 @@ public class User {
      * @param email
      * @param password
      */
-    public User(String username, String email, String password, UserType type) {
+    public User(String username, String email, String password) {
         this.username = username;
         this.email = email;
         this.password = password;
         this.times_user_changes = 0;
-        this.type = type;
+        this.type = UserType.USER;
     }
 
     /**

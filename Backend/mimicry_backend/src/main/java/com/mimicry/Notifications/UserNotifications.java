@@ -1,9 +1,11 @@
 package com.mimicry.Notifications;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.mimicry.Profile.Profile;
 import com.mimicry.User.User;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -23,11 +25,21 @@ public class UserNotifications {
     Creates a one-to-many relation between the Notifications and the UserNotifications for the list implement
     The cascade ensures that notifications are saved/removed with the parent when deleted from UserNotifications
      */
-    @OneToMany(mappedBy = "userNotifications", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<Notifications> notifications;
+    @OneToMany(mappedBy = "userNotifications", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JsonManagedReference
+    private List<Notifications> notifications = new ArrayList<>();
+
+    @Column(name = "to_username", nullable = false)
+    private String toUsername;
+
+    // Getter and Setter
+    public String getToUsername() { return toUsername; }
+    public void setToUsername(String toUsername) { this.toUsername = toUsername; }
 
     public UserNotifications(Profile profile) {
         this.profile = profile;
+        this.toUsername = profile.getPlayer().getUsername();
+
     }
 
     public UserNotifications() {}

@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Date;
 
 @Entity
 @Table(name = "profile")
@@ -19,16 +20,18 @@ public class Profile {
     @JoinColumn(name = "player_id", nullable = false, unique = true)
     private User player;
 
-    private String status;             // ONLINE / OFFLINE
-    private LocalDateTime lastActive;  // Last online timestamp
-    private LocalDate joinDate;        // Account creation date
+    private String status;
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date lastActive;// Last online timestamp
+    @Temporal(TemporalType.DATE)
+    private Date joinDate;        // Account creation date
     private int totalKills = 0;
     private int totalGamesWon = 0;
     private String profilePicture;     // optional cosmetic avatar
 
     public Profile() {}
 
-    public Profile(User player, String status, LocalDateTime lastActive, LocalDate joinDate) {
+    public Profile(User player, String status, Date lastActive, Date joinDate) {
         this.player = player;
         this.status = status;
         this.lastActive = lastActive;
@@ -44,11 +47,11 @@ public class Profile {
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
 
-    public LocalDateTime getLastActive() { return lastActive; }
-    public void setLastActive(LocalDateTime lastActive) { this.lastActive = lastActive; }
+    public Date getLastActive() { return lastActive; }
+    public void setLastActive(Date lastActive) { this.lastActive = lastActive; }
 
-    public LocalDate getJoinDate() { return joinDate; }
-    public void setJoinDate(LocalDate joinDate) { this.joinDate = joinDate; }
+    public Date getJoinDate() { return joinDate; }
+    public void setJoinDate(Date joinDate) { this.joinDate = joinDate; }
 
     public int getTotalKills() { return totalKills; }
     public void setTotalKills(int totalKills) { this.totalKills = totalKills; }
@@ -61,6 +64,7 @@ public class Profile {
 
     // ---------------- Helper Methods ----------------
     public int getMembershipDurationInDays() {
-        return (int) ChronoUnit.DAYS.between(joinDate, LocalDate.now());
+        long diff = (new Date().getTime() - joinDate.getTime());
+        return (int) (diff / (1000 * 60 * 60 * 24));
     }
 }

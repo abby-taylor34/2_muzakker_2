@@ -1,5 +1,6 @@
 package com.mimicry.Notifications;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 
@@ -69,9 +70,13 @@ public class Notifications {
     @Column(name = "is_read", nullable = false)
     private boolean read;
 
+    @Column(name = "to_username", nullable = false)
+    private String toUsername;
+
     //creates many to one relation with user notifications since List is not a proper column
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_notifications_id", nullable = false)
+    @JsonBackReference
     private UserNotifications userNotifications;
 
     /**
@@ -137,14 +142,15 @@ public class Notifications {
         this.userNotifications = userNotifications;
     }
 
-    /**
-     * Convenience method to get the recipient username from the UserNotifications profile.
-     */
-    @Transient
+
     public String getToUsername() {
         return userNotifications != null && userNotifications.getProfile() != null
                 ? userNotifications.getProfile().getPlayer().getUsername()
-                : null;
+                : toUsername;
+    }
+
+    public void setToUsername(String toUsername) {
+        this.toUsername = toUsername;
     }
 }
 
