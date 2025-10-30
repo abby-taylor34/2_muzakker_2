@@ -69,8 +69,8 @@ public class User {
     features within the system when logging in. The complete implementation has not been completely done, so more
     to come.
      */
-    @Column(name = "is_admin")
-    private boolean is_admin;
+    @Column(name = "user_type")
+    private UserType type;
 
     /**
      * This is the public constructor for taking in objects used in JSON body format to assign to a new com.mimicry.com.mimicry.Lobbies.Lobbies.User.
@@ -79,12 +79,12 @@ public class User {
      * @param email
      * @param password
      */
-    public User(String username, String email, String password) {
+    public User(String username, String email, String password, UserType type) {
         this.username = username;
         this.email = email;
         this.password = password;
         this.times_user_changes = 0;
-        this.is_admin = false;
+        this.type = type;
     }
 
     /**
@@ -184,21 +184,10 @@ public class User {
         this.times_user_changes = times_user_changes;
     }
 
-    /**
-     * This function gets the current com.mimicry.com.mimicry.Lobbies.Lobbies.User's admin status for which they are trying to fetch.
-     *
-     * @return boolean is_admin
-     */
-    public boolean isIs_admin() {
-        return is_admin;
+    public UserType getType() {
+        return type;
     }
-
-    /**
-     * Sets the com.mimicry.com.mimicry.Lobbies.Lobbies.User's admin status.
-     *
-     * @param is_admin
-     */
-    public void setIs_admin(boolean is_admin) {
-        this.is_admin = is_admin;
+    public void setType(UserType type) {
+        this.type = type;
     }
 }

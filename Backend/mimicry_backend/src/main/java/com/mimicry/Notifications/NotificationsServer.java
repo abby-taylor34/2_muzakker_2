@@ -2,6 +2,7 @@ package com.mimicry.Notifications;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mimicry.User.UserType;
 import jakarta.annotation.PostConstruct;
 import jakarta.websocket.*;
 import jakarta.websocket.server.PathParam;
@@ -65,6 +66,12 @@ public class NotificationsServer {
         NotificationsServer.notificationsRepository = repo;
     }
 
+    private static UserNotificationRepository userNotificationRepository;
+    @Autowired
+    public void setUserNotificationRepository(UserNotificationRepository repo) {
+        NotificationsServer.userNotificationRepository = repo;
+    }
+
     /**
      * This method is called when a new WebSocket connection is established.
      *
@@ -94,13 +101,11 @@ public class NotificationsServer {
             //send a generic welcome message as an notification
             Notifications welcome1 = new Notifications();
             welcome1.setType(NotificationsType.SERVER_MESSAGE);
-            welcome1.setToUsername(username);
             welcome1.setMessage("Welcome to the notification server, " + username);
             sendMessageToPArticularUser(username, welcome1);
             //send a message stating how many past notifications may have (the introduce)
             Notifications welcome2 = new Notifications();
             welcome2.setType(NotificationsType.SERVER_MESSAGE);
-            welcome2.setToUsername(username);
             welcome2.setMessage("Let's see if you have any messages from while you were gone!");
             sendMessageToPArticularUser(username, welcome2);
 
@@ -158,27 +163,19 @@ public class NotificationsServer {
             //derive the Notification object from the String inputted
             Notifications notification = mapper.readValue(message, Notifications.class);
 
+            UserNotifications recipientNotifications = userNotificationRepository.findByProfileUsername(notification.getToUsername());
+            notification.setUserNotifications(recipientNotifications);
+
             //if the user want's to clear their notifications
             if (notification.getType().equals(NotificationsType.CLEAR_NOTIFICATIONS)) {
                 //fetch all unread notifications for this user
-                List<Notifications> unread = notificationsRepository.findByToUsernameAndReadFalse(username);
-                //fetch all un-cleared broadcasts for this user
-                List<Notifications> unreadBroadcasts = notificationsRepository.findByTypeAndReadFalse(NotificationsType.ADMIN_BROADCAST);
+                UserNotifications recieve_notifications = userNotificationRepository.findByProfileUsername(username);
+                recieve_notifications.clearNotifications();
+                userNotificationRepository.save(recieve_notifications);
 
-                //mark private messages as read
-                for (Notifications n : unread) {
-                    n.setRead(true);
-                    notificationsRepository.save(n);
-                }
-                //mark the admin broadcasts are read
-                for (Notifications n : unreadBroadcasts) {
-                    n.setRead(true);
-                    notificationsRepository.save(n);
-                }
                 //send the user a message stating that their notifications have been cleared
                 Notifications confirmation = new Notifications();
                 confirmation.setType(NotificationsType.SERVER_MESSAGE);
-                confirmation.setToUsername(username);
                 confirmation.setMessage("All notifications cleared.");
                 confirmation.setTimestamp(new Date());
                 sendMessageToPArticularUser(username, confirmation);
@@ -193,31 +190,37 @@ public class NotificationsServer {
                 notification.setTimestamp(new Date());
             }
 
-            /**
-             * FUTURE IMPLEMENT: a check to make sure the User is also a Admin type so they
-             * can send it. If they are not of the type, they shouldn't be able to press the button
-             * and it sends an error back.
-             */
-            //if the notification type is a broadcast
+            boolean isAdmin = recipientNotifications.getProfile().getPlayer().getType() == UserType.ADMIN;
+            //if the notification type is a broadcast AND if the user is a admin type
             if (notification.getType() == NotificationsType.ADMIN_BROADCAST) {
+                if (!isAdmin) {
+                    Notifications adminError = new Notifications();
+                    adminError.setType(NotificationsType.SERVER_MESSAGE);
+                    adminError.setMessage("You are not allowed to perform this action. Must be an administrator.");
+                    adminError.setTimestamp(new Date());
+                    sendMessageToPArticularUser(notification.getFromUsername(), adminError);
+                    return;
+                }
                 //DO NOT mark the broadcast as sent since it is a public notification
                 notification.setRead(false);
                 //get the notification and save it to the repository
                 broadcast(mapper.writeValueAsString(notification));
                 notificationsRepository.save(notification);
-            } else {
-                //if the notification is a private notification (friends)
-                Session recipientSession = usernameSessionMap.get(notification.getToUsername());
-                if (recipientSession != null && recipientSession.isOpen()) {
-                    //if the recipient is online -> send immediately
-                    sendMessageToPArticularUser(notification.getToUsername(), notification);
-                    //mark as sent after delivery
-                    notification.setRead(true);
-                } else {
-                    //if the recipient is offline -> keep sent = false
-                    notification.setRead(false);
+            } else{
+                UserNotifications notifs = userNotificationRepository.findByProfileUsername(notification.getToUsername());
+
+                if (notifs != null) {
+                    notification.setUserNotifications(notifs);
+
+                    Session recipientSession = usernameSessionMap.get(notification.getToUsername());
+                    if (recipientSession != null || recipientSession.isOpen()) {
+                        sendMessageToPArticularUser(notification.getToUsername(), notification);
+                        notification.setRead(true);
+                    } else{
+                        notification.setRead(false);
+                    }
                 }
-                //save the notification
+
                 notificationsRepository.save(notification);
             }
             //log the usage to the console
@@ -328,6 +331,7 @@ public class NotificationsServer {
         //create a new mapper object to read strings
         ObjectMapper mapper = new ObjectMapper();
 
+        UserNotifications recieverNotifications = userNotificationRepository.findByProfileUsername(username);
         //fetch private messages that haven't been sent via repository methods
         List<Notifications> pastPrivate = notificationsRepository.findByToUsernameAndReadFalse(username);
         //fetch all admin broadcasts that have not been seen via repository methods
@@ -341,9 +345,9 @@ public class NotificationsServer {
         //this comes through as a SERVER_MESSAGE type
         Notifications unreadCount = new Notifications();
         unreadCount.setType(NotificationsType.SERVER_MESSAGE);
-        unreadCount.setToUsername(username);
         unreadCount.setMessage(pastPrivate.size() + broadcasts.size() + " unread notification(s).");
         if (unreadCount.getTimestamp() == null) unreadCount.setTimestamp(new Date());
+        unreadCount.setUserNotifications(recieverNotifications);
         sendMessageToPArticularUser(username, unreadCount);
 
         //send the private unread messages first
@@ -381,5 +385,6 @@ public class NotificationsServer {
             }
         }
     }
+
 }
 

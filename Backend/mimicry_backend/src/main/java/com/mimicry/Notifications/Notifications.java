@@ -42,10 +42,10 @@ public class Notifications {
     @Column
     private String fromUsername;
     /**
-     * The receievers username.
+     * The receievers username. WE ARE GOING TO ATTEMPT TO GET IT FROM THE PROFILE IN USER NOTIFICATIONS
      */
-    @Column
-    private String toUsername;
+//    @Column
+//    private String toUsername;
     /**
      * The current time in which the notification is sent.
      * I originally needed to switch from the LocalDateTime() class to the Date() class due to some weird
@@ -79,13 +79,11 @@ public class Notifications {
      *
      * @param message
      * @param fromUsername
-     * @param toUsername
      * @param timestamp
      */
-    public Notifications(String message, String fromUsername, String toUsername, Date timestamp, NotificationsType type, boolean read) {
+    public Notifications(String message, String fromUsername, Date timestamp, NotificationsType type, boolean read) {
         this.message = message;
         this.fromUsername = fromUsername;
-        this.toUsername = toUsername;
         this.timestamp = timestamp;
         this.type = type;
         this.read = read;
@@ -114,12 +112,6 @@ public class Notifications {
     public void setFromUsername(String fromUsername) {
         this.fromUsername = fromUsername;
     }
-    public String getToUsername() {
-        return toUsername;
-    }
-    public void setToUsername(String toUsername) {
-        this.toUsername = toUsername;
-    }
     public Date getTimestamp() {
         return timestamp;
     }
@@ -143,6 +135,16 @@ public class Notifications {
 
     public void setUserNotifications(UserNotifications userNotifications) {
         this.userNotifications = userNotifications;
+    }
+
+    /**
+     * Convenience method to get the recipient username from the UserNotifications profile.
+     */
+    @Transient
+    public String getToUsername() {
+        return userNotifications != null && userNotifications.getProfile() != null
+                ? userNotifications.getProfile().getPlayer().getUsername()
+                : null;
     }
 }
 

@@ -10,6 +10,7 @@ public interface NotificationsRepository extends JpaRepository<Notifications, Lo
     void deleteById(Long id);
 
     List<Notifications> findByToUsernameAndReadFalse(String username);
+    List<Notifications> findByUserNotificationsAndReadFalse(UserNotifications userNotifications);
     List<Notifications> findByTypeAndReadFalse(NotificationsType type);
 }
 
