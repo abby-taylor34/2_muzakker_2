@@ -1,5 +1,6 @@
 package cs.mimicry.mimicryfrontend.userInterface;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -28,12 +29,11 @@ public class ProfileActivity extends AppCompatActivity {
 
     final private String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080/";
     private User owner_user;
+    private User friend_user;
     private List<ProfileFriend> friendList = new ArrayList<>();
     private int id;
-
     private boolean isOwner; // if true, display the current logged in user's profile, else display
     // as friend profile (Hide delete account button, search bar, and friends list)
-
     private ImageButton back_btn;
     private Button search, apply, notifications, delete_account, add_friend, remove_friend;
     private EditText search_bar, username;
@@ -41,16 +41,22 @@ public class ProfileActivity extends AppCompatActivity {
     private ImageView profile_picture;
     private RecyclerView friends_recycler_view;
 
-
-
     // I need to implement logic to tell the application whether to display current client's profile
     // or friends profile
 
     protected void onCreate(Bundle savedInstanceState){
 
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_profile);
 
         // grab user intent for information displaying
+
+        Intent userIntent = getIntent();
+        if (userIntent != null) {
+            owner_user = (User) userIntent.getParcelableExtra("UserInfoToProfile");
+            assert owner_user != null;
+            id = owner_user.getId();
+        }
 
         /*
         initialize UI elements
@@ -72,12 +78,21 @@ public class ProfileActivity extends AppCompatActivity {
         profile_picture = findViewById(R.id.profile_pfp);
         friends_recycler_view = findViewById(R.id.profile_friends_recyclerview);
 
-        getFriends();
+        getFriends(id);
 
         back_btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                // if isOwner is true, player is looking at their own account. Thus sends user back
+                // to main.
+                if (isOwner) {
+                    Intent intent = new Intent(ProfileActivity.this, MainActivity.class);
+                    intent.putExtra("UserInfoToStart", owner_user);
+                    startActivity(intent);
+                } else { // else, player is looking at another account, so load the players account
+                    // for back functionality.
 
+                }
             }
         });
 
@@ -96,7 +111,7 @@ public class ProfileActivity extends AppCompatActivity {
         
     }
 
-    private void getFriends() {
+    private void getFriends(int id) {
         // logic for GET http request to get JSONarray of user's friends
         // call to displayFriends() in this method
     }
