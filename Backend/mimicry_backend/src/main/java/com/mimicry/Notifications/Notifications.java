@@ -66,8 +66,13 @@ public class Notifications {
      * LOGGED IN. This is used for the implementation of pastNotifications which will track any notification
      * recieved when not logged in and display them when the user returns.
      */
-    @Column(name = "read", nullable = false)
+    @Column(name = "is_read", nullable = false)
     private boolean read;
+
+    //creates many to one relation with user notifications since List is not a proper column
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_notifications_id", nullable = false)
+    private UserNotifications userNotifications;
 
     /**
      * The constructor for a new Notification in the table and for the users.
@@ -131,7 +136,13 @@ public class Notifications {
         return read;
     }
     public void setRead(boolean seen) {
-        this.read = read;
+        this.read = seen;
+    }
+
+    public UserNotifications getUserNotifications() { return userNotifications; }
+
+    public void setUserNotifications(UserNotifications userNotifications) {
+        this.userNotifications = userNotifications;
     }
 }
 

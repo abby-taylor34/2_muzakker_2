@@ -1,7 +1,6 @@
 package com.mimicry.Notifications;
 
 import jakarta.persistence.*;
-import org.springframework.data.annotation.Id;
 
 import java.util.List;
 
@@ -9,6 +8,7 @@ import java.util.List;
 @Table(name = "UserNotifications")
 public class UserNotifications {
 
+    @Column
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
@@ -16,8 +16,12 @@ public class UserNotifications {
     @Column(unique = true, nullable = false)
     String toUsername;
 
-    @Column
-    List<Notifications> userNotifications;
+    /*
+    Creates a one-to-many relation between the Notifications and the UserNotifications for the list implement
+    The cascade ensures that notifications are saved/removed with the parent when deleted from UserNotifications
+     */
+    @OneToMany(mappedBy = "userNotifications", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<Notifications> userNotifications;
 
     public UserNotifications(String toUsername, List<Notifications> userNotifications) {
         this.toUsername = toUsername;

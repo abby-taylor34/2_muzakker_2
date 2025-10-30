@@ -2,6 +2,7 @@ package com.mimicry.Notifications;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.annotation.PostConstruct;
 import jakarta.websocket.*;
 import jakarta.websocket.server.PathParam;
 import jakarta.websocket.server.ServerEndpoint;
@@ -11,9 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * @Author: Abby Taylor
@@ -51,6 +50,11 @@ public class NotificationsServer {
      * notifications being sent, messages, etc.
      */
     private final Logger log = LoggerFactory.getLogger(this.getClass());
+
+    @PostConstruct
+    public void afterStartup() {
+        log.info("WebSocket endpoint /notifications/{username} initialized successfully");
+    }
 
     /**
      * The direct connect to a dummy database I made.
@@ -157,9 +161,9 @@ public class NotificationsServer {
             //if the user want's to clear their notifications
             if (notification.getType().equals(NotificationsType.CLEAR_NOTIFICATIONS)) {
                 //fetch all unread notifications for this user
-                List<Notifications> unread = notificationsRepository.findByToUsernameAndSentFalse(username);
+                List<Notifications> unread = notificationsRepository.findByToUsernameAndReadFalse(username);
                 //fetch all un-cleared broadcasts for this user
-                List<Notifications> unreadBroadcasts = notificationsRepository.findByTypeAndSentFalse(NotificationsType.ADMIN_BROADCAST);
+                List<Notifications> unreadBroadcasts = notificationsRepository.findByTypeAndReadFalse(NotificationsType.ADMIN_BROADCAST);
 
                 //mark private messages as read
                 for (Notifications n : unread) {
@@ -325,9 +329,9 @@ public class NotificationsServer {
         ObjectMapper mapper = new ObjectMapper();
 
         //fetch private messages that haven't been sent via repository methods
-        List<Notifications> pastPrivate = notificationsRepository.findByToUsernameAndSentFalse(username);
+        List<Notifications> pastPrivate = notificationsRepository.findByToUsernameAndReadFalse(username);
         //fetch all admin broadcasts that have not been seen via repository methods
-        List<Notifications> broadcasts = notificationsRepository.findByTypeAndSentFalse(NotificationsType.ADMIN_BROADCAST);
+        List<Notifications> broadcasts = notificationsRepository.findByTypeAndReadFalse(NotificationsType.ADMIN_BROADCAST);
 
         //find the session associated with this user and check if it exists
         Session session = usernameSessionMap.get(username);
