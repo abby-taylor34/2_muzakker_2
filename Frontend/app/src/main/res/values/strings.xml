@@ -6,5 +6,5 @@
     <string name="my_account_activity_username">Placeholder</string>
     <!--Change base_url to either http://localhost:8080 or http://coms-3090-035.class.las.iastate.edu:8080,
         based if you're testing locally or running with the remote server.-->
-    <string name="base_url">http://localhost:8080</string>
+    <string name="base_url">http://10.0.2.2:8080</string>
 </resources>

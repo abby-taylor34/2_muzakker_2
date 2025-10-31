@@ -77,7 +77,7 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        String url = getString(R.string.base_url) + username;
+        String url = getString(R.string.base_url) + "/user/byUser/" + username;
         //String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/14";
         JsonObjectRequest stringRequest = new JsonObjectRequest(Request.Method.GET, url, null,
                 new Response.Listener<JSONObject>() {

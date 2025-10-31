@@ -35,7 +35,7 @@ import org.json.JSONObject;
  * the beast in-game yet.
  */
 public class BestiaryActivity extends AppCompatActivity {
-    final private String BASE_URL = getString(R.string.base_url);
+    private String BASE_URL;
     private User user; // the user who is accessing their bestiary
     private List<BestiaryBeastEntry> userBestiary = new ArrayList<>(); // list of user's beast information
     private int index = -1; // "page" of the bestiary we are looking at; -1 = cover page
@@ -57,6 +57,8 @@ public class BestiaryActivity extends AppCompatActivity {
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_bestiary);
+
+        BASE_URL = getString(R.string.base_url) + "/beastiary";
 
         // Getting user information from MainActivity
         Intent userIntent = getIntent();

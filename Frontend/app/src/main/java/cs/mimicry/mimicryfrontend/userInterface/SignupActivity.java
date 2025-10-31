@@ -87,7 +87,7 @@ public class SignupActivity extends AppCompatActivity {
             return;
         }
 
-        String url = getString(R.string.base_url);
+        String url = getString(R.string.base_url) + "/user";
         JSONObject jsonBody = new JSONObject(); // create JSONObject for POST request
 
         // adding key value pairs to jsonBody (email, username, password)
