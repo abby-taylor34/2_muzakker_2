@@ -8,9 +8,16 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +25,7 @@ import java.util.List;
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.ProfileFriend;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
+import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 
 /**
  * @author Corbyn Huynh
@@ -78,8 +86,6 @@ public class ProfileActivity extends AppCompatActivity {
         profile_picture = findViewById(R.id.profile_pfp);
         friends_recycler_view = findViewById(R.id.profile_friends_recyclerview);
 
-        getFriends(id);
-
         back_btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -107,8 +113,86 @@ public class ProfileActivity extends AppCompatActivity {
 
     // anticipated methods
 
-    private void getProfile() {
-        
+    /**
+     * Gets all requested information for the profile via http request
+     * @param playerId Id of the user to be viewed
+     * @param viewerId Id of the user that is viewing
+     */
+    private void getProfile(int playerId, int viewerId) {
+        // if no playerId is passed, then default to viewing current logged in user's profile
+        if (playerId == -1) {
+            playerId = viewerId;
+        }
+
+        String url = BASE_URL + "profiles/player/" + playerId + "?viewerId=" + viewerId;
+
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null,
+                response -> {
+                    try {
+
+                        // parse requested profile data
+                        JSONObject profileWrapper = response.getJSONObject("profileDTO");
+                        JSONObject profileJson = profileWrapper.getJSONObject("profile");
+                        JSONObject playerJson = profileJson.getJSONObject("player");
+
+                        String usernameString = playerJson.getString("username");
+                        String lastOnlineString = profileJson.getString("lastActive");
+                        int totalKills = profileJson.getInt("totalKills");
+                        int totalWins = profileJson.getInt("totalGamesWon");
+                        String profilePicURL = profileJson.optString("profilePicture", "");
+
+                        // parse the boolean flags sent by the backend
+                        boolean isOwnerResponse = profileWrapper.getBoolean("owner");
+                        boolean isFriendResponse = profileWrapper.getBoolean("friend");
+
+                        // set isOwner boolean for frontend UI display logic
+                        this.isOwner = isOwnerResponse;
+
+                        // set UI text for profile
+                        username.setText(usernameString);
+                        last_online.setText(R.string.profile_last_online + lastOnlineString);
+                        monsters_killed.setText(R.string.profile_monsters_killed + totalKills);
+                        games_won.setText(R.string.profile_games_won + totalWins);
+
+                        // logic for displaying the profile image. Will be a later implementation.
+
+                        // Toggle visibility based on owner/friend status
+                        if (isOwner) { // show owner specific buttons, hide add/remove friend btns
+                            delete_account.setVisibility(View.VISIBLE);
+                            search_bar.setVisibility(View.VISIBLE);
+                            search.setVisibility(View.VISIBLE);
+                            notifications.setVisibility(View.VISIBLE);
+                            apply.setVisibility(View.VISIBLE);
+                            add_friend.setVisibility(View.GONE);
+                            remove_friend.setVisibility(View.GONE);
+                        } else { // hide owner specific buttons
+                            delete_account.setVisibility(View.GONE);
+                            search_bar.setVisibility(View.GONE);
+                            search.setVisibility(View.GONE);
+                            notifications.setVisibility(View.GONE);
+                            apply.setVisibility(View.GONE);
+
+                            if (isFriendResponse) {
+                                // if user is a friend, show remove friend, hide add friend
+                                add_friend.setVisibility(View.GONE);
+                                remove_friend.setVisibility(View.VISIBLE);
+                            } else {
+                                // if user is not a friend, show add friend, hide remove friend
+                                add_friend.setVisibility(View.VISIBLE);
+                                remove_friend.setVisibility(View.GONE);
+                            }
+                        }
+
+                    } catch (JSONException e) {
+                        e.printStackTrace();
+                        Toast.makeText(this, "Error parsing profile data", Toast.LENGTH_SHORT).show();
+                    }
+                }, error -> {
+                    error.printStackTrace();
+                    Toast.makeText(this, "Failed to fetch profile", Toast.LENGTH_SHORT).show();
+        });
+        VolleySingleton.getInstance(this).addToRequestQueue(request);
+
     }
 
     private void getFriends(int id) {
@@ -138,10 +222,7 @@ public class ProfileActivity extends AppCompatActivity {
         // but with the friends list hidden)
     }
 
-    private void displayProfileInfo() {
-        // Variables should be set already when this method is called
-        // Simply just changes the edit texts to show the user's information
-    }
+
 
 
 
