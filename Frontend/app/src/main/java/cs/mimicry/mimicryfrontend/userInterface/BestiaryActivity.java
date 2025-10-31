@@ -35,7 +35,7 @@ import org.json.JSONObject;
  * the beast in-game yet.
  */
 public class BestiaryActivity extends AppCompatActivity {
-    final private String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080/beastiary";
+    final private String BASE_URL = getString(R.string.base_url);
     private User user; // the user who is accessing their bestiary
     private List<BestiaryBeastEntry> userBestiary = new ArrayList<>(); // list of user's beast information
     private int index = -1; // "page" of the bestiary we are looking at; -1 = cover page
