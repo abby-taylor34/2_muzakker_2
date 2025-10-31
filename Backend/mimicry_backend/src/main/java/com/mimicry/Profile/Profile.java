@@ -2,10 +2,6 @@ package com.mimicry.Profile;
 
 import com.mimicry.User.User;
 import jakarta.persistence.*;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.Date;
 
 @Entity
@@ -21,6 +17,11 @@ public class Profile {
     private User player;
 
     private String status;
+    /**
+     * Abby: I made the date and timestamp as Date objects instead for easier parsing
+     * and compatibility with the NotificationWebsocket.
+     * lastActive remains a timestamp and joinDate remains a date.
+     */
     @Temporal(TemporalType.TIMESTAMP)
     private Date lastActive;// Last online timestamp
     @Temporal(TemporalType.DATE)

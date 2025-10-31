@@ -38,8 +38,13 @@ public class UserService {
         profile.setJoinDate(new Date());
         profile.setTotalKills(0);
         profile.setTotalGamesWon(0);
-
         profileRepository.save(profile);
+
+        /**
+         * Added by Abby: added an instance of a UserNotifications object for each Profile for each User
+         * Save the notifications to the UserNotification repository for all other services and
+         * functions.
+         */
         UserNotifications notifications = new UserNotifications(profile);
         userNotificationRepository.save(notifications);
 

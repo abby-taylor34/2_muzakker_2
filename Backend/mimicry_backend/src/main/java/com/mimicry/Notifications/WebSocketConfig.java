@@ -7,8 +7,10 @@ import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.server.standard.ServerEndpointExporter;
 
 /**
- * WebSocketConfig creates the general server endpoint for the NotificationServer
+ * @Author: Abby Taylor
+ * @Date: 10/30/2025
  *
+ * WebSocketConfig creates the general server endpoint for the NotificationServer
  * This can be seen as http://localhost:8080/notifications/{username}
  */
 @Configuration

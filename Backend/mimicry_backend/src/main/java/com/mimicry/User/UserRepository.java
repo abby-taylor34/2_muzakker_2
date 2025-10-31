@@ -17,6 +17,6 @@ public interface UserRepository extends JpaRepository<User,Long> {
     //checks for if the username or email already exist in a different user object
     boolean existsByUsernameAndIdNot(String username, Long id);
     boolean existsByEmailAndIdNot(String email, Long id);
-
+    //find the user by their username
     Optional<User> findByUsername(String username);
 }

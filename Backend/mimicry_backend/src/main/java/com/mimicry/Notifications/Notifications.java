@@ -1,19 +1,17 @@
 package com.mimicry.Notifications;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
-
-import java.time.LocalDateTime;
 import java.util.Date;
 
 /**
  * @Author: Abby Taylor
- * @Date: 10/29/2025 (imported from the Notifications websocket experiment)
+ * @Date: 10/30/2025 (version 1 finished)
  * This class creates the general structure for the Notifications class.
  *
- * The Notification objects are connected to a database at the moment. I use a dummy database, as outlined in the
- * application.properties file so please make your own dummy database.
+ * Each Notifications object is connected to a dummy DB in our server for testing purposes.
+ * This table is connected to the UserNotifications table in a Many-To-One relation in the
+ * UserNotifications id.
  */
 @Entity
 @Table(name = "Notifications")
@@ -28,52 +26,62 @@ public class Notifications {
     private Long id;
 
     /**
-     * The message in which the person sends. You will see eventually that friend request, accepts, and rejects do not require
-     * a message in index.html.
-     * MY THOUGHTS: each notification "type" (see NotificationType file) will have it's own generic message BESIDES
-     * broadcast since that is a message made by the person sending it. The backend system will check the type and
-     * extract the generic message in some means.
+     * This is the specific message each Notifications object contains.
+     * For broadcast ONLY can a user input a message. For every other type such as
+     * Friends request, Friends accept, and Friends reject, the messages are already
+     * pre-determined by the system.
+     *
+     * Anything involving the notifications clear type and the server message type
+     * have predetermined messages as well.
      */
     @Column
     private String message;
+
     /**
-     * The sender's username. For anything dealing with friends, it is included in a way to let the person receieving
+     * The sender's username. For anything dealing with friends, it is included in a way to let the person recieving
      * the message to know who the notification is from.
      */
     @Column
     private String fromUsername;
+
     /**
-     * The receievers username. WE ARE GOING TO ATTEMPT TO GET IT FROM THE PROFILE IN USER NOTIFICATIONS
-     */
-//    @Column
-//    private String toUsername;
-    /**
-     * The current time in which the notification is sent.
-     * I originally needed to switch from the LocalDateTime() class to the Date() class due to some weird
-     * authentification stuff I was trying to do. I am unsure if that can be swapped back or not, but more
-     * to come.
+     * The current time and data the Notifications object is sent to the system/users.
+     * This is continued throughout the system and stays the same for each Notifications object.
      */
     @Column
     private Date timestamp;
+
     /**
-     * For the NotificationType, we have FRIEND_REQUEST, FRIEND_ACCEPT, FRIEND_REJECT, ADMIN_BROADCAST.
+     * For the NotificationType, we have FRIEND_REQUEST, FRIEND_ACCEPT, FRIEND_REJECT, ADMIN_BROADCAST, SERVER_MESSAGE,
+     * and CLEAR_NOTIFICATIONS.
+     *
      * More can be added for general types as well if we continue to develop Notifications in different ways.
      */
     @Enumerated(EnumType.STRING)
     private NotificationsType type;
 
     /**
-     * For the boolean sent, it tracks if the user has recieved the labeled notification while they are
-     * LOGGED IN. This is used for the implementation of pastNotifications which will track any notification
-     * recieved when not logged in and display them when the user returns.
+     * For the boolean sent, it tracks if the user has read the notification while LOGGED IN.
+     *
+     * If a user is logged out, the notification will be saved in their UserNotifications which
+     * will repopulate in the user's console when they login again. The user will then see it, marking
+     * it as read or clear it which also marks any notification involved as read.
      */
     @Column(name = "is_read", nullable = false)
     private boolean read;
 
+    /**
+     * The toUsername is the user who gets the notification.
+     */
     @Column(name = "to_username", nullable = false)
     private String toUsername;
 
-    //creates many to one relation with user notifications since List is not a proper column
+    /**
+     * Since a list is not a proper column, it cannot be stored in a SQL DB.
+     * Therefore, the List of UserNotifications is a instance that is a Many-To-One relation
+     * with the notification id. This creates a UserNotifications instance that stores all
+     * the notifications associated with the user that can then turn into a List of UserNotifications.
+     */
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_notifications_id", nullable = false)
     @JsonBackReference
@@ -135,20 +143,15 @@ public class Notifications {
     public void setRead(boolean seen) {
         this.read = seen;
     }
-
     public UserNotifications getUserNotifications() { return userNotifications; }
-
     public void setUserNotifications(UserNotifications userNotifications) {
         this.userNotifications = userNotifications;
     }
-
-
     public String getToUsername() {
         return userNotifications != null && userNotifications.getProfile() != null
                 ? userNotifications.getProfile().getPlayer().getUsername()
                 : toUsername;
     }
-
     public void setToUsername(String toUsername) {
         this.toUsername = toUsername;
     }

@@ -64,10 +64,8 @@ public class User {
     private int times_user_changes;
 
     /**
-    The com.mimicry.com.mimicry.Lobbies.Lobbies.User's admin status was another suggestion via Front developer Cole Flickinger.
-    With this feature, it will allow the Mimicry team and other collaborators to have specific access to rooms and
-    features within the system when logging in. The complete implementation has not been completely done, so more
-    to come.
+     * The UserType is the specific type a Notifications object is compared to its function.
+     * This will be set in frontend usage and is implemented in backend and Notifications usage.
      */
     @Column(name = "user_type")
     private UserType type;
@@ -184,6 +182,9 @@ public class User {
         this.times_user_changes = times_user_changes;
     }
 
+    /**
+     * Getters and setters for the NotificationsType
+     */
     public UserType getType() {
         return type;
     }

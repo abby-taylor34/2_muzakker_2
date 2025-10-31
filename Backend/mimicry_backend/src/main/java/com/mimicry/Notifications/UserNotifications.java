@@ -2,39 +2,53 @@ package com.mimicry.Notifications;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.mimicry.Profile.Profile;
-import com.mimicry.User.User;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * @Author: Abby Taylor
+ * @Date: 10/30/2025 (version 1 finished)
+ *
+ * UserNotifications provides the specific implements for a specific users notifications list.
+ * This makes it easier for clearing notifications, finding notifications, etc.
+ */
 @Entity
 @Table(name = "UserNotifications")
 public class UserNotifications {
-
+    /**
+     * Creates the server's necessary id implement. Incremented by one per UserNotification object
+     * made. This is a unique value
+     */
     @Column
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
 
+    /**
+     * Join the profile user id with the profile object in the UserNotifications table.
+     * This is a one-to-one relation since only one Profile has a specific UserNotification instance.
+     */
     @OneToOne
     @JoinColumn(name = "profile_id",  nullable = false, unique = true)
     private Profile profile;
 
-    /*
-    Creates a one-to-many relation between the Notifications and the UserNotifications for the list implement
-    The cascade ensures that notifications are saved/removed with the parent when deleted from UserNotifications
+    /**
+     * This notifications list creates a one-to-many relation so many Notifications objects can be saved
+     * to one list in a UserNotifications object. The cascade involves ensures that the notifications are
+     * saved/removed with the parent when deleted from UserNotifications.
      */
     @OneToMany(mappedBy = "userNotifications", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JsonManagedReference
     private List<Notifications> notifications = new ArrayList<>();
 
+    /**
+     * Create a column for the toUsername for simple checks and balances.
+     * This is truly not used within the actual infrastructure, just for repository functions.
+     */
     @Column(name = "to_username", nullable = false)
     private String toUsername;
-
-    // Getter and Setter
-    public String getToUsername() { return toUsername; }
-    public void setToUsername(String toUsername) { this.toUsername = toUsername; }
 
     public UserNotifications(Profile profile) {
         this.profile = profile;
@@ -44,13 +58,21 @@ public class UserNotifications {
 
     public UserNotifications() {}
 
+    /**
+     * Various getters and setters for all fields
+     */
+    public String getToUsername() {
+        return toUsername;
+    }
+    public void setToUsername(String toUsername) {
+        this.toUsername = toUsername;
+    }
     public Long getId() {
         return id;
     }
     public void setId(Long id) {
         this.id = id;
     }
-
     public Profile getProfile() {
         return profile;
     }
@@ -64,33 +86,15 @@ public class UserNotifications {
         this.notifications = notifications;
     }
 
-    public void getProfileUsername(Profile profile){
-        profile.getPlayer().getUsername();
-    }
-
-    public void getUserType(Profile profile){
-        profile.getPlayer().getType();
-    }
 
     /**
-     * Helper method to add a notification
+     * Helper method to clearNotifications found in the UserNotifications list specific to a user.
+     * Remove the notification is it is a private notification, and then mark any broadcast as true.
      */
-    public void addNotification(Notifications notification) {
-        notifications.add(notification);
-        notification.setUserNotifications(this);
-    }
-
-    /**
-     * Helper method to remove a notification
-     */
-    public void removeNotification(Notifications notification) {
-        notifications.remove(notification);
-        notification.setUserNotifications(null);
-    }
-
     public void clearNotifications() {
+        //remove the private notifications
         notifications.removeIf(n -> !n.isRead() && n.getType() != NotificationsType.ADMIN_BROADCAST);
-
+        //mark the broadcast notifications as read
         notifications.stream().filter(n -> n.getType() == NotificationsType.ADMIN_BROADCAST).forEach(n -> n.setRead(true));
     }
 }
