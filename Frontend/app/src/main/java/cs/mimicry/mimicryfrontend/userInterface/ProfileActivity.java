@@ -29,9 +29,19 @@ import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 
 /**
  * @author Corbyn Huynh
- * This class shows the current user all of their current information such as their current username,
- * The last time they were online, account age, total monsters killed, total games won,
- * and their current friends list (Only visible to the logged in user, invisible when viewing friend profiles)
+ * This class is for the user to view their own profile, as well as other player profiles registered
+ * in Mimicry.
+ * If the user is viewing their own account, they can:
+ *      - Search for friends
+ *      - Change their username
+ *      - Delete their account from Mimicry
+ *      - Interact with their friends list
+ *      - Access their notifications via notifications button
+ * If the user is viewing another profile, the can:
+ *      - View the profile's friends list, but cannot interact
+ *      - Send a friend request
+ *      - Remove them as a friend
+ * Both viewing types can see the displayed profile's basic game statistics.
  */
 public class ProfileActivity extends AppCompatActivity {
 
