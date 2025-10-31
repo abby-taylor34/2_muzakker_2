@@ -25,6 +25,7 @@ import java.util.List;
 
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.BestiaryBeastEntry;
+import cs.mimicry.mimicryfrontend.backendInfo.FriendsListAdapter;
 import cs.mimicry.mimicryfrontend.backendInfo.ProfileFriend;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
@@ -50,7 +51,7 @@ public class ProfileActivity extends AppCompatActivity {
     final private String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080/";
     private User owner_user;
     private User friend_user;
-    private List<ProfileFriend> friendsList = new ArrayList<>();
+    private List<ProfileFriend> friendsList = new ArrayList<ProfileFriend>();
     private int id;
     private boolean isOwner; // if true, display the current logged in user's profile, else display
     // as friend profile (Hide delete account button, search bar, and friends list)
@@ -240,6 +241,18 @@ public class ProfileActivity extends AppCompatActivity {
         VolleySingleton.getInstance(this).addToRequestQueue(req);
     }
 
+    private void displayFriends() {
+        FriendsListAdapter adapter= new FriendsListAdapter(friendsList, friend -> {
+            Intent intent = new Intent(ProfileActivity.this, ProfileActivity.class);
+            intent.putExtra("UserInfoToProfile", owner_user); // viewer
+            intent.putExtra("FriendId", friend.getId()); // fix this tomorrow i am tired
+            startActivity(intent);
+        });
+        friends_recycler_view.setAdapter(adapter);
+
+
+    }
+
     private void searchFriend(String friendUsername) {
         // logic when "SEARCH" button is clicked, checks if username in search box
         // is valid
@@ -257,13 +270,6 @@ public class ProfileActivity extends AppCompatActivity {
 
     private void removeFriend(String username) {
 
-    }
-
-    private void displayFriends() {
-        // logic to show all friends from friendsList[] in scrollView
-        // For each friend, display username and their profile picture
-        // if friend is clicked, take this user to their profile page (uses this same class,
-        // but with the friends list hidden)
     }
 
     private void displayProfile(JSONObject profileData, boolean isOwner, boolean isFriend) {
