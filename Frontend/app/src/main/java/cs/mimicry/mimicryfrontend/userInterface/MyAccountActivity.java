@@ -119,7 +119,7 @@ public class MyAccountActivity extends AppCompatActivity {
      * Will confirm account deletion, and send DELETE http request when confirmed
      */
     private void deleteUser() throws JSONException {
-        String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/" + id;
+        String url = getString(R.string.base_url) + id;
 
         StringRequest deleteReq = new StringRequest(
                 Request.Method.DELETE, url,
