@@ -7,15 +7,21 @@ package cs.mimicry.mimicryfrontend.backendInfo;
  */
 public class ProfileFriend {
     private String username; // user's friend username
-    private String id; // user's friend player ID
+    private int id; // user's friend player ID
     private String pfpURL; // user's friend profile picture URL (?) I'm not sure how we will be doing the images yet.
+
+    public ProfileFriend(String username, int id, String pfpURL) {
+        this.username = username;
+        this.id = id;
+        this.pfpURL = pfpURL;
+    }
 
     // getters and setters for {username}, {id}, and {pfpURL}
     public void setUsername(String username) {this.username = username;}
     public String getUsername() {return username;}
 
-    public void setId(String id) {this.id = id;}
-    public String getId() {return id;}
+    public void setId(int id) {this.id = id;}
+    public int getId() {return id;}
 
     public void setPfpURL(String pfpURL) {this.pfpURL = pfpURL;}
     public String getPfpURL() {return pfpURL;}

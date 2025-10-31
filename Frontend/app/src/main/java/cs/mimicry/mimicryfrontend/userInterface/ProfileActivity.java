@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.volley.Request;
+import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 
 import org.json.JSONException;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import cs.mimicry.mimicryfrontend.R;
+import cs.mimicry.mimicryfrontend.backendInfo.BestiaryBeastEntry;
 import cs.mimicry.mimicryfrontend.backendInfo.ProfileFriend;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
@@ -48,7 +50,7 @@ public class ProfileActivity extends AppCompatActivity {
     final private String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080/";
     private User owner_user;
     private User friend_user;
-    private List<ProfileFriend> friendList = new ArrayList<>();
+    private List<ProfileFriend> friendsList = new ArrayList<>();
     private int id;
     private boolean isOwner; // if true, display the current logged in user's profile, else display
     // as friend profile (Hide delete account button, search bar, and friends list)
@@ -107,7 +109,6 @@ public class ProfileActivity extends AppCompatActivity {
                     startActivity(intent);
                 } else { // else, player is looking at another account, so load the players account
                     // for back functionality.
-
                 }
             }
         });
@@ -124,7 +125,8 @@ public class ProfileActivity extends AppCompatActivity {
     // anticipated methods
 
     /**
-     * Gets all requested information for the profile via http request
+     * Gets all requested information for the profile via http request, and
+     * displays fetched information.
      * @param playerId Id of the user to be viewed
      * @param viewerId Id of the user that is viewing
      */
@@ -205,9 +207,37 @@ public class ProfileActivity extends AppCompatActivity {
 
     }
 
+    /**
+     * Gets the list of friends for the requested user ID. Then calls to displayFriends()
+     * to update RecyclerView UI to display the friends list for user ID.
+     * @param id ID of user we want to get friends list for
+     */
     private void getFriends(int id) {
-        // logic for GET http request to get JSONarray of user's friends
-        // call to displayFriends() in this method
+        String url = BASE_URL + "profiles/player/" + id + "/friends";
+        JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null,
+                response -> {
+                    // clear current friends list for new friends list
+                    friendsList.clear();
+
+                    // parse friends list information and update friendsList ArrayList
+                    for (int i = 0; i < response.length(); i++) {
+                        try {
+                            JSONObject friendObj = response.getJSONObject(i);
+                            String friendUsername = friendObj.getString("username");
+                            int friendId = friendObj.getInt("id");
+                            String profilePic = friendObj.optString("profilePicture", "");
+                            friendsList.add(new ProfileFriend(friendUsername, friendId, profilePic));
+                        } catch (JSONException e) {
+                            throw new RuntimeException(e);
+                        }
+                    }
+                    displayFriends(); // update RecyclerView friends list
+
+
+                }, error -> {
+            Toast.makeText(this, "Error: " + error.toString(), Toast.LENGTH_SHORT).show();
+        });
+        VolleySingleton.getInstance(this).addToRequestQueue(req);
     }
 
     private void searchFriend(String friendUsername) {
@@ -219,10 +249,14 @@ public class ProfileActivity extends AppCompatActivity {
         // else if username is invalid, display toast that user is invalid and to search again
     }
 
-    private void sendFriendRequest(String username) {
+    private void addFriend(String username) {
         // Called from searchFriend() when username is valid
         // sends POST http request to send friend request to searched user
         // Should use websocket to send the friend request to the searched user's client
+    }
+
+    private void removeFriend(String username) {
+
     }
 
     private void displayFriends() {
@@ -230,6 +264,11 @@ public class ProfileActivity extends AppCompatActivity {
         // For each friend, display username and their profile picture
         // if friend is clicked, take this user to their profile page (uses this same class,
         // but with the friends list hidden)
+    }
+
+    private void displayProfile(JSONObject profileData, boolean isOwner, boolean isFriend) {
+        // This method can be used if I want to clean up getProfile() and separate some
+        // its functionality. TBD.
     }
 
 
