@@ -1,287 +1,191 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Notification Client - Testing Screen</title>
+    <title>Notification System</title>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 800px;
-            margin: 20px auto;
-            padding: 20px;
-            background-color: #f0f0f0;
-        }
-        h2, h3 {
-            color: #333;
-        }
-        input, select, button {
-            margin: 5px;
-            padding: 8px;
-            font-size: 14px;
-        }
-        button {
-            background-color: #007bff;
-            color: white;
-            border: none;
-            cursor: pointer;
-            border-radius: 4px;
-        }
-        button:hover {
-            background-color: #0056b3;
-        }
-        button:disabled {
-            background-color: #ccc;
-            cursor: not-allowed;
-        }
-        #notifications {
-            border: 2px solid #007bff;
-            padding: 10px;
-            min-height: 200px;
-            max-height: 400px;
-            overflow-y: auto;
-            margin-top: 10px;
-            background-color: white;
-            border-radius: 4px;
-        }
-        #notifications p {
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        input, select, button { margin: 5px; padding: 8px; }
+        #notificationList { list-style: none; padding: 0; }
+        #notificationList li {
+            background: #f0f0f0;
             margin: 5px 0;
-            padding: 8px;
-            background-color: #e7f3ff;
-            border-left: 4px solid #007bff;
-            border-radius: 3px;
-        }
-        #notifications p.broadcast {
-            background-color: #fff3cd !important;
-            border-left-color: #ffc107 !important;
-        }
-        #notifications p.private {
-            background-color: #d4edda !important;
-            border-left-color: #28a745 !important;
-        }
-        #notifications p.server-message {
-            background-color: #e2e3e5 !important;
-            border-left-color: #6c757d !important;
-        }
-        .connected {
-            color: green;
-            font-weight: bold;
-        }
-        .disconnected {
-            color: red;
-            font-weight: bold;
-        }
-        #messageForm {
-            border: 2px solid #28a745;
-            padding: 15px;
-            margin-top: 20px;
-            background-color: white;
-            border-radius: 4px;
-        }
-        #console {
-            border: 2px solid #333;
             padding: 10px;
-            min-height: 150px;
-            max-height: 300px;
-            overflow-y: auto;
-            margin-top: 10px;
-            background-color: #1e1e1e;
-            color: #00ff00;
-            font-family: 'Courier New', monospace;
-            font-size: 12px;
-            border-radius: 4px;
+            border-radius: 5px;
         }
-        #console p {
-            margin: 2px 0;
-        }
-        .connection-section {
-            background-color: white;
-            padding: 15px;
-            border-radius: 4px;
-            margin-bottom: 20px;
-        }
+        .connected { color: green; }
+        .disconnected { color: red; }
     </style>
 </head>
 <body>
+<div class="container">
+    <h1>Notification System with STOMP</h1>
 
-<div class="connection-section">
-    <h2>Notification Client - Testing Screen</h2>
-    <input type="text" id="username" placeholder="Enter your username" />
-    <button id="connectBtn" onclick="connect()">Connect</button>
-    <button id="disconnectBtn" onclick="disconnect()" disabled>Disconnect</button>
-    <button id="clearBtn">Clear Notifications</button>
-    <br>
-    <span id="connectionStatus" class="disconnected">Not connected</span>
-</div>
+    <div>
+        <h3>Connection</h3>
+        <label>Username:</label>
+        <input type="text" id="username" placeholder="Enter username">
+        <button onclick="connect()">Connect</button>
+        <button onclick="disconnect()">Disconnect</button>
+        <span id="status" class="disconnected">Disconnected</span>
+    </div>
 
-<div id="messageForm" style="display:none">
-    <h3>Send Notification</h3>
-    <input type="text" id="toUser" placeholder="Recipient username" />
-    <input type="text" id="message" placeholder="Message" />
-    <select id="type" onchange="updateInputVisibility()">
-        <option value="FRIEND_REQUEST">Friend Request</option>
-        <option value="FRIEND_ACCEPT">Friend Accept</option>
-        <option value="ADMIN_BROADCAST">Admin Broadcast</option>
-        <option value="GENERAL">General</option>
-    </select>
-    <button onclick="sendNotification()">Send</button>
-</div>
+    <div>
+        <h3>Send Notification</h3>
+        <label>To:</label>
+        <input type="text" id="toUsername" placeholder="Recipient username">
+        <br>
+        <label>Message:</label>
+        <input type="text" id="message" placeholder="Your message">
+        <br>
+        <label>Type:</label>
+        <select id="notificationType">
+            <option value="FRIEND_REQUEST">Friend Request</option>
+            <option value="FRIEND_ACCEPT">Friend Accept</option>
+            <option value="FRIEND_REJECT">Friend Reject</option>
+            <option value="ADMIN_BROADCAST">Admin Broadcast</option>
+        </select>
+        <br>
+        <button onclick="sendNotification()">Send</button>
+        <button onclick="clearNotifications()">Clear My Notifications</button>
+    </div>
 
-<h3>Incoming Notifications (<span id="unreadCount">0</span> unread)</h3>
-<div id="notifications">
-    <p style="color: #999; font-style: italic;">No notifications yet...</p>
-</div>
-
-<h3>Debug Console</h3>
-<div id="console">
-    <p>Ready. Enter username and click Connect.</p>
+    <div>
+        <h3>Notifications</h3>
+        <ul id="notificationList"></ul>
+    </div>
 </div>
 
 <script>
-    let websocket = null;
-    let currentUser = null;
-    let unreadCount = 0;
-
-    function logToConsole(msg) {
-        const consoleDiv = document.getElementById('console');
-        const p = document.createElement('p');
-        const timestamp = new Date().toLocaleTimeString();
-        p.textContent = timestamp + ' - ' + msg;
-        consoleDiv.appendChild(p);
-        consoleDiv.scrollTop = consoleDiv.scrollHeight;
-        console.log(msg);
-    }
-
-    function updateInputVisibility() {
-        const type = document.getElementById('type').value;
-        const messageInput = document.getElementById('message');
-        const toUserInput = document.getElementById('toUser');
-
-        if (type === 'ADMIN_BROADCAST') {
-            messageInput.style.display = 'inline-block';
-            toUserInput.style.display = 'none';
-        } else {
-            messageInput.style.display = 'none';
-            toUserInput.style.display = 'inline-block';
-        }
-    }
+    let stompClient = null;
+    let currentUsername = null;
 
     function connect() {
-        currentUser = document.getElementById('username').value.trim();
-        if (!currentUser) { alert("Please enter a username!"); return; }
+        currentUsername = document.getElementById('username').value;
 
-        logToConsole('Connecting as: ' + currentUser);
-        const wsUrl = 'ws://localhost:8080/notifications/' + encodeURIComponent(currentUser);
-        websocket = new WebSocket(wsUrl);
+        if (!currentUsername) {
+            alert('Please enter a username');
+            return;
+        }
 
-        websocket.onopen = () => {
-            logToConsole('Connected successfully!');
-            document.getElementById('connectionStatus').innerHTML =
-                '<span class="connected">✓ Connected as ' + currentUser + '</span>';
-            document.getElementById('messageForm').style.display = 'block';
-            document.getElementById('connectBtn').disabled = true;
-            document.getElementById('disconnectBtn').disabled = false;
-        };
+        const socket = new SockJS('http://localhost:8080/ws');
+        stompClient = Stomp.over(socket);
 
-        websocket.onmessage = (event) => {
-            logToConsole('Received message: ' + event.data);
-            handleIncomingMessage(event.data);
-        };
+        stompClient.connect({username: currentUsername}, function(frame) {
+            console.log('Connected: ' + frame);
+            document.getElementById('status').textContent = 'Connected';
+            document.getElementById('status').className = 'connected';
 
-        websocket.onerror = (error) => {
-            logToConsole('WebSocket error occurred');
-            console.error('WebSocket error:', error);
-        };
+            // Subscribe to personal queue
+            stompClient.subscribe('/user/queue/notifications', function(notification) {
+                showNotification(JSON.parse(notification.body));
+            });
 
-        websocket.onclose = () => {
-            logToConsole('Connection closed');
-            document.getElementById('connectionStatus').innerHTML =
-                '<span class="disconnected">✗ Disconnected</span>';
-            document.getElementById('messageForm').style.display = 'none';
-            document.getElementById('connectBtn').disabled = false;
-            document.getElementById('disconnectBtn').disabled = true;
-            websocket = null;
-        };
+            // Subscribe to broadcasts
+            stompClient.subscribe('/topic/broadcasts', function(notification) {
+                showNotification(JSON.parse(notification.body));
+            });
+
+            console.log('Subscribed to notifications');
+        }, function(error) {
+            console.error('STOMP error:', error);
+            document.getElementById('status').textContent = 'Connection Failed';
+            document.getElementById('status').className = 'disconnected';
+        });
     }
 
     function disconnect() {
-        if (websocket) websocket.close();
+        if (stompClient !== null) {
+            stompClient.disconnect();
+            document.getElementById('status').textContent = 'Disconnected';
+            document.getElementById('status').className = 'disconnected';
+        }
+        console.log('Disconnected');
     }
 
     function sendNotification() {
-        if (!websocket || websocket.readyState !== WebSocket.OPEN) {
-            alert("Not connected!"); return;
+        if (!stompClient || !stompClient.connected) {
+            alert('Please connect first');
+            return;
         }
 
-        const toUser = document.getElementById('toUser').value.trim();
-        const message = document.getElementById('message').value.trim();
-        const type = document.getElementById('type').value;
+        const type = document.getElementById('notificationType').value;
+        const toUsername = document.getElementById('toUsername').value;
+        const message = document.getElementById('message').value;
 
-        if (type === 'ADMIN_BROADCAST' && !message) { alert("Please enter a message"); return; }
-        if (type !== 'ADMIN_BROADCAST' && !toUser) { alert("Enter recipient username"); return; }
+        let destination;
+        switch(type) {
+            case 'FRIEND_REQUEST':
+                destination = '/app/sendFriendRequest';
+                break;
+            case 'FRIEND_ACCEPT':
+                destination = '/app/sendFriendAccept';
+                break;
+            case 'FRIEND_REJECT':
+                destination = '/app/sendFriendReject';
+                break;
+            case 'ADMIN_BROADCAST':
+                destination = '/app/sendBroadcast';
+                break;
+            default:
+                alert('Invalid notification type');
+                return;
+        }
 
         const notification = {
+            fromUsername: currentUsername,
+            toUsername: toUsername,
             message: message,
-            fromUsername: currentUser,
-            toUsername: toUser || null,
-            type: type
+            type: type,
+            timestamp: null
         };
 
-        websocket.send(JSON.stringify(notification));
-        logToConsole(`Sending: ${type} to ${toUser || 'ALL'}`);
-
-        document.getElementById('message').value = '';
-        if (type !== 'ADMIN_BROADCAST') document.getElementById('toUser').value = '';
+        stompClient.send(destination, {}, JSON.stringify(notification));
+        console.log('Notification sent:', notification);
     }
 
-    function handleIncomingMessage(data) {
-        try {
-            const notification = JSON.parse(data);
-            const timestamp = notification.timestamp ? new Date(notification.timestamp).toLocaleString() : 'Unknown';
-            let msgClass = 'broadcast';
-
-            if (notification.type === 'ADMIN_BROADCAST') msgClass = 'broadcast';
-            else if (notification.type === 'SERVER_MESSAGE') msgClass = 'server-message';
-            else msgClass = 'private';
-
-            const div = document.getElementById('notifications');
-            if (div.children.length === 1 && div.children[0].textContent.includes('No notifications')) div.innerHTML = '';
-
-            const p = document.createElement('p');
-            p.className = msgClass;
-            p.textContent = `[${timestamp}] ${notification.type}: ${notification.message}`;
-            div.appendChild(p);
-            div.scrollTop = div.scrollHeight;
-
-            if (notification.type !== 'CLEAR_NOTIFICATIONS' && notification.type !== 'SERVER_MESSAGE') {
-                unreadCount++;
-                document.getElementById('unreadCount').textContent = unreadCount;
-            }
-        } catch (e) {
-            logToConsole('Error parsing message: ' + e.message);
+    function clearNotifications() {
+        if (!stompClient || !stompClient.connected) {
+            alert('Please connect first');
+            return;
         }
+
+        stompClient.send("/app/clearNotifications", {}, currentUsername);
+        document.getElementById('notificationList').innerHTML = '';
+        console.log('Clear notifications request sent');
     }
 
-    function clearNotificationsDOM() {
-        const container = document.getElementById('notifications');
-        container.innerHTML = '';
-        unreadCount = 0;
-        document.getElementById('unreadCount').textContent = unreadCount;
+    function showNotification(notification) {
+        const list = document.getElementById('notificationList');
+        const item = document.createElement('li');
+
+        const time = notification.timestamp ? new Date(notification.timestamp).toLocaleTimeString() : 'Now';
+        const from = notification.fromUsername ? `From: ${notification.fromUsername}` : '';
+
+        item.innerHTML = `
+            <strong>[${time}] ${notification.type}</strong><br>
+            ${from}<br>
+            ${notification.message}
+        `;
+
+        list.insertBefore(item, list.firstChild);
+        console.log('Notification received:', notification);
     }
 
-    document.getElementById("clearBtn").addEventListener("click", () => {
-        if (!websocket || websocket.readyState !== WebSocket.OPEN) { logToConsole("Not connected"); return; }
-        const clearNotification = { type: "CLEAR_NOTIFICATIONS", toUsername: currentUser };
-        websocket.send(JSON.stringify(clearNotification));
-        clearNotificationsDOM();
-        logToConsole("Sent clear notification request");
-    });
+    // Auto-connect on page load if username is in localStorage
+    window.onload = function() {
+        const savedUsername = localStorage.getItem('username');
+        if (savedUsername) {
+            document.getElementById('username').value = savedUsername;
+        }
+    };
 
-    document.addEventListener('DOMContentLoaded', () => {
-        document.getElementById('message').addEventListener('keypress', e => { if (e.key === 'Enter') sendNotification(); });
-        document.getElementById('username').addEventListener('keypress', e => { if (e.key === 'Enter') connect(); });
+    // Save username to localStorage
+    document.getElementById('username').addEventListener('change', function() {
+        localStorage.setItem('username', this.value);
     });
-
-    logToConsole('Page loaded successfully');
 </script>
-
 </body>
 </html>
