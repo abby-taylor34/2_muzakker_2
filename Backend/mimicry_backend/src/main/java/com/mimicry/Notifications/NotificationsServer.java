@@ -1,26 +1,14 @@
 package com.mimicry.Notifications;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mimicry.User.UserType;
-import jakarta.annotation.PostConstruct;
 import jakarta.websocket.*;
-import jakarta.websocket.server.PathParam;
-import jakarta.websocket.server.ServerEndpoint;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
-import org.springframework.messaging.handler.annotation.SendTo;
+import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
-import org.springframework.stereotype.Service;
-
-import java.io.IOException;
 import java.util.*;
 
 /**
@@ -44,58 +32,103 @@ import java.util.*;
  * We also have a past notification print system implemented and a clearing notification systems. All thoughts and ideas
  * for each aspect of the websocket are in the code's comments.
  */
-@Service
+@Controller
 @Slf4j
 @RequiredArgsConstructor
 public class NotificationsServer {
 
     private final NotificationsService notificationsService;
     private final UserNotificationRepository userNotificationRepository;
+    private final SimpMessagingTemplate simpMessagingTemplate;
 
     @MessageMapping("/sendFriendRequest")
-    public void sendFriendRequest(@Payload Notifications notifications) {
-        log.info("Received friend request from {} to {}", notifications.getFromUsername(), notifications.getToUsername());
+    public void sendFriendRequest(@Payload Notifications notifications, SimpMessageHeaderAccessor headerAccessor) {
+        String sessionUsername = getSessionUsername(headerAccessor);
+        log.info("Received friend request from {} to {}", sessionUsername, notifications.getToUsername());
+
+        //verify the sender matches the session user (for security reasons)
+        if (!sessionUsername.equals(notifications.getFromUsername())) {
+            log.warn("Username mismatch: session={}, payload={}", sessionUsername, notifications.getFromUsername());
+            sendErrorToUser(sessionUsername, "Invalid request: username mismatch");
+            return;
+        }
 
         //process asynchronously
         notificationsService.processFriendRequest(notifications);
     }
 
     @MessageMapping("/sendFriendAccept")
-    public void sendFriendAccept(@Payload Notifications notifications) {
-        log.info("Received friend accept from {} to {}", notifications.getFromUsername(), notifications.getToUsername());
+    public void sendFriendAccept(@Payload Notifications notifications, SimpMessageHeaderAccessor headerAccessor) {
+        String sessionUsername = getSessionUsername(headerAccessor);
+        log.info("Received friend accept from {} to {}", sessionUsername, notifications.getToUsername());
+        if (!sessionUsername.equals(notifications.getFromUsername())) {
+            log.warn("Username mismatch: session={}, payload={}", sessionUsername, notifications.getFromUsername());
+            sendErrorToUser(sessionUsername, "Invalid request: username mismatch");
+            return;
+        }
         notificationsService.processFriendAccept(notifications);
     }
 
     @MessageMapping("/sendFriendReject")
-    public void sendFriendReject(@Payload Notifications notifications) {
-        log.info("Received friend reject from {} to {}", notifications.getFromUsername(), notifications.getToUsername());
+    public void sendFriendReject(@Payload Notifications notifications, SimpMessageHeaderAccessor headerAccessor) {
+        String sessionUsername = getSessionUsername(headerAccessor);
+        log.info("Received friend reject from {} to {}", sessionUsername, notifications.getToUsername());
+
+        if (!sessionUsername.equals(notifications.getToUsername())) {
+            log.warn("Username mismatch: session={}, payload={}", sessionUsername, notifications.getFromUsername());
+            sendErrorToUser(sessionUsername, "Invalid request: username mismatch");
+            return;
+        }
         notificationsService.processFriendReject(notifications);
     }
 
     @MessageMapping("/sendBroadcast")
-    public void sendBroadcast(@Payload Notifications notifications) {
-        log.info("Received broadcast from {}", notifications.getFromUsername());
+    public void sendBroadcast(@Payload Notifications notifications, SimpMessageHeaderAccessor headerAccessor) {
+        String sessionUsername = getSessionUsername(headerAccessor);
+        log.info("Received broadcast from {}", sessionUsername);
 
-        UserNotifications senderNotifications = userNotificationRepository.findByProfile_Player_Username(notifications.getFromUsername());
+        //inherently verifys the sender
+        UserNotifications senderNotifications = userNotificationRepository.findByProfile_Player_Username(sessionUsername);
         if (senderNotifications == null) {
-            log.error("Sender not found {}", notifications.getFromUsername());
+            log.error("Sender not found {}", sessionUsername);
+            sendErrorToUser(sessionUsername, "User not found");
             return;
         }
 
         boolean isAdmin = senderNotifications.getProfile().getPlayer().getType() == UserType.ADMIN;
 
         if (!isAdmin){
-            log.warn("Non-admin user {} attempted to send a broadcast", notifications.getFromUsername());
+            log.warn("Non-admin user {} attempted to send a broadcast", sessionUsername);
+            sendErrorToUser(sessionUsername, "Permission denied: admin use only");
             return;
         }
 
+        //use the session username
+        notifications.setFromUsername(sessionUsername);
         notificationsService.processBroadcast(notifications);
     }
 
     @MessageMapping("/clearNotifications")
-    public void clearNotifications(@Payload String username) {
-        log.info("Received clear notifications from {}", username);
-        notificationsService.processClearNotifications(username);
+    public void clearNotifications(SimpMessageHeaderAccessor headerAccessor) {
+        String sessionUsername = getSessionUsername(headerAccessor);
+        log.info("Clearing notifications for {}", sessionUsername);
+        notificationsService.processClearNotifications(sessionUsername);
+    }
+
+    private String getSessionUsername(SimpMessageHeaderAccessor headerAccessor) {
+        Map<String, Object> attrs = headerAccessor.getSessionAttributes();
+        if (attrs == null || !attrs.containsKey("username")){
+            log.warn("Session has no username attribute!");
+            return null;
+        }
+        return (String) attrs.get("username");
+    }
+
+    private void sendErrorToUser(String username, String errorMessage){
+        Notifications errorNotif = new Notifications();
+        errorNotif.setType(NotificationsType.ERROR);
+        errorNotif.setMessage(errorMessage);
+        simpMessagingTemplate.convertAndSendToUser(username, "/queue/errors", errorNotif);
     }
 //    /**
 //     * These Hashtable's map the username to a session and vice versa. This is so we know they exist

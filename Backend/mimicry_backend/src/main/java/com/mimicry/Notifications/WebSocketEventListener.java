@@ -3,11 +3,12 @@ package com.mimicry.Notifications;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
-import org.springframework.messaging.simp.SimpMessageSendingOperations;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.messaging.SessionConnectedEvent;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
+
+import java.util.Map;
 
 @Component
 @Slf4j
@@ -19,25 +20,35 @@ public class WebSocketEventListener {
     @EventListener
     public void handleWebSocketConnect(SessionConnectedEvent event) {
         StompHeaderAccessor accessor = StompHeaderAccessor.wrap(event.getMessage());
-        String username = (String) accessor.getSessionAttributes().get("username");
+        Map<String, Object> sessionAttrs = accessor.getSessionAttributes();
+        String username = sessionAttrs != null ? (String) sessionAttrs.get("username") : null;
+        String sessionId = accessor.getSessionId();
 
-        log.info("Received a new session connected event for user {}", username);
+        if (username != null){
+            log.info("User connected: {} (session: {})", username, sessionId);
 
-        if(username != null) {
-            pastNotificationService.sendPastNotifications(username);
+            try{
+                pastNotificationService.sendPastNotifications(username);
+            } catch(Exception e){
+                log.error("Failed to send past notifications to {}: {}", username, e.getMessage(), e);
+            }
+        } else{
+            log.warn("User connected without username (session = {})", sessionId);
         }
-
     }
 
     @EventListener
     public void handleWebSocketDisconnect(SessionDisconnectEvent event) {
         StompHeaderAccessor accessor = StompHeaderAccessor.wrap(event.getMessage());
-        String username = (String) accessor.getSessionAttributes().get("username");
+        Map<String, Object> sessionAttrs = accessor.getSessionAttributes();
+        String username = sessionAttrs != null ? (String) sessionAttrs.get("username") : null;
+        String sessionId = accessor.getSessionId();
+
         if (username != null) {
-            log.info("User disconnected for user {}", username);
+            log.info("User disconnected: {} (session: {})", username, sessionId);
         }
         else{
-            log.info("A user disconnect but the username is unknown.");
+            log.info("A user disconnected but the username is unknown. (session = {})", sessionId);
         }
     }
 }

@@ -3,6 +3,8 @@ package com.mimicry.Notifications;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.messaging.simp.user.SimpUser;
+import org.springframework.messaging.simp.user.SimpUserRegistry;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +19,7 @@ public class NotificationsService {
     private final SimpMessagingTemplate simpMessagingTemplate;
     private final NotificationsRepository notificationsRepository;
     private final UserNotificationRepository userNotificationRepository;
+    private final SimpUserRegistry simpUserRegistry; //to check if the user is online in some instances
 
     @Async("notificationExecutor")
     public void processFriendRequest(Notifications notification){
@@ -47,12 +50,15 @@ public class NotificationsService {
 
             notification.setType(NotificationsType.ADMIN_BROADCAST);
 
+            //send to all currently connected users
             simpMessagingTemplate.convertAndSend("/topic/broadcasts", notification);
             log.info("Broadcast sent to all connected users");
 
             List<UserNotifications> allUserNotifications = userNotificationRepository.findAll();
+            int savedCount = 0;
             for (UserNotifications userNotification : allUserNotifications) {
                 String recipientUsername = userNotification.getProfile().getPlayer().getUsername();
+                //create an individual copy for each user
                 Notifications userCopy = new Notifications();
                 userCopy.setType(notification.getType());
                 userCopy.setMessage(notification.getMessage());
@@ -63,11 +69,12 @@ public class NotificationsService {
                 userCopy.setRead(false);
 
                 notificationsRepository.save(userCopy);
+                savedCount++;
             }
 
-            log.info("Broadcast saved for offline users");
+            log.info("Broadcast saved for {} users (including offline)",  savedCount);
         } catch (Exception e) {
-            log.error("Failed to process broadcast: {}", e.getMessage());
+            log.error("Failed to process broadcast: {}", e.getMessage(), e);
         }
     }
 
@@ -76,18 +83,22 @@ public class NotificationsService {
         log.info("Clearing notifications for user: {}", username);
         try{
             UserNotifications userNotifications = userNotificationRepository.findByProfile_Player_Username(username);
-            if (userNotifications != null){
-                userNotifications.clearNotifications();
-                userNotificationRepository.save(userNotifications);
 
-                Notifications confirmation = new Notifications();
-                confirmation.setType(NotificationsType.SERVER_MESSAGE);
-                confirmation.setMessage("All notifications cleared.");
-                confirmation.setTimestamp(new Date());
-
-                simpMessagingTemplate.convertAndSendToUser(username, "/queue/notifications", confirmation);
-                log.info("Cleared notifications for user: {}", username);
+            if (userNotifications == null){
+                log.warn("User not found when clearing notifications: {}", username);
+                return;
             }
+
+            userNotifications.clearNotifications();
+            userNotificationRepository.save(userNotifications);
+
+            Notifications confirmation = new Notifications();
+            confirmation.setType(NotificationsType.SERVER_MESSAGE);
+            confirmation.setMessage("All notifications cleared");
+            confirmation.setTimestamp(new Date());
+
+            simpMessagingTemplate.convertAndSendToUser(username,"/queue/notifications", confirmation);
+            log.info("Cleared notifications for user: {}", username);
         } catch (Exception e) {
             log.error("Failed to process clear notifications for user: {}, {}", username, e.getMessage());
         }
@@ -99,6 +110,7 @@ public class NotificationsService {
             }
             notification.setType(type);
 
+            //find the recipient
             UserNotifications recipientNotifications = userNotificationRepository.findByProfile_Player_Username(notification.getToUsername());
             if (recipientNotifications == null){
                 log.error("Recipient not found: {}", notification.getToUsername());
@@ -107,19 +119,30 @@ public class NotificationsService {
 
             notification.setUserNotifications(recipientNotifications);
 
-            //try to send via STOMP
-            try{
-                simpMessagingTemplate.convertAndSendToUser(notification.getToUsername(), "/queue/notifications", notification);
-                notification.setRead(true);
-                log.info("Notification sent to: {}", notification.getToUsername());
-            } catch (Exception e) {
+            boolean isOnline = isUserOnline(notification.getToUsername());
+
+            if (isOnline){
+                try{
+                    simpMessagingTemplate.convertAndSendToUser(notification.getToUsername(),"/queue/notifications", notification);
+                    notification.setRead(false); //not read yet, just delivered
+                    log.info("Notification delivered to online user: {}", notification.getToUsername());
+                } catch(Exception e){
+                    log.error("Failed to send to user {}: {}", notification.getToUsername(), e.getMessage());
+                    notification.setRead(false);
+                }
+            } else{
                 notification.setRead(false);
-                log.error("User offline, saving notification for: {}", notification.getToUsername());
+                log.info("User offline, notification saved for: {}", notification.getToUsername());
             }
 
             notificationsRepository.save(notification);
         } catch (Exception e){
             log.error("Failed to process notification: {}", e.getMessage());
         }
+    }
+
+    private boolean isUserOnline(String username){
+        SimpUser user = simpUserRegistry.getUser(username);
+        return user != null && !user.getSessions().isEmpty();
     }
 }

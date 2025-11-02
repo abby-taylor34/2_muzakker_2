@@ -26,23 +26,20 @@ public interface NotificationsRepository extends JpaRepository<Notifications, Lo
     Notifications Id field.
      */
     void deleteById(Long id);
-
-    /*
-    findUnreadByUsername contains the Query functions for finding any instances of Notifications
-    that are equal to the username inputted and if they are not of the ADMIN_BROADCAST type.
-    This is used for private notifications only.
-     */
-    @Query("SELECT n FROM Notifications n " +
-            "JOIN n.userNotifications un " +
-            "JOIN un.profile p " +
-            "JOIN p.player u " +
-            "WHERE u.username = :username AND n.read = false AND n.type != 'ADMIN_BROADCAST'")
-    List<Notifications> findUnreadByUsername(@Param("username") String username);
     /*
     findByToUsernameAndTypeAndReadFalse finds all Notifications objects relating to the username inputted
     and the correct type inputted as well. This is specifically used for ADMIN_BROADCAST types within
     the NotificationsServer.
      */
     List<Notifications> findByToUsernameAndTypeAndReadFalse(String username, NotificationsType type);
+
+    List<Notifications> findByToUsernameAndTypeNotAndReadFalse(String username, NotificationsType notificationsType);
+
+    List<Notifications> findByToUsernameAndReadFalse(String username);
+
+    long countByToUsernameAndReadFalse(String username);
+
+    @Query("UPDATE Notifications n SET n.read = true WHERE n.toUsername = :username AND n.read = false")
+    void updateRead(@Param("username") String username);
 }
 

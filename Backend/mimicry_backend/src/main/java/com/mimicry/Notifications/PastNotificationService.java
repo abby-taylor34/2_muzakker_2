@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -29,7 +30,7 @@ public class PastNotificationService {
                 return;
             }
 
-            List<Notifications> pastPrivate = notificationsRepository.findUnreadByUsername(username);
+            List<Notifications> pastPrivate = notificationsRepository.findByToUsernameAndTypeNotAndReadFalse(username, NotificationsType.ADMIN_BROADCAST);
 
             List<Notifications> broadcasts = notificationsRepository.findByToUsernameAndTypeAndReadFalse(username, NotificationsType.ADMIN_BROADCAST);
 
@@ -37,6 +38,11 @@ public class PastNotificationService {
 
             if (totalUnread == 0){
                 log.info("No past notifications for user: {}", username);
+                Notifications welcome = new Notifications();
+                welcome.setType(NotificationsType.SERVER_MESSAGE);
+                welcome.setMessage("Welcome back. No new notifications.");
+                welcome.setTimestamp(new Date());
+                simpMessagingTemplate.convertAndSendToUser(username, "/queue/notifications", welcome);
                 return;
             }
 
@@ -47,29 +53,24 @@ public class PastNotificationService {
 
             simpMessagingTemplate.convertAndSendToUser(username, "/queue/notifications", unreadCount);
 
-            //send private notifications first
-            for (Notifications notifications : pastPrivate) {
+            List<Notifications> allToSend = new ArrayList<>();
+            allToSend.addAll(pastPrivate);
+            allToSend.addAll(broadcasts);
+
+            int sentCount = 0;
+            for (Notifications notification : allToSend) {
                 try{
-                    simpMessagingTemplate.convertAndSendToUser(username, "/queue/notifications", notifications);
-                    notifications.setRead(true);
-                    notificationsRepository.save(notifications);
+                    simpMessagingTemplate.convertAndSendToUser(username, "/queue/notifications", notification);
+                    notification.setRead(true);
+                    sentCount++;
                 } catch (Exception e){
-                    log.error("Failed to send past notifications for user {}", username, e);
+                    log.error("Failed to send notification {} to user {}", notification.getId(), username);
                 }
             }
 
-            //send broadcasts second
-            for (Notifications notifications : broadcasts) {
-                try {
-                    simpMessagingTemplate.convertAndSendToUser(username, "/queue/notifications", notifications);
-                    notifications.setRead(true);
-                    notificationsRepository.save(notifications);
-                } catch (Exception e) {
-                    log.error("Failed to send past broadcasts for user {}", username, e);
-                }
-            }
+            notificationsRepository.saveAll(allToSend);
 
-            log.info("Sent {} past notifications to {}", totalUnread, username);
+            log.info("Sent {}/{} past notifications to {}", sentCount, totalUnread, username);
         } catch (Exception e) {
             log.error("Failed to send past notifications for user {}", username, e);
         }

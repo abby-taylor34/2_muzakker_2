@@ -3,6 +3,9 @@ package com.mimicry.Notifications;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.mimicry.Profile.Profile;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +18,9 @@ import java.util.List;
  * This makes it easier for clearing notifications, finding notifications, etc.
  */
 @Entity
-@Table(name = "UserNotifications")
+@Table(name = "user_notifications")
+@Getter
+@Setter
 public class UserNotifications {
     /**
      * Creates the server's necessary id implement. Incremented by one per UserNotification object
@@ -39,7 +44,7 @@ public class UserNotifications {
      * to one list in a UserNotifications object. The cascade involves ensures that the notifications are
      * saved/removed with the parent when deleted from UserNotifications.
      */
-    @OneToMany(mappedBy = "userNotifications", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "userNotifications", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JsonManagedReference
     private List<Notifications> notifications = new ArrayList<>();
 
@@ -92,10 +97,20 @@ public class UserNotifications {
      * Remove the notification is it is a private notification, and then mark any broadcast as true.
      */
     public void clearNotifications() {
-        //remove the private notifications
-        notifications.removeIf(n -> !n.isRead() && n.getType() != NotificationsType.ADMIN_BROADCAST);
-        //mark the broadcast notifications as read
-        notifications.stream().filter(n -> n.getType() == NotificationsType.ADMIN_BROADCAST).forEach(n -> n.setRead(true));
+        List<Notifications> toRemove = new ArrayList<>();
+        for (Notifications n : notifications){
+            if (n.getType() == NotificationsType.ADMIN_BROADCAST){
+                n.setRead(true);
+            } else if (!n.isRead()){
+                //remove unread private notifications
+                toRemove.add(n);
+            }
+        }
+        notifications.removeAll(toRemove);
+    }
+
+    public int getUnreadCount(){
+        return (int) notifications.stream().filter(n -> !n.isRead()).count();
     }
 }
 

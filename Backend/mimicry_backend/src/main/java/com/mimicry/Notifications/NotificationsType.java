@@ -13,6 +13,7 @@ public enum NotificationsType {
     FRIEND_REJECT,
     ADMIN_BROADCAST,
     SERVER_MESSAGE,
-    CLEAR_NOTIFICATIONS
+    CLEAR_NOTIFICATIONS,
+    ERROR
 }
 

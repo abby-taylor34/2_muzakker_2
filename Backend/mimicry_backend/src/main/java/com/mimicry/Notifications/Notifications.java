@@ -2,6 +2,10 @@ package com.mimicry.Notifications;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.util.Date;
 
 /**
@@ -15,6 +19,9 @@ import java.util.Date;
  */
 @Entity
 @Table(name = "Notifications")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Notifications {
     /**
      * The required unique object Id the system can pull from for fetching and creating.
@@ -48,7 +55,8 @@ public class Notifications {
      * The current time and data the Notifications object is sent to the system/users.
      * This is continued throughout the system and stays the same for each Notifications object.
      */
-    @Column
+    @Column(nullable = false)
+    @Temporal(TemporalType.TIMESTAMP)
     private Date timestamp;
 
     /**
@@ -58,6 +66,7 @@ public class Notifications {
      * More can be added for general types as well if we continue to develop Notifications in different ways.
      */
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 50)
     private NotificationsType type;
 
     /**
@@ -68,7 +77,7 @@ public class Notifications {
      * it as read or clear it which also marks any notification involved as read.
      */
     @Column(name = "is_read", nullable = false)
-    private boolean read;
+    private boolean read = false;
 
     /**
      * The toUsername is the user who gets the notification.
@@ -82,7 +91,7 @@ public class Notifications {
      * with the notification id. This creates a UserNotifications instance that stores all
      * the notifications associated with the user that can then turn into a List of UserNotifications.
      */
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_notifications_id", nullable = false)
     @JsonBackReference
     private UserNotifications userNotifications;
@@ -94,15 +103,14 @@ public class Notifications {
      * @param fromUsername
      * @param timestamp
      */
-    public Notifications(String message, String fromUsername, Date timestamp, NotificationsType type, boolean read) {
+    public Notifications(String message, String fromUsername, String toUsername, Date timestamp, NotificationsType type, boolean read) {
         this.message = message;
         this.fromUsername = fromUsername;
+        this.toUsername = toUsername;
         this.timestamp = timestamp;
         this.type = type;
         this.read = read;
     }
-
-    public Notifications() {}
 
     /**
      * Various getters and setters for the Notifications object
@@ -148,9 +156,7 @@ public class Notifications {
         this.userNotifications = userNotifications;
     }
     public String getToUsername() {
-        return userNotifications != null && userNotifications.getProfile() != null
-                ? userNotifications.getProfile().getPlayer().getUsername()
-                : toUsername;
+        return toUsername;
     }
     public void setToUsername(String toUsername) {
         this.toUsername = toUsername;
