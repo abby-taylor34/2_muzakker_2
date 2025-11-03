@@ -13,7 +13,6 @@ public class TestMonster extends Characters {
     public void update(double delta){ //Same idea as the players delta speed
         updateMove(delta);
         updateAnimation();
-
     }
 
     private void updateMove(double delta) {

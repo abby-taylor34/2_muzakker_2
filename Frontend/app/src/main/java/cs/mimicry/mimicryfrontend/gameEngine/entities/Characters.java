@@ -24,7 +24,7 @@ public abstract class Characters extends Entity{
         if(animationTick >= GameConstants.Animation.SPEED){
             animationTick = 0; //Start animation
             animationIndex++;
-            Log.d("Checking animation",  ""+ animationTick);
+            //Log.d("Checking animation",  ""+ animationTick);
             if(animationIndex >= GameConstants.Animation.AMOUNT){
                 animationIndex = 0; //Reset animation
             }
