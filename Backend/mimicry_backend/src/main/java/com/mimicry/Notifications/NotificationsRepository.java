@@ -9,7 +9,7 @@ import java.util.Optional;
 
 /**
  * @Author: Abby Taylor
- * @Date: 10/30/2025 (version 1 finished)
+ * @Date: 11/03/2025 (latest version finished)
  *
  * The NotificationsRepository makes a connection between the SQL DB in the form of a
  * table of Notifications objects.
@@ -32,14 +32,11 @@ public interface NotificationsRepository extends JpaRepository<Notifications, Lo
     the NotificationsServer.
      */
     List<Notifications> findByToUsernameAndTypeAndReadFalse(String username, NotificationsType type);
-
+    /*
+    findByToUsernameAndTypeNotAndReadFalse finds all Notifications objects relating to the username inputted
+    and the NotificationsType that ISN'T declared in the function. This is specifically used to find
+    any unread PRIVATE messages, so the type not is ADMIN_BROADCAST.
+     */
     List<Notifications> findByToUsernameAndTypeNotAndReadFalse(String username, NotificationsType notificationsType);
-
-    List<Notifications> findByToUsernameAndReadFalse(String username);
-
-    long countByToUsernameAndReadFalse(String username);
-
-    @Query("UPDATE Notifications n SET n.read = true WHERE n.toUsername = :username AND n.read = false")
-    void updateRead(@Param("username") String username);
 }
 

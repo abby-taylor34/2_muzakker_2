@@ -10,12 +10,10 @@ import java.util.Date;
 
 /**
  * @Author: Abby Taylor
- * @Date: 10/30/2025 (version 1 finished)
- * This class creates the general structure for the Notifications class.
+ * @Date: 11/03/2025 (latest version)
  *
- * Each Notifications object is connected to a dummy DB in our server for testing purposes.
- * This table is connected to the UserNotifications table in a Many-To-One relation in the
- * UserNotifications id.
+ * This class creates the general structure for the Notifications class. Each Notifications object is connected to the
+ * notifications_websocket DB in our team server for testing purposes.
  */
 @Entity
 @Table(name = "Notifications")
@@ -39,7 +37,7 @@ public class Notifications {
      * pre-determined by the system.
      *
      * Anything involving the notifications clear type and the server message type
-     * have predetermined messages as well.
+     * have predetermined messages as well as per the server.
      */
     @Column
     private String message;
@@ -61,20 +59,21 @@ public class Notifications {
 
     /**
      * For the NotificationType, we have FRIEND_REQUEST, FRIEND_ACCEPT, FRIEND_REJECT, ADMIN_BROADCAST, SERVER_MESSAGE,
-     * and CLEAR_NOTIFICATIONS.
-     *
-     * More can be added for general types as well if we continue to develop Notifications in different ways.
-     */
+     * CLEAR_NOTIFICATIONS, and ERROR.
+     * */
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
     private NotificationsType type;
 
     /**
-     * For the boolean sent, it tracks if the user has read the notification while LOGGED IN.
+     * For the boolean read, it tracks if the user has read the notification while LOGGED IN.
      *
      * If a user is logged out, the notification will be saved in their UserNotifications which
      * will repopulate in the user's console when they login again. The user will then see it, marking
      * it as read or clear it which also marks any notification involved as read.
+     *
+     * All broadcasts are unread until the user clears their notifications. For any type of private
+     * message, the user must be logged in and see it for it to be read.
      */
     @Column(name = "is_read", nullable = false)
     private boolean read = false;
@@ -90,6 +89,9 @@ public class Notifications {
      * Therefore, the List of UserNotifications is a instance that is a Many-To-One relation
      * with the notification id. This creates a UserNotifications instance that stores all
      * the notifications associated with the user that can then turn into a List of UserNotifications.
+     *
+     * This is solely so we can clear notifications properly and the broadcasts aren't being cleared
+     * for everyone when one person marks it as read.
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_notifications_id", nullable = false)
