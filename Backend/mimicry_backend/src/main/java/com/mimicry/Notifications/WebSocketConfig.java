@@ -10,11 +10,14 @@ import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
+import org.springframework.messaging.support.MessageHeaderAccessor;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
+
+import java.security.Principal;
 
 /**
  * @Author: Abby Taylor
@@ -44,15 +47,24 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     public void configureClientInboundChannel(ChannelRegistration registration) {
         registration.interceptors(new ChannelInterceptor() {
             @Override
-            public Message<?> preSend(Message<?> message, MessageChannel channel){
-                StompHeaderAccessor accessor = StompHeaderAccessor.wrap(message);
-                if (StompCommand.CONNECT.equals(accessor.getCommand())) {
+            public Message<?> preSend(Message<?> message, MessageChannel channel) {
+                StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
+
+                if (accessor != null && StompCommand.CONNECT.equals(accessor.getCommand())) {
                     String username = accessor.getFirstNativeHeader("username");
-                    if (username == null || username.isBlank()) {
-                        log.warn("CONNECT attempt missing username header! Connection rejected.");
-                        return null;
+                    if (username != null) {
+                        log.info("CONNECT accepted for username: {}", username);
+
+                        // Store in session attributes
+                        accessor.getSessionAttributes().put("username", username);
+
+                        // CRITICAL: Set the user Principal so SimpUserRegistry can track them
+                        accessor.setUser(() -> username);  // Lambda syntax
+
+                        log.info("User Principal set for: {}", username);
+                    } else {
+                        log.warn("CONNECT received without username header");
                     }
-                    accessor.getSessionAttributes().put("username", username);
                 }
                 return message;
             }

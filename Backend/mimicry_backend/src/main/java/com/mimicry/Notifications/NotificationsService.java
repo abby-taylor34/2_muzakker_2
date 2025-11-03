@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -143,7 +145,14 @@ public class NotificationsService {
 
     private boolean isUserOnline(String username){
         SimpUser user = simpUserRegistry.getUser(username);
-        return user != null && !user.getSessions().isEmpty();
+        boolean isOnline = user != null && !user.getSessions().isEmpty();
+
+        log.info("Checking is {} is online: {}", username, isOnline);
+
+        Set<SimpUser> users = simpUserRegistry.getUsers();
+        log.info("Currently connected users: {}", users.stream().map(SimpUser::getName).collect(Collectors.toList()));
+
+        return isOnline;
     }
 
     public void processDirectNotificationString(String username, String msg){
