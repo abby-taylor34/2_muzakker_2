@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -42,10 +43,6 @@ public class NotificationsService {
     @Async("notificationExecutor")
     public void processFriendRequest(Notifications notification){
         log.info("Processing friend request: {} -> {}", notification.getFromUsername(), notification.getToUsername());
-        /**
-         * WITHIN THIS: for our Friends structure, this is where I would process the Friend Request functioning for
-         * Friends.
-         */
         processDirectNotification(notification, NotificationsType.FRIEND_REQUEST);
     }
 
@@ -57,9 +54,6 @@ public class NotificationsService {
     @Async("notificationExecutor")
     public void processFriendAccept(Notifications notification){
         log.info("Processing friend accept: {} -> {}", notification.getFromUsername(), notification.getToUsername());
-        /**
-         * WITHIN THIS: for our Friends structure, this is where I would process the Friend accept functioning.
-         */
         processDirectNotification(notification, NotificationsType.FRIEND_ACCEPT);
     }
 
@@ -71,9 +65,6 @@ public class NotificationsService {
     @Async("notificationExecutor")
     public void processFriendReject(Notifications notification){
         log.info("Processing friend reject: {} -> {}", notification.getFromUsername(), notification.getToUsername());
-        /**
-         * WITHIN THIS: for our Friends structure, this is where I would process the Friend accept functioning
-         */
         processDirectNotification(notification, NotificationsType.FRIEND_REJECT);
     }
 
@@ -169,60 +160,130 @@ public class NotificationsService {
     }
 
     /*
+    This function processes the clear for a singular notification via the username and the notificationId.
+    This is used for frontend implementation of a X button for a singular notification and clears
+    the notification via the repository
+     */
+    @Async("notificationExecutor")
+    public void processClearSingleNotification(String username, Long notificationId) {
+        //log the process starting
+        log.info("Clearing notification {} for user: {}", notificationId, username);
+        try {
+            //find the notification in the repository
+            Optional<Notifications> notificationOpt = notificationsRepository.findById(notificationId);
+            //if the notification Optional is empty (therefore it doesn't exist)
+            if (notificationOpt.isEmpty()) {
+                //log that the notification was not found and return
+                log.warn("Notification {} not found", notificationId);
+                return;
+            }
 
+            //get the notification from the Optional object
+            Notifications notification = notificationOpt.get();
+            //verify the notification belongs to this user (security check)
+            if (!notification.getToUsername().equals(username)) {
+                //if it doesn't below, log it and return
+                log.warn("User {} tried to delete notification {} belonging to {}",
+                        username, notificationId, notification.getToUsername());
+                return;
+            }
+
+            //if the notification is a broadcast, just mark as read (don't delete)
+            if (notification.getType() == NotificationsType.ADMIN_BROADCAST) {
+                notification.setRead(true);
+                notificationsRepository.save(notification);
+                log.info("Marked broadcast notification {} as read for {}", notificationId, username);
+            } else {
+                //for private notifications, delete them
+                notificationsRepository.deleteById(notificationId);
+                log.info("Deleted notification {} for {}", notificationId, username);
+            }
+
+            //create a confirmation notification to the user
+            Notifications confirmation = new Notifications();
+            confirmation.setType(NotificationsType.SERVER_MESSAGE);
+            confirmation.setMessage("Notification cleared.");
+            confirmation.setTimestamp(new Date());
+            //send a notification to the user via their queue
+            simpMessagingTemplate.convertAndSendToUser(username, "/queue/notifications", confirmation);
+        } catch (Exception e) {
+            //if the clear fails, log an error
+            log.error("Failed to clear notification {} for user {}: {}", notificationId, username, e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Below are various helper methods for the NotificationsService structure such as
+     * processDirectNotification and isUserOnline.
+     */
+
+    /*
+    A direct notification is processed via this method. We take in the Notifications object and the type in which
+    is being processed in order to properly deduce the notification message. This then sends it to the user.
      */
     private void processDirectNotification(Notifications notification, NotificationsType type){
+        //try to send the direct message
         try{
+            //make sure the timestamp is never null
             if (notification.getTimestamp() == null){
                 notification.setTimestamp(new Date());
             }
+
+            //set the type of the notification
             notification.setType(type);
 
-            //find the recipient
+            //find the UserNotifications for the user needed and if it doesn't exist log the error
             UserNotifications recipientNotifications = userNotificationRepository.findByProfile_Player_Username(notification.getToUsername());
             if (recipientNotifications == null){
                 log.error("Recipient not found: {}", notification.getToUsername());
                 return;
             }
-
+            //set the UserNotification for the user
             notification.setUserNotifications(recipientNotifications);
-
+            //find if the user is online via the isUserOnline helper function
             boolean isOnline = isUserOnline(notification.getToUsername());
-
+            //if the user is online
             if (isOnline){
+                //try to send the notification to the user via the messaging template
                 try{
                     simpMessagingTemplate.convertAndSendToUser(notification.getToUsername(),"/queue/notifications", notification);
-                    notification.setRead(false); //not read yet, just delivered
+                    //the message is just delivered, not read yet
+                    notification.setRead(false);
                     log.info("Notification delivered to online user: {}", notification.getToUsername());
                 } catch(Exception e){
+                    //if the send fails, log the error and set the read to false
                     log.error("Failed to send to user {}: {}", notification.getToUsername(), e.getMessage());
                     notification.setRead(false);
                 }
-            } else{
+            } else{ //if the user is offline, save the notification and log it
                 notification.setRead(false);
                 log.info("User offline, notification saved for: {}", notification.getToUsername());
             }
-
+            //save the notification to the repository
             notificationsRepository.save(notification);
         } catch (Exception e){
+            //if it fails, catch the error
             log.error("Failed to process notification: {}", e.getMessage());
         }
     }
 
+    /*
+    Helper method to help find out if the user is online or not via their username
+     */
     private boolean isUserOnline(String username){
+        //fetch the user's session via their username in the registry
         SimpUser user = simpUserRegistry.getUser(username);
+        //state the boolean for isOnline is the user isn't null and their session isn't empty
         boolean isOnline = user != null && !user.getSessions().isEmpty();
-
+        //log the processing for online stuff
         log.info("Checking is {} is online: {}", username, isOnline);
 
+        //find the users that are current connected
         Set<SimpUser> users = simpUserRegistry.getUsers();
+        //log the users that are currently connected
         log.info("Currently connected users: {}", users.stream().map(SimpUser::getName).collect(Collectors.toList()));
 
+        //return if the user is online or not via their boolean
         return isOnline;
-    }
-
-    public void processDirectNotificationString(String username, String msg){
-        log.info("Sending {} to {}", username, msg);
-        simpMessagingTemplate.convertAndSendToUser(username,"/queue/notifications", msg);
     }
 }

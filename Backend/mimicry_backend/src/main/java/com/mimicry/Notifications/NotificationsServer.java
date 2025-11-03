@@ -13,7 +13,7 @@ import java.util.*;
 
 /**
  * @Author: Abby Taylor
- * @Date: 10/30/2025 (version 1 done)
+ * @Date: 11/03/2025 (lastest version finished)
  *
  * In NotificationServer you will find the general groundwork for the NotificationWebsocket implementation.
  *
@@ -165,9 +165,24 @@ public class NotificationsServer {
         notificationsService.processClearNotifications(sessionUsername);
     }
 
+    /*
+    For clearing singular notifications via a X button on the frontend code.
+    clearSingleNotification takes in the notificationId and the header to find the username of the user it is being deleted
+    for. It calls a processClearSingleNotification in NotificationsService to properly delete the object.
+     */
+    @MessageMapping("/clearSingleNotification")
+    public void clearSingleNotification(@Payload Long notificationId, SimpMessageHeaderAccessor headerAccessor) {
+        //find the username of the session via the header and log it
+        String username = getSessionUsername(headerAccessor);
+        log.info("Clearing notification {} for user {}", notificationId, username);
+        //processClearSingleNotification via the NotificationsService helper method
+        notificationsService.processClearSingleNotification(username, notificationId);
+    }
+
     /**
      * Below are various helper methods for finding usernames and sending errors.
      */
+
     /*
     Get the username from the session's header
      */

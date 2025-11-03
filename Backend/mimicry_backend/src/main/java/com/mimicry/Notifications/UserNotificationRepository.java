@@ -6,7 +6,7 @@ import org.springframework.data.repository.query.Param;
 
 /**
  * @Author: Abby Taylor
- * @Date: 10/30/2025
+ * @Date: 11/03/2025 (latest version finished)
  *
  * Create the UserNotifications table within the DB and create the helper function for it.
  */
@@ -15,9 +15,5 @@ public interface UserNotificationRepository extends JpaRepository<UserNotificati
     findByProfile_Player_Username finds the UserNotifications for the User which is found by their username
      */
     UserNotifications findByProfile_Player_Username(String username);
-    boolean existsByProfile_Player_Username(String username);
-
-    @Query("SELECT COUNT(n) FROM Notifications n WHERE n.toUsername = :username AND n.read=false")
-    long getUnreadCountForUser(@Param("username") String username);
 }
 

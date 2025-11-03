@@ -192,6 +192,7 @@
             border-left: 4px solid #667eea;
             box-shadow: 0 2px 8px rgba(0,0,0,0.05);
             animation: slideIn 0.3s ease-out;
+            position: relative;
         }
 
         @keyframes slideIn {
@@ -202,6 +203,17 @@
             to {
                 opacity: 1;
                 transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(20px);
             }
         }
 
@@ -313,6 +325,30 @@
             display: flex;
             gap: 8px;
             margin-top: 16px;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #f44336;
+            color: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            opacity: 0.7;
+        }
+
+        .delete-btn:hover {
+            opacity: 1;
+            transform: scale(1.1);
         }
     </style>
 </head>
@@ -547,6 +583,38 @@
         }
     }
 
+    function clearSingleNotification(notificationId, element) {
+        if (!stompClient || !stompClient.connected) {
+            alert('Not connected!');
+            return;
+        }
+
+        log(`Clearing notification ${notificationId}`);
+        stompClient.send('/app/clearNotification', {}, JSON.stringify(notificationId));
+
+        // Remove from UI
+        element.style.animation = 'slideOut 0.3s ease-out';
+        setTimeout(() => {
+            element.remove();
+
+            // Check if there are no more notifications
+            const container = document.getElementById('notifications');
+            if (container.children.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No notifications</p>
+                    </div>
+                `;
+            }
+
+            if (unreadCount > 0) {
+                unreadCount--;
+                updateUnreadBadge(unreadCount);
+            }
+        }, 300);
+    }
+
     function handleNotification(notification) {
         const container = document.getElementById('notifications');
 
@@ -567,7 +635,13 @@
         let typeLabel = notification.type.replace('_', ' ');
         let message = notification.message || getDefaultMessage(notification);
 
+        // Add delete button (don't show for server messages)
+        const deleteBtn = notification.type !== 'SERVER_MESSAGE' && notification.id ?
+            `<button class="delete-btn" onclick="clearSingleNotification(${notification.id}, this.parentElement)" title="Delete notification">×</button>` :
+            '';
+
         notifDiv.innerHTML = `
+            ${deleteBtn}
             <div class="notification-header">
                 <span class="notification-type">${typeLabel}</span>
                 <span class="notification-time">${time}</span>

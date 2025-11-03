@@ -59,7 +59,7 @@ public class Notifications {
 
     /**
      * For the NotificationType, we have FRIEND_REQUEST, FRIEND_ACCEPT, FRIEND_REJECT, ADMIN_BROADCAST, SERVER_MESSAGE,
-     * CLEAR_NOTIFICATIONS, and ERROR.
+     * and ERROR.
      * */
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)

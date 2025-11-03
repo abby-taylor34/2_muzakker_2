@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * @Author: Abby Taylor
- * @Date: 10/30/2025 (version 1 finished)
+ * @Date: 11/03/2025 (latest version finished)
  *
  * UserNotifications provides the specific implements for a specific users notifications list.
  * This makes it easier for clearing notifications, finding notifications, etc.
@@ -92,25 +92,25 @@ public class UserNotifications {
     }
 
 
-    /**
-     * Helper method to clearNotifications found in the UserNotifications list specific to a user.
-     * Remove the notification is it is a private notification, and then mark any broadcast as true.
+    /*
+     Helper method to clearNotifications found in the UserNotifications list specific to a user.
+     Remove the notification is it is a private notification, and then mark any broadcast as true.
      */
     public void clearNotifications() {
+        //create a list of all notifications that are to be removed
         List<Notifications> toRemove = new ArrayList<>();
+        //for each notification in the actual notifications object defined before
         for (Notifications n : notifications){
+            //if the type is a broadcast, make it as read
             if (n.getType() == NotificationsType.ADMIN_BROADCAST){
                 n.setRead(true);
-            } else if (!n.isRead()){
-                //remove unread private notifications
+            } else if (!n.isRead()){ //if the notification is unread, therefore it is private since we marked all broadcasts read
+                //add the private notification to the removal list
                 toRemove.add(n);
             }
         }
+        //remove all notifications in the list
         notifications.removeAll(toRemove);
-    }
-
-    public int getUnreadCount(){
-        return (int) notifications.stream().filter(n -> !n.isRead()).count();
     }
 }
 
