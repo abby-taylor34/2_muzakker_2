@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import cs.mimicry.mimicryfrontend.R;
-import cs.mimicry.mimicryfrontend.backendInfo.BestiaryBeastEntry;
 import cs.mimicry.mimicryfrontend.backendInfo.FriendsListAdapter;
 import cs.mimicry.mimicryfrontend.backendInfo.ProfileFriend;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
@@ -232,7 +231,7 @@ public class ProfileActivity extends AppCompatActivity {
                             throw new RuntimeException(e);
                         }
                     }
-                    displayFriends(); // update RecyclerView friends list
+                    displayFriendsList(); // update RecyclerView friends list
 
 
                 }, error -> {
@@ -241,14 +240,15 @@ public class ProfileActivity extends AppCompatActivity {
         VolleySingleton.getInstance(this).addToRequestQueue(req);
     }
 
-    private void displayFriends() {
+    private void displayFriendsList() {
         FriendsListAdapter adapter= new FriendsListAdapter(friendsList, friend -> {
             Intent intent = new Intent(ProfileActivity.this, ProfileActivity.class);
             intent.putExtra("UserInfoToProfile", owner_user); // viewer
-            intent.putExtra("FriendId", friend.getId()); // fix this tomorrow i am tired
+            intent.putExtra("FriendId", friend.getFriendId());
             startActivity(intent);
         });
         friends_recycler_view.setAdapter(adapter);
+
 
 
     }
