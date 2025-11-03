@@ -1,5 +1,6 @@
 package cs.mimicry.mimicryfrontend.userInterface;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -253,12 +254,6 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void searchProfile(String username) {
-        // logic when "SEARCH" button is clicked, checks if username in search box
-        // is valid
-
-        // if username is valid, display AlertDialogue to send friend request or not
-
-        // else if username is invalid, display toast that user is invalid and to search again
         String url = base_url + "/user/byUser/" + username;
         JsonObjectRequest userRequest = new JsonObjectRequest(Request.Method.GET, url, null,
                 response -> {
@@ -278,18 +273,35 @@ public class ProfileActivity extends AppCompatActivity {
                 }
         );
         VolleySingleton.getInstance(this).addToRequestQueue(userRequest);
-
-
     }
 
-    private void addFriend(String username) {
-        // Called from searchFriend() when username is valid
-        // sends POST http request to send friend request to searched user
-        // Should use websocket to send the friend request to the searched user's client
+    /**
+     * Method is called when add friend is clicked, takes the logged in user's id and the
+     * friend receiver's id to create friend request.
+     * @param senderId
+     * @param receiverId
+     */
+    private void addFriend(int senderId, int receiverId) {
+        // this url sends a friend request from senderId to receiverId
+        String url = base_url + "/friendship/" + senderId + "/request/" + receiverId;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, null,
+                response -> Toast.makeText(this, "Friend request sent!", Toast.LENGTH_SHORT).show(),
+                error -> Toast.makeText(this, "Friend request failed", Toast.LENGTH_SHORT).show());
+
+        VolleySingleton.getInstance(this).addToRequestQueue(request);
     }
 
-    private void removeFriend(String username) {
-
+    /**
+     *  Method is called when remove friend is clicked, takes sender id and receiver id and creates
+     *  DELETE request to remove receiverId from userId's friendlist.
+     * @param senderId
+     * @param receiverId
+     */
+    private void removeFriend(int senderId, int receiverId) {
+        String url = base_url + "/friendship/" + senderId + "/unfriend/" + receiverId;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, url, null,
+                response -> Toast.makeText(this, "Removed friend", Toast.LENGTH_SHORT).show(),
+                error -> Toast.makeText(this, "Failed to remove friend", Toast.LENGTH_SHORT).show());
     }
 
     private void displayProfile(JSONObject profileData, boolean isOwner, boolean isFriend) {
