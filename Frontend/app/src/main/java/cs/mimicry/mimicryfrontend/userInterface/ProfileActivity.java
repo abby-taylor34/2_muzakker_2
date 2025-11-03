@@ -47,9 +47,9 @@ import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
  */
 public class ProfileActivity extends AppCompatActivity {
 
-    final private String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080/";
+    private String base_url;
     private User owner_user;
-    private User friend_user;
+    private int profile_id = -1; // the id of the current profile the client is viewing
     private List<ProfileFriend> friendsList = new ArrayList<ProfileFriend>();
     private int id;
     private boolean isOwner; // if true, display the current logged in user's profile, else display
@@ -68,6 +68,8 @@ public class ProfileActivity extends AppCompatActivity {
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
+
+        base_url = getString(R.string.base_url);
 
         // grab user intent for information displaying
 
@@ -116,8 +118,8 @@ public class ProfileActivity extends AppCompatActivity {
         search.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String friendUsername = search_bar.getText().toString().trim();
-                searchFriend(friendUsername);
+                String searchedUsername = search_bar.getText().toString().trim();
+                searchProfile(searchedUsername);
             }
         });
     }
@@ -136,7 +138,7 @@ public class ProfileActivity extends AppCompatActivity {
             playerId = viewerId;
         }
 
-        String url = BASE_URL + "profiles/player/" + playerId + "?viewerId=" + viewerId;
+        String url = base_url + "/profiles/player/" + playerId + "?viewerId=" + viewerId;
 
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null,
                 response -> {
@@ -213,7 +215,7 @@ public class ProfileActivity extends AppCompatActivity {
      * @param id ID of user we want to get friends list for
      */
     private void getFriends(int id) {
-        String url = BASE_URL + "profiles/player/" + id + "/friends";
+        String url = base_url + "/profiles/player/" + id + "/friends";
         JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null,
                 response -> {
                     // clear current friends list for new friends list
@@ -248,18 +250,36 @@ public class ProfileActivity extends AppCompatActivity {
             startActivity(intent);
         });
         friends_recycler_view.setAdapter(adapter);
-
-
-
     }
 
-    private void searchFriend(String friendUsername) {
+    private void searchProfile(String username) {
         // logic when "SEARCH" button is clicked, checks if username in search box
         // is valid
 
         // if username is valid, display AlertDialogue to send friend request or not
 
         // else if username is invalid, display toast that user is invalid and to search again
+        String url = base_url + "/user/byUser/" + username;
+        JsonObjectRequest userRequest = new JsonObjectRequest(Request.Method.GET, url, null,
+                response -> {
+                    try {
+                        int playerId = response.getInt("id");  // get id of searched user
+                        int viewerId = owner_user.getId(); // get id of current client's user
+
+                        // get the profile and display using our requested id
+                        getProfile(playerId, viewerId);
+
+                    } catch (JSONException e) {
+                        Toast.makeText(this, "Invalid user data", Toast.LENGTH_SHORT).show();
+                    }
+                },
+                error -> {
+                    Toast.makeText(this, "User not found: " + username, Toast.LENGTH_SHORT).show();
+                }
+        );
+        VolleySingleton.getInstance(this).addToRequestQueue(userRequest);
+
+
     }
 
     private void addFriend(String username) {
