@@ -21,6 +21,7 @@ import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 
+import org.java_websocket.handshake.ServerHandshake;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -28,8 +29,10 @@ import org.json.JSONObject;
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.gameEngine.GameActivity;
+import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketListener;
+import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketManager;
 
-public class publicLobbyActivity extends AppCompatActivity {
+public class publicLobbyActivity extends AppCompatActivity implements WebSocketListener {
 
     private Button go_to_private_lobby;
     private TextView testText;
@@ -38,6 +41,8 @@ public class publicLobbyActivity extends AppCompatActivity {
 
     private Button publicLobbyBackButton;
     private static final String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies";
+
+    private static final String websocketURL = "hello";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -107,6 +112,11 @@ public class publicLobbyActivity extends AppCompatActivity {
                                     joinLobbyButton.setOnClickListener(new View.OnClickListener() {
                                         @Override
                                         public void onClick(View v) {
+
+                                            String serverUrl = websocketURL + lobbyCode + user.getUsername(); //API goes websocket, we need to send the URL over a parcelable
+                                            //
+
+                                            // got to chat activity
                                             Intent intent = new Intent(publicLobbyActivity.this, GameActivity.class);
                                             startActivity(intent);
                                         }
@@ -140,6 +150,26 @@ public class publicLobbyActivity extends AppCompatActivity {
         });
         Volley.newRequestQueue(this).add(stringRequest);
 
+
+    }
+
+    @Override
+    public void onWebSocketOpen(ServerHandshake handshakedata) {
+
+    }
+
+    @Override
+    public void onWebSocketMessage(String message) {
+
+    }
+
+    @Override
+    public void onWebSocketClose(int code, String reason, boolean remote) {
+
+    }
+
+    @Override
+    public void onWebSocketError(Exception ex) {
 
     }
 }

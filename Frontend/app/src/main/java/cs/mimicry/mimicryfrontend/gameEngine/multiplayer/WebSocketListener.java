@@ -23,11 +23,6 @@ public interface WebSocketListener {
      */
     void onWebSocketMessage(String message);
 
-    /**
-     * Called when the user inputs WASD
-     * @param movement
-     */
-    void onWebSocketMovement(String movement);
 
     /**
      * Called when the WebSocket connection is closed.

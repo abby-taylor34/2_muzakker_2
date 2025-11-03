@@ -2,20 +2,19 @@ package cs.mimicry.mimicryfrontend.gameEngine.multiplayer;
 
 import android.util.Log;
 
-import org.java_websocket.WebSocketListener;
 import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.handshake.ServerHandshake;
 
 import java.net.URI;
 
-public class multiplayerWebsocketManager {
+public class WebSocketManager {
 
 
-    private static multiplayerWebsocketManager instance;
+    private static WebSocketManager instance;
     private MyWebSocketClient webSocketClient;
     private WebSocketListener webSocketListener;
 
-    private multiplayerWebsocketManager() {}
+    private WebSocketManager() {}
 
     /**
      * Retrieves a synchronized instance of the WebSocketManager, ensuring that
@@ -24,9 +23,9 @@ public class multiplayerWebsocketManager {
      *
      * @return A synchronized instance of WebSocketManager.
      */
-    public static synchronized multiplayerWebsocketManager getInstance() {
+    public static synchronized WebSocketManager getInstance() {
         if (instance == null) {
-            instance = new multiplayerWebsocketManager();
+            instance = new WebSocketManager();
         }
         return instance;
     }
