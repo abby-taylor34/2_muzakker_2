@@ -2,6 +2,7 @@ package com.mimicry.Game;
 
 import com.mimicry.Lobbies.Lobbies;
 // import com.mimicry.Map.Map;
+import com.mimicry.Map.Map;
 import com.mimicry.User.User;
 import jakarta.persistence.*;
 
@@ -25,12 +26,9 @@ public class Game {
     @JoinColumn(name = "lobby_id", nullable = false)
     private Lobbies lobby;
 
-    /**
-     * Thinking we may want to consider a map table that translates info and selection for backend!
-     */
-//    @ManyToOne(fetch = FetchType.LAZY)
-//    @JoinColumn(name = "map_id", nullable = false)
-//    private Map map;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "map_id", nullable = false)
+    private Map map;
 
     @Column(name = "start_time")
     private LocalDateTime startTime;
@@ -51,18 +49,18 @@ public class Game {
 
     public Game() {}
 
-//    public Game(Lobbies lobby, Map map) {
-//        this.lobby = lobby;
-//        this.map = map;
-//        this.status = GameStatus.PENDING;
-//    }
+    public Game(Lobbies lobby, Map map) {
+        this.lobby = lobby;
+        this.map = map;
+        this.status = GameStatus.PENDING;
+    }
 
     /**
      * Getters for the Game class
      */
     public Long getGameId() { return gameId; }
     public Lobbies getLobby() { return lobby; }
-//    public Map getMap() { return map; }
+    public Map getMap() { return map; }
     public LocalDateTime getStartTime() { return startTime; }
     public LocalDateTime getEndTime() { return endTime; }
     public GameStatus getStatus() { return status; }
@@ -74,7 +72,7 @@ public class Game {
      */
     public void setGameId(Long gameId) { this.gameId = gameId; }
     public void setLobby(Lobbies lobby) { this.lobby = lobby; }
-//    public void setMap(Map map) { this.map = map; }
+    public void setMap(Map map) { this.map = map; }
     public void setStartTime(LocalDateTime startTime) { this.startTime = startTime; }
     public void setEndTime(LocalDateTime endTime) { this.endTime = endTime; }
     public void setStatus(GameStatus status) { this.status = status; }

@@ -1,11 +1,16 @@
 package com.mimicry.Lobbies;
 
-
+import com.mimicry.LobbyParticipants.LobbyParticipants;
 import jakarta.persistence.*;
-
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Author: Abby Taylor
+ * Editor: Anna Hlusak
+ *      Note from editor: Due to the structure of the websocket and its functionality as a "waiting room", there were
+ *      some modifications made to the Lobbies table such that it processes the needed information. Upon development,
+ *      I have created a backup of the unedited lobbies setup in case it is required in the future.
  * Date: 10/03/2025
  *
  * Lobbies class implements and constructs all fields for the Lobbies table. Connecting to mySQL, the "lobbies" will populate
@@ -16,8 +21,14 @@ import jakarta.persistence.*;
  * of the Mimicry app.
  */
 @Entity
-@Table(name = "lobbies")
 public class Lobbies {
+
+    public enum LobbyStatus {
+        WAITING,
+        STARTING,
+        IN_GAME
+    }
+
     /**
      * Creates a general id number to reference the Lobbies object by later in LobbiesController.
      * Increments by one automatically when a new Lobbies object is made regardless of
@@ -26,8 +37,15 @@ public class Lobbies {
      */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", nullable = false)
     private int id;
+
+    /**
+     * Added by editor Anna. This will contain the lobby name should it possess one. If the user
+     * chooses not to label it, it will default to the id generated as shown above.
+     * NOTE: NOT SURE THIS WILL BE IMPLEMENTED JUST YET - NOT SUPER NECESSARY
+     */
+    @Column
+    private String name;
 
     /**
      * Creates a field for keeping track of a player count in order to ensure that a Lobbies
@@ -60,6 +78,20 @@ public class Lobbies {
      */
     @Column(name = "room_owner_id")
     private Long ownerId;
+
+    /**
+     * Added by editor Anna. This will default the lobby status to waiting, before the game has
+     * been started.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private LobbyStatus status = LobbyStatus.WAITING;
+
+    /**
+     * Added by editor Anna. Used to support the LobbyParticipants table and account for the players.
+     */
+    @OneToMany(mappedBy = "lobby", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<LobbyParticipants> participants = new HashSet<>();
 
     /**
      * MAX_PLAYERS is used as a basic check to make sure any Lobbies object does not go over
@@ -133,33 +165,30 @@ public class Lobbies {
     public int getPlayerCount() {
         return playerCount;
     }
-
     public void setPlayerCount(int playerCount) {
         this.playerCount = playerCount;
     }
-
     public int getLobbyCode() {
         return lobbyCode;
     }
-
     public void setLobbyCode(int lobbyCode) {
         this.lobbyCode = lobbyCode;
     }
-
     public boolean isPrivate() {
         return isPrivate;
     }
-
     public void setPrivate(boolean isPrivate) {
         this.isPrivate = isPrivate;
     }
-
     public Long getOwnerId() {
         return ownerId;
     }
-
     public void setOwnerId(Long ownerId) {
         this.ownerId = ownerId;
     }
+    public LobbyStatus getStatus() { return status; }
+    public void setStatus(LobbyStatus status) { this.status = status; }
+    public Set<LobbyParticipants> getParticipants() { return participants; }
+    public void setParticipants(Set<LobbyParticipants> participants) { this.participants = participants; }
 
 }
