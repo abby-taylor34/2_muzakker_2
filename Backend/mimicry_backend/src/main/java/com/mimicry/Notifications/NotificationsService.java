@@ -145,4 +145,9 @@ public class NotificationsService {
         SimpUser user = simpUserRegistry.getUser(username);
         return user != null && !user.getSessions().isEmpty();
     }
+
+    public void processDirectNotificationString(String username, String msg){
+        log.info("Sending {} to {}", username, msg);
+        simpMessagingTemplate.convertAndSendToUser(username,"/queue/notifications", msg);
+    }
 }

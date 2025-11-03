@@ -1,9 +1,9 @@
 package com.mimicry.Notifications;
 
-import org.springframework.messaging.simp.stomp.StompCommand;
-import org.springframework.messaging.simp.stomp.StompHeaders;
-import org.springframework.messaging.simp.stomp.StompSession;
-import org.springframework.messaging.simp.stomp.StompSessionHandler;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.messaging.converter.MappingJackson2MessageConverter;
+import org.springframework.messaging.converter.StringMessageConverter;
+import org.springframework.messaging.simp.stomp.*;
 import org.springframework.web.socket.WebSocketHttpHeaders;
 import org.springframework.web.socket.client.standard.StandardWebSocketClient;
 import org.springframework.web.socket.messaging.WebSocketStompClient;
@@ -13,6 +13,8 @@ import org.springframework.web.socket.sockjs.client.WebSocketTransport;
 
 import java.lang.reflect.Type;
 import java.util.Collections;
+import java.util.Date;
+import java.util.Scanner;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -26,9 +28,12 @@ public class WebSocketTestClient {
                 )
         );
 
+        // Use String message converter
+        stompClient.setMessageConverter(new MappingJackson2MessageConverter());
+
         // Add username header to pass your interceptor
         StompHeaders headers = new StompHeaders();
-        headers.add("username", "abby");  // must match your test user
+        headers.add("username", "abby"); // must match your test user
 
         StompSessionHandler sessionHandler = new MyStompSessionHandler();
 
@@ -40,25 +45,31 @@ public class WebSocketTestClient {
                 sessionHandler
         );
 
-        // Wait for connection to complete
+        // Wait for connection
         StompSession session = futureSession.get(5, TimeUnit.SECONDS);
-
         System.out.println("Connected! Session ID: " + session.getSessionId());
 
-        session.send("/app/notifications", "Hello from test client");
+        // Keep connection alive and read user input to send messages interactively
+        Scanner scanner = new Scanner(System.in);
+        while (true) {
+            System.out.print("Enter message to send (or 'exit' to quit): ");
+            String msg = scanner.nextLine();
+            if ("exit".equalsIgnoreCase(msg)) {
+                break;
+            }
+            session.send("/app/notifications", msg);
+        }
 
-        // Keep the client alive to receive messages
-        Thread.sleep(5000);
-        System.out.println("Sent message");
         session.disconnect();
+        System.out.println("Session disconnected");
     }
 
     public static class MyStompSessionHandler implements StompSessionHandler {
 
         @Override
         public void afterConnected(StompSession session, StompHeaders connectedHeaders) {
-            System.out.println("Connected! Session ID: " + session.getSessionId());
-            // Example subscription for testing
+            System.out.println("Session established: " + session.getSessionId());
+            // Subscribe to personal notification queue
             session.subscribe("/user/abby/queue/notifications", this);
         }
 
@@ -75,8 +86,7 @@ public class WebSocketTestClient {
 
         @Override
         public Type getPayloadType(StompHeaders headers) {
-            // Return byte[] if you want raw messages, or a class if using Jackson
-            return String.class;
+            return Notifications.class; // treat messages as Strings
         }
 
         @Override
