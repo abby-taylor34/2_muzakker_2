@@ -8,15 +8,16 @@
     ],
     "fileStates": {
         "sg_map_textures/new_sg_map_textures.tsx": {
+            "dynamicWrapping": true,
             "scaleInDock": 1,
             "scaleInEditor": 1.12
         },
         "sg_map_textures/sg_map_1.tmx": {
-            "scale": 0.7793,
+            "scale": 0.04,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 847.5554985243167,
-                "y": 7929.552162196844
+                "x": 3250,
+                "y": 4725
             }
         },
         "sg_map_textures/sg_map_textures.tsx": {
