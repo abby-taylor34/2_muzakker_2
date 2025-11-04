@@ -5,6 +5,8 @@ import lombok.Data;
 
 /**
  * Represents a collectible chest in the game world.
+ *
+ * Author: Anna Hlusak
  */
 @Data
 public class Chest implements GameEntity {

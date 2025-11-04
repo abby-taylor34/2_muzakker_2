@@ -26,7 +26,7 @@ public abstract class GameSession {
 
     // Abstract methods
     public abstract void initializeGame(List<PlayerSessionData> participants);
-    public abstract void updatePlayerPosition(Long userId, Position position, String direction);
+    public abstract void updatePlayerPosition(Long userId, Position position, int direction);
     public abstract GameEntity getEntity(String entityId);
     public abstract boolean isInRange(Long playerId, String targetId, float range);
     public abstract List<PlayerSessionData> findPlayersInRange(Long attackerId, float range);

@@ -6,13 +6,19 @@ import com.mimicry.Lobbies.LobbiesDTOs.Position;
 import lombok.Data;
 import java.time.Instant;
 
+/**
+ * Contains information about the player while they are in a respective game,
+ * including their present HP, XP, and position.
+ *
+ * Author: Anna Hlusak
+ */
 @Data
 public class PlayerSessionData {
     private Long playerId;
     private String username;
 
     private Position position;
-    private String direction = "DOWN";
+    private int direction = 2;
 
     private int hp = 100;
     private int xp = 0;

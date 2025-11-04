@@ -16,6 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @EqualsAndHashCode(callSuper = true)
 public class ActiveGameState extends GameSession {
 
+    private final Map<Long, PlayerSessionData> players = new ConcurrentHashMap<>();
     private final Map<String, Chest> chests = new ConcurrentHashMap<>();
     private final Map<String, Monster> monsters = new ConcurrentHashMap<>();
     private String mainChestId;
@@ -36,7 +37,7 @@ public class ActiveGameState extends GameSession {
         for (int i = 0; i < participants.size(); i++) {
             PlayerSessionData player = participants.get(i);
             player.setPosition(spawnPoints[i % spawnPoints.length]);
-            player.setDirection("DOWN");
+            player.setDirection(2);
             players.put(player.getPlayerId(), player);
         }
 
@@ -81,7 +82,7 @@ public class ActiveGameState extends GameSession {
     }
 
     @Override
-    public void updatePlayerPosition(Long userId, Position position, String direction) {
+    public void updatePlayerPosition(Long userId, Position position, int direction) {
         PlayerSessionData player = players.get(userId);
         if (player != null) {
             player.setPosition(position);
@@ -126,7 +127,7 @@ public class ActiveGameState extends GameSession {
 
     @Override
     public void checkInteractions(Long userId, Position position) {
-        // TODO: Implement interaction logic with chests or monsters
+        // TODO: Implement interaction logic with chests or monsters | for DEMO 4
     }
 
     @Override
@@ -144,7 +145,7 @@ public class ActiveGameState extends GameSession {
 
     @Override
     public Long getMainChestFinder() {
-        // TODO: Implement player tracking for main chest
+        // TODO: Implement player tracking for main chest | for DEMO 4
         return null;
     }
 

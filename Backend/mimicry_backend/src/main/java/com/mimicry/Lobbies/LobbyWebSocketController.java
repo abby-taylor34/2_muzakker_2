@@ -301,7 +301,7 @@ public class LobbyWebSocketController {
             GameSession gameState = sessionManager.getSession(request.getGameId());
             if (gameState != null) {
                 gameState.updatePlayerPosition(request.getUserId(), request.getPosition(), request.getDirection());
-                }
+            }
         } catch (Exception e) {
             log.error("Error handling movement: {}", e.getMessage());
             sendError(request.getUserId(), "MOVEMENT_FAILED", e.getMessage());

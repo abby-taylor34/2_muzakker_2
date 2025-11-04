@@ -68,7 +68,7 @@ public interface LobbiesDTOs {
         private Long userId;
         private Long gameId;
         private Position position;
-        private String direction; // "LEFT", "RIGHT", "UP", "DOWN"
+        private int direction;
     }
 
     /**
