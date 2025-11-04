@@ -2,6 +2,7 @@ package com.mimicry.Lobbies;
 
 import com.mimicry.Game.Domain.*;
 import com.mimicry.Game.Repository.GameRepository;
+import com.mimicry.Game.Service.GameSessionManager;
 import com.mimicry.Lobbies.LobbiesDTOs.*;
 import com.mimicry.LobbyParticipants.LobbyParticipants;
 import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
@@ -46,6 +47,7 @@ import java.util.Map;
 public class LobbyWebSocketController {
 
     private final SimpMessagingTemplate messagingTemplate;
+    private final GameSessionManager sessionManager;
     private final LobbiesRepository lobbiesRepository;
     private final LobbyParticipantsRepository lobbyParticipantsRepository;
     private final GameRepository gameRepository;
@@ -54,9 +56,6 @@ public class LobbyWebSocketController {
     private final UserStatsService userStatsService;
     private final UserRepository userRepository;
     private final MapsRepository mapsRepository;
-
-    /** Map storing active game states keyed by game ID. */
-    private final Map<Long, GameSession> activeGames = new ConcurrentHashMap<Long, GameSession>();
 
     /** Map storing lobby subscriptions keyed by lobby ID. */
     private final Map<Long, Set<Long>> lobbySubscriptions = new ConcurrentHashMap<Long, Set<Long>>();
@@ -299,39 +298,10 @@ public class LobbyWebSocketController {
     @Transactional
     public void handleMovement(@Payload MovementRequest request) {
         try {
-            Game game = gameRepository.findById(request.getGameId())
-                    .orElseThrow(() -> new RuntimeException("Game session not found"));
-
-            if (game.getStatus() != GameStatus.ACTIVE) {
-                throw new RuntimeException("Game is not active");
-            }
-
-            GameParticipants participant = gameParticipantsRepository
-                    .findByGame_GameIdAndUser_Id(request.getGameId(), request.getUserId())
-                    .orElseThrow(() -> new RuntimeException("Participant not found"));
-
-            if (!participant.isAlive()) {
-                throw new RuntimeException("Player is not alive");
-            }
-
-            GameSession gameState = activeGames.get(request.getGameId());
+            GameSession gameState = sessionManager.getSession(request.getGameId());
             if (gameState != null) {
                 gameState.updatePlayerPosition(request.getUserId(), request.getPosition(), request.getDirection());
-            }
-
-            Map<String, Object> movementEvent = Map.of(
-                    "type", "PLAYER_MOVED",
-                    "userId", request.getUserId(),
-                    "position", request.getPosition(),
-                    "direction", request.getDirection(),
-                    "timestamp", System.currentTimeMillis()
-            );
-
-            messagingTemplate.convertAndSend(
-                    "/topic/game/" + request.getGameId() + "/events", movementEvent);
-
-            checkPlayerInteractions(request.getGameId(), request.getUserId(), request.getPosition());
-
+                }
         } catch (Exception e) {
             log.error("Error handling movement: {}", e.getMessage());
             sendError(request.getUserId(), "MOVEMENT_FAILED", e.getMessage());
@@ -351,7 +321,7 @@ public class LobbyWebSocketController {
             Game game = gameRepository.findById(request.getGameId())
                     .orElseThrow(() -> new RuntimeException("Game not found"));
 
-            GameSession gameState = activeGames.get(request.getGameId());
+            GameSession gameState = sessionManager.getSession(request.getGameId());
             if (gameState == null) {
                 throw new RuntimeException("Game state not found");
             }
@@ -407,9 +377,13 @@ public class LobbyWebSocketController {
     }
 
     private boolean isInRange(GameParticipants attacker, GameParticipants target, float range) {
-        GameSession gameState = activeGames.get(attacker.getGame().getGameId());
+        GameSession gameState = sessionManager.getSession(attacker.getGame().getGameId());
         if (gameState != null) {
-            return true; // placeholder until Cole updates
+            return gameState.isInRange(
+                    attacker.getUser().getId(),
+                    target.getUser().getId().toString(),
+                    range
+            );
         }
         return false;
     }
@@ -427,7 +401,7 @@ public class LobbyWebSocketController {
             Game game = gameRepository.findById(request.getGameId())
                     .orElseThrow(() -> new RuntimeException("Game session not found"));
 
-            GameSession gameStatus = activeGames.get(request.getGameId());
+            GameSession gameStatus = sessionManager.getSession(request.getGameId());
             if (gameStatus == null) {
                 throw new RuntimeException("Game state not found");
             }
@@ -436,9 +410,9 @@ public class LobbyWebSocketController {
                     .findByGame_GameIdAndUser_Id(request.getGameId(), request.getUserId())
                     .orElseThrow(() -> new RuntimeException("Participant not found"));
 
-            Chest chest = gameStatus.getChest(request.getChestId());
-            if (chest == null || chest.isOpened()) {
-                throw new RuntimeException("Chest not available");
+            GameEntity entity = gameStatus.getEntity(request.getChestId());
+            if (!(entity instanceof Chest chest)) {
+                throw new RuntimeException("Chest not found");
             }
 
             if (!gameStatus.isInRange(player.getUser().getId(), chest.getId(), 1.5f)) {
@@ -571,9 +545,12 @@ public class LobbyWebSocketController {
             game.startGame();
             gameRepository.save(game);
 
-            ActiveGameState gameState = new ActiveGameState(game.getGameId());
-            gameState.initializeGame(lobbyParticipants);
-            activeGames.put(game.getGameId(), gameState);
+            GameSession gameState = sessionManager.createSession(
+                    game.getGameId(),
+                    lobbyParticipants,
+                    300
+            );
+            gameState.start();
 
             Map<String, Object> startEvent = Map.of(
                     "type", "GAME_STARTED",
@@ -585,8 +562,6 @@ public class LobbyWebSocketController {
 
             messagingTemplate.convertAndSend(
                     "/topic/lobby/" + lobby.getId() + "/events", startEvent);
-
-            startGameTimer(game.getGameId());
 
             log.info("Game session {} started for lobby {}", game.getGameId(), lobby.getId());
 
@@ -655,7 +630,7 @@ public class LobbyWebSocketController {
             messagingTemplate.convertAndSend(
                     "/topic/game/" + gameId + "/events", resultsEvent);
 
-            activeGames.remove(gameId);
+            sessionManager.endSession(gameId);
 
             log.info("Game session {} ended. Winner: {}", gameId, winnerId);
 
@@ -731,7 +706,7 @@ public class LobbyWebSocketController {
      * @param gameSessionId the game session ID
      */
     private void checkGameEndConditions(Long gameSessionId) {
-        GameSession gameState = activeGames.get(gameSessionId);
+        GameSession gameState = sessionManager.getSession(gameSessionId);
         if (gameState == null) return;
 
         if (gameState.isMainChestFound()) {
@@ -761,37 +736,38 @@ public class LobbyWebSocketController {
      */
     private void checkPlayerInteractions(Long gameSessionId, Long userId, Position position) {
         // Check for nearby chests, monsters, items, etc.
-        GameSession gameState = activeGames.get(gameSessionId);
+        GameSession gameState = sessionManager.getSession(gameSessionId);
         if (gameState != null) {
             gameState.checkInteractions(userId, position);
         }
     }
 
-    /**
-     * Starts a timer for a game session, ending it after 5 minutes if not already concluded.
-     *
-     * @param gameId the game ID
-     */
-    private void startGameTimer(Long gameId) {
-        // 5 minute game timer as of right now... talk to Cole?
-        new Timer().schedule(new TimerTask() {
-            @Override
-            public void run() {
-                Game game = gameRepository.findById(gameId).orElse(null);
-                if (game != null && game.getStatus() == GameStatus.ACTIVE) {
-                    List<GameParticipants> participants = gameParticipantsRepository
-                            .findByGame_GameId(gameId);
-
-                    Long winnerId = participants.stream()
-                            .max(Comparator.comparingInt(GameParticipants::getScore))
-                            .map(gp -> gp.getUser().getId())
-                            .orElse(null);
-
-                    endGame(gameId, winnerId, "TIME_UP");
-                }
-            }
-        }, 5 * 60 * 1000); // 5 minutes
-    }
+    // THIS IS BEING REPLACED WITH THE FUNCTIONALITY OF THE GAME SESSION MANAGER AND GAME TICK SERVICE IN THE SERVICES FOLDER!
+//    /**
+//     * Starts a timer for a game session, ending it after 5 minutes if not already concluded.
+//     *
+//     * @param gameId the game ID
+//     */
+//    private void startGameTimer(Long gameId) {
+//        // 5 minute game timer as of right now... talk to Cole?
+//        new Timer().schedule(new TimerTask() {
+//            @Override
+//            public void run() {
+//                Game game = gameRepository.findById(gameId).orElse(null);
+//                if (game != null && game.getStatus() == GameStatus.ACTIVE) {
+//                    List<GameParticipants> participants = gameParticipantsRepository
+//                            .findByGame_GameId(gameId);
+//
+//                    Long winnerId = participants.stream()
+//                            .max(Comparator.comparingInt(GameParticipants::getScore))
+//                            .map(gp -> gp.getUser().getId())
+//                            .orElse(null);
+//
+//                    endGame(gameId, winnerId, "TIME_UP");
+//                }
+//            }
+//        }, 5 * 60 * 1000); // 5 minutes
+//    }
 
     /**
      * Broadcasts the current state of a lobby to all subscribed clients.
@@ -856,7 +832,7 @@ public class LobbyWebSocketController {
      * @return a map containing game state details
      */
     private Map<String, Object> createGameStateDTO(Long gameSessionId) {
-        GameSession gameState = activeGames.get(gameSessionId);
+        GameSession gameState = sessionManager.getSession(gameSessionId);
         if (gameState == null) return Map.of();
 
         return gameState.getGameStateDTO();

@@ -7,7 +7,7 @@ import lombok.Data;
  * Represents a collectible chest in the game world.
  */
 @Data
-public class Chest {
+public class Chest implements GameEntity {
     private String id;
     private LobbiesDTOs.Position position;
     private ChestType type;

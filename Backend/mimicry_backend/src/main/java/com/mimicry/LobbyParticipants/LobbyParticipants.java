@@ -4,6 +4,8 @@ import com.mimicry.Lobbies.Lobbies;
 import com.mimicry.User.User;
 import jakarta.persistence.*;
 
+import java.time.Instant;
+
 /**
  * Author: Anna Hlusak
  *
@@ -28,6 +30,12 @@ public class LobbyParticipants {
 
     private boolean isReady = false;
 
+    @Column(name = "disconnected_at")
+    private Instant disconnectedAt;
+
+    @Column(name = "connected")
+    private boolean connected = true;
+
     public LobbyParticipants() {}
 
     public LobbyParticipants(Lobbies lobby, User user) {
@@ -40,5 +48,8 @@ public class LobbyParticipants {
     public Lobbies getLobby() { return lobby; }
     public User getUser() { return user; }
     public boolean isReady() { return isReady; }
-    public void setReady(boolean ready) { this.isReady = ready; }
+    public void setReady(boolean ready) { this.isReady = ready; }public Instant getDisconnectedAt() { return disconnectedAt; }
+    public void setDisconnectedAt(Instant disconnectedAt) { this.disconnectedAt = disconnectedAt; }
+    public boolean isConnected() { return connected; }
+    public void setConnected(boolean connected) { this.connected = connected; }
 }

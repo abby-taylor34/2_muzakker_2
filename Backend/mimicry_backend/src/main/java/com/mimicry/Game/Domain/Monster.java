@@ -7,7 +7,7 @@ import lombok.Data;
  * Represents an enemy monster in the game world.
  */
 @Data
-public class Monster {
+public class Monster implements GameEntity {
     private String id;
     private LobbiesDTOs.Position position;
     private int health;

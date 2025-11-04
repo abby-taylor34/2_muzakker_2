@@ -10,7 +10,7 @@ import lombok.Data;
 public class PlayerState {
     private Long userId;
     private LobbiesDTOs.Position position;
-    private String direction;
-    private boolean alive;
+    private String direction = "DOWN";
+    private boolean alive = true;
     private int health = 100;
 }

@@ -2,6 +2,7 @@ package com.mimicry.Lobbies;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
@@ -22,6 +23,7 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
  */
 @Configuration
 @EnableWebSocketMessageBroker
+@EnableScheduling
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     /**
@@ -42,7 +44,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     /**
      * Configures the message broker for routing messages from server to clients.
      *
-     * <p>This method sets application destination prefixes for messages that
+     * This method sets application destination prefixes for messages that
      * should be routed to @MessageMapping methods, enables an in-memory simple broker
      * for broadcasting messages to topics, and defines the user destination prefix
      * for sending messages to specific users.
