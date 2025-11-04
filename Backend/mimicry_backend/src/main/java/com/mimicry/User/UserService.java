@@ -8,6 +8,18 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/**
+ * Author: Anna Hlusak
+ *
+ * Service class responsible for managing {@link User} entities and their
+ * associated {@link Profile} records.
+ *
+ * This service provides methods to:
+ *     Create a new user
+ *     Automatically generate a default profile for the user upon creation
+ *
+ * This COULD be consolidated looking forwards - it was simply made to test the websocket more easily without manipulating code already functional
+ */
 @Service
 public class UserService {
 

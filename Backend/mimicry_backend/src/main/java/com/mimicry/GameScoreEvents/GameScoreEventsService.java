@@ -33,7 +33,7 @@ public class GameScoreEventsService {
         scoringEventRepo.save(event);
 
         GameParticipants participant =
-                gameParticipantsRepo.findByGame_GameIdAndUser_UserId(game.getGameId(), user.getId())
+                gameParticipantsRepo.findByGame_GameIdAndUser_Id(game.getGameId(), user.getId())
                         .orElseThrow(() -> new RuntimeException("Participant not found"));
 
         participant.setScore(participant.getScore() + baseValue);

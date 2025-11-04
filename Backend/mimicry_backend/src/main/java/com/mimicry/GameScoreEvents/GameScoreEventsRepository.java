@@ -14,5 +14,5 @@ import java.util.List;
 @Repository
 public interface GameScoreEventsRepository extends JpaRepository<GameScoreEvents, Long> {
     List<GameScoreEvents> findByGame_GameId(Long gameId);
-    List<GameScoreEvents> findByGame_GameIdAndUser_UserId(Long gameId, Long userId);
+    List<GameScoreEvents> findByGame_GameIdAndUser_Id(Long gameId, Long userId);
 }

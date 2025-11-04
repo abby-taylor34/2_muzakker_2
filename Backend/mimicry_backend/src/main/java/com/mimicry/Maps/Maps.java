@@ -1,6 +1,6 @@
-package com.mimicry.Map;
+package com.mimicry.Maps;
 
-import com.mimicry.Lobbies.Lobbies;
+import com.mimicry.Lobbies.ActiveGameStatus;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -8,7 +8,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "maps")
-public class Map {
+public class Maps {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,10 +27,10 @@ public class Map {
     // @OneToMany(mappedBy = "map", cascade = CascadeType.ALL, orphanRemoval = true)
     // private List<YourEntity> entities = new ArrayList<>();
 
-    public Map() {
+    public Maps() {
     }
 
-    public Map(String name, List<Integer> bitmapCodes) {
+    public Maps(String name, List<Integer> bitmapCodes) {
         this.name = name;
         this.bitmapCodes = bitmapCodes != null ? new ArrayList<>(bitmapCodes) : new ArrayList<>();
     }
@@ -54,6 +54,9 @@ public class Map {
     }
     public void setBitmapCodes(List<Integer> bitmapCodes) {
         this.bitmapCodes = bitmapCodes != null ? new ArrayList<>(bitmapCodes) : new ArrayList<>();
+    }
+
+    public void remove(Long gameId) {
     }
 }
 

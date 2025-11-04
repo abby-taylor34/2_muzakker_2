@@ -4,6 +4,11 @@ import com.mimicry.User.User;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/**
+ * Author: Anna Hlusak
+ *
+ * Returns a DTO for frontend belonging to the user logged in
+ **/
 public class ProfileViewResponseDTO {
 
     private Long id;
@@ -34,7 +39,7 @@ public class ProfileViewResponseDTO {
         this.isFriend = isFriend;
     }
 
-    // ---------------- Getters ----------------
+    /** ---------------- Getters ---------------- **/
     public Long getId() { return id; }
     public String getUsername() { return username; }
     public String getStatus() { return status; }

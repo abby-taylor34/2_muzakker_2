@@ -2,10 +2,8 @@ package com.mimicry.LobbyParticipants;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-
 import java.util.List;
 import java.util.Optional;
-
 
 /**
  * Author: Anna Hlusak
@@ -17,11 +15,14 @@ import java.util.Optional;
 public interface LobbyParticipantsRepository extends JpaRepository<LobbyParticipants, Long> {
 
     // Find all participants in a lobby
-    List<LobbyParticipants> findByLobby_Id(int lobbyId);
+    List<LobbyParticipants> findByLobbyId(Long lobbyId);
 
     // Find a participant by lobbyId and userId
-    Optional<LobbyParticipants> findByLobby_IdAndUser_Id(int lobbyId, Long userId);
+    Optional<LobbyParticipants> findByLobbyIdAndUserId(Long lobbyId, Long userId);
 
     // Check if a participant exists
-    boolean existsByLobby_IdAndUser_Id(int lobbyId, Long userId);
+    boolean existsByLobbyIdAndUserId(Long lobbyId, Long userId);
+
+    // Counts by lobby id
+    long countByLobbyIdAndIsReady(Long lobbyId, boolean ready);
 }

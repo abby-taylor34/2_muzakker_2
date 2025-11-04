@@ -1,7 +1,10 @@
 package com.mimicry.Lobbies;
 
+import com.mimicry.Game.Game;
 import com.mimicry.LobbyParticipants.LobbyParticipants;
 import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -26,7 +29,8 @@ public class Lobbies {
     public enum LobbyStatus {
         WAITING,
         STARTING,
-        IN_GAME
+        IN_GAME,
+        COMPLETED
     }
 
     /**
@@ -100,6 +104,24 @@ public class Lobbies {
     private final int MAX_PLAYERS = 4;
 
     /**
+     * Expresses a variable of an active game.
+     */
+    @OneToOne(mappedBy = "lobby", cascade = CascadeType.ALL)
+    private Game activeGame;
+
+    /**
+     * Relays when the lobby was CREATED.
+     */
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
+
+    /**
+     * Relays when the game itself was STARTED.
+     */
+    @Column(name = "game_started_at")
+    private LocalDateTime gameStartedAt;
+
+    /**
      * This Lobbies constructor is for the public objects only.
      * Each lobby is not private and gets a randomized six digit lobbyCode.
      * There is also the initialize of playerCount to zero since no one is joined yet.
@@ -111,6 +133,7 @@ public class Lobbies {
         this.lobbyCode = (int) (Math.random() * 900000) + 100000;
         //playerCount is zero at the moment
         this.playerCount = 0;
+        this.createdAt = LocalDateTime.now();
     }
 
     /**
@@ -121,7 +144,8 @@ public class Lobbies {
      *
      * @param ownerId
      */
-    public Lobbies(Long ownerId){
+    public Lobbies(Long ownerId, boolean isPrivate){
+        this();
         this.isPrivate = true;
         this.lobbyCode = (int) (Math.random() * 900000) + 100000;
         this.playerCount = 1; //since the owner is one player
@@ -129,7 +153,7 @@ public class Lobbies {
     }
 
     /**
-     * This function makes sure that the playerCount of a Lobbies object is not four or more, and
+     * The two below function makes sure that the playerCount of a Lobbies object is not four or more, and
      * adds a player to the count if so.
      *
      * @return boolean true or false
@@ -153,42 +177,45 @@ public class Lobbies {
     }
 
     /**
+     * When called, sets the status of a given lobby to in-game and starts the operations of the game session.
+     * @param game
+     */
+    public void startGame(Game game) {
+        this.status = LobbyStatus.IN_GAME;
+        this.activeGame = game;
+        this.gameStartedAt = LocalDateTime.now();
+    }
+
+    /**
+     * When called, sets the status of a given lobby to completed indicating the round has concluded.
+     */
+    public void completeGame() {
+        this.status = LobbyStatus.COMPLETED;
+    }
+
+    /**
      * Traditional getters and setters for each parameter field intialized or defined in
      * the Lobbies class
      */
-    public int getId() {
-        return id;
-    }
-    public void setId(int id) {
-        this.id = id;
-    }
-    public int getPlayerCount() {
-        return playerCount;
-    }
-    public void setPlayerCount(int playerCount) {
-        this.playerCount = playerCount;
-    }
-    public int getLobbyCode() {
-        return lobbyCode;
-    }
-    public void setLobbyCode(int lobbyCode) {
-        this.lobbyCode = lobbyCode;
-    }
-    public boolean isPrivate() {
-        return isPrivate;
-    }
-    public void setPrivate(boolean isPrivate) {
-        this.isPrivate = isPrivate;
-    }
-    public Long getOwnerId() {
-        return ownerId;
-    }
-    public void setOwnerId(Long ownerId) {
-        this.ownerId = ownerId;
-    }
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public int getLobbyCode() { return lobbyCode; }
+    public void setLobbyCode(int lobbyCode) { this.lobbyCode = lobbyCode; }
+    public boolean isPrivate() { return isPrivate; }
+    public void setPrivate(boolean isPrivate) { this.isPrivate = isPrivate; }
+    public Long getOwnerId() { return ownerId; }
+    public void setOwnerId(Long ownerId) { this.ownerId = ownerId; }
     public LobbyStatus getStatus() { return status; }
     public void setStatus(LobbyStatus status) { this.status = status; }
-    public Set<LobbyParticipants> getParticipants() { return participants; }
-    public void setParticipants(Set<LobbyParticipants> participants) { this.participants = participants; }
-
+    public Game getActiveGame() { return activeGame; }
+    public void setActiveGame(Game activeGameSession) { this.activeGame = activeGame; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public LocalDateTime getGameStartedAt() { return gameStartedAt; }
+    public void setGameStartedAt(LocalDateTime gameStartedAt) { this.gameStartedAt = gameStartedAt; }
+    public int getMaxPlayers() { return MAX_PLAYERS; }
+    public int getCurrentPlayerCount() { return playerCount; }
+    public void setCurrentPlayerCount(int playerCount) { this.playerCount = playerCount; }
 }

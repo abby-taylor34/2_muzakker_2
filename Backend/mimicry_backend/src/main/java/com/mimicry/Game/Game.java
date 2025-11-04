@@ -2,16 +2,27 @@ package com.mimicry.Game;
 
 import com.mimicry.Lobbies.Lobbies;
 // import com.mimicry.Map.Map;
-import com.mimicry.Map.Map;
+import com.mimicry.Maps.Maps;
 import com.mimicry.User.User;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Author: Anna Hlusak
  *
- * (JAVADOC DESCRIPTION HERE)
+ * Entity representing a single game session within a lobby.
+ *
+ * Each Game stores information about:
+ *     The lobby it originated from
+ *     The selected map for the session
+ *     The start and end times
+ *     The game status (PENDING, ACTIVE, COMPLETED)
+ *     The winner of the game
+ *     Duration in seconds
+ *     Optional game state stored as a key-value map
  */
 @Entity
 @Table(name = "games")
@@ -28,7 +39,7 @@ public class Game {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "map_id", nullable = false)
-    private Map map;
+    private Maps map;
 
     @Column(name = "start_time")
     private LocalDateTime startTime;
@@ -49,33 +60,51 @@ public class Game {
 
     public Game() {}
 
-    public Game(Lobbies lobby, Map map) {
+    public Game(Lobbies lobby, Maps map) {
         this.lobby = lobby;
         this.map = map;
         this.status = GameStatus.PENDING;
     }
 
-    /**
-     * Getters for the Game class
-     */
-    public Long getGameId() { return gameId; }
-    public Lobbies getLobby() { return lobby; }
-    public Map getMap() { return map; }
-    public LocalDateTime getStartTime() { return startTime; }
-    public LocalDateTime getEndTime() { return endTime; }
-    public GameStatus getStatus() { return status; }
-    public User getWinner() { return winner; }
-    public Integer getDurationSeconds() { return durationSeconds; }
+    public void startGame() {
+        this.status = GameStatus.ACTIVE;
+        this.startTime = LocalDateTime.now();
+    }
+
+    public void endGame(Long winnerUserId) {
+        this.status = GameStatus.COMPLETED;
+        this.endTime = LocalDateTime.now();
+
+        if (startTime != null && endTime != null) {
+            this.durationSeconds = (int) java.time.Duration.between(startTime, endTime).getSeconds();
+        }
+    }
+
+    @ElementCollection
+    @CollectionTable(name = "game_session_state", joinColumns = @JoinColumn(name = "game_session_id"))
+    @MapKeyColumn(name = "state_key")
+    @Column(name = "state_value")
+    private Map<String, String> gameState = new HashMap<>();
 
     /**
-     * Setters for the Game class
+     * Getters and setters for the Game class
      */
-    public void setGameId(Long gameId) { this.gameId = gameId; }
+    public Long getGameId() { return gameId; }
+    public void setGameId(Long id) { this.gameId = gameId; }
+    public Lobbies getLobby() { return lobby; }
     public void setLobby(Lobbies lobby) { this.lobby = lobby; }
-    public void setMap(Map map) { this.map = map; }
-    public void setStartTime(LocalDateTime startTime) { this.startTime = startTime; }
-    public void setEndTime(LocalDateTime endTime) { this.endTime = endTime; }
+    public Maps getMap() { return map; }
+    public void setMap(Maps map) { this.map = map; }
+    public GameStatus getStatus() { return status; }
     public void setStatus(GameStatus status) { this.status = status; }
-    public void setWinner(User winner) { this.winner = winner; }
+    public LocalDateTime getStartTime() { return startTime; }
+    public void setStartTime(LocalDateTime startTime) { this.startTime = startTime; }
+    public LocalDateTime getEndTime() { return endTime; }
+    public void setEndTime(LocalDateTime endTime) { this.endTime = endTime; }
+    public Integer getDurationSeconds() { return durationSeconds; }
     public void setDurationSeconds(Integer durationSeconds) { this.durationSeconds = durationSeconds; }
+    public Map<String, String> getGameState() { return gameState; }
+    public void setGameState(Map<String, String> gameState) { this.gameState = gameState; }
+    public User getWinner() { return winner; }
+    public void setWinner(User winner) { this.winner = winner; }
 }

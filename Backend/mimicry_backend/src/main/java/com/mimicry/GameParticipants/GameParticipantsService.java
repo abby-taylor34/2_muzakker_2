@@ -45,7 +45,7 @@ public class GameParticipantsService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         // Prevent duplicate join
-        if (gameParticipantsRepo.existsByGame_GameIdAndUser_UserId(gameId, userId)) {
+        if (gameParticipantsRepo.existsByGame_GameIdAndUser_Id(gameId, userId)) {
             throw new RuntimeException("User already joined this game.");
         }
 
@@ -61,7 +61,7 @@ public class GameParticipantsService {
     @Transactional
     public void addKill(Long gameId, Long userId) {
         GameParticipants participant = gameParticipantsRepo
-                .findByGame_GameIdAndUser_UserId(gameId, userId)
+                .findByGame_GameIdAndUser_Id(gameId, userId)
                 .orElseThrow(() -> new RuntimeException("Participant not found"));
 
         participant.setKills(participant.getKills() + 1);
@@ -77,7 +77,7 @@ public class GameParticipantsService {
     @Transactional
     public void markPlayerDead(Long gameId, Long userId) {
         GameParticipants participant = gameParticipantsRepo
-                .findByGame_GameIdAndUser_UserId(gameId, userId)
+                .findByGame_GameIdAndUser_Id(gameId, userId)
                 .orElseThrow(() -> new RuntimeException("Participant not found"));
 
         participant.setDeaths(participant.getDeaths() + 1);
@@ -93,7 +93,7 @@ public class GameParticipantsService {
     @Transactional
     public void leaveGame(Long gameId, Long userId) {
         GameParticipants participant = gameParticipantsRepo
-                .findByGame_GameIdAndUser_UserId(gameId, userId)
+                .findByGame_GameIdAndUser_Id(gameId, userId)
                 .orElseThrow(() -> new RuntimeException("Participant not found"));
 
         participant.setAlive(false);

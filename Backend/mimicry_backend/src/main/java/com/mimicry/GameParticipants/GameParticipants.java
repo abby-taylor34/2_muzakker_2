@@ -38,8 +38,17 @@ public class GameParticipants {
     @Column(name = "deaths", nullable = false)
     private int deaths = 0;
 
+    @Column(name = "exp_gained", nullable = false)
+    private int expGained = 0;
+
+    @Column(name = "placement", nullable = false)
+    private int placement = 0;
+
     @Column(name = "is_alive", nullable = false)
     private boolean isAlive = true;
+
+    @Column(name = "has_main_chest", nullable = false)
+    private boolean hasMainChest = false;
 
     @Column(name = "joined_at", nullable = false)
     private LocalDateTime joinedAt = LocalDateTime.now();
@@ -59,23 +68,44 @@ public class GameParticipants {
         this.joinedAt = LocalDateTime.now();
     }
 
-    public Long getId() { return id; }
-    public Game getGame() { return game; }
-    public User getUser() { return user; }
-    public int getScore() { return score; }
-    public int getKills() { return kills; }
-    public int getDeaths() { return deaths; }
-    public boolean isAlive() { return isAlive; }
-    public LocalDateTime getJoinedAt() { return joinedAt; }
-    public LocalDateTime getLeftAt() { return leftAt; }
+    public void recordDeath() {
+        this.deaths++;
+        this.isAlive = false;
+    }
 
+    public void recordKill() {
+        this.kills++;
+        this.score += 100; // Example scoring
+    }
+
+    public void addExperience(int exp) {
+        this.expGained += exp;
+        this.score += exp;
+    }
+
+    /** Getters and Setters **/
+    public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
-    public void setGame(Game game) { this.game = game; }
+    public Game getGame() { return game; }
+    public void setGame(Game gameSession) { this.game = gameSession; }
+    public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
+    public int getScore() { return score; }
     public void setScore(int score) { this.score = score; }
+    public int getKills() { return kills; }
     public void setKills(int kills) { this.kills = kills; }
+    public int getDeaths() { return deaths; }
     public void setDeaths(int deaths) { this.deaths = deaths; }
+    public int getExperienceGained() { return expGained; }
+    public void setExperienceGained(int expGained) { this.expGained = expGained; }
+    public int getPlacement() { return placement; }
+    public void setPlacement(int placement) { this.placement = placement; }
+    public boolean isAlive() { return isAlive; }
     public void setAlive(boolean alive) { isAlive = alive; }
+    public boolean isHasMainChest() { return hasMainChest; }
+    public void setHasMainChest(boolean hasMainChest) { this.hasMainChest = hasMainChest; }
+    public LocalDateTime getJoinedAt() { return joinedAt; }
     public void setJoinedAt(LocalDateTime joinedAt) { this.joinedAt = joinedAt; }
+    public LocalDateTime getLeftAt() { return leftAt; }
     public void setLeftAt(LocalDateTime leftAt) { this.leftAt = leftAt; }
 }

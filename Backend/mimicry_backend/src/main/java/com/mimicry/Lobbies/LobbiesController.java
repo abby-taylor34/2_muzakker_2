@@ -87,7 +87,7 @@ public class LobbiesController {
         User owner = userRepository.findById(ownerId)
                 .orElseThrow(() -> new RuntimeException("User not found, unable to make private room."));
         //fetch the ownerId to assign it in a private Lobbies constructor
-        Lobbies lobby = new Lobbies(owner.getId());
+        Lobbies lobby = new Lobbies(owner.getId(),true);
         //save the lobby to the repository
         lobbiesRepository.save(lobby);
         //make the URI location of the successful POST
@@ -121,13 +121,14 @@ public class LobbiesController {
     @GetMapping("/join/{lobbyCode}")
     public ResponseEntity<String> joinLobby(@PathVariable int lobbyCode) {
         //find the lobby by the code given within the repository
-        Lobbies lobby = lobbiesRepository.findByLobbyCode(lobbyCode);
+        Lobbies lobby = lobbiesRepository.findByLobbyCode(lobbyCode)
+                .orElseThrow(() -> new RuntimeException("Lobby not found"));
         //if the lobby exists and can add a player per checks
         if (lobby != null && lobby.addPlayer()) {
             //save the lobby to the repository
             lobbiesRepository.save(lobby);
             //print the success string with the amount of players present
-            return ResponseEntity.ok("Joined lobby! ID: " + lobby.getId() + "  Amount of players: " + lobby.getPlayerCount());
+            return ResponseEntity.ok("Joined lobby! ID: " + lobby.getId() + "  Amount of players: " + lobby.getCurrentPlayerCount());
         }
         //if the lobby is not found or full, print the failure string
         return ResponseEntity.badRequest().body("Lobby is full or not found.");
@@ -146,7 +147,8 @@ public class LobbiesController {
     @GetMapping("/leave/{lobbyCode}")
     public ResponseEntity<String> leaveLobby(@PathVariable int lobbyCode) {
         //find the lobby by the lobbyCode provided within the repository
-        Lobbies lobby = lobbiesRepository.findByLobbyCode(lobbyCode);
+        Lobbies lobby = lobbiesRepository.findByLobbyCode(lobbyCode)
+                .orElseThrow(() -> new RuntimeException("Lobby not found"));
         //if the lobby exists
         if (lobby != null) {
             //remove the player
@@ -154,7 +156,7 @@ public class LobbiesController {
             //save the lobby to the repository
             lobbiesRepository.save(lobby);
             //print the success string and how many players are left
-            return ResponseEntity.ok("You have left lobby " + lobby.getLobbyCode() + ". Amount of players: " + lobby.getPlayerCount());
+            return ResponseEntity.ok("You have left lobby " + lobby.getLobbyCode() + ". Amount of players: " + lobby.getCurrentPlayerCount());
         }
         //print out the failure stack if the lobby does not exist or another failure occurs
         return ResponseEntity.badRequest().body("Lobby is not found.");
@@ -188,7 +190,8 @@ public class LobbiesController {
     @GetMapping("/{lobbyCode}")
     public ResponseEntity<Lobbies> getLobbies(@PathVariable int lobbyCode) {
         //find the lobby by using the findByLobbyCode method outlined in the repository
-        Lobbies found =  lobbiesRepository.findByLobbyCode(lobbyCode);
+        Lobbies found =  lobbiesRepository.findByLobbyCode(lobbyCode)
+                .orElse(null);
         //if the lobby exists
         if (found != null) {
             //return the JSON object

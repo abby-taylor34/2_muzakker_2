@@ -6,6 +6,8 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
+// POTENTIALLY SET FOR DELETION!
+
 /**
  * Author: Anna Hlusak
  *

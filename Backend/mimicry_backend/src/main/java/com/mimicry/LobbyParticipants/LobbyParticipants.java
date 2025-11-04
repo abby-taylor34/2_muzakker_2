@@ -35,7 +35,7 @@ public class LobbyParticipants {
         this.user = user;
     }
 
-    // Getters/Setters
+    /** Getters and setters **/
     public Long getId() { return id; }
     public Lobbies getLobby() { return lobby; }
     public User getUser() { return user; }
