@@ -6,6 +6,7 @@ import cs.mimicry.mimicryfrontend.gameEngine.entities.Characters;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.GameCharacters;
 
 public class otherPlayerCharacter extends Characters {
+
     public otherPlayerCharacter(PointF pos, GameCharacters gameCharTypes){
         super(pos, gameCharTypes);
     }

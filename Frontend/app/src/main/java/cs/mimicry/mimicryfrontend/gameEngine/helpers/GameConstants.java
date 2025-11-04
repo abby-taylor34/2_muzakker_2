@@ -37,11 +37,4 @@ public final class GameConstants {
     public static class CurrentPlayer{
         public static int currentPlayerID = 0;
     }
-
-    public static final class GameDimensions{
-        public static final float ENDX = 512;
-        public static final float ENDY = 352;
-        public static final float STARTX = 0;
-        public static final float STARTY = 0;
-    }
 }

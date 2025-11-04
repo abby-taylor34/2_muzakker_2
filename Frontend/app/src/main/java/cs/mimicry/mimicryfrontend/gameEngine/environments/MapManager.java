@@ -20,6 +20,10 @@ public class MapManager {
 
     private float cameraX, cameraY;
 
+    private float playerCameraX, playerCameraY;
+
+    private float player2PositionX, player2PositionY;
+
     /**
      * Constructor for the map manager
      */
@@ -33,8 +37,25 @@ public class MapManager {
      * @param cameraY
      */
     public void setCameraValues(float cameraX, float cameraY){
-        this.cameraX = cameraX;
-        this.cameraY = cameraY;
+        this.cameraX = cameraX + (GAME_WIDTH / 2);
+        this.cameraY = cameraY + (GAME_HEIGHT / 2);
+    }
+
+    public void setPlayerCameraValues(float playerCameraX, float playerCameraY){
+        this.playerCameraX = playerCameraX;
+        this.playerCameraY = playerCameraY;
+    }
+
+    public void setPlayer2PositionValues(float player2PositionX, float player2PositionY){
+        this.player2PositionX = player2PositionX + GAME_WIDTH + 200;
+        this.player2PositionY = player2PositionY + GAME_HEIGHT + 200;
+        //System.out.println(player2PositionX + ", " + player2PositionY);
+    }
+
+    public PointF getPlayer2PositionValues(){
+        setPlayer2PositionValues(player2PositionX, player2PositionY);
+        PointF pos = new PointF(player2PositionX, player2PositionY);
+        return pos;
     }
 
     public float getCameraX() {
@@ -53,7 +74,7 @@ public class MapManager {
         for(int j = 0; j < currentMap.getArrayHeight(); j++){
             for(int i = 0; i < currentMap.getArrayWidth(); i++){
                 //Log.d("height", "" + currentMap.getArrayWidth());
-                c.drawBitmap(Floor.OUTSIDE.getSprites(currentMap.getSpriteId(j,i)), i * GameConstants.Sprite.SIZE + cameraX, j * GameConstants.Sprite.SIZE + cameraY, null);
+                c.drawBitmap(Floor.OUTSIDE.getSprites(currentMap.getSpriteId(j,i)), i * GameConstants.Sprite.SIZE + playerCameraX, j * GameConstants.Sprite.SIZE + playerCameraY, null);
             }
         }
     }
@@ -93,18 +114,5 @@ public class MapManager {
 
         currentMap = new GameMap(spriteIds);
 
-    }
-
-    public PointF getWorldMapSize(){
-        PointF bottomRight = new PointF(currentMap.getArrayWidth() * GameConstants.Sprite.SIZE, currentMap.getArrayHeight() * GameConstants.Sprite.SIZE);
-        return bottomRight;
-    }
-
-    public void setPlayerMapPosition(){
-
-    }
-    public PointF getPlayerMapSize(){
-        PointF bottomRight = new PointF(GAME_WIDTH, GAME_HEIGHT);
-        return bottomRight;
     }
 }

@@ -28,9 +28,11 @@ import java.util.Random;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.Characters;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.GameCharacters;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.Player;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.otherPlayerCharacter;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.GameMap;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.MapManager;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
+import cs.mimicry.mimicryfrontend.gameEngine.inputs.Coordinates;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.TouchEvents;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.SendPlayerInfo;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
@@ -40,6 +42,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private SurfaceHolder surfaceHolder; //Allows us to acess the surfaceHolder from other methods besides surfaceCreated
     private float cameraX;
     private float cameraY;
+    private float playerCameraX, playerCameraY;
+    private float player2PositionX, player2PositionY;
     protected boolean movePlayer;
     private PointF lastTouchDiff;
     private Random rand = new Random();
@@ -52,9 +56,10 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
     //PLAYER
     private Player player;
+    private otherPlayerCharacter player2;
 
     private SendPlayerInfo sendPlayerInfo;
-
+    private Coordinates coordinates;
 
     private GameLoop gameLoop;
 
@@ -76,7 +81,11 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         player = new Player();
 
+        player2 = new otherPlayerCharacter(mapManager.getPlayer2PositionValues(), GameCharacters.PLAYERTWO);
+
         sendPlayerInfo = new SendPlayerInfo();
+
+        coordinates = new Coordinates();
     }
 
     /**
@@ -93,8 +102,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         drawPlayer(c);
 
-        touchEvents.draw(c);
+        drawOtherPlayer(c, player2);
 
+        touchEvents.draw(c);
 
         surfaceHolder.unlockCanvasAndPost(c); //Saying take this canvas and draw it
     }
@@ -118,6 +128,14 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
                 null);
     }
 
+    private void drawOtherPlayer(Canvas canvas, Characters c){
+        canvas.drawBitmap(c.getGameCharType().getSprite(
+                        c.getAnimationIndex(), c.getFaceDir()),
+                c.getHitbox().left + playerCameraX, c.getHitbox().top + playerCameraY,
+                null);
+        //System.out.println("hello I'm drawing");
+    }
+
     public void update(double delta){
 
         updatePlayerMove(delta);
@@ -125,6 +143,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         //Can add the same thing for any characters
 
         mapManager.setCameraValues(cameraX, cameraY);
+        mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);
+        //mapManager.setPlayer2PositionValues(player2PositionX, player2PositionY);
+        //System.out.println(mapManager.getCameraX());
 
     }
 
@@ -176,13 +197,15 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         distance += xSpeed;
 
-        cameraX += xSpeed * baseSpeed * -1; //The coords
+        playerCameraX += xSpeed * baseSpeed * -1; //The coords
+        cameraX += xSpeed * baseSpeed * -1; //For tracking the top left part of the screen
         //Log.d("cameraX", "" + cameraX);
         //System.out.println(baseSpeed);
-        cameraY += ySpeed * baseSpeed * -1; //The coords
+        playerCameraY += ySpeed * baseSpeed * -1; //The coords
+        cameraY += ySpeed * baseSpeed * -1; //For tracking the top left part of the screen
         //System.out.println(cameraX + ", " + cameraY);
 
-        sendPlayerInfo.receivedCoord(cameraX, cameraY);
+        sendPlayerInfo.receivedCoord(playerCameraX, playerCameraY);
 
     }
 
