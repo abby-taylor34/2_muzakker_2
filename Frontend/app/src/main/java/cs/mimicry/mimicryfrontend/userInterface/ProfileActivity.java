@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.StringRequest;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -54,9 +55,8 @@ public class ProfileActivity extends AppCompatActivity {
     private String base_url;
     private User owner_user;
     private int profile_id = -1; // the id of the current profile the client is viewing
-    private int id;
     private List<ProfileFriend> friendsList = new ArrayList<ProfileFriend>();
-    private boolean isOwner; // if true, display the current logged in user's profile, else display
+    private boolean isOwner = false; // if true, display the current logged in user's profile, else display
     // as friend profile (Hide delete account button, search bar, and friends list)
     private ImageButton back_btn;
     private Button search, apply, notifications, delete_account, add_friend, remove_friend;
@@ -64,8 +64,6 @@ public class ProfileActivity extends AppCompatActivity {
     private TextView last_online, account_age, monsters_killed, games_won, friends;
     private ImageView profile_picture;
     private RecyclerView friends_recycler_view;
-    private LinearLayout owner_btns;
-    private LinearLayout non_owner_btns;
 
     // I need to implement logic to tell the application whether to display current client's profile
     // or friends profile
@@ -77,102 +75,29 @@ public class ProfileActivity extends AppCompatActivity {
 
         base_url = getString(R.string.base_url);
 
-        // grab user intent for information displaying
-
         Intent userIntent = getIntent();
         if (userIntent != null) {
             owner_user = (User) userIntent.getParcelableExtra("UserInfoToProfile");
             assert owner_user != null;
-            id = owner_user.getId();
         }
 
-        /*
-        initialize UI elements
-         */
-        back_btn = findViewById(R.id.profile_back_btn);
-        search_bar = findViewById(R.id.profile_search_bar);
-        apply = findViewById(R.id.profile_apply_btn);
-        notifications = findViewById(R.id.profile_notifications_btn);
-        delete_account = findViewById(R.id.profile_delete_account_btn);
-        add_friend = findViewById(R.id.profile_add_friend_btn);
-        remove_friend = findViewById(R.id.profile_remove_friend_btn);
-        search = findViewById(R.id.profile_search_btn);
-        username = findViewById(R.id.profile_username_edt);
-        last_online = findViewById(R.id.profile_last_online);
-        account_age = findViewById(R.id.profile_account_age);
-        monsters_killed = findViewById(R.id.profile_monsters_killed);
-        games_won = findViewById(R.id.profile_games_won);
-        friends = findViewById(R.id.profile_friends_txt);
-        profile_picture = findViewById(R.id.profile_pfp);
-        friends_recycler_view = findViewById(R.id.profile_friends_recyclerview);
-        owner_btns = findViewById(R.id.profile_owner_btns);
-        non_owner_btns = findViewById(R.id.profile_friend_btns);
+        // Initialize ALL UI elements
+        initializeViews();
 
+        // Set up ALL click listeners ONCE
+        setupClickListeners();
+
+        // Load profile data (async)
         int friendId = userIntent.getIntExtra("FriendId", -1);
-
         if (friendId != -1) {
-            // Viewing another user's profile
             getProfile(friendId, owner_user.getId());
             getFriends(friendId);
             profile_id = friendId;
         } else {
-            // Viewing your own profile
             getProfile(owner_user.getId(), owner_user.getId());
             getFriends(owner_user.getId());
             profile_id = owner_user.getId();
         }
-
-        back_btn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // if isOwner is true, player is looking at their own account. Thus sends user back
-                // to main.
-                if (isOwner) {
-                    Intent intent = new Intent(ProfileActivity.this, MainActivity.class);
-                    intent.putExtra("UserInfoToStart", owner_user);
-                    startActivity(intent);
-                } else { // else, player is looking at another account, so load the players account
-                    // for back functionality.
-                    getProfile(profile_id, owner_user.getId());
-                }
-            }
-        });
-
-        search.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String searchedUsername = search_bar.getText().toString().trim();
-                searchProfile(searchedUsername);
-            }
-        });
-
-        add_friend.setOnClickListener(v -> {
-
-                new AlertDialog.Builder(this)
-                        .setTitle("Add friend")
-                        .setMessage("Send friend request to this user. Confirm?")
-                        .setPositiveButton("Send friend request", (dialogue, which) -> {
-                            addFriend(owner_user.getId(), profile_id);
-                        })
-                        .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
-                        .setIcon(android.R.drawable.ic_dialog_alert)
-                        .show();
-
-        });
-
-        remove_friend.setOnClickListener(v -> {
-
-            new AlertDialog.Builder(this)
-                    .setTitle("Remove friend")
-                    .setMessage("Remove this friend from your friends list. Confirm?")
-                    .setPositiveButton("Remove friend", (dialogue, which) -> {
-                        removeFriend(owner_user.getId(), profile_id);
-                    })
-                    .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
-                    .setIcon(android.R.drawable.ic_dialog_alert)
-                    .show();
-
-        });
 
     }
 
@@ -222,37 +147,8 @@ public class ProfileActivity extends AppCompatActivity {
 
                         // logic for displaying the profile image. Will be a later implementation.
 
-                        // Toggle visibility based on owner/friend status
-                        if (isOwner) { // show owner specific buttons, hide add/remove friend btns
-                            non_owner_btns.setVisibility(View.GONE);
-                            owner_btns.setVisibility(View.VISIBLE);
-                            delete_account.setVisibility(View.VISIBLE);
-                            search_bar.setVisibility(View.VISIBLE);
-                            search_bar.setEnabled(true);
-                            search.setVisibility(View.VISIBLE);
-                            notifications.setVisibility(View.VISIBLE);
-                            apply.setVisibility(View.VISIBLE);
-                            add_friend.setVisibility(View.GONE);
-                            remove_friend.setVisibility(View.GONE);
-                        } else { // hide owner specific buttons
-                            owner_btns.setVisibility(View.GONE);
-                            non_owner_btns.setVisibility(View.VISIBLE);
-                            delete_account.setVisibility(View.GONE);
-                            search_bar.setVisibility(View.GONE);
-                            search.setVisibility(View.GONE);
-                            notifications.setVisibility(View.GONE);
-                            apply.setVisibility(View.GONE);
-
-                            if (isFriendResponse) {
-                                // if user is a friend, show remove friend, hide add friend
-                                add_friend.setVisibility(View.GONE);
-                                remove_friend.setVisibility(View.VISIBLE);
-                            } else {
-                                // if user is not a friend, show add friend, hide remove friend
-                                add_friend.setVisibility(View.VISIBLE);
-                                remove_friend.setVisibility(View.GONE);
-                            }
-                        }
+                        // after profile information has been updated, display the correct UI
+                        setupButtonVisibility(isOwnerResponse, isFriendResponse);
 
                     } catch (JSONException e) {
                         Toast.makeText(this, "Error parsing profile data", Toast.LENGTH_SHORT).show();
@@ -365,8 +261,10 @@ public class ProfileActivity extends AppCompatActivity {
      * @param senderId
      * @param receiverId
      */
-    private void removeFriend(int senderId, int receiverId) {
+    private void removeFriend(int senderId, int receiverId) { // shows failed to remove friend because there is no response body, but does work.
         String url = base_url + "/friendship/" + senderId + "/unfriend/" + receiverId;
+        Log.d("REMOVE_FRIEND", "Sender id: " + senderId);
+        Log.d("REMOVE_FRIEND", "Receiver id: " + receiverId);
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, url, null,
                 response -> Toast.makeText(this, "Removed friend", Toast.LENGTH_SHORT).show(),
                 error -> Toast.makeText(this, "Failed to remove friend", Toast.LENGTH_SHORT).show());
@@ -374,25 +272,176 @@ public class ProfileActivity extends AppCompatActivity {
 
     }
 
-    private void displayProfile(JSONObject profileData, boolean isOwner, boolean isFriend) {
-        // This method can be used if I want to clean up getProfile() and separate some
-        // its functionality. TBD.
+    /**
+     * Configures visibility for owner buttons vs non-owner buttons
+     * @param isOwner
+     * @param isFriend
+     */
+    private void setupButtonVisibility(boolean isOwner, boolean isFriend) {
+        if (isOwner) {
+            // Show owner specific buttons
+            notifications.setVisibility(View.VISIBLE);
+            delete_account.setVisibility(View.VISIBLE);
+            search_bar.setVisibility(View.VISIBLE);
+            search.setVisibility(View.VISIBLE);
+            apply.setVisibility(View.VISIBLE);
+
+            // Hide friend buttons
+            add_friend.setVisibility(View.GONE);
+            remove_friend.setVisibility(View.GONE);
+        } else {
+            // Hide owner specific buttons
+            notifications.setVisibility(View.GONE);
+            delete_account.setVisibility(View.GONE);
+            search_bar.setVisibility(View.GONE);
+            search.setVisibility(View.GONE);
+            apply.setVisibility(View.GONE);
+
+            // show non-owner buttons (add and remove friend buttons)
+            if (isFriend) {
+                add_friend.setVisibility(View.GONE);
+                remove_friend.setVisibility(View.VISIBLE);
+            } else {
+                add_friend.setVisibility(View.VISIBLE);
+                remove_friend.setVisibility(View.GONE);
+            }
+        }
     }
 
+    /**
+     * helper method that initializes all UI elements for display for profile
+     */
+    private void initializeViews() {
+         /*
+        initialize UI elements
+         */
+        back_btn = findViewById(R.id.profile_back_btn);
+        search_bar = findViewById(R.id.profile_search_bar);
+        apply = findViewById(R.id.profile_apply_btn);
+        notifications = findViewById(R.id.profile_notifications_btn);
+        delete_account = findViewById(R.id.profile_delete_account_btn);
+        add_friend = findViewById(R.id.profile_add_friend_btn);
+        remove_friend = findViewById(R.id.profile_remove_friend_btn);
+        search = findViewById(R.id.profile_search_btn);
+        username = findViewById(R.id.profile_username_edt);
+        last_online = findViewById(R.id.profile_last_online);
+        account_age = findViewById(R.id.profile_account_age);
+        monsters_killed = findViewById(R.id.profile_monsters_killed);
+        games_won = findViewById(R.id.profile_games_won);
+        friends = findViewById(R.id.profile_friends_txt);
+        profile_picture = findViewById(R.id.profile_pfp);
+        friends_recycler_view = findViewById(R.id.profile_friends_recyclerview);
+    }
 
+    /**
+     * Sets up click listeners for the UI
+     */
+    private void setupClickListeners() {
+        // send user back to the main screen if they are looking at their own profile
+        // or send user back to their profile if they are looking at another profile
+        back_btn.setOnClickListener(v -> {
+            Log.d("BUTTON_CLICK", "Back button clicked!");
+            if (isOwner) { // user is looking at their own profile, send back to main screen
+                Intent intent = new Intent(ProfileActivity.this, MainActivity.class);
+                intent.putExtra("UserInfoToStart", owner_user);
+                startActivity(intent);
+            } else { // user is looking at another profile, display their own account
+                getProfile(owner_user.getId(), owner_user.getId());
+                getFriends(owner_user.getId());
+                profile_id = owner_user.getId();
+            }
+        });
 
+        // search for profile after text is inputted into search bar
+        search.setOnClickListener(v -> {
+            Log.d("BUTTON_CLICK", "Search button clicked!");
+            String searchedUsername = search_bar.getText().toString().trim();
+            if (!searchedUsername.isEmpty()) {
+                searchProfile(searchedUsername);
+            }
+        });
 
+        // confirm friend request send, and then send friend request
+        add_friend.setOnClickListener(v -> {
 
+            new AlertDialog.Builder(this)
+                    .setTitle("Add friend")
+                    .setMessage("Send friend request to this user. Confirm?")
+                    .setPositiveButton("Send friend request", (dialogue, which) -> {
+                        addFriend(owner_user.getId(), profile_id);
+                    })
+                    .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
+                    .setIcon(android.R.drawable.ic_dialog_alert)
+                    .show();
 
+        });
 
+        // confirm friend deletion, and then send DELETE request
+        remove_friend.setOnClickListener(v -> {
 
+            new AlertDialog.Builder(this)
+                    .setTitle("Remove friend")
+                    .setMessage("Remove this friend from your friends list. Confirm?")
+                    .setPositiveButton("Remove friend", (dialogue, which) -> {
+                        removeFriend(owner_user.getId(), profile_id);
+                    })
+                    .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
+                    .setIcon(android.R.drawable.ic_dialog_alert)
+                    .show();
 
+        });
 
+        // confirm for account deletion, then call to send DELETE request
+        delete_account.setOnClickListener(v -> {
+            new AlertDialog.Builder(this)
+                    .setTitle("Delete account?")
+                    .setMessage("You will permanently delete your current user account. Confirm?")
+                    .setPositiveButton("Delete account", (dialogue, which) -> {
+                        try {
+                            deleteUser();
+                        } catch (JSONException e) {
+                            throw new RuntimeException(e);
+                        }
+                    })
+                    .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
+                    .setIcon(android.R.drawable.ic_dialog_alert)
+                    .show();
+        });
+    }
 
+    /**
+     * sends delete request to delete owner user's account
+     */
+    private void deleteUser() throws JSONException {
+        String url = getString(R.string.base_url) + "/user/" + owner_user.getId();
 
+        StringRequest deleteReq = new StringRequest(
+                Request.Method.DELETE, url,
+                response -> Toast.makeText(this, "Successfully deleted account.", Toast.LENGTH_SHORT).show(),
+                error -> Toast.makeText(this, "Error deleting user", Toast.LENGTH_SHORT).show()
+        );
+        VolleySingleton.getInstance(this).addToRequestQueue(deleteReq);
 
-
-
-
+        Intent intent = new Intent(ProfileActivity.this, LoginActivity.class);
+        startActivity(intent);
+    }
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
