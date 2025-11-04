@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.11.2" name="new_sg_map_textures" tilewidth="64" tileheight="64" tilecount="35" columns="0">
+<tileset version="1.10" tiledversion="1.11.2" name="new_sg_map_textures" tilewidth="64" tileheight="64" tilecount="38" columns="0">
  <grid orientation="orthogonal" width="1" height="1"/>
  <tile id="9">
   <image source="new_standingpillar/IMG_0331.PNG" width="64" height="64"/>
@@ -105,5 +105,14 @@
  </tile>
  <tile id="49">
   <image source="pond/sg_water.PNG" width="64" height="64"/>
+ </tile>
+ <tile id="51">
+  <image source="../../../../../../../../../Downloads/2_muzakker_2-main-Documents-PixelArt-Maps-stone_golem_map/Documents/PixelArt/Maps/stone_golem_map/sg_map_textures/pond/IMG_0357.PNG" width="64" height="64"/>
+ </tile>
+ <tile id="52">
+  <image source="../../../../../../../../../Downloads/2_muzakker_2-main-Documents-PixelArt-Maps-stone_golem_map/Documents/PixelArt/Maps/stone_golem_map/sg_map_textures/pond/IMG_0358.PNG" width="64" height="64"/>
+ </tile>
+ <tile id="50">
+  <image source="../../../../../../../../../Downloads/2_muzakker_2-main-Documents-PixelArt-Maps-stone_golem_map/Documents/PixelArt/Maps/stone_golem_map/sg_map_textures/pond/IMG_0359.PNG" width="64" height="64"/>
  </tile>
 </tileset>
