@@ -51,8 +51,8 @@ public class ProfileActivity extends AppCompatActivity {
     private String base_url;
     private User owner_user;
     private int profile_id = -1; // the id of the current profile the client is viewing
-    private List<ProfileFriend> friendsList = new ArrayList<ProfileFriend>();
     private int id;
+    private List<ProfileFriend> friendsList = new ArrayList<ProfileFriend>();
     private boolean isOwner; // if true, display the current logged in user's profile, else display
     // as friend profile (Hide delete account button, search bar, and friends list)
     private ImageButton back_btn;
@@ -73,6 +73,9 @@ public class ProfileActivity extends AppCompatActivity {
         base_url = getString(R.string.base_url);
 
         // grab user intent for information displaying
+
+        Intent intent = getIntent();
+        int friendId = intent.getIntExtra("FriendId", -1);
 
         Intent userIntent = getIntent();
         if (userIntent != null) {
@@ -101,6 +104,18 @@ public class ProfileActivity extends AppCompatActivity {
         profile_picture = findViewById(R.id.profile_pfp);
         friends_recycler_view = findViewById(R.id.profile_friends_recyclerview);
 
+        if (friendId != -1) {
+            // Viewing another user's profile
+            getProfile(friendId, owner_user.getId());
+            getFriends(friendId);
+            profile_id = friendId;
+        } else {
+            // Viewing your own profile
+            getProfile(owner_user.getId(), owner_user.getId());
+            getFriends(owner_user.getId());
+            profile_id = owner_user.getId();
+        }
+
         back_btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -112,6 +127,7 @@ public class ProfileActivity extends AppCompatActivity {
                     startActivity(intent);
                 } else { // else, player is looking at another account, so load the players account
                     // for back functionality.
+                    getProfile(owner_user.getId(), -1);
                 }
             }
         });
@@ -123,7 +139,38 @@ public class ProfileActivity extends AppCompatActivity {
                 searchProfile(searchedUsername);
             }
         });
+
+        add_friend.setOnClickListener(v -> {
+
+                new AlertDialog.Builder(this)
+                        .setTitle("Add friend")
+                        .setMessage("Send friend request to this user. Confirm?")
+                        .setPositiveButton("Send friend request", (dialogue, which) -> {
+                            addFriend(owner_user.getId(), profile_id);
+                        })
+                        .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
+                        .setIcon(android.R.drawable.ic_dialog_alert)
+                        .show();
+
+        });
+
+        remove_friend.setOnClickListener(v -> {
+
+            new AlertDialog.Builder(this)
+                    .setTitle("Remove friend")
+                    .setMessage("Remove this friend from your friends list. Confirm?")
+                    .setPositiveButton("Remove friend", (dialogue, which) -> {
+                        removeFriend(owner_user.getId(), profile_id);
+                    })
+                    .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
+                    .setIcon(android.R.drawable.ic_dialog_alert)
+                    .show();
+
+        });
+
     }
+
+
 
     // anticipated methods
 
@@ -199,11 +246,9 @@ public class ProfileActivity extends AppCompatActivity {
                         }
 
                     } catch (JSONException e) {
-                        e.printStackTrace();
                         Toast.makeText(this, "Error parsing profile data", Toast.LENGTH_SHORT).show();
                     }
                 }, error -> {
-                    error.printStackTrace();
                     Toast.makeText(this, "Failed to fetch profile", Toast.LENGTH_SHORT).show();
         });
         VolleySingleton.getInstance(this).addToRequestQueue(request);
@@ -227,9 +272,9 @@ public class ProfileActivity extends AppCompatActivity {
                         try {
                             JSONObject friendObj = response.getJSONObject(i);
                             String friendUsername = friendObj.getString("username");
-                            int friendId = friendObj.getInt("id");
-                            String profilePic = friendObj.optString("profilePicture", "");
-                            friendsList.add(new ProfileFriend(friendUsername, friendId, profilePic));
+                            int friendId = friendObj.getInt("userId");
+//                            String profilePic = friendObj.optString("profilePicture", ""); // commented out, we do not have a field for profile pictures yet
+                            friendsList.add(new ProfileFriend(friendUsername, friendId, null)); // passing in null for image, we do not have a field for profile pictures yet
                         } catch (JSONException e) {
                             throw new RuntimeException(e);
                         }
@@ -245,6 +290,7 @@ public class ProfileActivity extends AppCompatActivity {
 
     private void displayFriendsList() {
         FriendsListAdapter adapter= new FriendsListAdapter(friendsList, friend -> {
+            if (!isOwner) return; // logged-in user can only click on profiles in their own friends list.
             Intent intent = new Intent(ProfileActivity.this, ProfileActivity.class);
             intent.putExtra("UserInfoToProfile", owner_user); // viewer
             intent.putExtra("FriendId", friend.getFriendId());
@@ -263,6 +309,8 @@ public class ProfileActivity extends AppCompatActivity {
 
                         // get the profile and display using our requested id
                         getProfile(playerId, viewerId);
+                        // keep the id of the profile we are viewing for friend/remove friend functions
+                        profile_id = playerId;
 
                     } catch (JSONException e) {
                         Toast.makeText(this, "Invalid user data", Toast.LENGTH_SHORT).show();
