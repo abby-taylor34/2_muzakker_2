@@ -1,4 +1,4 @@
-package com.mimicry.GameScoreEvents;
+package com.mimicry.Game.Events;
 
 /**
  * Author: Anna Hlusak

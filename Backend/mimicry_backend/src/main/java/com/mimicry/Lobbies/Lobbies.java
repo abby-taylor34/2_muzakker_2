@@ -1,6 +1,6 @@
 package com.mimicry.Lobbies;
 
-import com.mimicry.Game.Game;
+import com.mimicry.Game.Domain.Game;
 import com.mimicry.LobbyParticipants.LobbyParticipants;
 import jakarta.persistence.*;
 

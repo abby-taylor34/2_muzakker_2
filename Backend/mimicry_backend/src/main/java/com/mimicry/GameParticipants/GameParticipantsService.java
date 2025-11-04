@@ -1,7 +1,7 @@
 package com.mimicry.GameParticipants;
 
-import com.mimicry.Game.Game;
-import com.mimicry.Game.GameRepository;
+import com.mimicry.Game.Domain.Game;
+import com.mimicry.Game.Repository.GameRepository;
 import com.mimicry.User.User;
 import com.mimicry.User.UserRepository;
 import org.springframework.stereotype.Service;

@@ -1,5 +1,6 @@
-package com.mimicry.GameScoreEvents;
+package com.mimicry.Game.Repository;
 
+import com.mimicry.Game.Events.GameScoreEvents;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

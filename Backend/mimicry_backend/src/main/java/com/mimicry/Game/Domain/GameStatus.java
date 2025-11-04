@@ -1,4 +1,4 @@
-package com.mimicry.Game;
+package com.mimicry.Game.Domain;
 
 /**
  * Author: Anna Hlusak

@@ -1,6 +1,7 @@
-package com.mimicry.GameScoreEvents;
+package com.mimicry.Game.Events;
 
-import com.mimicry.Game.Game;
+import com.mimicry.Game.Domain.Game;
+import com.mimicry.Game.Repository.GameScoreEventsRepository;
 import com.mimicry.User.User;
 import com.mimicry.GameParticipants.GameParticipants;
 import com.mimicry.GameParticipants.GameParticipantsRepository;

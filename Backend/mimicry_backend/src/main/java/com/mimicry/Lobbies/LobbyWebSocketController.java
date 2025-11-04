@@ -1,11 +1,10 @@
 package com.mimicry.Lobbies;
 
-import com.mimicry.Game.Game;
-import com.mimicry.Game.GameStatus;
+import com.mimicry.Game.Domain.*;
+import com.mimicry.Game.Repository.GameRepository;
 import com.mimicry.Lobbies.LobbiesDTOs.*;
 import com.mimicry.LobbyParticipants.LobbyParticipants;
 import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
-import com.mimicry.Game.GameRepository;
 import com.mimicry.GameParticipants.GameParticipants;
 import com.mimicry.GameParticipants.GameParticipantsRepository;
 import com.mimicry.UserStats.GameResult;
@@ -57,7 +56,7 @@ public class LobbyWebSocketController {
     private final MapsRepository mapsRepository;
 
     /** Map storing active game states keyed by game ID. */
-    private final Map<Long, ActiveGameStatus> activeGames = new ConcurrentHashMap<Long, ActiveGameStatus>();
+    private final Map<Long, GameSession> activeGames = new ConcurrentHashMap<Long, GameSession>();
 
     /** Map storing lobby subscriptions keyed by lobby ID. */
     private final Map<Long, Set<Long>> lobbySubscriptions = new ConcurrentHashMap<Long, Set<Long>>();
@@ -315,7 +314,7 @@ public class LobbyWebSocketController {
                 throw new RuntimeException("Player is not alive");
             }
 
-            ActiveGameStatus gameState = activeGames.get(request.getGameId());
+            GameSession gameState = activeGames.get(request.getGameId());
             if (gameState != null) {
                 gameState.updatePlayerPosition(request.getUserId(), request.getPosition(), request.getDirection());
             }
@@ -352,7 +351,7 @@ public class LobbyWebSocketController {
             Game game = gameRepository.findById(request.getGameId())
                     .orElseThrow(() -> new RuntimeException("Game not found"));
 
-            ActiveGameStatus gameState = activeGames.get(request.getGameId());
+            GameSession gameState = activeGames.get(request.getGameId());
             if (gameState == null) {
                 throw new RuntimeException("Game state not found");
             }
@@ -408,7 +407,7 @@ public class LobbyWebSocketController {
     }
 
     private boolean isInRange(GameParticipants attacker, GameParticipants target, float range) {
-        ActiveGameStatus gameState = activeGames.get(attacker.getGame().getGameId());
+        GameSession gameState = activeGames.get(attacker.getGame().getGameId());
         if (gameState != null) {
             return true; // placeholder until Cole updates
         }
@@ -428,7 +427,7 @@ public class LobbyWebSocketController {
             Game game = gameRepository.findById(request.getGameId())
                     .orElseThrow(() -> new RuntimeException("Game session not found"));
 
-            ActiveGameStatus gameStatus = activeGames.get(request.getGameId());
+            GameSession gameStatus = activeGames.get(request.getGameId());
             if (gameStatus == null) {
                 throw new RuntimeException("Game state not found");
             }
@@ -732,7 +731,7 @@ public class LobbyWebSocketController {
      * @param gameSessionId the game session ID
      */
     private void checkGameEndConditions(Long gameSessionId) {
-        ActiveGameStatus gameState = activeGames.get(gameSessionId);
+        GameSession gameState = activeGames.get(gameSessionId);
         if (gameState == null) return;
 
         if (gameState.isMainChestFound()) {
@@ -762,7 +761,7 @@ public class LobbyWebSocketController {
      */
     private void checkPlayerInteractions(Long gameSessionId, Long userId, Position position) {
         // Check for nearby chests, monsters, items, etc.
-        ActiveGameStatus gameState = activeGames.get(gameSessionId);
+        GameSession gameState = activeGames.get(gameSessionId);
         if (gameState != null) {
             gameState.checkInteractions(userId, position);
         }
@@ -857,7 +856,7 @@ public class LobbyWebSocketController {
      * @return a map containing game state details
      */
     private Map<String, Object> createGameStateDTO(Long gameSessionId) {
-        ActiveGameStatus gameState = activeGames.get(gameSessionId);
+        GameSession gameState = activeGames.get(gameSessionId);
         if (gameState == null) return Map.of();
 
         return gameState.getGameStateDTO();

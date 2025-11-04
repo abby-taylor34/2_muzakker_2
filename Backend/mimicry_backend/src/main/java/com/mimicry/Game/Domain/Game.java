@@ -1,4 +1,4 @@
-package com.mimicry.Game;
+package com.mimicry.Game.Domain;
 
 import com.mimicry.Lobbies.Lobbies;
 // import com.mimicry.Map.Map;

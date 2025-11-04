@@ -1,0 +1,19 @@
+package com.mimicry.Game.Domain;
+
+import com.mimicry.Lobbies.LobbiesDTOs;
+import lombok.Data;
+
+/**
+ * Represents a collectible chest in the game world.
+ */
+@Data
+public class Chest {
+    private String id;
+    private LobbiesDTOs.Position position;
+    private ChestType type;
+    private boolean opened = false;
+
+    public enum ChestType {
+        SMALL, MAIN
+    }
+}

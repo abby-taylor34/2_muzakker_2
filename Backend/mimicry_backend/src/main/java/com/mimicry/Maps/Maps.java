@@ -1,6 +1,5 @@
 package com.mimicry.Maps;
 
-import com.mimicry.Lobbies.ActiveGameStatus;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
