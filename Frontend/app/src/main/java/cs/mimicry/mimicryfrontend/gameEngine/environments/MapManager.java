@@ -5,7 +5,12 @@ package cs.mimicry.mimicryfrontend.gameEngine.environments;
  * Date last Editted: 10/22/2025
  */
 
+import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_HEIGHT;
+import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_WIDTH;
+
 import android.graphics.Canvas;
+import android.graphics.PointF;
+import android.util.Log;
 
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 
@@ -32,6 +37,14 @@ public class MapManager {
         this.cameraY = cameraY;
     }
 
+    public float getCameraX() {
+        return cameraX;
+    }
+
+    public float getCameraY() {
+        return cameraY;
+    }
+
     /**
      * Here we draw the map based off how we get the bitmaps from the Id's in spriteIDs and scale it accordingly
      * @param c
@@ -39,6 +52,7 @@ public class MapManager {
     public void draw(Canvas c){
         for(int j = 0; j < currentMap.getArrayHeight(); j++){
             for(int i = 0; i < currentMap.getArrayWidth(); i++){
+                //Log.d("height", "" + currentMap.getArrayWidth());
                 c.drawBitmap(Floor.OUTSIDE.getSprites(currentMap.getSpriteId(j,i)), i * GameConstants.Sprite.SIZE + cameraX, j * GameConstants.Sprite.SIZE + cameraY, null);
             }
         }
@@ -73,7 +87,24 @@ public class MapManager {
                 {454, 190, 279, 275, 275, 275, 275, 275, 275, 275, 190, 297, 110, 44, 45, 45, 45, 46, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132}
         };
 
+        //32 wide
+        //22 tall
+
+
         currentMap = new GameMap(spriteIds);
 
+    }
+
+    public PointF getWorldMapSize(){
+        PointF bottomRight = new PointF(currentMap.getArrayWidth() * GameConstants.Sprite.SIZE, currentMap.getArrayHeight() * GameConstants.Sprite.SIZE);
+        return bottomRight;
+    }
+
+    public void setPlayerMapPosition(){
+
+    }
+    public PointF getPlayerMapSize(){
+        PointF bottomRight = new PointF(GAME_WIDTH, GAME_HEIGHT);
+        return bottomRight;
     }
 }

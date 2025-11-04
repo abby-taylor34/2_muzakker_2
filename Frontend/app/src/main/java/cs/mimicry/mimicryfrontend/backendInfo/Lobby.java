@@ -5,6 +5,8 @@ public class Lobby {
     private int lobbyCode;
     private int ownerId;
     private boolean isPrivate;
+    private String websocketURL;
+    private int[] lobbyPlayerIDs;
 
     public Lobby(int id, int lobbyCode, int ownerId, boolean isPrivate){
         this.id = id;
@@ -33,11 +35,23 @@ public class Lobby {
         return ownerId;
     }
 
-    public void setPrivate(boolean aPrivate) {
+    public void setPrivate(boolean isPrivate) {
         this.isPrivate = isPrivate;
     }
 
     public boolean getIsPrivate() {
         return isPrivate;
+    }
+
+
+    public String getWebsocketURL(String websocketURL){ return websocketURL; }
+
+    public void setWebsocketURL(String websocketURL){ this.websocketURL = websocketURL; }
+
+    public int getSpecificPlayerID(int[] lobbyPlayerIDs, int lobbyPlayerID){
+        return lobbyPlayerIDs[lobbyPlayerID];
+    }
+    public void setSpecificPlayerID(int[] lobbyPlayerIDs, int lobbyPlayerID){
+        this.lobbyPlayerIDs[lobbyPlayerID] = lobbyPlayerIDs[lobbyPlayerID];
     }
 }

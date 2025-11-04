@@ -10,6 +10,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import org.java_websocket.handshake.ServerHandshake;
 
+import cs.mimicry.mimicryfrontend.backendInfo.User;
+import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketListener;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
@@ -19,6 +21,8 @@ public class GameActivity extends AppCompatActivity implements WebSocketListener
 
     public static int GAME_WIDTH;
     public static int GAME_HEIGHT;
+
+    public User user;
 
 
     @Override
@@ -36,10 +40,15 @@ public class GameActivity extends AppCompatActivity implements WebSocketListener
 
         String webSocketURL = "";
 
+        //Intent userIntent = getIntent();
+        //user = (User) userIntent.getParcelableExtra("UserInfoToEdit");
+
+        //GameConstants.CurrentPlayer.currentPlayerID = user.getId();
+
         //Establish WebSocket connection and set listener
         //So we have to set the direct listener to a certain activity
-        WebSocketManager.getInstance().connectMultiplayerWebSocket(webSocketURL);
-        WebSocketManager.getInstance().setMultiplayerWebSocketListener(GameActivity.this);
+        //WebSocketManager.getInstance().connectMultiplayerWebSocket(webSocketURL);
+        //WebSocketManager.getInstance().setMultiplayerWebSocketListener(GameActivity.this);
 
         setContentView(new GamePanel(this));
 

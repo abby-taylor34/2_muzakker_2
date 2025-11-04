@@ -42,8 +42,6 @@ public class publicLobbyActivity extends AppCompatActivity implements WebSocketL
     private Button publicLobbyBackButton;
     private static final String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies";
 
-    private static final String websocketURL = "hello";
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -112,12 +110,9 @@ public class publicLobbyActivity extends AppCompatActivity implements WebSocketL
                                     joinLobbyButton.setOnClickListener(new View.OnClickListener() {
                                         @Override
                                         public void onClick(View v) {
-
-                                            String serverUrl = websocketURL + lobbyCode + user.getUsername(); //API goes websocket, we need to send the URL over a parcelable
-                                            //
-
                                             // got to chat activity
                                             Intent intent = new Intent(publicLobbyActivity.this, GameActivity.class);
+                                            intent.putExtra("UserInfoToEdit", user);
                                             startActivity(intent);
                                         }
                                     });

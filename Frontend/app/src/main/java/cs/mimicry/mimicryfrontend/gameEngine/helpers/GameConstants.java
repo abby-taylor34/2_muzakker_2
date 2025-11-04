@@ -1,10 +1,13 @@
 package cs.mimicry.mimicryfrontend.gameEngine.helpers;
 
+import cs.mimicry.mimicryfrontend.gameEngine.entities.Player;
+
 /**
  * @Author: Cole Flickinger
  * Date last Edited: 10/15/2025
  */
 public final class GameConstants {
+
 
     /**
      * These just help us recognize what direction things are facing, so we don't have so many magic numbers
@@ -29,5 +32,16 @@ public final class GameConstants {
     public static final class Animation{
         public static final int SPEED = 10; //6 animations per second from 60 / animationSpeed
         public static final int AMOUNT = 4; //This is for how many different character sprites there are per animation in the spritesheet
+    }
+
+    public static class CurrentPlayer{
+        public static int currentPlayerID = 0;
+    }
+
+    public static final class GameDimensions{
+        public static final float ENDX = 512;
+        public static final float ENDY = 352;
+        public static final float STARTX = 0;
+        public static final float STARTY = 0;
     }
 }
