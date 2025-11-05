@@ -5,7 +5,9 @@ import com.mimicry.Lobbies.LobbiesDTOs;
 import lombok.Data;
 
 /**
- * Represents an enemy monster in the game world.
+ * Represents an enemy monster as an entity in the game world,
+ * including its id, position within the session map, their hp,
+ * and the XP they drop upon.
  *
  * Author: Anna Hlusak
  */

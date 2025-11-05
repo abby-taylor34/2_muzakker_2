@@ -4,6 +4,7 @@ import java.util.Map;
 
 /**
  * A collection of Data Transfer Objects (DTOs) used for lobby and game interactions.
+ * AS OF THE MOST RECENT UPDATES AND IN SPLITTING THE WEBSOCKET THIS MAY BE SPLIT AS WELL BUT ALL WILL BE FUNCTIONAL
  *
  * Author: Anna Hlusak
  */

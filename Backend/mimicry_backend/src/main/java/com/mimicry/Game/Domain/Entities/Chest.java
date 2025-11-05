@@ -5,7 +5,9 @@ import com.mimicry.Lobbies.LobbiesDTOs;
 import lombok.Data;
 
 /**
- * Represents a collectible chest in the game world.
+ * Represents a collectible chest as an entity in the game world,
+ * including its id, position within the session map, whether it's
+ * a common or main chest, and whether or not it's open.
  *
  * Author: Anna Hlusak
  */

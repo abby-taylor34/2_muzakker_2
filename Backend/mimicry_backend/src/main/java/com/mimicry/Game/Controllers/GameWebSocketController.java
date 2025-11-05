@@ -12,6 +12,12 @@ import org.springframework.stereotype.Controller;
 
 import java.util.Map;
 
+/**
+ * Handles the dynamic processes within each session of all games, including
+ * movement, attacks, chest interactions, and handling actions.
+ *
+ * Author: Anna Hlusak
+ */
 @Slf4j
 @Controller
 @RequiredArgsConstructor

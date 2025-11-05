@@ -1,9 +1,9 @@
 package com.mimicry.Game.Domain.Enums;
 
 /**
- * Author: Anna Hlusak
+ * Tracks the current statuses
  *
- * List of statuses a game must suit itself as.
+ * Author: Anna Hlusak
  */
 public enum GameStatus {
     PENDING,
