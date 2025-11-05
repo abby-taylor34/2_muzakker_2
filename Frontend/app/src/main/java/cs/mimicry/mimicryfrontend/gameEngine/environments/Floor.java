@@ -18,7 +18,7 @@ import cs.mimicry.mimicryfrontend.gameEngine.helpers.interfaces.BitmapMethods;
  * by already scaling and containing the sprites from the tileSet
  */
 public enum Floor implements BitmapMethods {
-    OUTSIDE(R.drawable.tileset_test,22,26);
+    OUTSIDE(R.drawable.final_sg_tileset_copy,21,2);
     private Bitmap[] sprites;
 
     /**
