@@ -16,13 +16,17 @@ import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketListener;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
-public class GameActivity extends AppCompatActivity implements WebSocketListener {
+public class GameActivity extends AppCompatActivity{
     private static Context gameContext;
 
     public static int GAME_WIDTH;
     public static int GAME_HEIGHT;
 
-    public User user;
+    public static User user;
+
+    private WebSocketManager webSocketManager;
+    private Long gameId;
+    private int lobbyCode;
 
 
     @Override
@@ -38,12 +42,20 @@ public class GameActivity extends AppCompatActivity implements WebSocketListener
         GAME_WIDTH = dm.widthPixels;
         GAME_HEIGHT = dm.heightPixels;
 
-        String webSocketURL = "";
-
-        //Intent userIntent = getIntent();
+        Intent userIntent = getIntent();
         //user = (User) userIntent.getParcelableExtra("UserInfoToEdit");
+        //The following two lines are just for  testing and will need to be removed
+        user = new User(0, "cole", "hello@gmail.com", "123", 0, false, "");
+        //user.setWebSocketURL("lobby/join"); LIKELY UNNECESSARY
+        gameId = getIntent().getLongExtra("gameId", -1L);
+        lobbyCode = getIntent().getIntExtra("lobbyCode", -1);
+        String websocketUrl = "ws://your-server.com:8080/game"; // NEED TO CHECK THIS CALLS
+        webSocketManager = WebSocketManager.initialize(websocketUrl);
 
-        //GameConstants.CurrentPlayer.currentPlayerID = user.getId();
+        String webSocketURL = "ws://localhost:8080/" + user.getWebSocketURL();
+        //System.out.println(webSocketURL);
+
+        GameConstants.CurrentPlayer.currentPlayerID = user.getId();
 
         //Establish WebSocket connection and set listener
         //So we have to set the direct listener to a certain activity
@@ -65,25 +77,5 @@ public class GameActivity extends AppCompatActivity implements WebSocketListener
 
     public static Context getGameContext(){
         return gameContext;
-    }
-
-    @Override
-    public void onWebSocketOpen(ServerHandshake handshakedata) {
-
-    }
-
-    @Override
-    public void onWebSocketMessage(String message) {
-
-    }
-
-    @Override
-    public void onWebSocketClose(int code, String reason, boolean remote) {
-
-    }
-
-    @Override
-    public void onWebSocketError(Exception ex) {
-
     }
 }

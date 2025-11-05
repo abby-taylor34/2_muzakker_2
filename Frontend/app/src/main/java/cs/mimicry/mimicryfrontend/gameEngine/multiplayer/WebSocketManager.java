@@ -1,169 +1,171 @@
 package cs.mimicry.mimicryfrontend.gameEngine.multiplayer;
 
-import android.util.Log;
-
 import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.handshake.ServerHandshake;
 
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 
-public class WebSocketManager {
-
+/**
+ * Manages WebSocket connections and distributes events to registered listeners.
+ * This class acts as a central hub for all WebSocket communication.
+ */
+public class WebSocketManager extends WebSocketClient {
 
     private static WebSocketManager instance;
-    private MyWebSocketClient webSocketClient;
-    private WebSocketListener webSocketListener;
+    private List<WebSocketListener> listeners;
 
-    private WebSocketManager() {}
+    // Static reference for easy access (matches your GamePanel usage)
+    public static WebSocketClient webSocketClient;
+
+    private WebSocketManager(URI serverUri) {
+        super(serverUri);
+        this.listeners = new ArrayList<>();
+    }
 
     /**
-     * Retrieves a synchronized instance of the WebSocketManager, ensuring that
-     * only one instance of the WebSocketManager exists throughout the application.
-     * Synchronization ensures thread safety when accessing or creating the instance.
-     *
-     * @return A synchronized instance of WebSocketManager.
+     * Initialize the WebSocket connection
+     * @param serverUrl The WebSocket server URL (e.g., "ws://yourserver.com:8080/game")
+     * @return The WebSocketManager instance
      */
-    public static synchronized WebSocketManager getInstance() {
-        if (instance == null) {
-            instance = new WebSocketManager();
+    public static WebSocketManager initialize(String serverUrl) {
+        try {
+            URI serverUri = new URI(serverUrl);
+            instance = new WebSocketManager(serverUri);
+            webSocketClient = instance; // Set static reference
+            instance.connect();
+            return instance;
+        } catch (Exception e) {
+            System.err.println("Failed to initialize WebSocket: " + e.getMessage());
+            e.printStackTrace();
+            return null;
         }
+    }
+
+    /**
+     * Get the singleton instance
+     */
+    public static WebSocketManager getInstance() {
         return instance;
     }
 
     /**
-     * Sets the WebSocketListener for this WebSocketManager instance. The WebSocketListener
-     * is responsible for handling WebSocket events, such as received messages and errors.
-     *
-     * @param listener The WebSocketListener to be set for this WebSocketManager.
+     * Add a listener to receive WebSocket events
      */
-    public void setMultiplayerWebSocketListener(WebSocketListener listener) {
-        this.webSocketListener = listener;
-    }
-
-    /**
-     * Removes the currently set WebSocketListener from this WebSocketManager instance.
-     * This action effectively disconnects the listener from handling WebSocket events.
-     */
-    public void removeMultiplayerWebSocketListener() {
-        this.webSocketListener = null;
-    }
-
-    /**
-     * Initiates a WebSocket connection to the specified server URL. This method
-     * establishes a connection with the WebSocket server located at the given URL.
-     *
-     * @param serverUrl The URL of the WebSocket server to connect to.
-     */
-    public void connectMultiplayerWebSocket(String serverUrl) {
-        try {
-            URI serverUri = URI.create(serverUrl);
-            webSocketClient = new MyWebSocketClient(serverUri);
-            webSocketClient.connect();
-        } catch (Exception e) {
-            e.printStackTrace();
+    public void addListener(WebSocketListener listener) {
+        if (listener != null && !listeners.contains(listener)) {
+            listeners.add(listener);
+            System.out.println("Added WebSocket listener: " + listener.getClass().getSimpleName());
         }
     }
 
     /**
-     * Sends a WebSocket message to the connected WebSocket server. This method allows
-     * the application to send a message to the server through the established WebSocket
-     * connection.
-     *
-     * @param message The message to be sent to the WebSocket server.
+     * Remove a listener
+     */
+    public void removeListener(WebSocketListener listener) {
+        listeners.remove(listener);
+        System.out.println("Removed WebSocket listener: " + listener.getClass().getSimpleName());
+    }
+
+    /**
+     * Clear all listeners
+     */
+    public void clearListeners() {
+        listeners.clear();
+    }
+
+    @Override
+    public void onOpen(ServerHandshake handshakedata) {
+        System.out.println("WebSocketManager: Connection opened");
+
+        // Notify all listeners
+        for (WebSocketListener listener : new ArrayList<>(listeners)) {
+            try {
+                listener.onWebSocketOpen(handshakedata);
+            } catch (Exception e) {
+                System.err.println("Error notifying listener onOpen: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
+    }
+
+    @Override
+    public void onMessage(String message) {
+        System.out.println("WebSocketManager: Received message: " + message);
+
+        // Notify all listeners
+        for (WebSocketListener listener : new ArrayList<>(listeners)) {
+            try {
+                listener.onWebSocketMessage(message);
+            } catch (Exception e) {
+                System.err.println("Error notifying listener onMessage: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
+    }
+
+    @Override
+    public void onClose(int code, String reason, boolean remote) {
+        String closeReason = remote ? "Remote" : "Local";
+        System.out.println("WebSocketManager: Connection closed by " + closeReason +
+                " - Code: " + code + ", Reason: " + reason);
+
+        // Notify all listeners
+        for (WebSocketListener listener : new ArrayList<>(listeners)) {
+            try {
+                listener.onWebSocketClose(code, reason, remote);
+            } catch (Exception e) {
+                System.err.println("Error notifying listener onClose: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
+    }
+
+    @Override
+    public void onError(Exception ex) {
+        System.err.println("WebSocketManager: Error occurred - " + ex.getMessage());
+        ex.printStackTrace();
+
+        // Notify all listeners
+        for (WebSocketListener listener : new ArrayList<>(listeners)) {
+            try {
+                listener.onWebSocketError(ex);
+            } catch (Exception e) {
+                System.err.println("Error notifying listener onError: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
+    }
+
+    /**
+     * Send a message to the server
+     * @param message The message to send
      */
     public void sendMessage(String message) {
-        if (webSocketClient != null && webSocketClient.isOpen()) {
-            webSocketClient.send(message);
+        if (isOpen()) {
+            send(message);
+        } else {
+            System.err.println("Cannot send message - WebSocket is not connected");
         }
     }
 
     /**
-     * Disconnects the WebSocket connection, terminating the communication with the
-     * WebSocket server.
+     * Check if connection is open
      */
-    public void disconnectWebSocket() {
-        if (webSocketClient != null) {
-            webSocketClient.close();
-        }
+    public boolean isConnected() {
+        return isOpen();
     }
-
 
     /**
-     * A private inner class that extends WebSocketClient and represents a WebSocket
-     * client instance tailored for specific functionalities within the WebSocketManager.
-     * This class encapsulates the WebSocketClient and provides custom behavior or
-     * handling for WebSocket communication as needed by the application.
+     * Disconnect and clean up
      */
-    private class MyWebSocketClient extends WebSocketClient {
-
-        private MyWebSocketClient(URI serverUri) {
-            super(serverUri);
+    public void disconnect() {
+        if (isOpen()) {
+            close();
         }
-
-        /**
-         * Called when the WebSocket connection is successfully opened and a handshake
-         * with the server has been completed. This method is invoked to handle the event
-         * when the WebSocket connection becomes ready for sending and receiving messages.
-         *
-         * @param handshakedata The ServerHandshake object containing details about the
-         *                      handshake with the server.
-         */
-        @Override
-        public void onOpen(ServerHandshake handshakedata) {
-            Log.d("WebSocket", "Connected HELLO THIS IS WORKING");
-            if (webSocketListener != null) {
-                webSocketListener.onWebSocketOpen(handshakedata);
-            }
-        }
-
-        /**
-         * Called when a WebSocket message is received from the server. This method is
-         * invoked to handle incoming WebSocket messages and allows the application to
-         * process and respond to messages as needed.
-         *
-         * @param message The WebSocket message received from the server as a string.
-         */
-        @Override
-        public void onMessage(String message) {
-            Log.d("WebSocket", "Received message: " + message);
-            if (webSocketListener != null) {
-                webSocketListener.onWebSocketMessage(message);
-            }
-        }
-
-        /**
-         * Called when the WebSocket connection is closed, either due to a client request
-         * or a server-initiated close. This method is invoked to handle the WebSocket
-         * connection closure event and provides details about the closure, such as the
-         * closing code, reason, and whether it was initiated remotely.
-         *
-         * @param code   The WebSocket closing code indicating the reason for closure.
-         * @param reason A human-readable explanation for the WebSocket connection closure.
-         * @param remote A boolean flag indicating whether the closure was initiated remotely.
-         *               'true' if initiated remotely, 'false' if initiated by the client.
-         */
-        @Override
-        public void onClose(int code, String reason, boolean remote) {
-            Log.d("WebSocket", "Closed");
-            if (webSocketListener != null) {
-                webSocketListener.onWebSocketClose(code, reason, remote);
-            }
-        }
-
-        /**
-         * Called when an error occurs during WebSocket communication. This method is
-         * invoked to handle WebSocket-related errors and allows the application to
-         * respond to and log error details.
-         *
-         * @param ex The Exception representing the WebSocket communication error.
-         */
-        @Override
-        public void onError(Exception ex) {
-            Log.d("WebSocket", "Error");
-            if (webSocketListener != null) {
-                webSocketListener.onWebSocketError(ex);
-            }
-        }
+        clearListeners();
+        instance = null;
+        webSocketClient = null;
     }
-
 }

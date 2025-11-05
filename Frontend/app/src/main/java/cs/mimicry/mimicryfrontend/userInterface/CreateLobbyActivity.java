@@ -103,9 +103,9 @@ public class CreateLobbyActivity extends AppCompatActivity {
                     } else {
                         message = error.toString();
                     }
-                    Toast.makeText(this, "Signup failed: " + message, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Lobby Creation failed: " + message, Toast.LENGTH_SHORT).show();
                 });
-        //equest.getBody();
+        //request.getBody();
         Volley.newRequestQueue(this).add(request);
     }
 
@@ -122,7 +122,7 @@ public class CreateLobbyActivity extends AppCompatActivity {
                     } else {
                         message = error.toString();
                     }
-                    //Toast.makeText(this, "Signup failed: " + message, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Lobby Creation failed: " + message, Toast.LENGTH_SHORT).show();
                 });
         Volley.newRequestQueue(this).add(request);
     }

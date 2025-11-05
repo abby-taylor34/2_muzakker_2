@@ -112,6 +112,7 @@ public class publicLobbyActivity extends AppCompatActivity implements WebSocketL
                                         public void onClick(View v) {
                                             // got to chat activity
                                             Intent intent = new Intent(publicLobbyActivity.this, GameActivity.class);
+                                            user.setWebSocketURL("lobby/join");
                                             intent.putExtra("UserInfoToEdit", user);
                                             startActivity(intent);
                                         }

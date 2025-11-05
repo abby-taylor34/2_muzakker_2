@@ -93,7 +93,7 @@ public class LoginActivity extends AppCompatActivity {
                             boolean is_admin = response.getBoolean("is_admin");
                             if(checkUser.equals(username)){
                                 if(checkPass.equals(password)){
-                                    userInfo = new User(id, username, email, password, times_user_changes, is_admin);
+                                    userInfo = new User(id, username, email, password, times_user_changes, is_admin, "");
                                     Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                                     intent.putExtra("UserInfoToStart", userInfo);
                                     startActivity(intent);
