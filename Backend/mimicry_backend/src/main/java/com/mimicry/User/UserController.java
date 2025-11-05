@@ -16,7 +16,7 @@ import java.util.Map;
 
 /**
  * Author: Abby Taylor
- * Date: 10/01/2025
+ * Date: 10/30/2025 (added the UserType implementation)
  *
  * The public UserController class deals with the implementation of CRUD for the existing com.mimicry.com.mimicry.Lobbies.Lobbies.User table.
  * All aspects of the com.mimicry.com.mimicry.Lobbies.Lobbies.User class are implemented here for their seperate functions.
@@ -42,6 +42,9 @@ public class UserController {
     @Autowired
     private ProfileRepository profileRepository;
 
+    /**
+     * Added by Anna. Connects the user object to the UserService so each of the user's get a Profile.
+     */
     private final UserService userService;
 
     public UserController(UserRepository userRepository, UserService userService) {
@@ -86,7 +89,7 @@ public class UserController {
         }
 
         try {
-            //save the user to the repository
+            //create a new UserService for the user
             User newUser = userService.createUser(user);
 
             //make the URI location of the newly created User (e.g. /user/{id})
@@ -235,8 +238,8 @@ public class UserController {
     }
 
     /**
-     * isAdmin checks to see if the user exists and if they are currently marked as true for admin status.
-     * If they exist and are not admin, the function turns their isAdmin status to true.
+     * isAdmin checks to see if the user exists and if they are currently marked as ADMIN type.
+     * If the user is not marked as the ADMIN type, the function marks the user as an ADMIN
      *
      * http://localhost:8080/{id}/isAdmin PUT
      *
@@ -253,12 +256,12 @@ public class UserController {
             return ResponseEntity.badRequest().body("User does not exist.");
         }
         //if the user is already an admin
-        if (adminUser.isIs_admin()){
+        if (adminUser.getType() == UserType.ADMIN){
             //state that they are an admin already
             return ResponseEntity.ok("User is already an admin.");
         }
-        //set the user's admin status to be true
-        adminUser.setIs_admin(true);
+        //set the user's type to be an admin
+        adminUser.setType(UserType.ADMIN);
         //save the user in the repository
         userRepository.save(adminUser);
         //print the success string
@@ -267,7 +270,7 @@ public class UserController {
 
     /**
      * isNotAdmin finds if the user given to check exists, is an admin user, and if so, they change
-     * their status to not be an admin user anymore.
+     * their Notifications type to be a USER
      *
      * http://localhost:8080/{id}/isNotAdmin PUT
      *
@@ -284,12 +287,12 @@ public class UserController {
             return ResponseEntity.badRequest().body("User does not exist.");
         }
         //if the user is already not an admin
-        if (!notAdminUser.isIs_admin()){
+        if (notAdminUser.getType() != UserType.ADMIN){
             //state that they are already not an admin
             return ResponseEntity.badRequest().body("User is already not an admin.");
         }
-        //set the user's admin status to false
-        notAdminUser.setIs_admin(false);
+        //set the user's type to user
+        notAdminUser.setType(UserType.USER);
         //save the user to the repository
         userRepository.save(notAdminUser);
         //print the success string
