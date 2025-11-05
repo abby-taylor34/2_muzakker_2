@@ -42,14 +42,14 @@ public class GameActivity extends AppCompatActivity{
         GAME_WIDTH = dm.widthPixels;
         GAME_HEIGHT = dm.heightPixels;
 
-        Intent userIntent = getIntent();
+        //Intent userIntent = getIntent();
         //user = (User) userIntent.getParcelableExtra("UserInfoToEdit");
         //The following two lines are just for  testing and will need to be removed
         user = new User(0, "cole", "hello@gmail.com", "123", 0, false, "");
         //user.setWebSocketURL("lobby/join"); LIKELY UNNECESSARY
-        gameId = getIntent().getLongExtra("gameId", -1L);
-        lobbyCode = getIntent().getIntExtra("lobbyCode", -1);
-        String websocketUrl = "ws://your-server.com:8080/game"; // NEED TO CHECK THIS CALLS
+        //gameId = getIntent().getLongExtra("gameId", -1L);
+        //lobbyCode = getIntent().getIntExtra("lobbyCode", -1);
+        String websocketUrl = "ws://localhost:8080/app/lobby/join" ; // NEED TO CHECK THIS CALLS
         webSocketManager = WebSocketManager.initialize(websocketUrl);
 
         String webSocketURL = "ws://localhost:8080/" + user.getWebSocketURL();
