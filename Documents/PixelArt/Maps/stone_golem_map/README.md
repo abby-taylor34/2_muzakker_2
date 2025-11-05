@@ -6,11 +6,30 @@ Developer: Abby Taylor
 Tools Used: Tiled and PixelArt for iPad
 
 ## Where you can find things: 
-Within this current directory, you'll see the "sg_map_1.json", "sg_map_1.png", "sg_map_components.jpg", "sg_map_tileset.png". 
+Within this current director, it is quite a mess but this is needed for pulling the maps and JSONs. 
 
-In the map json is the code that the map contains when exported from Tiled, which is the map-making software I used to develop this map. 
-The png image of the map is the finishe product of all layers combined.
-The tileset png is the handmade tileset for this map. This way others can use it if they want. 
+You will find a single layer and a multi-layer JSON map object. The multi-layer will be for experimenting with obstacle population.
+The png files are as follows: 
 
-## sg_map_textures
-In this file you will find the folders for all the textures, both new and old, and the current tmx file containing the finished map. This is labeled as "sg_map_1.tmx".
+    final_sg_map.png - the final map picture
+    final_sg_tileset.png - the final tileset for the map
+    sg_map_components.png - the components and how they may look on the map (this is NOT used for anything other than visuals)
+
+The tmx files are as follows: 
+
+    final_multi-layer_sg.tmx - the final multi-layer map object from Tiled
+    final_single-layer_sg.tmx - the final single-layer map object from Tiled
+    final_tileset.tmx - the final tileset for the map from Tiled
+
+The json files are as follows: 
+
+    multi-layer_sg_map.json - the JSON formatting for the multi-layer map
+    single-layer_sg_map.json - the JSON formatting for the single-layer map
+
+The current textures I used are a little disorganized in the sg_map_textures directory. 
+
+## Visuals
+
+![Final Map Image](final_sg_map.png)
+![Final Tileset Image](final_sg_tileset.png)
+![Map Components Example](sg_map_components.png)
