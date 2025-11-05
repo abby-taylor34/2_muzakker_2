@@ -17,6 +17,20 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * WebSocket controller responsible for handling all real-time lobby interactions,
+ * such as joining, leaving, toggling readiness, and starting games.
+ *
+ * Uses STOMP message mappings (prefixed with <code>/lobby/</code>) to receive
+ * client messages and broadcasts updated lobby states or events via
+ * {@link org.springframework.messaging.simp.SimpMessagingTemplate}.
+ *
+ * Responsibilities:
+ *   Manages player entry and exit within a lobby.
+ *   Handles player ready-state toggling and automatic start checks.
+ *   Initializes game sessions when a lobby transitions to an active game.
+ *   Synchronizes lobby state updates across all connected clients in real time.
+ **/
 @Slf4j
 @Controller
 @RequiredArgsConstructor
@@ -29,6 +43,14 @@ public class LobbiesWebSocket {
     private final GameSessionManager sessionManager;
     private final SimpMessagingTemplate messaging;
 
+    /**
+     * Handles a user's attempt to join a lobby.
+     *
+     * Validates lobby capacity and ensures the user is not already in the same lobby.
+     * Broadcasts the updated lobby state to all connected clients.
+     *
+     * @param req the join request containing the user's ID and target lobby code
+     */
     @MessageMapping("/lobby/join")
     @Transactional
     public void joinLobby(@Payload LobbyJoinRequest req) {
@@ -59,6 +81,14 @@ public class LobbiesWebSocket {
         }
     }
 
+    /**
+     * Handles a user's request to leave a lobby.
+     *
+     * Removes the player from the lobby, deletes the lobby if it becomes empty,
+     * and reassigns ownership if the owner leaves.
+     *
+     * @param req the leave request containing the user's ID and lobby ID
+     */
     @MessageMapping("/lobby/leave")
     @Transactional
     public void leaveLobby(@Payload ReadyToggleRequest req) {
@@ -92,6 +122,13 @@ public class LobbiesWebSocket {
         }
     }
 
+    /**
+     * Toggles a player's ready status within the lobby.
+     *
+     * If all players are ready, triggers an automatic game start check.
+     *
+     * @param req the request containing the lobby ID, user ID, and ready state
+     */
     @MessageMapping("/lobby/ready")
     @Transactional
     public void toggleReady(@Payload ReadyToggleRequest req) {
@@ -114,6 +151,14 @@ public class LobbiesWebSocket {
         }
     }
 
+    /**
+     * Starts a game from the lobby when initiated by the owner.
+     *
+     * Converts the lobby into an active game session, persists the transition,
+     * and notifies all players via WebSocket.
+     *
+     * @param req the start game request containing the lobby and owner IDs
+     */
     @MessageMapping("/lobby/start")
     @Transactional
     public void startGame(@Payload StartGameRequest req) {
@@ -147,6 +192,11 @@ public class LobbiesWebSocket {
         }
     }
 
+    /**
+     * Transfers ownership of a lobby to the next available participant.
+     *
+     * @param lobby the lobby requiring ownership reassignment
+     */
     private void transferOwnership(Lobbies lobby) {
         var remainingParticipants = lobbyParticipantsRepo.findByLobbyId(lobby.getId());
         if (!remainingParticipants.isEmpty()) {
@@ -162,6 +212,11 @@ public class LobbiesWebSocket {
         }
     }
 
+    /**
+     * Checks if all participants are ready and triggers an auto-start notification.
+     *
+     * @param lobbyId the ID of the lobby to check
+     */
     private void checkAutoStart(Long lobbyId) {
         var participants = lobbyParticipantsRepo.findByLobbyId(lobbyId);
         if (participants.size() >= 2 && participants.stream().allMatch(LobbyParticipants::isReady)) {
@@ -190,10 +245,23 @@ public class LobbiesWebSocket {
         messaging.convertAndSend("/topic/lobby/" + lobbyId + "/state", state);
     }
 
+    /**
+     * Broadcasts a single event (e.g. player joined, ready changed) to all subscribers.
+     *
+     * @param lobbyId the lobby identifier
+     * @param event   the event payload
+     */
     private void broadcastEvent(Long lobbyId, Map<String, Object> event) {
         messaging.convertAndSend("/topic/lobby/" + lobbyId + "/events", event);
     }
 
+    /**
+     * Sends a targeted error message to a specific user via private WebSocket queue.
+     *
+     * @param userId  the target user's ID
+     * @param code    a short error code (e.g., JOIN_FAILED)
+     * @param message human-readable error message
+     */
     private void sendError(Long userId, String code, String message) {
         messaging.convertAndSendToUser(userId.toString(), "/queue/errors",
                 Map.of("type", "ERROR", "code", code, "message", message));

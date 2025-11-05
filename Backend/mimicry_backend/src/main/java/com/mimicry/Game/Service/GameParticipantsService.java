@@ -13,10 +13,22 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Author: Anna Hlusak
+ * Service responsible for managing player participation within game sessions.
  *
- * (INSERT JAVADOC)
- */
+ * The {@code GameParticipantsService} handles persistence, state tracking, and
+ * status updates for all users participating in a specific {@link Game}.
+ * It acts as the bridge between gameplay logic (e.g., deaths, kills, or leaving)
+ * and the database layer, ensuring accurate synchronization of player states.
+ *
+ * Responsibilities:
+ *   Registering players when they join a game
+ *   Tracking kills, deaths, and disconnections
+ *   Determining game termination conditions (e.g., all players dead)
+ *   Fetching player stats and game participation data
+ *
+ * All modifying operations are transactional to maintain data integrity during
+ * concurrent gameplay updates.
+ **/
 @Service
 public class GameParticipantsService {
 
@@ -33,10 +45,15 @@ public class GameParticipantsService {
     }
 
     /**
-     * A new player joins the game and is added to the repository tracking them.
-     * @param gameId
-     * @param userId
-     * @return
+     * Registers a new player as a participant in the given game.
+     *
+     * Ensures that both the game and user exist and prevents duplicate joins.
+     * Once added, the participant record is persisted and tracked throughout the session.
+     *
+     * @param gameId the unique identifier of the game
+     * @param userId the unique identifier of the joining user
+     * @return the persisted {@link GameParticipants} record
+     * @throws RuntimeException if the game, user, or existing participation is invalid
      */
     @Transactional
     public GameParticipants joinGame(Long gameId, Long userId) {
@@ -56,9 +73,11 @@ public class GameParticipantsService {
     }
 
     /**
-     * Increment kills for a given user. Used by ScoringService internally.
-     * @param gameId
-     * @param userId
+     * Increments the kill count for a given player in a specific game.
+     *
+     * @param gameId the ID of the active game
+     * @param userId the ID of the player who made the kill
+     * @throws RuntimeException if the participant is not found
      */
     @Transactional
     public void addKill(Long gameId, Long userId) {
@@ -71,10 +90,14 @@ public class GameParticipantsService {
     }
 
     /**
-     * Mark the player as dead. Applied to game functions where the user dies, leaves early,
-     * et cetera. Open to more development looking ahead.
-     * @param gameId
-     * @param userId
+     * Marks a player as dead within the given game.
+     *
+     * Used when a player’s HP reaches zero or they otherwise die during a session.
+     * This method increments their death count and flags them as inactive.
+     *
+     * @param gameId the ID of the active game
+     * @param userId the ID of the player who has died
+     * @throws RuntimeException if the participant record does not exist
      */
     @Transactional
     public void markPlayerDead(Long gameId, Long userId) {
@@ -88,9 +111,14 @@ public class GameParticipantsService {
     }
 
     /**
-     * If a player leaves early, make them a spectator should they rejoin.
-     * @param gameId
-     * @param userId
+     * Marks a player as having left the game early.
+     *
+     * This flag is used when players voluntarily disconnect or exit before
+     * the game ends, allowing them to be tracked as spectators if they rejoin.
+     *
+     * @param gameId the ID of the active game
+     * @param userId the ID of the player leaving the game
+     * @throws RuntimeException if the participant record does not exist
      */
     @Transactional
     public void leaveGame(Long gameId, Long userId) {
@@ -104,9 +132,10 @@ public class GameParticipantsService {
     }
 
     /**
-     * Check if all players are dead, for a potential early termination if fulfilled as true
-     * @param gameId
-     * @return
+     * Checks whether all participants in a given game are dead.
+     *
+     * @param gameId the ID of the active game
+     * @return {@code true} if all players are marked as dead; otherwise {@code false}
      */
     public boolean areAllPlayersDead(Long gameId) {
         List<GameParticipants> participants = gameParticipantsRepo.findByGame_GameId(gameId);
@@ -114,10 +143,12 @@ public class GameParticipantsService {
     }
 
     /**
-     * For scoreboard, fetch participants and their respective scores for the round. Open
-     * to frontend (Cole and Corbyn) whether or not they'd like to implement this in the future!
-     * @param gameId
-     * @return
+     * Retrieves all participant records for a given game.
+     *
+     * Could be used for scoreboard generation or summary views at the end of a match.
+     *
+     * @param gameId the ID of the game
+     * @return a list of {@link GameParticipants} objects representing all players in the game
      */
     public List<GameParticipants> getParticipantsForGame(Long gameId) {
         return gameParticipantsRepo.findByGame_GameId(gameId);

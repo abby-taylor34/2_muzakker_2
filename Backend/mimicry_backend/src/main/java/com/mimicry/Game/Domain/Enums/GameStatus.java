@@ -1,7 +1,8 @@
 package com.mimicry.Game.Domain.Enums;
 
 /**
- * Tracks the current statuses
+ * Represents the meta or administrative state of the game session itself — how the
+ * server or database would label it globally.
  *
  * Author: Anna Hlusak
  */

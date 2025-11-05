@@ -12,8 +12,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Author: Anna Hlusak
- *
  * Entity representing a single game session within a lobby.
  *
  * Each Game stores information about:
@@ -24,6 +22,8 @@ import java.util.Map;
  *     The winner of the game
  *     Duration in seconds
  *     Optional game state stored as a key-value map
+ *
+ * Author: Anna Hlusak
  */
 @Entity
 @Table(name = "games")

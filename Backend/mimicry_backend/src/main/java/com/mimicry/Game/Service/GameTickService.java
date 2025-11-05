@@ -15,7 +15,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Dynamically tracks events and activity while in-game.
+ * Continuously manages and updates active game sessions in real time.
+ * This service runs on a fixed schedule, handling state updates, player XP progression,
+ * persistence to the database, and broadcast events to connected clients.
+ *
+ * Acts as the primary tick loop for all ongoing games.
  *
  * Author: Anna Hlusak
  */
@@ -30,6 +34,11 @@ public class GameTickService {
     private final UserStatsService userStatsService;
     private final GameRepository gameRepository;
 
+    /**
+     * Processes all active game sessions at a fixed rate of 10 ticks per second.
+     * Each tick updates in-game logic, broadcasts state changes, persists player progress,
+     * and checks for game completion.
+     */
     @Scheduled(fixedRate = 100) // 10 ticks per second
     public void tick() {
         sessionManager.getAllActiveSessions().forEach((gameId, session) -> {
@@ -58,6 +67,12 @@ public class GameTickService {
         });
     }
 
+    /**
+     * Broadcasts current game tick data to all clients in the session.
+     * Includes tick count and current player states.
+     *
+     * @param session the active game session to broadcast
+     */
     private void broadcastTickUpdate(GameSession session) {
         Map<String, Object> tickData = new HashMap<>();
         tickData.put("type", "TICK_UPDATE");
@@ -70,6 +85,12 @@ public class GameTickService {
         );
     }
 
+    /**
+     * Saves each player's current experience to the database periodically.
+     * Helps ensure progress is not lost during extended play sessions.
+     *
+     * @param session the game session being persisted
+     */
     private void persistSessionState(GameSession session) {
         session.getPlayers().forEach((playerId, sessionData) -> {
             gameParticipantsRepository.findByGame_GameIdAndUser_Id(session.getGameId(), playerId)
@@ -80,6 +101,13 @@ public class GameTickService {
         });
     }
 
+    /**
+     * Handles all cleanup and result calculation once a session concludes.
+     * Updates player experience, persists final scores, sends summary data to clients,
+     * and terminates the session after a short delay.
+     *
+     * @param session the completed game session
+     */
     private void handleGameEnd(GameSession session) {
         Map<Long, Integer> finalXP = session.calculateFinalXP();
 

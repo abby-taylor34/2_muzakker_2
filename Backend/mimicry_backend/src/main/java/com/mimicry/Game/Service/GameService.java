@@ -14,9 +14,11 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Author: Anna Hlusak
+ * Handles the core lifecycle of a game, including start, completion, termination,
+ * and cancellation. This service ensures proper state transitions and game timing,
+ * and determines results such as the winner when applicable.
  *
- * This is the GameService class, which tracks abilities to start, end, terminate, or cancel the game.
+ * Author: Anna Hlusak
  */
 @Service
 public class GameService {
@@ -31,9 +33,12 @@ public class GameService {
     }
 
     /**
-     * Starts game with a time of 5 minutes.
-     * @param gameId
-     * @return
+     * Starts the specified game and marks its status as ACTIVE.
+     * The game start time is recorded and runtime tracking begins.
+     *
+     * @param gameId the ID of the game to start
+     * @return the updated {@link Game} entity
+     * @throws RuntimeException if the game does not exist or is not in a PENDING state
      */
     @Transactional
     public Game startGame(Long gameId) {
@@ -51,10 +56,12 @@ public class GameService {
     }
 
     /**
-     * End of game / normal finish, where the winner is automatically determined
-     * via highest score. See GameScoreEvents for more context.
-     * @param gameId
-     * @return
+     * Ends the game normally and determines the winner based on the highest score.
+     * Records the end time, calculates total duration, and marks the game as COMPLETED.
+     *
+     * @param gameId the ID of the game to end
+     * @return the updated {@link Game} entity with winner information
+     * @throws RuntimeException if the game does not exist or is not currently active
      */
     @Transactional
     public Game endGame(Long gameId) {
@@ -87,10 +94,12 @@ public class GameService {
     }
 
     /**
-     * Early termination of the game, in which all players have died before
-     * the conclusion of the round time. Essentially could be seen as a "defeat".
-     * @param gameId
-     * @return
+     * Terminates the game early, marking it as a defeat or forced end.
+     * Typically used when all players have been eliminated before the round concludes.
+     *
+     * @param gameId the ID of the game to terminate
+     * @return the updated {@link Game} entity
+     * @throws RuntimeException if the game does not exist or is not currently active
      */
     @Transactional
     public Game terminateGame(Long gameId) {
@@ -111,9 +120,12 @@ public class GameService {
     }
 
     /**
-     * Cancels the game, in which the lobby is dissolved before the start.
-     * @param gameId
-     * @return
+     * Cancels the game before it begins, dissolving the lobby and removing it
+     * from the active game pool. Only applicable to games that have not yet started.
+     *
+     * @param gameId the ID of the game to cancel
+     * @return the updated {@link Game} entity
+     * @throws RuntimeException if the game does not exist or is already running or completed
      */
     @Transactional
     public Game cancelGame(Long gameId) {

@@ -14,19 +14,47 @@ import java.util.Optional;
 @Repository
 public interface LobbyParticipantsRepository extends JpaRepository<LobbyParticipants, Long> {
 
-    // Find all participants in a lobby
+    /**
+     * Retrieves all participants currently in a specific lobby.
+     *
+     * @param lobbyId the ID of the lobby
+     * @return a list of {@link LobbyParticipants} in the given lobby
+     */
     List<LobbyParticipants> findByLobbyId(Long lobbyId);
 
-    // Find a participant by lobbyId and userId
+    /**
+     * Finds a single participant in a lobby by both lobby ID and user ID.
+     *
+     * @param lobbyId the ID of the lobby
+     * @param userId  the ID of the user
+     * @return an {@link Optional} containing the participant if found, otherwise empty
+     */
     Optional<LobbyParticipants> findByLobbyIdAndUserId(Long lobbyId, Long userId);
 
-    // Check if a participant exists
+    /**
+     * Checks whether a specific user is already part of a given lobby.
+     *
+     * @param lobbyId the ID of the lobby
+     * @param userId  the ID of the user
+     * @return {@code true} if the participant exists, otherwise {@code false}
+     */
     boolean existsByLobbyIdAndUserId(Long lobbyId, Long userId);
 
-    // Counts by lobby id
+    /**
+     * Counts how many participants in a given lobby have a specific readiness status.
+     *
+     * @param lobbyId the ID of the lobby
+     * @param ready   {@code true} to count ready players, {@code false} for unready players
+     * @return the number of participants matching the given readiness status
+     */
     long countByLobbyIdAndIsReady(Long lobbyId, boolean ready);
 
-    // Delete lobby
+    /**
+     * Removes a participant from a specific lobby by user ID.
+     *
+     * @param lobbyId the ID of the lobby
+     * @param userId  the ID of the user to remove
+     */
     void deleteByLobbyIdAndUserId(Long lobbyId, Long userId);
 
 }

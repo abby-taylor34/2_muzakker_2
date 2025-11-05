@@ -7,8 +7,21 @@ import lombok.Data;
 import java.time.Instant;
 
 /**
- * Contains information about the player while they are in a respective game,
- * including their present HP, XP, and position.
+ * Represents the runtime session data of a player within a specific game instance.
+ *
+ * This class tracks all essential information related to a player's in-game state,
+ * including health, experience, connection status, and current position. It is
+ * primarily used by {@link GameSession} instances to manage player interactions
+ * and lifecycle events in a thread-safe manner.
+ *
+ * Core responsibilities include:
+ *   Tracking position and facing direction for movement or interactions
+ *   Storing current HP and XP progress
+ *   Handling disconnects and reconnection eligibility
+ *   Representing per-player runtime data for active sessions
+ *
+ * Instances of this class are typically stored within a {@code ConcurrentHashMap}
+ * inside the {@link GameSession}.
  *
  * Author: Anna Hlusak
  */
@@ -27,21 +40,46 @@ public class PlayerSessionData {
     private Instant disconnectedAt;
     private String sessionId;
 
+    /**
+     * Constructs a new player session record.
+     *
+     * @param playerId        unique player identifier
+     * @param username        display name of the player
+     * @param initialPosition starting position in the game world
+     */
     public PlayerSessionData(Long playerId, String username, Position initialPosition) {
         this.playerId = playerId;
         this.username = username;
         this.position = initialPosition;
     }
 
+    /**
+     * Checks whether the player is alive.
+     *
+     * @return {@code true} if HP is above zero; otherwise {@code false}
+     */
     public boolean isAlive() {
         return hp > 0;
     }
 
+    /**
+     * Marks the player as disconnected and records the disconnection timestamp.
+     */
     public void markDisconnected() {
         this.connected = false;
         this.disconnectedAt = Instant.now();
     }
 
+    /**
+     * Determines whether the player can reconnect based on the elapsed
+     * disconnection duration.
+     *
+     * A player can reconnect if:
+     *   They were previously disconnected
+     *   They attempt to reconnect within 30 seconds
+     *
+     * @return {@code true} if reconnection is allowed; otherwise {@code false}
+     */
     public boolean canReconnect() {
         if (connected || disconnectedAt == null) return false;
         long secondsDisconnected = Instant.now().getEpochSecond() - disconnectedAt.getEpochSecond();
