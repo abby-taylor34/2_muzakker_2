@@ -34,7 +34,7 @@ import cs.mimicry.mimicryfrontend.backendInfo.ProfileFriend;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 
-/**
+/** HELLO
  * @author Corbyn Huynh
  * This class is for the user to view their own profile, as well as other player profiles registered
  * in Mimicry.
