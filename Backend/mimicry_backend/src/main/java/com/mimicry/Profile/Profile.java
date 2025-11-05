@@ -35,12 +35,6 @@ public class Profile {
     @JoinColumn(name = "player_id", nullable = false, unique = true)
     private User player;
 
-    @Column(name = "user_id")
-    private Long userId;
-
-    @Transient
-    private String status;             // ONLINE / OFFLINE
-
     private LocalDateTime lastActive;  // Last online timestamp
     private LocalDate joinDate;        // Account creation date
     private int totalKills = 0;
@@ -51,7 +45,6 @@ public class Profile {
 
     public Profile(User player, String status, LocalDateTime lastActive, LocalDate joinDate) {
         this.player = player;
-        this.status = status;
         this.lastActive = lastActive;
         this.joinDate = joinDate;
     }
@@ -76,7 +69,7 @@ public class Profile {
         if (lastActive == null) return "OFFLINE";
         return lastActive.isAfter(LocalDateTime.now().minusMinutes(5)) ? "ONLINE" : "OFFLINE";
     }
-    public void setStatus(String status) { this.status = status; }
+    public void setStatus(String status) { this.lastActive = LocalDateTime.now(); }
 
     public LocalDateTime getLastActive() { return lastActive; }
     public void setLastActive(LocalDateTime lastActive) { this.lastActive = lastActive; }

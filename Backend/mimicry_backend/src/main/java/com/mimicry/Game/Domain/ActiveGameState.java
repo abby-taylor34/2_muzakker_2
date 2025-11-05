@@ -1,7 +1,8 @@
 package com.mimicry.Game.Domain;
 
+import com.mimicry.Game.Domain.Entities.Chest;
+import com.mimicry.Game.Domain.Entities.Monster;
 import com.mimicry.Lobbies.LobbiesDTOs.Position;
-import com.mimicry.LobbyParticipants.LobbyParticipants;
 import lombok.EqualsAndHashCode;
 
 import java.util.*;

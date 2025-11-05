@@ -1,6 +1,5 @@
-package com.mimicry.GameParticipants;
+package com.mimicry.Game.Model;
 
-import com.mimicry.Game.Domain.Game;
 import com.mimicry.User.User;
 import jakarta.persistence.*;
 

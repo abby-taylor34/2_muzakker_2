@@ -1,6 +1,8 @@
-package com.mimicry.GameParticipants;
+package com.mimicry.Game.Service;
 
-import com.mimicry.Game.Domain.Game;
+import com.mimicry.Game.Model.Game;
+import com.mimicry.Game.Model.GameParticipants;
+import com.mimicry.Game.Repository.GameParticipantsRepository;
 import com.mimicry.Game.Repository.GameRepository;
 import com.mimicry.User.User;
 import com.mimicry.User.UserRepository;

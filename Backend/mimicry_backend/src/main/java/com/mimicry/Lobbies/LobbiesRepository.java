@@ -21,4 +21,6 @@ public interface LobbiesRepository extends JpaRepository<Lobbies, Long> {
     boolean existsByOwnerId(Long ownerId);
     //helps find lobbies by their singular owner for deleting
     Optional<Lobbies> findByOwnerId(Long ownerId);
+    List<Lobbies> findByIsPrivateAndStatus(boolean isPrivate, Lobbies.LobbyStatus status);
+
 }

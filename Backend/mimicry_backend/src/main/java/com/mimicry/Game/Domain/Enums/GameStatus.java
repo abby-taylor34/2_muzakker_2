@@ -1,4 +1,4 @@
-package com.mimicry.Game.Domain;
+package com.mimicry.Game.Domain.Enums;
 
 /**
  * Author: Anna Hlusak

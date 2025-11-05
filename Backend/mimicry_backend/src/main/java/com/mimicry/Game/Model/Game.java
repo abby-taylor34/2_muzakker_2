@@ -1,5 +1,6 @@
-package com.mimicry.Game.Domain;
+package com.mimicry.Game.Model;
 
+import com.mimicry.Game.Domain.Enums.GameStatus;
 import com.mimicry.Lobbies.Lobbies;
 // import com.mimicry.Map.Map;
 import com.mimicry.Maps.Maps;
@@ -90,7 +91,7 @@ public class Game {
      * Getters and setters for the Game class
      */
     public Long getGameId() { return gameId; }
-    public void setGameId(Long id) { this.gameId = gameId; }
+    public void setGameId(Long id) { this.gameId = id; }
     public Lobbies getLobby() { return lobby; }
     public void setLobby(Lobbies lobby) { this.lobby = lobby; }
     public Maps getMap() { return map; }

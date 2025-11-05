@@ -1,10 +1,8 @@
 package com.mimicry.Game.Service;
 
 import com.mimicry.Game.Domain.GameSession;
-import com.mimicry.Game.Domain.PlayerSessionData;
 import com.mimicry.Game.Repository.GameRepository;
-import com.mimicry.GameParticipants.GameParticipants;
-import com.mimicry.GameParticipants.GameParticipantsRepository;
+import com.mimicry.Game.Repository.GameParticipantsRepository;
 import com.mimicry.UserStats.GameResult;
 import com.mimicry.UserStats.UserStatsService;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +14,11 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Dynamically tracks events and activity while in-game.
+ *
+ * Author: Anna Hlusak
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor

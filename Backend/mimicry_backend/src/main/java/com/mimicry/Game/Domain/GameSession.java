@@ -1,5 +1,6 @@
 package com.mimicry.Game.Domain;
 
+import com.mimicry.Game.Domain.Enums.GamePhase;
 import com.mimicry.Lobbies.LobbiesDTOs.Position;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
@@ -8,6 +9,10 @@ import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Represents the core runtime state and lifecycle management of an active game session.
+ * Author: Anna Hlusak
+ */
 @Slf4j
 @Getter
 public abstract class GameSession {

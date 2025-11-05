@@ -1,5 +1,10 @@
-package com.mimicry.Game.Domain;
+package com.mimicry.Game.Domain.Enums;
 
+/**
+ * May be set up for condensing with Game Status further into development.
+ *
+ * Author: Anna Hlusak
+ */
 public enum GamePhase {
     LOBBY_WAITING,    // In lobby, not started
     ALL_READY,        // Everyone ready

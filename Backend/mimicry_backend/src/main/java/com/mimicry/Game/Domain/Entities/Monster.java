@@ -1,5 +1,6 @@
-package com.mimicry.Game.Domain;
+package com.mimicry.Game.Domain.Entities;
 
+import com.mimicry.Game.Domain.GameEntity;
 import com.mimicry.Lobbies.LobbiesDTOs;
 import lombok.Data;
 

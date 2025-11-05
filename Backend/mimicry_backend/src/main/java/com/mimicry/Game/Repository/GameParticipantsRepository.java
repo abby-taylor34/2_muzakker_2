@@ -1,5 +1,6 @@
-package com.mimicry.GameParticipants;
+package com.mimicry.Game.Repository;
 
+import com.mimicry.Game.Model.GameParticipants;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.List;

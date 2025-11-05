@@ -1,10 +1,10 @@
 package com.mimicry.Game.Service;
 
-import com.mimicry.Game.Domain.Game;
-import com.mimicry.Game.Domain.GameStatus;
+import com.mimicry.Game.Model.Game;
+import com.mimicry.Game.Domain.Enums.GameStatus;
 import com.mimicry.Game.Repository.GameRepository;
-import com.mimicry.GameParticipants.GameParticipants;
-import com.mimicry.GameParticipants.GameParticipantsRepository;
+import com.mimicry.Game.Model.GameParticipants;
+import com.mimicry.Game.Repository.GameParticipantsRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

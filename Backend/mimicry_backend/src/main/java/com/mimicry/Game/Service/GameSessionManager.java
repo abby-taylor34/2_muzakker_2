@@ -14,6 +14,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Creates and tracks a game upon exiting the lobby room.
+ *
+ * Author: Anna Hlusak
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -49,6 +54,11 @@ public class GameSessionManager {
         if (session != null) {
             log.info("Ended game session {}", gameId);
         }
+    }
+
+    public boolean isSessionActive(Long gameId) {
+        GameSession session = activeSessions.get(gameId);
+        return session != null && session.isActive();
     }
 
     public Map<Long, GameSession> getAllActiveSessions() {

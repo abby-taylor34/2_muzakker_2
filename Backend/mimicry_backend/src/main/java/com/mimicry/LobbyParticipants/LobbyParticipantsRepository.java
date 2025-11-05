@@ -25,4 +25,8 @@ public interface LobbyParticipantsRepository extends JpaRepository<LobbyParticip
 
     // Counts by lobby id
     long countByLobbyIdAndIsReady(Long lobbyId, boolean ready);
+
+    // Delete lobby
+    void deleteByLobbyIdAndUserId(Long lobbyId, Long userId);
+
 }

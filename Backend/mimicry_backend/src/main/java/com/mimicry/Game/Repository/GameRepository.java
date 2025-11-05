@@ -1,6 +1,6 @@
 package com.mimicry.Game.Repository;
 
-import com.mimicry.Game.Domain.Game;
+import com.mimicry.Game.Model.Game;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

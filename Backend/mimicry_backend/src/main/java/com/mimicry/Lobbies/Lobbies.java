@@ -1,6 +1,6 @@
 package com.mimicry.Lobbies;
 
-import com.mimicry.Game.Domain.Game;
+import com.mimicry.Game.Model.Game;
 import com.mimicry.LobbyParticipants.LobbyParticipants;
 import jakarta.persistence.*;
 
@@ -41,7 +41,7 @@ public class Lobbies {
      */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
     /**
      * Added by editor Anna. This will contain the lobby name should it possess one. If the user
@@ -51,12 +51,12 @@ public class Lobbies {
     @Column
     private String name;
 
-    /**
-     * Creates a field for keeping track of a player count in order to ensure that a Lobbies
-     * object does not have more than the max players allowed, which is 4.
-     */
-    @Column(name = "player_count")
-    private int playerCount;
+//    /**
+//     * Creates a field for keeping track of a player count in order to ensure that a Lobbies
+//     * object does not have more than the max players allowed, which is 4.
+//     */
+//    @Column(name = "player_count")
+//    private int playerCount;
 
     /**
      * Creates a field to assign a randomized six number code for the Lobbies object.
@@ -132,7 +132,6 @@ public class Lobbies {
         //random six digit code
         this.lobbyCode = (int) (Math.random() * 900000) + 100000;
         //playerCount is zero at the moment
-        this.playerCount = 0;
         this.createdAt = LocalDateTime.now();
     }
 
@@ -148,7 +147,6 @@ public class Lobbies {
         this();
         this.isPrivate = true;
         this.lobbyCode = (int) (Math.random() * 900000) + 100000;
-        this.playerCount = 1; //since the owner is one player
         this.ownerId = ownerId;
     }
 
@@ -158,9 +156,9 @@ public class Lobbies {
      *
      * @return boolean true or false
      */
-    public synchronized boolean addPlayer() {
-        if (playerCount < MAX_PLAYERS) {
-            playerCount++;
+    public boolean addParticipant(LobbyParticipants participant) {
+        if (getCurrentPlayerCount() < MAX_PLAYERS) {
+            participants.add(participant);
             return true;
         }
         return false;
@@ -170,10 +168,8 @@ public class Lobbies {
      * This function makes sure that the playerCount is a valid above zero number and removes
      * a player to the count if so.
      */
-    public synchronized void removePlayer() {
-        if (playerCount > 0) {
-            playerCount--;
-        }
+    public void removeParticipant(LobbyParticipants participant) {
+        participants.remove(participant);
     }
 
     /**
@@ -184,6 +180,7 @@ public class Lobbies {
         this.status = LobbyStatus.IN_GAME;
         this.activeGame = game;
         this.gameStartedAt = LocalDateTime.now();
+        this.participants.clear();
     }
 
     /**
@@ -194,11 +191,20 @@ public class Lobbies {
     }
 
     /**
+     * Validates whether or not the game can be started in a given lobby,
+     */
+    public boolean canStartGame() {
+        return status == LobbyStatus.WAITING &&
+                getCurrentPlayerCount() >= 2 &&
+                getCurrentPlayerCount() <= getMaxPlayers();
+    }
+
+    /**
      * Traditional getters and setters for each parameter field intialized or defined in
      * the Lobbies class
      */
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public int getLobbyCode() { return lobbyCode; }
@@ -216,6 +222,5 @@ public class Lobbies {
     public LocalDateTime getGameStartedAt() { return gameStartedAt; }
     public void setGameStartedAt(LocalDateTime gameStartedAt) { this.gameStartedAt = gameStartedAt; }
     public int getMaxPlayers() { return MAX_PLAYERS; }
-    public int getCurrentPlayerCount() { return playerCount; }
-    public void setCurrentPlayerCount(int playerCount) { this.playerCount = playerCount; }
+    public int getCurrentPlayerCount() { return participants.size(); }
 }
