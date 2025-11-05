@@ -4,6 +4,7 @@ import com.mimicry.Game.Domain.Entities.Chest;
 import com.mimicry.Game.Domain.Entities.Monster;
 import com.mimicry.Lobbies.LobbiesDTOs.Position;
 import lombok.EqualsAndHashCode;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -14,6 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * Author: Anna Hlusak
  */
+@Slf4j
 @EqualsAndHashCode(callSuper = true)
 public class ActiveGameState extends GameSession {
 
@@ -46,9 +48,11 @@ public class ActiveGameState extends GameSession {
             player.setDirection(2);
             players.put(player.getPlayerId(), player);
         }
-
         generateChests();
         generateMonsters();
+
+        log.info("Game {} initialized with {} players, {} chests, {} monsters",
+                gameId, players.size(), chests.size(), monsters.size());
     }
 
     /**
@@ -57,6 +61,8 @@ public class ActiveGameState extends GameSession {
      * will be handled during Demo 4.
      */
     private void generateChests() {
+
+        // main chest (center of map currently)
         Chest mainChest = new Chest();
         mainChest.setId("main_" + System.currentTimeMillis());
         mainChest.setType(Chest.ChestType.MAIN);
@@ -64,6 +70,7 @@ public class ActiveGameState extends GameSession {
         chests.put(mainChest.getId(), mainChest);
         mainChestId = mainChest.getId();
 
+        // small chests (random positions)
         Random random = new Random();
         for (int i = 0; i < 5; i++) {
             Chest smallChest = new Chest();
@@ -206,6 +213,14 @@ public class ActiveGameState extends GameSession {
                 "monsters", monsters.values(),
                 "mainChestId", mainChestId
         );
+    }
+
+    /**
+     * Exposes players map for GameSession base class.
+     */
+    @Override
+    public Map<Long, PlayerSessionData> getPlayers() {
+        return players;
     }
 
     // ----------------------------------------------------------------------------------------------

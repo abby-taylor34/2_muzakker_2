@@ -80,10 +80,6 @@ public abstract class GameSession {
         if (phase != GamePhase.GAME_ACTIVE) return;
         tickCount++;
 
-        players.values().stream()
-                .filter(PlayerSessionData::isConnected)
-                .forEach(p -> p.setXp(p.getXp() + 1));
-
         long elapsedSeconds = Instant.now().getEpochSecond() - roundStartTime.getEpochSecond();
         if (elapsedSeconds >= roundDurationSeconds) endRound();
     }
@@ -98,16 +94,22 @@ public abstract class GameSession {
     /** Marks a player as disconnected without removing them from the session. **/
      public void handleDisconnect(Long playerId) {
         PlayerSessionData player = players.get(playerId);
-        if (player != null) player.markDisconnected();
+        if (player != null) {
+            player.markDisconnected();
+            log.info("Player {} disconnected from game {}", playerId, gameId);
+        }
     }
 
     /** Attempts to reconnect a previously disconnected player to the session. **/
     public boolean reconnectPlayer(Long playerId, String sessionId) {
         PlayerSessionData player = players.get(playerId);
-        if (player == null || !player.canReconnect()) return false;
+        if (player == null || !player.canReconnect()) {
+            return false;
+        }
         player.setConnected(true);
         player.setDisconnectedAt(null);
         player.setSessionId(sessionId);
+        log.info("Player {} reconnected to game {}", playerId, gameId);
         return true;
     }
 

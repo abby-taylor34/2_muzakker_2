@@ -1,5 +1,7 @@
 package com.mimicry.Game.Service;
 
+import com.mimicry.Game.Domain.Entities.Chest;
+import com.mimicry.Game.Domain.Entities.Monster;
 import com.mimicry.Game.Domain.GameSession;
 import com.mimicry.Game.Domain.PlayerSessionData;
 import com.mimicry.Game.Service.GameParticipantsService;
@@ -56,22 +58,82 @@ public class GameActionHandler {
      * and affected targets.
      *
      * @param session    the active game session
-     * @param attackerId the player ID initiating the attack
+     * @param playerId the player ID initiating the attack
      * @param range      the effective attack range (in map units)
      */
-    public void handleAttack(GameSession session, Long attackerId, float range) {
-        List<PlayerSessionData> targets = session.findPlayersInRange(attackerId, range);
-        if (targets.isEmpty()) return;
+    public void handleAttack(GameSession session, Long playerId, String monsterId, float range) {
 
-        for (PlayerSessionData target : targets) {
-            target.setHp(Math.max(0, target.getHp() - 25));
-            if (!target.isAlive()) {
-                participantsService.markPlayerDead(session.getGameId(), target.getPlayerId());
-            }
+        // Validate player still exists and is alive
+        PlayerSessionData player = session.getPlayers().get(playerId);
+        if (player == null || !player.isAlive()) {
+            log.warn("Invalid attack - player {} not found or dead in game {}",
+                    playerId, session.getGameId());
+            return;
         }
 
-        messaging.convertAndSend("/topic/game/" + session.getGameId() + "/events",
-                Map.of("type", "ATTACK", "attacker", attackerId, "targets", targets));
+        // Check attack cooldown
+        if (!player.canAttack()) {
+            log.debug("Player {} attack on cooldown in game {}", playerId, session.getGameId());
+            return;
+        }
+
+        // Validate monster exists and is alive
+        Monster monster = (Monster) session.getEntity(monsterId);
+        if (monster == null || monster.getHealth() <= 0) {
+            log.warn("Invalid target - monster {} not found or dead in game {}",
+                    monsterId, session.getGameId());
+            return;
+        }
+
+        // Check range (2 units as of now, feel free to modify)
+        if (!session.isInRange(playerId, monsterId, 2f)) {
+            log.debug("Player {} out of range to attack monster {} in game {}",
+                    playerId, monsterId, session.getGameId());
+            return;
+        }
+
+        // Record attack, start cooldown
+        player.recordAttack();
+
+        // Deal damage! We can scale this when using items later
+        int damage = 30;
+        int newHealth = Math.max(0, monster.getHealth() - damage);
+        monster.setHealth(newHealth);
+
+        log.info("Player {} dealt {} damage to monster {} in game {} (HP: {} -> {})",
+                playerId, damage, monsterId, session.getGameId(),
+                monster.getHealth() + damage, newHealth);
+
+        // Check if monster died
+        if (newHealth == 0) {
+            // Award XP to killer
+            int xpReward = monster.getXpReward();
+            player.setXp(player.getXp() + xpReward);
+
+            // Persist XP immediately
+            participantsService.addExperience(session.getGameId(), playerId, xpReward);
+
+            // Broadcast kill event
+             messaging.convertAndSend("/topic/game/" + session.getGameId() + "/events",
+                Map.of(
+                        "type", "MONSTER_KILLED",
+                        "playerId", playerId,
+                        "playerName", player.getUsername(),
+                        "monsterId", monsterId,
+                        "xpGained", xpReward,
+                        "totalXp", player.getXp()
+                ));
+             } else {
+            // Broadcast damage event
+            messaging.convertAndSend("/topic/game/" + session.getGameId() + "/events",
+                    Map.of(
+                            "type", "MONSTER_DAMAGED",
+                            "playerId", playerId,
+                            "monsterId", monsterId,
+                            "damageDealt", damage,
+                            "remainingHealth", newHealth
+                    ));
+        }
     }
 
     /**
@@ -86,10 +148,67 @@ public class GameActionHandler {
      * @param chestId  the unique ID of the target chest
      */
     public void handleChestOpen(GameSession session, Long playerId, String chestId) {
-        boolean inRange = session.isInRange(playerId, chestId, 2f);
-        if (!inRange) return;
+        // Validate player exists and is alive
+        PlayerSessionData player = session.getPlayers().get(playerId);
+        if (player == null || !player.isAlive()) {
+            log.warn("Invalid chest open - player {} not found or dead in game {}",
+                    playerId, session.getGameId());
+            return;
+        }
 
+        // Validate chest exists
+        Chest chest = (Chest) session.getEntity(chestId);
+        if (chest == null) {
+            log.warn("Chest {} not found in game {}", chestId, session.getGameId());
+            return;
+        }
+
+        // Check if already opened
+        if (chest.isOpened()) {
+            log.debug("Chest {} already opened in game {}", chestId, session.getGameId());
+            messaging.convertAndSend("/topic/game" + session.getGameId() + "/events/",
+                    Map.of("type", "CHEST_ALREADY_OPENED", "chestId", chestId));
+            return;
+        }
+
+        // Check range
+        if (!session.isInRange(playerId, chestId, 2f)) {
+            log.debug("Player {} out of range to open chest {} in game {}",
+                    playerId, chestId, session.getGameId());
+            return;
+        }
+
+        // Mark chest as opened
+        chest.setOpened(true);
+
+        // Calculate XP reward based on chest type
+        int xpReward = chest.getType() == Chest.ChestType.MAIN ? 100 : 25;
+        player.setXp(player.getXp() + xpReward);
+
+        // Persist XP and mark main chest finder if applicable
+        participantsService.addExperience(session.getGameId(), playerId, xpReward);
+
+        boolean isMainChest = chest.getType() == Chest.ChestType.MAIN;
+        if (isMainChest) {
+            participantsService.markMainChestFound(session.getGameId(), playerId);
+            log.info("MAIN CHEST found by player {} in game {}", playerId, session.getGameId());
+        }
+
+        // Broadcast event to all clients
         messaging.convertAndSend("/topic/game/" + session.getGameId() + "/events",
-                Map.of("type", "CHEST_OPENED", "playerId", playerId, "chestId", chestId));
+                Map.of(
+                        "type", "CHEST_OPENED",
+                        "playerId", playerId,
+                        "playerName", player.getUsername(),
+                        "chestId", chestId,
+                        "chestType", chest.getType().toString(),
+                        "xpGained", xpReward,
+                        "totalXp", player.getXp(),
+                        "isMainChest", isMainChest
+                ));
+
+//        messaging.convertAndSend("/topic/game/" + session.getGameId() + "/events",
+//                Map.of("type", "CHEST_OPENED", "playerId", playerId, "chestId", chestId));
+
     }
 }

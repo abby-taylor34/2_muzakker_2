@@ -93,6 +93,8 @@ public interface LobbiesDTOs {
     public class AttackRequest {
         private Long userId;
         private Long gameId;
+        private String monsterId;
+        private float range = 2f;
     }
 
     /**

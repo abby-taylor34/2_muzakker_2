@@ -1,16 +1,16 @@
 package com.mimicry.Game.Controllers;
 
 import com.mimicry.Game.Domain.GameSession;
+import com.mimicry.Game.Domain.PlayerSessionData;
+import com.mimicry.Game.Service.GameActionHandler;
 import com.mimicry.Game.Service.GameSessionManager;
-import com.mimicry.Lobbies.LobbiesDTOs.*;
+import com.mimicry.Lobbies.LobbiesDTOs;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
-
-import java.util.Map;
 
 /**
  * Handles all real-time gameplay interactions between connected clients and the server
@@ -44,20 +44,31 @@ import java.util.Map;
 public class GameWebSocketController {
 
     private final GameSessionManager sessionManager;
+    private final GameActionHandler actionHandler;
     private final SimpMessagingTemplate messaging;
 
     /**
      * Handles player movement updates sent by clients.
      *
-     * When a {@link MovementRequest} is received, the player’s position and
+     * When a {@link LobbiesDTOs.MovementRequest} is received, the player’s position and
      * facing direction are updated within the active {@link GameSession}.
      *
      * @param req the incoming movement data containing player ID, game ID, and new position
      */
     @MessageMapping("/game/move")
-    public void handleMove(@Payload MovementRequest req) {
+    public void handleMove(@Payload LobbiesDTOs.MovementRequest req) {
         GameSession session = sessionManager.getSession(req.getGameId());
-        if (session == null) return;
+        if (session == null) {
+            log.warn("Movement request for non-existent game {}", req.getGameId());
+            return;
+        }
+        // Prevent dead players from moving
+        PlayerSessionData player = session.getPlayers().get(req.getUserId());
+        if (player == null || !player.isAlive()) {
+            log.debug("Player {} cannot move - dead or not found", req.getUserId());
+            return;
+        }
+
         session.updatePlayerPosition(req.getUserId(), req.getPosition(), req.getDirection());
     }
 
@@ -71,12 +82,18 @@ public class GameWebSocketController {
      * @param req the attack request containing player and game context
      */
     @MessageMapping("/game/attack")
-    public void handleAttack(@Payload AttackRequest req) {
+    public void handleAttack(@Payload LobbiesDTOs.AttackRequest req) {
         GameSession session = sessionManager.getSession(req.getGameId());
-        if (session == null) return;
-        var inRange = session.findPlayersInRange(req.getUserId(), 2f);
-        messaging.convertAndSend("/topic/game/" + req.getGameId() + "/events",
-                Map.of("type", "ATTACK", "attacker", req.getUserId(), "targets", inRange));
+        if (session == null) {
+            log.warn("Monster attack request for non-existent game {}", req.getGameId());
+            return;
+        }
+
+        actionHandler.handleAttack(session, req.getUserId(), req.getMonsterId(), 2f);
+
+//        var inRange = session.findPlayersInRange(req.getUserId(), 2f);
+//        messaging.convertAndSend("/topic/game/" + req.getGameId() + "/events",
+//                Map.of("type", "ATTACK", "attacker", req.getUserId(), "targets", inRange));
     }
 
     /**
@@ -88,30 +105,18 @@ public class GameWebSocketController {
      * @param req the chest open request containing user ID, chest ID, and game ID
      */
     @MessageMapping("/game/chest/open")
-    public void openChest(@Payload ChestOpenRequest req) {
+    public void openChest(@Payload LobbiesDTOs.ChestOpenRequest req) {
         GameSession session = sessionManager.getSession(req.getGameId());
-        if (session == null) return;
+        if (session == null) {
+            log.warn("Chest open request for non-existent game {}", req.getGameId());
+            return;
+        }
 
-        boolean inRange = session.isInRange(req.getUserId(), req.getChestId(), 2f);
-        if (inRange) {
-            messaging.convertAndSend("/topic/game/" + req.getGameId() + "/events",
-                    Map.of("type", "CHEST_OPENED", "userId", req.getUserId(), "chestId", req.getChestId()));
+        actionHandler.handleChestOpen(session, req.getUserId(), req.getChestId());
+
+//        boolean inRange = session.isInRange(req.getUserId(), req.getChestId(), 2f);
+//        if (inRange) {
+//            messaging.convertAndSend("/topic/game/" + req.getGameId() + "/events",
+//                    Map.of("type", "CHEST_OPENED", "userId", req.getUserId(), "chestId", req.getChestId()));
         }
     }
-
-    /**
-     * Handles generic or custom game actions sent by clients.
-     *
-     * This method acts as a flexible endpoint for transmitting various
-     * gameplay-related actions or signals not covered by dedicated handlers.
-     * The payload structure depends on the specific {@code actionType} defined
-     * by the client or game logic.
-     *
-     * @param req the request containing the action type, associated user, and custom data
-     */
-    @MessageMapping("/game/action")
-    public void handleAction(@Payload GameActionRequest req) {
-        messaging.convertAndSend("/topic/game/" + req.getGameId() + "/events",
-                Map.of("type", req.getActionType(), "userId", req.getUserId(), "data", req.getData()));
-    }
-}

@@ -4,6 +4,8 @@ import lombok.Data;
 
 import com.mimicry.Lobbies.LobbiesDTOs.Position;
 import lombok.Data;
+
+import java.time.Duration;
 import java.time.Instant;
 
 /**
@@ -40,6 +42,9 @@ public class PlayerSessionData {
     private Instant disconnectedAt;
     private String sessionId;
 
+    private Instant lastAttackTime;
+    private static final long ATTACK_COOLDOWN_MS = 1000;
+
     /**
      * Constructs a new player session record.
      *
@@ -60,6 +65,26 @@ public class PlayerSessionData {
      */
     public boolean isAlive() {
         return hp > 0;
+    }
+
+    /**
+     * Checks if player can attack based on cooldown timer.
+     * Prevents attack spam by enforcing 1-second delay between attacks.
+     *
+     * @return {@code true} if cooldown has expired; otherwise {@code false}
+     */
+    public boolean canAttack() {
+        if (lastAttackTime == null) return true;
+        long msSinceLastAttack = Duration.between(lastAttackTime, Instant.now()).toMillis();
+        return msSinceLastAttack >= ATTACK_COOLDOWN_MS;
+    }
+
+    /**
+     * Records that the player has attacked, starting the cooldown timer.
+     * Should be called immediately after processing an attack action.
+     */
+    public void recordAttack() {
+        this.lastAttackTime = Instant.now();
     }
 
     /**
