@@ -18,27 +18,42 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 @SpringBootApplication
 @ComponentScan(basePackages = {
         "com.mimicry.User",
+        "com.mimicry.UserStats",
         "com.mimicry.Lobbies",
+        "com.mimicry.LobbyParticipants",
         "com.mimicry.Beastiary",
         "com.mimicry.Monster",
         "com.mimicry.Profile",
-        "com.mimicry.Friendship"
+        "com.mimicry.Friendship",
+        "com.mimicry.Maps",
+        "com.mimicry.Game",
+        "com.mimicry.GameParticipants",
 })
 @EnableJpaRepositories(basePackages = {
         "com.mimicry.User",
+        "com.mimicry.UserStats",
         "com.mimicry.Lobbies",
+        "com.mimicry.LobbyParticipants",
         "com.mimicry.Beastiary",
         "com.mimicry.Monster",
         "com.mimicry.Profile",
-        "com.mimicry.Friendship"
+        "com.mimicry.Friendship",
+        "com.mimicry.Maps",
+        "com.mimicry.Game",
+        "com.mimicry.GameParticipants",
 })
 @EntityScan(basePackages = {
         "com.mimicry.User",
+        "com.mimicry.UserStats",
         "com.mimicry.Lobbies",
+        "com.mimicry.LobbyParticipants",
         "com.mimicry.Beastiary",
         "com.mimicry.Monster",
         "com.mimicry.Profile",
-        "com.mimicry.Friendship"
+        "com.mimicry.Friendship",
+        "com.mimicry.Maps",
+        "com.mimicry.Game",
+        "com.mimicry.GameParticipants",
 })
 public class MimicryMain {
     public static void main(String[] args) {

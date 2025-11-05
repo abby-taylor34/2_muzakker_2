@@ -11,6 +11,11 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Author: Anna Hlusak
+ *
+ * Controller functions belonging to the profile table.
+ */
 @RestController
 @RequestMapping("/profiles")
 public class ProfileController {

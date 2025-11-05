@@ -1,5 +1,6 @@
 package com.mimicry.User;
 
+import com.mimicry.Profile.Profile;
 import jakarta.persistence.*;
 
 /**
