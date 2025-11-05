@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="21" height="2" tilewidth="64" tileheight="64" infinite="0" nextlayerid="2" nextobjectid="1">
+ <tileset firstgid="1" source="../../../../../../../../../Downloads/2_muzakker_2-main-Documents-PixelArt-Maps-stone_golem_map/Documents/PixelArt/Maps/stone_golem_map/sg_map_textures/new_sg_map_textures.tsx"/>
+ <layer id="1" name="Tile Layer 1" width="21" height="2">
+  <data encoding="csv">
+10,9,12,11,14,13,16,15,24,25,26,27,28,29,30,31,32,36,34,37,45,
+46,49,38,35,39,33,40,41,42,44,43,47,48,50,51,52,53,0,0,0,0
+</data>
+ </layer>
+</map>
