@@ -28,8 +28,10 @@ The json files are as follows:
 
 The current textures I used are a little disorganized in the sg_map_textures directory. 
 
-## Visuals
+## Final Map Image Visual
 
 ![Final Map Image](final_sg_map.png)
+
+## Finale Tileset Image Visual
+
 ![Final Tileset Image](final_sg_tileset.png)
-![Map Components Example](sg_map_components.png)
