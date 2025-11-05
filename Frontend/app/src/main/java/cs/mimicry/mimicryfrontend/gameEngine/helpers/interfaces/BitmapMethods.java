@@ -15,4 +15,8 @@ public interface BitmapMethods {
     default Bitmap getScaledMap(Bitmap bitmap){
         return Bitmap.createScaledBitmap(bitmap, bitmap.getWidth() * GameConstants.Sprite.SCALE_MULTIPLIER, bitmap.getHeight() * GameConstants.Sprite.SCALE_MULTIPLIER, false);
     }
+
+    default Bitmap getScaledCharacter(Bitmap bitmap){
+        return Bitmap.createScaledBitmap(bitmap, bitmap.getWidth() * 10, bitmap.getHeight() * 10, false);
+    }
 }

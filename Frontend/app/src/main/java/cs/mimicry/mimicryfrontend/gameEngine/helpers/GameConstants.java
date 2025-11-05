@@ -23,7 +23,7 @@ public final class GameConstants {
      * Similar to what's above. We keep these here in order to make sure that there aren't imaginary numbers
      */
     public static final class Sprite{
-        public static final int DEFAULT_SIZE = 16; //represents 16 pixel width, will need to update to 64 for actual testing
+        public static final int DEFAULT_SIZE = 64; //represents 16 pixel width, will need to update to 64 for actual testing
         public static final int SCALE_MULTIPLIER = 6; //Multiplying the scale updwards because 16 pixels is very small on modern phones
         public static final int SIZE = DEFAULT_SIZE * SCALE_MULTIPLIER; //Just the total size of something on the game panel
 

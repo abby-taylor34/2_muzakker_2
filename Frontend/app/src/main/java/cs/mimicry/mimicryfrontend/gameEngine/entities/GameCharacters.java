@@ -37,7 +37,7 @@ public enum GameCharacters implements BitmapMethods {
 
         for(int j = 0; j < sprites.length; j++){
             for(int i = 0; i < sprites[j].length; i++){
-                sprites[j][i] = getScaledMap(Bitmap.createBitmap(spriteSheet, GameConstants.Sprite.DEFAULT_SIZE * i, GameConstants.Sprite.DEFAULT_SIZE * j, GameConstants.Sprite.DEFAULT_SIZE, GameConstants.Sprite.DEFAULT_SIZE));
+                sprites[j][i] = getScaledCharacter(Bitmap.createBitmap(spriteSheet, 16 * i, 16 * j, 16, 16));
             }
         }
     }
@@ -60,3 +60,4 @@ public enum GameCharacters implements BitmapMethods {
         return sprites[yPos][xPos];
     }
 }
+
