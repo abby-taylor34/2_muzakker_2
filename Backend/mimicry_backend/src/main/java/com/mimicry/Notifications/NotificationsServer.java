@@ -1,216 +1,437 @@
 package com.mimicry.Notifications;
 
-import com.mimicry.User.UserType;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mimicry.Profile.Profile;
+import com.mimicry.Profile.ProfileRepository;
 import jakarta.websocket.*;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.messaging.handler.annotation.MessageMapping;
-import org.springframework.messaging.handler.annotation.Payload;
-import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
-import org.springframework.stereotype.Controller;
+import jakarta.websocket.server.PathParam;
+import jakarta.websocket.server.ServerEndpoint;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
 import java.util.*;
 
 /**
  * @Author: Abby Taylor
- * @Date: 11/03/2025 (lastest version finished)
+ * @Date: 10/29/2025 (when I imported the files from the experiment)
  *
- * In NotificationServer you will find the general groundwork for the NotificationWebsocket implementation.
+ * In NotificationServer you will find the general groundwork for a simple version of Notifications implement.
  *
- * To run this application, please "mvn clean install"-ation in the terminal and then run the MimicryMain application.
- * From there, the test HTML is static which means you can search it up using http://localhost:8080/index.html in your
- * browser of choice after you get the WebSocket running.
+ * Currently there is no security or authentification service since it was getting a tad complex. I think this is
+ * something we will need to attempt to implement in the future.
+ *
+ * To run this application, please "mvn clean install"-ation in the terminal and then run the NotificationsApplication.java
+ * file. You should see that the server is running in the logs. Then, the index.html file is STATIC, meaning you CAN
+ * access it in the browser right now. Use http://localhost:8080/index.html to access!
  *
  * In index.html, you will enter a username and then if it connects properly, a dropdown will come with a recipient username
- * and type of notification box. For a user that is an admin status (test5), they can select the admin broadcast type and
- * type/send a broadcast in the system. All other (test6 and test7) are just USER type, so they can only send Friends stuff
- * back and forth.
+ * and a message box. You can also select the type of notification (we will implement types for the buttons a user presses) and
+ * then it will send the message how you want it. Private notifications (friends) do not require a message since they are already
+ * assigned a generic message based on type. Any admin broadcasts do require messages.
  *
  * We also have a past notification print system implemented and a clearing notification systems. All thoughts and ideas
  * for each aspect of the websocket are in the code's comments.
  */
-@Controller
-@Slf4j
-@RequiredArgsConstructor
+@ServerEndpoint("/notifications/{username}")
+@Component
 public class NotificationsServer {
-    /*
-    Create all service and repository needed for the NotificationsServer.
-    We use the SimpMessagingTemplate for converting and sending messages to users.
+    /**
+     * These Hashtable's map the username to a session and vice versa. This is so we know they exist
+     * in the server. I think this can become a authentification service eventually(?)
      */
-    private final NotificationsService notificationsService;
-    private final UserNotificationRepository userNotificationRepository;
-    private final SimpMessagingTemplate simpMessagingTemplate;
+    private static Map<String, Session> usernameSessionMap= new Hashtable<>();
+    private static Map<Session, String> sessionUsernameMap= new Hashtable<>();
 
-    /*
-    Send a Friend request Notification to the user specified from the user sending it.
-    sendFriendRequest takes in the Notifications object and the header from the client-side code.
-    This header declares and contains the username of the user sending the Notifications object.
+    /**
+     * Logger is the way our console continues to output certain logs such as if a user connected,
+     * notifications being sent, messages, etc.
      */
-    @MessageMapping("/sendFriendRequest")
-    public void sendFriendRequest(@Payload Notifications notifications, SimpMessageHeaderAccessor headerAccessor) {
-        //find the username of the user with the helper method defined later and log it
-        String sessionUsername = getSessionUsername(headerAccessor);
-        log.info("Received friend request from {} to {}", sessionUsername, notifications.getToUsername());
+    private final Logger log = LoggerFactory.getLogger(this.getClass());
 
-        //verify the sender matches the session user (for security reasons)
-        if (!sessionUsername.equals(notifications.getFromUsername())) {
-            //if it doesn't match, make sure to warn the server and then process a error notification to the user
-            log.warn("Username mismatch: session={}, payload={}", sessionUsername, notifications.getFromUsername());
-            sendErrorToUser(sessionUsername, "Invalid request: username mismatch");
-            return;
-        }
-        //process asynchronously
-        notificationsService.processFriendRequest(notifications);
+    /**
+     * The direct connect to a dummy database I made.
+     */
+    private static NotificationsRepository notificationsRepository;
+    @Autowired
+    public void setNotificationsRepository(NotificationsRepository repo) {
+        NotificationsServer.notificationsRepository = repo;
     }
 
-    /*
-    Send a Friend acceptance Notification to the user defined in the Notifications object.
-    sendFriendAccept takes in a Notifications object that is parsed in the NotificationsService called. It also takes
-    in a header which is where the username of the sender is defined and derived from.
-     */
-    @MessageMapping("/sendFriendAccept")
-    public void sendFriendAccept(@Payload Notifications notifications, SimpMessageHeaderAccessor headerAccessor) {
-        //find the session username using the helper method defined later and log it
-        String sessionUsername = getSessionUsername(headerAccessor);
-        log.info("Received friend accept from {} to {}", sessionUsername, notifications.getToUsername());
-
-        //if the session username doesn't equal the notifications fromUsername (for security reasons)
-        if (!sessionUsername.equals(notifications.getFromUsername())) {
-            //log the warning to the server and send a error Notification to the user
-            log.warn("Username mismatch: session={}, payload={}", sessionUsername, notifications.getFromUsername());
-            sendErrorToUser(sessionUsername, "Invalid request: username mismatch");
-            return;
-        }
-        //process asynchronously
-        notificationsService.processFriendAccept(notifications);
+    private static UserNotificationRepository userNotificationRepository;
+    @Autowired
+    public void setUserNotificationRepository(UserNotificationRepository repo) {
+        NotificationsServer.userNotificationRepository = repo;
     }
 
-    /*
-    Sending a Friend rejection Notification to the specified user.
-    sendFriendReject takes in a Notifications object and a header where the fromUsername (username) is defined
-    and can be derived from.
-     */
-    @MessageMapping("/sendFriendReject")
-    public void sendFriendReject(@Payload Notifications notifications, SimpMessageHeaderAccessor headerAccessor) {
-        //find the username using the helper method defined later and log it
-        String sessionUsername = getSessionUsername(headerAccessor);
-        log.info("Received friend reject from {} to {}", sessionUsername, notifications.getToUsername());
-
-        //if the session username doesn't equal the fromUsername (for security reasons)
-        if (!sessionUsername.equals(notifications.getFromUsername())) {
-            //log the warning to the server and send an error message to the user
-            log.warn("Username mismatch: session={}, payload={}", sessionUsername, notifications.getFromUsername());
-            sendErrorToUser(sessionUsername, "Invalid request: username mismatch");
-            return;
-        }
-        //process asynchronously
-        notificationsService.processFriendReject(notifications);
-    }
-
-    /*
-    Sending a broadcast message to all users that are ONLINE. We create a copy for each user defined in the server
-    that contains a Profile and send it to them if they are ONLINE and save for if they are OFFLINE in their UserNotifications.
-    That is processed in NotificationsService.
-
-    sendBroadcast takes in a Notifications object and derives the username from the header also defined in the parameters.
-     */
-    @MessageMapping("/sendBroadcast")
-    public void sendBroadcast(@Payload Notifications notifications, SimpMessageHeaderAccessor headerAccessor) {
-        //find the username from the helper method defined later and log it
-        String sessionUsername = getSessionUsername(headerAccessor);
-        log.info("Received broadcast from {}", sessionUsername);
-
-        //inherently verifies the sender by finding their profile and making sure they can send the notifications
-        UserNotifications senderNotifications = userNotificationRepository.findByProfile_Player_Username(sessionUsername);
-        if (senderNotifications == null) {
-            //log the error and send the error to the user if they do not exist in the server
-            log.error("Sender not found {}", sessionUsername);
-            sendErrorToUser(sessionUsername, "User not found");
-            return;
-        }
-
-        /*
-        Find the boolean object for if the user is as ADMIN UserType.
-        This is found by comparing the type of player derived from their profile and comparing it against
-        the type.
-        IN PROFILE: player is defined as a User object so that is how we find the type defined in User.
-         */
-        boolean isAdmin = senderNotifications.getProfile().getPlayer().getType() == UserType.ADMIN;
-        //if the user is not an admin
-        if (!isAdmin){
-            //log the warning to the server and send an error notification to the user
-            log.warn("Non-admin user {} attempted to send a broadcast", sessionUsername);
-            sendErrorToUser(sessionUsername, "Permission denied: admin use only");
-            return;
-        }
-
-        /*
-        Set the from username using the sessionUsername. Then process the broadcast in the
-        NotificationsService.
-         */
-        notifications.setFromUsername(sessionUsername);
-        notificationsService.processBroadcast(notifications);
-    }
-
-    /*
-    For clearing notifications, we find the username and process the function in NotificationsService.
-    clearNotifications only takes in the header to derive the username from.
-     */
-    @MessageMapping("/clearNotifications")
-    public void clearNotifications(SimpMessageHeaderAccessor headerAccessor) {
-        //find the username using the helper method defined later
-        String sessionUsername = getSessionUsername(headerAccessor);
-        //log the clearing notifications function and process it within NotificationsService
-        log.info("Clearing notifications for {}", sessionUsername);
-        notificationsService.processClearNotifications(sessionUsername);
-    }
-
-    /*
-    For clearing singular notifications via a X button on the frontend code.
-    clearSingleNotification takes in the notificationId and the header to find the username of the user it is being deleted
-    for. It calls a processClearSingleNotification in NotificationsService to properly delete the object.
-     */
-    @MessageMapping("/clearSingleNotification")
-    public void clearSingleNotification(@Payload Long notificationId, SimpMessageHeaderAccessor headerAccessor) {
-        //find the username of the session via the header and log it
-        String username = getSessionUsername(headerAccessor);
-        log.info("Clearing notification {} for user {}", notificationId, username);
-        //processClearSingleNotification via the NotificationsService helper method
-        notificationsService.processClearSingleNotification(username, notificationId);
+    private static ProfileRepository profileRepository;
+    @Autowired
+    public void setProfileRepository(ProfileRepository repo) {
+        NotificationsServer.profileRepository = repo;
     }
 
     /**
-     * Below are various helper methods for finding usernames and sending errors.
+     * This method is called when a new WebSocket connection is established.
+     *
+     * DEVELOPED FROM THE CHAT SERVER TUTORIAL
+     *
+     * @param session represents the WebSocket session for the connected user.
+     * @param username username specified in path parameter.
      */
+    @OnOpen
+    public void onOpen(Session session, @PathParam("username") String username) throws IOException {
 
-    /*
-    Get the username from the session's header
-     */
-    private String getSessionUsername(SimpMessageHeaderAccessor headerAccessor) {
-        //find the session attributes from the header
-        Map<String, Object> attrs = headerAccessor.getSessionAttributes();
-        //if the attributes don't exist or don't contain a username
-        if (attrs == null || !attrs.containsKey("username")){
-            //log the warning and null the function
-            log.warn("Session has no username attribute!");
-            return null;
+        // server side log
+        log.info("[onOpen] " + username);
+
+        //handles the case of a duplicate username
+        if (usernameSessionMap.containsKey(username)) {
+            session.getBasicRemote().sendText("Username already exists");
+            session.close();
         }
-        //otherwise, get the username from the header and return it as a String object
-        return (String) attrs.get("username");
+        else {
+            //map current session with username
+            sessionUsernameMap.put(session, username);
+
+            //map current username with session
+            usernameSessionMap.put(username, session);
+
+            //send a generic welcome message as an notification
+            Notifications welcome1 = new Notifications();
+            welcome1.setType(NotificationsType.SERVER_MESSAGE);
+            welcome1.setToUsername(username);
+            welcome1.setMessage("Welcome to the notification server, " + username);
+            sendMessageToPArticularUser(username, welcome1);
+            //send a message stating how many past notifications may have (the introduce)
+            Notifications welcome2 = new Notifications();
+            welcome2.setType(NotificationsType.SERVER_MESSAGE);
+            welcome2.setToUsername(username);
+            welcome2.setMessage("Let's see if you have any messages from while you were gone!");
+            sendMessageToPArticularUser(username, welcome2);
+
+            //try to send the pastNotifications and if not, send an error
+            try {
+                sendPastNotifications(username);
+            } catch (Exception e) {
+                log.error("Error sending past notifications for {}: {}", username, e.getMessage(), e);
+            }
+        }
     }
-    /*
-    Send the error Notifications object to the user. Each error has it's own error message
-    which is inputted into the function as well as the recipient username.
+
+    /**
+     * This method is called when a user leaves the WebSocket connection.
+     *
+     * TAKEN FROM THE CHATSERVER TUTORIAL
+     *
+     * @param session
+     * @throws IOException
      */
-    private void sendErrorToUser(String username, String errorMessage){
-        //create a new Notifications object for the error
-        Notifications errorNotif = new Notifications();
-        //set the type to be ERROR
-        errorNotif.setType(NotificationsType.ERROR);
-        //set the message
-        errorNotif.setMessage(errorMessage);
-        //convert and send the error to the user on the specified errors queue
-        simpMessagingTemplate.convertAndSendToUser(username, "/queue/errors", errorNotif);
+    @OnClose
+    public void onClose(Session session) throws IOException {
+        //get the username from session-username mapping
+        String username = sessionUsernameMap.get(session);
+
+        //server side log
+        log.info("[onClose] " + username);
+
+        //remove user from memory mappings
+        sessionUsernameMap.remove(session);
+        usernameSessionMap.remove(username);
+    }
+
+    /**
+     * This method is called when someone sends a notification.
+     *
+     * I also developed a CLEAR_NOTIFICATIONS enum that makes it so in the UI, the user
+     * can decide to clear their notifications from the UI box as well as mark all the present
+     * pastNotifications as read so they don't continue to populate in the person's inbox.
+     *
+     * DEVELOPED FROM THE CHATSERVER TUTORIAL
+     *
+     * @param session
+     * @param message
+     * @throws IOException
+     */
+    @OnMessage
+    public void onMessage(Session session, String message) throws IOException {
+        String username = sessionUsernameMap.get(session);
+        log.info("[onMessage] " + username + ": " + message);
+
+        try {
+            //make a new ObjectMapper to derive the notifications from strings
+            ObjectMapper mapper = new ObjectMapper();
+            //derive the Notification object from the String inputted
+            Notifications notification = mapper.readValue(message, Notifications.class);
+
+            //if the user want's to clear their notifications
+            if (notification.getType().equals(NotificationsType.CLEAR_NOTIFICATIONS)) {
+                UserNotifications container = userNotificationRepository.findByProfile_Player_Username(username);
+                if (container != null){
+                    List<Notifications> unreadPrivate = notificationsRepository.findByUserNotificationsAndTypeNotAndReadFalse(container, NotificationsType.ADMIN_BROADCAST);
+                    for (Notifications n : unreadPrivate){
+                        n.setRead(false);
+                        notificationsRepository.save(n);
+                    }
+                }
+
+                List<Notifications> unreadBroadcasts = notificationsRepository.findByTypeAndReadFalse(NotificationsType.ADMIN_BROADCAST);
+                for (Notifications broadcast : unreadBroadcasts) {
+                    // Instead of changing the broadcast itself, create a user-specific tracking object
+                    // e.g., clone or link via UserNotifications if you track individual "read" flags
+                    // Here we mark a copy as read for the user
+                    Notifications userCopy = new Notifications();
+                    userCopy.setUserNotifications(container);
+                    userCopy.setType(broadcast.getType());
+                    userCopy.setMessage(broadcast.getMessage());
+                    userCopy.setFromUsername(broadcast.getFromUsername());
+                    userCopy.setToUsername(username);
+                    userCopy.setTimestamp(new Date());
+                    userCopy.setRead(true);
+                    notificationsRepository.save(userCopy);
+                }
+                //send the user a message stating that their notifications have been cleared
+                Notifications confirmation = new Notifications();
+                confirmation.setType(NotificationsType.SERVER_MESSAGE);
+                confirmation.setToUsername(username);
+                confirmation.setMessage("All notifications cleared.");
+                confirmation.setTimestamp(new Date());
+                sendMessageToPArticularUser(username, confirmation);
+
+                //log that the notifications have been cleared for that specific user
+                log.info("All notifications cleared for user {}", username);
+                return;
+            }
+
+            if (notification.getType().equals(NotificationsType.CLEAR_SINGLE_NOTIFICATION)) {
+                /*
+                This is the notification id from the cleared notification. When the user long clicks or whatever,
+                it should be sending the id of the notification clicked. Then, the frontend should change the type
+                of the notifications object to be CLEAR_SINGLE_NOTIFICATIONS or however you want to do it.
+                 */
+                Long notificationId = notification.getId();
+                String single_username = sessionUsernameMap.get(session);
+
+                Optional<Notifications> optNotification = notificationsRepository.findById(notificationId);
+                if (optNotification.isEmpty()){
+                    Notifications error = new Notifications();
+                    error.setType(NotificationsType.SERVER_MESSAGE);
+                    error.setToUsername(username);
+                    error.setMessage("Notification not found");
+                    sendMessageToPArticularUser(username, error);
+                    return;
+                }
+
+                Notifications target = optNotification.get();
+                if (!username.equals(target.getToUsername())) {
+                    Notifications error = new Notifications();
+                    error.setType(NotificationsType.SERVER_MESSAGE);
+                    error.setToUsername(username);
+                    error.setMessage("You do not have permission to clear this notification");
+                    sendMessageToPArticularUser(username, error);
+                    return;
+                }
+
+                target.setRead(true);
+                notificationsRepository.save(target);
+
+                Notifications confirmation = new Notifications();
+                confirmation.setType(NotificationsType.SERVER_MESSAGE);
+                confirmation.setToUsername(username);
+                confirmation.setMessage("Notification cleared.");
+                sendMessageToPArticularUser(username, confirmation);
+                log.info("Notification {} cleared for user {}", notificationId, username);
+                return;
+            }
+
+            //only set timestamp if it's null (new message from client)
+            if (notification.getTimestamp() == null) {
+                notification.setTimestamp(new Date());
+            }
+
+            UserNotifications recipientContainer = userNotificationRepository.findByProfile_Player_Username(notification.getToUsername());
+            if (recipientContainer == null) {
+                Profile profile = profileRepository.findByPlayer_Username(notification.getToUsername());
+                if (profile != null){
+                    recipientContainer = new UserNotifications(profile);
+                    userNotificationRepository.save(recipientContainer);
+                } else {
+                    log.warn("No profile found for username '{}'", notification.getToUsername());
+                }
+            }
+            notification.setUserNotifications(recipientContainer);
+
+            if (notification.getType().equals(NotificationsType.ADMIN_BROADCAST)) {
+                Profile senderProfile = profileRepository.findByPlayer_Username(notification.getFromUsername());
+                if (senderProfile == null || !senderProfile.isAdmin()){
+                    Notifications error = new  Notifications();
+                    error.setType(NotificationsType.SERVER_MESSAGE);
+                    error.setToUsername(notification.getFromUsername());
+                    error.setMessage("Sorry, you are not allowed to perform this action.");
+                    error.setTimestamp(new Date());
+                    sendMessageToPArticularUser(notification.getFromUsername(), error);
+                    log.warn("User {} attempted admin broadcast without permission",  notification.getFromUsername());
+                    return;
+                }
+                notification.setRead(false);
+                broadcast(mapper.writeValueAsString(notification));
+            } else {
+                Session recipientSession = usernameSessionMap.get(notification.getToUsername());
+                if (recipientSession != null && recipientSession.isOpen()) {
+                    sendMessageToPArticularUser(notification.getToUsername(), notification);
+                    notification.setRead(true);
+                } else {
+                    notification.setRead(false);
+                }
+            }
+
+            notificationsRepository.save(notification);
+            log.info("Notification saved to database");
+
+        } catch (Exception e) {
+            log.error("Failed to process message: {}", e.getMessage(), e);
+        }
+    }
+
+
+    /**
+     * This method is called upon an error with the websocket
+     *
+     * TAKEN FROM THE CHAT SERVER TUTORIAL
+     *
+     * @param session
+     * @param error
+     * @throws IOException
+     */
+    @OnError
+    public void onError(Session session, Throwable error) throws IOException {
+        //find the username associated with the error and log the error
+        String username = sessionUsernameMap.get(session);
+        log.info("[onError] " + username + ": " + error.getMessage());
+    }
+
+    /**
+     * Sends a notification to a specific user. This function takes in the case, or type, or
+     * a Notification and creates a generic string for it unless if it isn't a private
+     * type Notification. If it is not a friend related message, it keeps the space to let the user
+     * make their own message.
+     *
+     * DEVELOPED FROM THE CHAT SERVER TUTORIAL
+     *
+     * @param username The username of the recipient.
+     * @param notification  The notification to be sent.
+     */
+    private void sendMessageToPArticularUser(String username, Notifications notification) {
+        //get the session for the user
+        Session session = usernameSessionMap.get(username);
+        //if the session doesn't exist
+        if (session == null || !session.isOpen()) {
+            log.warn("[Notification Warning] No active session found or session closed for '{}'.", username);
+            return;
+        }
+        //try to send a generic message for the notification type
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            //ensure timestamp is never null
+            if (notification.getTimestamp() == null) {
+                notification.setTimestamp(new Date());
+            }
+
+            //build the generic messages
+            switch (notification.getType()) {
+                case FRIEND_REQUEST:
+                    notification.setMessage(notification.getFromUsername() + " sent a friend request! Would you like to accept?");
+                    break;
+                case FRIEND_ACCEPT:
+                    notification.setMessage(notification.getFromUsername() + " accepted your friend request!");
+                    break;
+                case FRIEND_REJECT:
+                    notification.setMessage(notification.getFromUsername() + " rejected your friend request!");
+                    break;
+                case SERVER_MESSAGE:
+                    //the system continues after a server message unless if the server is force quit
+                case ADMIN_BROADCAST:
+                    //message is kept as it
+                    break;
+                default:
+                    notification.setMessage("You have a new notification!");
+            }
+            //write the notification message as a string
+            String jsonMessage  = mapper.writeValueAsString(notification);
+            //send the notification to the user's session
+            session.getBasicRemote().sendText(jsonMessage);
+            //log the notification being sent
+            log.info("[Notification Sent] To: {}, Message: {}", username, notification.getMessage());
+        } catch (IOException e) {
+            log.error("[Notification Exception] Failed to send to {}: {}", username, e.getMessage());
+        }
+    }
+
+    /**
+     * Broadcasts a message to all users in the server.
+     *
+     * TAKEN FROM CHATSERVER TUTORIAL
+     *
+     * @param message The message to be broadcasted to all users.
+     */
+    private void broadcast(String message) {
+        sessionUsernameMap.forEach((session, username) -> {
+            try {
+                session.getBasicRemote().sendText(message);
+            } catch (IOException e) {
+                log.info("[Broadcast Exception] " + e.getMessage());
+            }
+        });
+    }
+
+    /**
+     * Implementation for storing and giving out past notifications for logged out Users
+     *
+     * The idea would be that any messages sent to the user when not in the session will be stored in a list
+     * or an array which would be sent to them onOpen
+     */
+    private void sendPastNotifications(String username) throws JsonProcessingException {
+        //create a new mapper object to read strings
+        ObjectMapper mapper = new ObjectMapper();
+
+        UserNotifications container = userNotificationRepository.findByProfile_Player_Username(username);
+        List<Notifications> pastPrivate = (container != null)
+                ? notificationsRepository.findByUserNotificationsAndTypeNotAndReadFalse(container, NotificationsType.ADMIN_BROADCAST)
+                : new ArrayList<>();
+
+        List<Notifications> broadcasts = notificationsRepository.findByTypeAndReadFalse(NotificationsType.ADMIN_BROADCAST);
+
+        Session session = usernameSessionMap.get(username);
+        if (session == null || !session.isOpen()) {
+            return;
+        }
+
+        Notifications unreadCount = new Notifications();
+        unreadCount.setType(NotificationsType.SERVER_MESSAGE);
+        unreadCount.setToUsername(username);
+        unreadCount.setTimestamp(new Date());
+        unreadCount.setMessage(pastPrivate.size() + broadcasts.size() + " unread notification(s).");
+        sendMessageToPArticularUser(username, unreadCount);
+
+        for (Notifications n : pastPrivate){
+            try {
+                sendMessageToPArticularUser(username, n);
+                n.setRead(true);
+                notificationsRepository.save(n);
+            }catch (Exception e){
+                log.error("Failed to send private notification to {}: {}", username, e.getMessage());
+            }
+        }
+
+        for (Notifications n : broadcasts){
+            try {
+                sendMessageToPArticularUser(username, n);
+            } catch (Exception e){
+                log.error("Failed to send broadcast notification to {}: {}", username, e.getMessage());
+            }
+        }
     }
 }
 
