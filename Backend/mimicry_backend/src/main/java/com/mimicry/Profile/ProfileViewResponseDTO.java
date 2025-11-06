@@ -1,16 +1,22 @@
 package com.mimicry.Profile;
 
 import com.mimicry.User.User;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 public class ProfileViewResponseDTO {
 
     private Long id;
     private String username;
     private String status;
-    private LocalDateTime lastActive;
-    private LocalDate joinDate;
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date lastActive;
+    @Temporal(TemporalType.DATE)
+    private Date joinDate;
     private int totalGamesWon;
     private int totalKills;
     private int membershipDuration;
@@ -38,8 +44,8 @@ public class ProfileViewResponseDTO {
     public Long getId() { return id; }
     public String getUsername() { return username; }
     public String getStatus() { return status; }
-    public LocalDateTime getLastActive() { return lastActive; }
-    public LocalDate getJoinDate() { return joinDate; }
+    public Date getLastActive() { return lastActive; }
+    public Date getJoinDate() { return joinDate; }
     public int getTotalKills() { return totalKills; }
     public int getTotalGamesWon() { return totalGamesWon; }
     public int getMembershipDuration() { return membershipDuration; }
