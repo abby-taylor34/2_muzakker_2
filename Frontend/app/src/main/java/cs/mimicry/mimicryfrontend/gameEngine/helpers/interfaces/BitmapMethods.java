@@ -13,10 +13,10 @@ public interface BitmapMethods {
     Scales the sprite up by 6 times;
      */
     default Bitmap getScaledMap(Bitmap bitmap){
-        return Bitmap.createScaledBitmap(bitmap, bitmap.getWidth() * GameConstants.Sprite.SCALE_MULTIPLIER, bitmap.getHeight() * GameConstants.Sprite.SCALE_MULTIPLIER, false);
+        return Bitmap.createScaledBitmap(bitmap, bitmap.getWidth() * GameConstants.Sprite.MAP_SCALE_MULTIPLIER, bitmap.getHeight() * GameConstants.Sprite.MAP_SCALE_MULTIPLIER, false);
     }
 
     default Bitmap getScaledCharacter(Bitmap bitmap){
-        return Bitmap.createScaledBitmap(bitmap, bitmap.getWidth() * 10, bitmap.getHeight() * 10, false);
+        return Bitmap.createScaledBitmap(bitmap, bitmap.getWidth() * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER, bitmap.getHeight() * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER, false);
     }
 }
