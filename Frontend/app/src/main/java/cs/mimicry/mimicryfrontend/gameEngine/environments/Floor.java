@@ -32,8 +32,8 @@ public enum Floor implements BitmapMethods {
         option.inScaled = false;
         Bitmap spriteSheet = BitmapFactory.decodeResource(GameActivity.getGameContext().getResources(), resId, option);
         sprites = new Bitmap[tilesInHeight * tilesInWidth];
-        for(int j = 0; j < tilesInHeight - 1; j++){
-            for(int i = 0; i < tilesInWidth - 1; i++){
+        for(int j = 0; j < tilesInHeight; j++){
+            for(int i = 0; i < tilesInWidth; i++){
                 int index = j * tilesInWidth + i;
                 sprites[index] = getScaledMap(Bitmap.createBitmap(spriteSheet, GameConstants.Sprite.DEFAULT_SIZE * i, GameConstants.Sprite.DEFAULT_SIZE * j, GameConstants.Sprite.DEFAULT_SIZE, GameConstants.Sprite.DEFAULT_SIZE));
             }
@@ -41,7 +41,7 @@ public enum Floor implements BitmapMethods {
     }
 
     public Bitmap getSprites(int id){
-        return sprites[id];
+        return sprites[id - 1];
     }
 
 }

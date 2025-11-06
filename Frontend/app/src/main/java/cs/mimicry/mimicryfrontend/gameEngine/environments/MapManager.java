@@ -9,6 +9,7 @@ import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_HEIGHT;
 import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_WIDTH;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.PointF;
 import android.util.Log;
@@ -60,11 +61,23 @@ public class MapManager {
      * Here we draw the map based off how we get the bitmaps from the Id's in spriteIDs and scale it accordingly
      * @param c
      */
-    public void draw(Canvas c){
-        for(int j = 0; j < currentMap.getArrayHeight(); j++){
-            for(int i = 0; i < currentMap.getArrayWidth(); i++){
-                //Log.d("height", "" + currentMap.getArrayWidth());
-                c.drawBitmap(Floor.OUTSIDE.getSprites(currentMap.getSpriteId(j,i)), i * GameConstants.Sprite.SIZE + cameraX, j * GameConstants.Sprite.SIZE + cameraY, null);
+    public void draw(Canvas c) {
+        if (currentMap == null) return; // safety check
+
+        for (int j = 0; j < currentMap.getArrayHeight(); j++) {
+            for (int i = 0; i < currentMap.getArrayWidth(); i++) {
+                int spriteId = currentMap.getSpriteId(j, i);
+                Bitmap sprite = null;
+                if (Floor.OUTSIDE != null) {
+                    sprite = Floor.OUTSIDE.getSprites(spriteId);
+                }
+
+                if (sprite != null && !sprite.isRecycled()) {
+                    c.drawBitmap(sprite, i * GameConstants.Sprite.SIZE + cameraX,
+                            j * GameConstants.Sprite.SIZE + cameraY, null);
+                } else {
+                    Log.e("MapManager", "Sprite missing or recycled for ID: " + spriteId);
+                }
             }
         }
     }
@@ -87,7 +100,9 @@ public class MapManager {
             String jsonStr = new String(buffer, "UTF-8");
 
             JSONObject json = new JSONObject(jsonStr);
-            JSONArray data = json.getJSONArray("data");
+            JSONArray layers = json.getJSONArray("layers");
+            JSONObject firstLayer = layers.getJSONObject(0);
+            JSONArray data = firstLayer.getJSONArray("data");
 
             spriteIds = new int[data.length()][];
             for (int i = 0; i < data.length(); i++){
