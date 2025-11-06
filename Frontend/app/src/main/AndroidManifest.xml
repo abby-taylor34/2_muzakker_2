@@ -8,13 +8,16 @@
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:screenOrientation="landscape"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
+        android:screenOrientation="landscape"
         android:supportsRtl="true"
         android:theme="@style/Theme.MimicryFrontend"
         android:usesCleartextTraffic="true">
+        <activity
+            android:name=".userInterface.LobbyWaitingRoom"
+            android:exported="false" />
         <activity
             android:name=".userInterface.CreateLobbyActivity"
             android:exported="false" />
@@ -23,7 +26,7 @@
             android:exported="false" />
         <activity
             android:name=".userInterface.BestiaryActivity"
-            android:exported="false"/>
+            android:exported="false" />
         <activity
             android:name=".userInterface.publicLobbyActivity"
             android:exported="false" />
@@ -32,8 +35,7 @@
             android:exported="false" />
         <activity
             android:name=".gameEngine.GameActivity"
-            android:exported="false">
-        </activity>
+            android:exported="false"></activity>
         <activity
             android:name=".userInterface.SignupActivity"
             android:exported="false" />
