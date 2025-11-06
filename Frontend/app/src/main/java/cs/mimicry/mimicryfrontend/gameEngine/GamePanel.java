@@ -16,6 +16,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PointF;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -32,6 +33,7 @@ import cs.mimicry.mimicryfrontend.gameEngine.environments.GameMap;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.MapManager;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.TouchEvents;
+import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.SendPlayerInfo;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
 public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
@@ -39,16 +41,20 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private SurfaceHolder surfaceHolder; //Allows us to acess the surfaceHolder from other methods besides surfaceCreated
     private float cameraX;
     private float cameraY;
-    private boolean movePlayer;
+    protected boolean movePlayer;
     private PointF lastTouchDiff;
     private Random rand = new Random();
     private TouchEvents touchEvents;
+
+    private float distance;
 
     //Testing map
     private MapManager mapManager;
 
     //PLAYER
     private Player player;
+
+    private SendPlayerInfo sendPlayerInfo;
 
 
     private GameLoop gameLoop;
@@ -70,6 +76,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         mapManager = new MapManager(context);
 
         player = new Player();
+
+        sendPlayerInfo = new SendPlayerInfo();
     }
 
     /**
@@ -167,9 +175,16 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
             ySpeed *= -1;
         }
 
-        cameraX += xSpeed * baseSpeed * -1;
+        distance += xSpeed;
+
+        cameraX += xSpeed * baseSpeed * -1; //The coords
+        //Log.d("cameraX", "" + cameraX);
         //System.out.println(baseSpeed);
-        cameraY += ySpeed * baseSpeed * -1;
+        cameraY += ySpeed * baseSpeed * -1; //The coords
+        //System.out.println(cameraX + ", " + cameraY);
+
+        sendPlayerInfo.receivedCoord(cameraX, cameraY);
+
     }
 
 
