@@ -101,17 +101,11 @@ public class NotificationsServer {
             /**
              * Helper method soon!
              */
-            Notifications welcome1 = new Notifications();
-            welcome1.setType(NotificationsType.SERVER_MESSAGE);
-            welcome1.setToUsername(username);
-            welcome1.setMessage("Welcome to the notification server, " + username);
-            sendMessageToPArticularUser(username, welcome1);
-            //send a message stating how many past notifications may have (the introduce)
-            Notifications welcome2 = new Notifications();
-            welcome2.setType(NotificationsType.SERVER_MESSAGE);
-            welcome2.setToUsername(username);
-            welcome2.setMessage("Let's see if you have any messages from while you were gone!");
-            sendMessageToPArticularUser(username, welcome2);
+            Notifications welcome = new Notifications();
+            welcome.setType(NotificationsType.SERVER_MESSAGE);
+            welcome.setToUsername(username);
+            welcome.setMessage("Let's see if you have any messages from while you were gone!");
+            sendMessageToPArticularUser(username, welcome);
 
             //try to send the pastNotifications and if it fails, send an error
             try {
@@ -192,7 +186,7 @@ public class NotificationsServer {
                 if (container != null){
                     List<Notifications> unreadPrivate = notificationsRepository.findByUserNotificationsAndTypeNotAndReadFalse(container, NotificationsType.ADMIN_BROADCAST);
                     for (Notifications n : unreadPrivate){
-                        n.setRead(false);
+                        n.setRead(true);
                         notificationsRepository.save(n);
                     }
                 }
@@ -311,12 +305,12 @@ public class NotificationsServer {
             // ------------------------------
             // Sending private notifications
             // ------------------------------
-            else {
+            else { //no matter the type of notification, the read is set as false so the user has to manually clear notifications
                 Session recipientSession = usernameSessionMap.get(notification.getToUsername());
                 if (recipientSession != null && recipientSession.isOpen()) {
                     sendMessageToPArticularUser(notification.getToUsername(), notification);
-                    notification.setRead(true);
-                } else {
+                    notification.setRead(false);
+                } else { //if the recipient is not online, don't try and send it to them and set it read as false
                     notification.setRead(false);
                 }
             }
@@ -432,7 +426,9 @@ public class NotificationsServer {
         });
     }
 
-    // ------------------------
+    // ------------------------------------
+    // Sending Past Notifications to Users
+    // ------------------------------------
     /**
      * Implementation for storing and giving out past notifications for logged out Users
      *
@@ -465,7 +461,7 @@ public class NotificationsServer {
         for (Notifications n : pastPrivate){
             try {
                 sendMessageToPArticularUser(username, n);
-                n.setRead(true);
+                n.setRead(false);
                 notificationsRepository.save(n);
             }catch (Exception e){
                 log.error("Failed to send private notification to {}: {}", username, e.getMessage());
