@@ -1,9 +1,10 @@
 package com.mimicry.Game.Domain.Enums;
 
 /**
- * Author: Anna Hlusak
+ * Represents the meta or administrative state of the game session itself — how the
+ * server or database would label it globally.
  *
- * List of statuses a game must suit itself as.
+ * Author: Anna Hlusak
  */
 public enum GameStatus {
     PENDING,

@@ -4,6 +4,7 @@ import com.mimicry.Game.Domain.Entities.Chest;
 import com.mimicry.Game.Domain.Entities.Monster;
 import com.mimicry.Lobbies.LobbiesDTOs.Position;
 import lombok.EqualsAndHashCode;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -14,6 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * Author: Anna Hlusak
  */
+@Slf4j
 @EqualsAndHashCode(callSuper = true)
 public class ActiveGameState extends GameSession {
 
@@ -26,6 +28,11 @@ public class ActiveGameState extends GameSession {
         super(gameId, roundDurationSeconds);
     }
 
+    /**
+     * Constructs a new active game state for the specified session, initializing the spawn points for
+     * each player and generating all necessary entities.
+     * @param participants
+     */
     @Override
     public void initializeGame(List<PlayerSessionData> participants) {
         Position[] spawnPoints = {
@@ -41,12 +48,21 @@ public class ActiveGameState extends GameSession {
             player.setDirection(2);
             players.put(player.getPlayerId(), player);
         }
-
         generateChests();
         generateMonsters();
+
+        log.info("Game {} initialized with {} players, {} chests, {} monsters",
+                gameId, players.size(), chests.size(), monsters.size());
     }
 
+    /**
+     * Randomly generates and places all chests within the game map,
+     * including one main chest and several smaller ones. Collision handling
+     * will be handled during Demo 4.
+     */
     private void generateChests() {
+
+        // main chest (center of map currently)
         Chest mainChest = new Chest();
         mainChest.setId("main_" + System.currentTimeMillis());
         mainChest.setType(Chest.ChestType.MAIN);
@@ -54,6 +70,7 @@ public class ActiveGameState extends GameSession {
         chests.put(mainChest.getId(), mainChest);
         mainChestId = mainChest.getId();
 
+        // small chests (random positions)
         Random random = new Random();
         for (int i = 0; i < 5; i++) {
             Chest smallChest = new Chest();
@@ -67,6 +84,10 @@ public class ActiveGameState extends GameSession {
         }
     }
 
+    /**
+     * Randomly generates and places monsters throughout the game map.
+     * Collision handling will be handled during Demo 4.
+     */
     private void generateMonsters() {
         Random random = new Random();
         for (int i = 0; i < 8; i++) {
@@ -82,6 +103,12 @@ public class ActiveGameState extends GameSession {
         }
     }
 
+    /**
+     * Updates a player's position and facing direction in real-time.
+     * @param userId
+     * @param position
+     * @param direction
+     */
     @Override
     public void updatePlayerPosition(Long userId, Position position, int direction) {
         PlayerSessionData player = players.get(userId);
@@ -91,6 +118,14 @@ public class ActiveGameState extends GameSession {
         }
     }
 
+    /**
+     * Checks whether a target entity is within a given range of a player. To be used
+     * for event processing, in situations such as attacking/opening a chest.
+     * @param playerId
+     * @param targetId
+     * @param range
+     * @return
+     */
     @Override
     public boolean isInRange(Long playerId, String targetId, float range) {
         PlayerSessionData player = players.get(playerId);
@@ -105,12 +140,25 @@ public class ActiveGameState extends GameSession {
         return isInRange(player.getPosition(), targetPos, range);
     }
 
+    /**
+     * Helper function for isInRange, as shown above.
+     * @param p1
+     * @param p2
+     * @param range
+     * @return
+     */
     private boolean isInRange(Position p1, Position p2, float range) {
         float dx = p1.getX() - p2.getX();
         float dy = p1.getY() - p2.getY();
         return Math.sqrt(dx * dx + dy * dy) <= range;
     }
 
+    /**
+     * Finds all players located within a specified range of the given attacker.
+     * @param attackerId
+     * @param range
+     * @return
+     */
     @Override
     public List<PlayerSessionData> findPlayersInRange(Long attackerId, float range) {
         PlayerSessionData attacker = players.get(attackerId);
@@ -126,11 +174,11 @@ public class ActiveGameState extends GameSession {
         return inRange;
     }
 
-    @Override
-    public void checkInteractions(Long userId, Position position) {
-        // TODO: Implement interaction logic with chests or monsters | for DEMO 4
-    }
-
+    /**
+     * Retrieves a specific in-game entity (chest or monster) by its unique ID.
+     * @param entityId
+     * @return
+     */
     @Override
     public GameEntity getEntity(String entityId) {
         if (chests.containsKey(entityId)) return chests.get(entityId);
@@ -138,18 +186,24 @@ public class ActiveGameState extends GameSession {
         return null;
     }
 
+    /**
+     * Checks if the main chest has been opened.
+     * @return
+     */
     @Override
     public boolean isMainChestFound() {
         Chest main = chests.get(mainChestId);
         return main != null && main.isOpened();
     }
 
-    @Override
-    public Long getMainChestFinder() {
-        // TODO: Implement player tracking for main chest | for DEMO 4
-        return null;
-    }
-
+    /**
+     * Compiles a snapshot of the current game state for external serialization or transmission.
+     * <p>
+     * The returned map includes all live players, monsters, and chests currently in play.
+     * </p>
+     *
+     * @return a {@link Map} representing the current game state
+     */
     @Override
     public Map<String, Object> getGameStateDTO() {
         return Map.of(
@@ -160,4 +214,40 @@ public class ActiveGameState extends GameSession {
                 "mainChestId", mainChestId
         );
     }
+
+    /**
+     * Exposes players map for GameSession base class.
+     */
+    @Override
+    public Map<Long, PlayerSessionData> getPlayers() {
+        return players;
+    }
+
+    // ----------------------------------------------------------------------------------------------
+
+    /** Below functions can be considered for development within Demo 4. **/
+
+    /**
+     * Returns the ID of the player who discovered the main chest, if applicable.
+     *
+     * @return the player's ID, or {@code null} if not yet discovered
+     */
+    @Override
+    public Long getMainChestFinder() {
+        // TODO: Implement player tracking for main chest | for DEMO 4
+        return null;
+    }
+
+    /**
+     * Placeholder method for future interaction logic between players
+     * and nearby entities such as chests or monsters.
+     *
+     * @param userId   the ID of the interacting player
+     * @param position the player's current position
+     */
+     @Override
+     public void checkInteractions(Long userId, Position position) {
+        // TODO: Implement interaction logic with chests or monsters | for DEMO 4
+     }
+
 }
