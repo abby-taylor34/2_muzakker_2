@@ -112,8 +112,22 @@ public class Lobbies {
     /**
      * Relays when the lobby was CREATED.
      */
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    /**
+     * This method ensures that the {@code createdAt} timestamp is
+     * initialized with the current system time if it has not already
+     * been set. This prevents null values in the {@code created_at}
+     * column and guarantees that every {@link Lobbies} record stores
+     * the time it was first created.
+     */
+    @PrePersist
+    protected void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
+    }
 
     /**
      * Relays when the game itself was STARTED.
