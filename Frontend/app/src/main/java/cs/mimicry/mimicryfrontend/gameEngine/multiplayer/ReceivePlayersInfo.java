@@ -4,13 +4,21 @@ import org.java_websocket.handshake.ServerHandshake;
 
 import cs.mimicry.mimicryfrontend.gameEngine.entities.otherPlayerCharacter;
 
-public class receivePlayersInfo implements WebSocketListener{
+public class ReceivePlayersInfo implements WebSocketListener{
     /*
     Store the player position and direction facing as an object
      */
+    //String serverUrl = websocketURL + lobbyCode + user.getUsername(); //API goes websocket, we need to send the URL over a parcelable
 
     public static class recievePlayersInfo {}
 
+
+    /*
+    We're going to get the usersID from the user, and set them to be player.
+    Past this, we can delegate the other players to be otherPlayerCharacter.
+    This does mean I will likely need another helper class that gets and sets the user to be displayed
+    on their screen as the user.
+     */
 
     private otherPlayerCharacter player2;
 
