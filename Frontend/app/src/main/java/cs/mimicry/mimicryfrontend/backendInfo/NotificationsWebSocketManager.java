@@ -19,9 +19,8 @@ public class NotificationsWebSocketManager {
 
     private static NotificationsWebSocketManager instance;
     private MyWebSocketClient webSocketClient;
-    private NotificationsWebSocketManager webSocketListener;
-
-    private void NotifcationsWebSocketManager() {} // void?
+    private NotificationsWebSocketListener webSocketListener;
+    private NotificationsWebSocketManager() {}
 
     /**
      * Retrieves a synchronized instance of the WebSocketManager, ensuring that
@@ -43,7 +42,7 @@ public class NotificationsWebSocketManager {
      *
      * @param listener The WebSocketListener to be set for this WebSocketManager.
      */
-    public void setWebSocketListener(WebSocketListener listener) {
+    public void setWebSocketListener(NotificationsWebSocketListener listener) {
         this.webSocketListener = listener;
     }
 
