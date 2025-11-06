@@ -34,6 +34,7 @@ public class WebSocketManager extends WebSocketClient {
             URI serverUri = new URI(serverUrl);
             instance = new WebSocketManager(serverUri);
             webSocketClient = instance; // Set static reference
+            //System.out.println(serverUri);
             instance.connect();
             return instance;
         } catch (Exception e) {

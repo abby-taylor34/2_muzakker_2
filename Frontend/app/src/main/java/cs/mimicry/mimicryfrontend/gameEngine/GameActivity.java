@@ -49,10 +49,11 @@ public class GameActivity extends AppCompatActivity{
         //user.setWebSocketURL("lobby/join"); LIKELY UNNECESSARY
         //gameId = getIntent().getLongExtra("gameId", -1L);
         //lobbyCode = getIntent().getIntExtra("lobbyCode", -1);
-        String websocketUrl = "ws://localhost:8080/app/lobby/join" ; // NEED TO CHECK THIS CALLS
+        String websocketUrl = "ws://10.0.2.2:8080/ws/app/lobby/join" ; // NEED TO CHECK THIS CALLS
+        //System.out.println(websocketUrl);
         webSocketManager = WebSocketManager.initialize(websocketUrl);
 
-        String webSocketURL = "ws://localhost:8080/" + user.getWebSocketURL();
+        //String webSocketURL = "ws://localhost:8080/" + user.getWebSocketURL();
         //System.out.println(webSocketURL);
 
         GameConstants.CurrentPlayer.currentPlayerID = user.getId();
