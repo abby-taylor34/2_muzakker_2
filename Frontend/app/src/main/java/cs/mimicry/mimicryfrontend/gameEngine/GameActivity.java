@@ -6,9 +6,18 @@ import android.view.KeyEvent;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import org.java_websocket.handshake.ServerHandshake;
+
+import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketListener;
+import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
+<<<<<<< HEAD
 public class GameActivity extends AppCompatActivity {
+=======
+public class GameActivity extends AppCompatActivity implements WebSocketListener {
+    private static Context gameContext;
+>>>>>>> abcf3030 (Continued start of websocket functionality)
 
     private String username;
 
@@ -20,6 +29,25 @@ public class GameActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
 
         super.onCreate(savedInstanceState);
+<<<<<<< HEAD
+=======
+
+        gameContext = this;
+
+        DisplayMetrics dm = new DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getRealMetrics(dm);
+
+        GAME_WIDTH = dm.widthPixels;
+        GAME_HEIGHT = dm.heightPixels;
+
+        String webSocketURL = "";
+
+        //Establish WebSocket connection and set listener
+        //So we have to set the direct listener to a certain activity
+        WebSocketManager.getInstance().connectMultiplayerWebSocket(webSocketURL);
+        WebSocketManager.getInstance().setMultiplayerWebSocketListener(GameActivity.this);
+
+>>>>>>> abcf3030 (Continued start of websocket functionality)
         setContentView(new GamePanel(this));
 
 
@@ -44,4 +72,30 @@ public class GameActivity extends AppCompatActivity {
         return onKeyUp(keyCode, event);
     }
 
+<<<<<<< HEAD
+=======
+    public static Context getGameContext(){
+        return gameContext;
+    }
+
+    @Override
+    public void onWebSocketOpen(ServerHandshake handshakedata) {
+
+    }
+
+    @Override
+    public void onWebSocketMessage(String message) {
+
+    }
+
+    @Override
+    public void onWebSocketClose(int code, String reason, boolean remote) {
+
+    }
+
+    @Override
+    public void onWebSocketError(Exception ex) {
+
+    }
+>>>>>>> abcf3030 (Continued start of websocket functionality)
 }
