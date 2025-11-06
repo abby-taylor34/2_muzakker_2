@@ -98,14 +98,7 @@ public class NotificationsServer {
             usernameSessionMap.put(username, session);
 
             //send a generic welcome message as an notification
-            /**
-             * Helper method soon!
-             */
-            Notifications welcome = new Notifications();
-            welcome.setType(NotificationsType.SERVER_MESSAGE);
-            welcome.setToUsername(username);
-            welcome.setMessage("Let's see if you have any messages from while you were gone!");
-            sendMessageToPArticularUser(username, welcome);
+            welcomeMessage(username);
 
             //try to send the pastNotifications and if it fails, send an error
             try {
@@ -182,85 +175,16 @@ public class NotificationsServer {
             // Clearing Notifications
             // -----------------------
             if (notification.getType().equals(NotificationsType.CLEAR_NOTIFICATIONS)) {
-                UserNotifications container = userNotificationRepository.findByProfile_Player_Username(username);
-                if (container != null){
-                    List<Notifications> unreadPrivate = notificationsRepository.findByUserNotificationsAndTypeNotAndReadFalse(container, NotificationsType.ADMIN_BROADCAST);
-                    for (Notifications n : unreadPrivate){
-                        n.setRead(true);
-                        notificationsRepository.save(n);
-                    }
-                }
-
-                List<Notifications> unreadBroadcasts = notificationsRepository.findByTypeAndReadFalse(NotificationsType.ADMIN_BROADCAST);
-                for (Notifications broadcast : unreadBroadcasts) {
-                    // Instead of changing the broadcast itself, create a user-specific tracking object
-                    // e.g., clone or link via UserNotifications if you track individual "read" flags
-                    // Here we mark a copy as read for the user
-                    Notifications userCopy = new Notifications();
-                    userCopy.setUserNotifications(container);
-                    userCopy.setType(broadcast.getType());
-                    userCopy.setMessage(broadcast.getMessage());
-                    userCopy.setFromUsername(broadcast.getFromUsername());
-                    userCopy.setToUsername(username);
-                    userCopy.setTimestamp(new Date());
-                    userCopy.setRead(true);
-                    notificationsRepository.save(userCopy);
-                }
-                //send the user a message stating that their notifications have been cleared
-                Notifications confirmation = new Notifications();
-                confirmation.setType(NotificationsType.SERVER_MESSAGE);
-                confirmation.setToUsername(username);
-                confirmation.setMessage("All notifications cleared.");
-                confirmation.setTimestamp(new Date());
-                sendMessageToPArticularUser(username, confirmation);
-
-                //log that the notifications have been cleared for that specific user
-                log.info("All notifications cleared for user {}", username);
-                return;
+                clearAllNotifications(username);
             }
 
             // -------------------------------
             // Clearing a SINGLE Notification
             // -------------------------------
             if (notification.getType().equals(NotificationsType.CLEAR_SINGLE_NOTIFICATION)) {
-                /*
-                This is the notification id from the cleared notification. When the user long clicks or whatever,
-                it should be sending the id of the notification clicked. Then, the frontend should change the type
-                of the notifications object to be CLEAR_SINGLE_NOTIFICATIONS or however you want to do it.
-                 */
-                Long notificationId = notification.getId();
-                String single_username = sessionUsernameMap.get(session);
-
-                Optional<Notifications> optNotification = notificationsRepository.findById(notificationId);
-                if (optNotification.isEmpty()){
-                    Notifications error = new Notifications();
-                    error.setType(NotificationsType.SERVER_MESSAGE);
-                    error.setToUsername(username);
-                    error.setMessage("Notification not found");
-                    sendMessageToPArticularUser(username, error);
-                    return;
-                }
-
-                Notifications target = optNotification.get();
-                if (!username.equals(target.getToUsername())) {
-                    Notifications error = new Notifications();
-                    error.setType(NotificationsType.SERVER_MESSAGE);
-                    error.setToUsername(username);
-                    error.setMessage("You do not have permission to clear this notification");
-                    sendMessageToPArticularUser(username, error);
-                    return;
-                }
-
-                target.setRead(true);
-                notificationsRepository.save(target);
-
-                Notifications confirmation = new Notifications();
-                confirmation.setType(NotificationsType.SERVER_MESSAGE);
-                confirmation.setToUsername(username);
-                confirmation.setMessage("Notification cleared.");
-                sendMessageToPArticularUser(username, confirmation);
-                log.info("Notification {} cleared for user {}", notificationId, username);
-                return;
+                Long notifId = notification.getId();
+                String singleUser = sessionUsernameMap.get(session);
+                clearSingleNotification(notifId, singleUser);
             }
 
             //only set timestamp if it's null (new message from client)
@@ -284,23 +208,14 @@ public class NotificationsServer {
             // -------------------------
             if (notification.getType().equals(NotificationsType.ADMIN_BROADCAST)) {
                 //check if the sender is a admin user and send error notification if not an admin
-                /**
-                 * Can be a helper function!
-                 */
                 Profile senderProfile = profileRepository.findByPlayer_Username(notification.getFromUsername());
-                if (senderProfile == null || !senderProfile.isAdmin()){
-                    Notifications error = new  Notifications();
-                    error.setType(NotificationsType.SERVER_MESSAGE);
-                    error.setToUsername(notification.getFromUsername());
-                    error.setMessage("Sorry, you are not allowed to perform this action.");
-                    error.setTimestamp(new Date());
-                    sendMessageToPArticularUser(notification.getFromUsername(), error);
-                    log.warn("User {} attempted admin broadcast without permission",  notification.getFromUsername());
+                if (checkSenderAdmin(senderProfile)){
+                    notification.setRead(false);
+                    broadcast(mapper.writeValueAsString(notification));
+                }
+                else{
                     return;
                 }
-                //set the broadcast as false and send it via the broadcast method
-                notification.setRead(false);
-                broadcast(mapper.writeValueAsString(notification));
             }
             // ------------------------------
             // Sending private notifications
@@ -451,10 +366,7 @@ public class NotificationsServer {
             return;
         }
 
-        Notifications unreadCount = new Notifications();
-        unreadCount.setType(NotificationsType.SERVER_MESSAGE);
-        unreadCount.setToUsername(username);
-        unreadCount.setTimestamp(new Date());
+        Notifications unreadCount = sendUnreadCount(username);
         unreadCount.setMessage(pastPrivate.size() + broadcasts.size() + " unread notification(s).");
         sendMessageToPArticularUser(username, unreadCount);
 
@@ -480,9 +392,111 @@ public class NotificationsServer {
     /**
      * Helper method for greeting Notification seen in OnOpen
      */
+    private void welcomeMessage(String username){
+        Notifications n = new Notifications();
+        n.setType(NotificationsType.SERVER_MESSAGE);
+        n.setToUsername(username);
+        n.setMessage("Let's see if you have any messages from while you were gone!");
+        sendMessageToPArticularUser(username, n);
+    }
 
     /**
-     *
+     * Helper method for clearing all notifications
      */
+    private void clearAllNotifications(String username){
+        UserNotifications container = userNotificationRepository.findByProfile_Player_Username(username);
+        if (container != null){
+            List<Notifications> unreadPrivate = notificationsRepository.findByUserNotificationsAndTypeNotAndReadFalse(container, NotificationsType.ADMIN_BROADCAST);
+            for (Notifications n : unreadPrivate){
+                n.setRead(true);
+                notificationsRepository.save(n);
+            }
+        }
+
+        List<Notifications> broadcasts = notificationsRepository.findByTypeAndReadFalse(NotificationsType.ADMIN_BROADCAST);
+        for (Notifications n : broadcasts){
+            Notifications userCopy = new Notifications();
+            userCopy.setUserNotifications(container);
+            userCopy.setType(NotificationsType.ADMIN_BROADCAST);
+            userCopy.setMessage(n.getMessage());
+            userCopy.setFromUsername(n.getFromUsername());
+            userCopy.setToUsername(username);
+            userCopy.setTimestamp(n.getTimestamp());
+            userCopy.setRead(true);
+            notificationsRepository.save(userCopy);
+        }
+
+        Notifications confirmation = new Notifications();
+        confirmation.setType(NotificationsType.SERVER_MESSAGE);
+        confirmation.setToUsername(username);
+        confirmation.setMessage("All notifications cleared.");
+        confirmation.setTimestamp(new Date());
+        sendMessageToPArticularUser(username, confirmation);
+
+        log.info("All notifications cleared for user {}",username);
+        return;
+    }
+
+    private void clearSingleNotification(Long notificationId, String username){
+        Optional<Notifications> optNotification = notificationsRepository.findById(notificationId);
+        if (optNotification.isEmpty()){
+            Notifications n = sendErrorNotification(username);
+            n.setMessage("Notification not found");
+            sendMessageToPArticularUser(username, n);
+            return;
+        }
+
+        Notifications target = optNotification.get();
+        if (!username.equals(target.getToUsername())){
+            Notifications n = sendErrorNotification(username);
+            n.setMessage("You do not have permission to clear this notification");
+            sendMessageToPArticularUser(username, n);
+            return;
+        }
+
+        target.setRead(true);
+        notificationsRepository.save(target);
+
+        Notifications confirmation = sendConfirmationNotification(username);
+        confirmation.setMessage("Notification cleared");
+        sendMessageToPArticularUser(username, confirmation);
+        log.info("Notification {} cleared for user {}", notificationId, username);
+        return;
+    }
+
+    private Notifications sendErrorNotification(String username){
+        Notifications error = new Notifications();
+        error.setType(NotificationsType.SERVER_MESSAGE);
+        error.setToUsername(username);
+        error.setTimestamp(new Date());
+        return error;
+    }
+
+    private Notifications sendConfirmationNotification(String username){
+        Notifications confirmation = new Notifications();
+        confirmation.setType(NotificationsType.SERVER_MESSAGE);
+        confirmation.setToUsername(username);
+        confirmation.setTimestamp(new Date());
+        return confirmation;
+    }
+
+    private boolean checkSenderAdmin(Profile profile){
+        if (profile == null || !profile.isAdmin()){
+            Notifications error = sendErrorNotification(profile.getPlayer().getUsername());
+            error.setMessage("Sorry, you are not allowed to perform this action. Must be an Admin");
+            sendMessageToPArticularUser(profile.getPlayer().getUsername(), error);
+            log.warn("User {} attempted admin broadcast without permission", profile.getPlayer().getUsername());
+            return false;
+        }
+        return true;
+    }
+
+    private Notifications sendUnreadCount(String username){
+        Notifications unread = new Notifications();
+        unread.setType(NotificationsType.SERVER_MESSAGE);
+        unread.setToUsername(username);
+        unread.setTimestamp(new Date());
+        return unread;
+    }
 }
 
