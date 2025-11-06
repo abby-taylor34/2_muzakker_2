@@ -9,6 +9,7 @@ package cs.mimicry.mimicryfrontend.gameEngine;
 
 import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_HEIGHT;
 import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_WIDTH;
+import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.getGameContext;
 
 import android.content.Context;
 import android.graphics.Canvas;
@@ -66,7 +67,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         gameLoop = new GameLoop(this);
 
-        mapManager = new MapManager();
+        mapManager = new MapManager(context);
 
         player = new Player();
     }
