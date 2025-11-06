@@ -1,6 +1,5 @@
 package cs.mimicry.mimicryfrontend.backendInfo;
 
-import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,7 +9,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import cs.mimicry.mimicryfrontend.R;
@@ -18,48 +16,49 @@ import cs.mimicry.mimicryfrontend.R;
 /**
  * Adapter class for the friendsList recycler view in ProfileActivity.
  */
-public class FriendsListAdapter extends RecyclerView.Adapter<FriendsListAdapter.FriendViewHolder> {
-    private List<ProfileFriend> friendsList = new ArrayList<>();
-    private Context context;
+public class FriendsListAdapter extends RecyclerView.Adapter<FriendsListAdapter.ViewHolder> {
 
-    public FriendsListAdapter(Context context, List<ProfileFriend> friendsList) {
-        this.friendsList = friendsList;
-        this.context = context;
+    private List<ProfileFriend> friends;
+    private OnFriendClickListener listener;
+
+    public interface OnFriendClickListener {
+        void onFriendClick(ProfileFriend friend);
+    }
+
+    public FriendsListAdapter(List<ProfileFriend> friends, OnFriendClickListener listener) {
+        this.friends = friends;
+        this.listener = listener;
     }
 
     @NonNull
     @Override
-    public FriendsListAdapter.FriendViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(context).inflate(R.layout.profile_friend_entry, parent, false);
-        return new FriendViewHolder(view);
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.profile_friend_entry, parent, false);
+        return new ViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull FriendsListAdapter.FriendViewHolder holder, int position) {
-        ProfileFriend friend = friendsList.get(position);
-        holder.friendUsername.setText(friend.getUsername());
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        ProfileFriend friend = friends.get(position);
+        holder.username.setText(friend.getUsername());
 
-        // Glide ?
-
-        holder.itemView.setOnClickListener(v -> {
-            // show the user the friend's profile (changing all the info to match
-            // the friend that was clicked
-        });
+        holder.itemView.setOnClickListener(v -> listener.onFriendClick(friend));
     }
 
     @Override
     public int getItemCount() {
-        return friendsList.size();
+        return friends.size();
     }
 
-    public static class FriendViewHolder extends RecyclerView.ViewHolder {
+    public static class ViewHolder extends RecyclerView.ViewHolder {
+        TextView username;
+        ImageView pfp;
 
-        ImageView friendPFP;
-        TextView friendUsername;
-        public FriendViewHolder(@NonNull View itemView) {
+        public ViewHolder(@NonNull View itemView) {
             super(itemView);
-            friendPFP = itemView.findViewById(R.id.profile_friend_pfp);
-            friendUsername = itemView.findViewById(R.id.profile_friend_username);
+            username = itemView.findViewById(R.id.profile_friend_username);
+            pfp = itemView.findViewById(R.id.profile_friend_pfp);
         }
     }
 }
