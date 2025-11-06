@@ -1,18 +1,15 @@
 package com.mimicry.Notifications;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
-
-import java.time.LocalDateTime;
 import java.util.Date;
 
 /**
  * @Author: Abby Taylor
- * @Date: 10/29/2025 (imported from the Notifications websocket experiment)
+ * @Date: 11/06/2025
  * This class creates the general structure for the Notifications class.
  *
- * The Notification objects are connected to a database at the moment. I use a dummy database, as outlined in the
- * application.properties file so please make your own dummy database.
+ * The Notification objects are connected to a database at the moment. I am using the notifications_websocket DB
+ * on our SQL server.
  */
 @Entity
 @Table(name = "Notifications")
@@ -25,18 +22,15 @@ public class Notifications {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     /**
-     * The message in which the person sends. You will see eventually that friend request, accepts, and rejects do not require
-     * a message in index.html.
-     * MY THOUGHTS: each notification "type" (see NotificationType file) will have it's own generic message BESIDES
-     * broadcast since that is a message made by the person sending it. The backend system will check the type and
-     * extract the generic message in some means.
+     * The message in which the person sends. Anything involving friend functioning has generic messages whereas
+     * if the User is an Admin type, they can send custom messages via a textbox. Anything from the server is a
+     * pre-determined format message.
      */
     @Column
     private String message;
     /**
-     * The sender's username. For anything dealing with friends, it is included in a way to let the person receieving
+     * The sender's username. For anything dealing with friends, it is included in a way to let the person recieving
      * the message to know who the notification is from.
      */
     @Column
@@ -48,33 +42,42 @@ public class Notifications {
     private String toUsername;
     /**
      * The current time in which the notification is sent.
-     * I originally needed to switch from the LocalDateTime() class to the Date() class due to some weird
-     * authentification stuff I was trying to do. I am unsure if that can be swapped back or not, but more
-     * to come.
      */
     @Column
     private Date timestamp;
     /**
-     * For the NotificationType, we have FRIEND_REQUEST, FRIEND_ACCEPT, FRIEND_REJECT, ADMIN_BROADCAST.
+     * For the NotificationType, we have FRIEND_REQUEST, FRIEND_ACCEPT, FRIEND_REJECT, ADMIN_BROADCAST, SERVER_MESSAGE.
      * More can be added for general types as well if we continue to develop Notifications in different ways.
      */
     @Enumerated(EnumType.STRING)
     private NotificationsType type;
-
     /**
-     * For the boolean sent, it tracks if the user has recieved the labeled notification while they are
+     * For the boolean read, it tracks if the user has recieved the labeled notification while they are
      * LOGGED IN. This is used for the implementation of pastNotifications which will track any notification
      * recieved when not logged in and display them when the user returns.
      */
     @Column(name = "read", nullable = false)
     private boolean read;
-
+    /**
+     * To make a unique Notifications list so users can delete and clear their own personal Notifications without
+     * affecting the public read of the notifications object.
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_notifications_id", referencedColumnName = "id")
     private UserNotifications userNotifications;
 
     /**
      * The constructor for a new Notification in the table and for the users.
+     *
+     * The JSON format is as follows:
+     * {
+     *     "message" : String message,
+     *     "fromUsername" : String username,
+     *     "toUsername" : String username,
+     *     "timestamp" : Date object (can be new or can be preset),
+     *     "type" : NotificationsType type,
+     *     "read" : boolean read (always false unless if the user is online)
+     * }
      *
      * @param message
      * @param fromUsername
@@ -90,6 +93,9 @@ public class Notifications {
         this.read = read;
     }
 
+    /**
+     * No arguments constructor
+     */
     public Notifications() {}
 
     /**

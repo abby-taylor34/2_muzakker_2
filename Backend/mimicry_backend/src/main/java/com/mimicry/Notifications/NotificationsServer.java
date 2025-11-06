@@ -21,17 +21,8 @@ import java.util.*;
  *
  * In NotificationServer you will find the general groundwork for a simple version of Notifications implement.
  *
- * Currently there is no security or authentification service since it was getting a tad complex. I think this is
- * something we will need to attempt to implement in the future.
- *
- * To run this application, please "mvn clean install"-ation in the terminal and then run the NotificationsApplication.java
- * file. You should see that the server is running in the logs. Then, the index.html file is STATIC, meaning you CAN
- * access it in the browser right now. Use http://localhost:8080/index.html to access!
- *
- * In index.html, you will enter a username and then if it connects properly, a dropdown will come with a recipient username
- * and a message box. You can also select the type of notification (we will implement types for the buttons a user presses) and
- * then it will send the message how you want it. Private notifications (friends) do not require a message since they are already
- * assigned a generic message based on type. Any admin broadcasts do require messages.
+ * The various methods are defined: OnOpen, OnMessage, OnError, OnClose. These each contain a general ground work with
+ * OnMessage being the most complex since it takes care of sending all types and handling Notifications.
  *
  * We also have a past notification print system implemented and a clearing notification systems. All thoughts and ideas
  * for each aspect of the websocket are in the code's comments.
@@ -41,38 +32,47 @@ import java.util.*;
 public class NotificationsServer {
     /**
      * These Hashtable's map the username to a session and vice versa. This is so we know they exist
-     * in the server. I think this can become a authentification service eventually(?)
+     * in the server and are active.
      */
     private static Map<String, Session> usernameSessionMap= new Hashtable<>();
     private static Map<Session, String> sessionUsernameMap= new Hashtable<>();
-
     /**
      * Logger is the way our console continues to output certain logs such as if a user connected,
      * notifications being sent, messages, etc.
      */
     private final Logger log = LoggerFactory.getLogger(this.getClass());
 
+    // --------------------
+    // Repositories needed
+    // --------------------
     /**
-     * The direct connect to a dummy database I made.
+     * The direct connect to the Notifications DB.
      */
     private static NotificationsRepository notificationsRepository;
     @Autowired
     public void setNotificationsRepository(NotificationsRepository repo) {
         NotificationsServer.notificationsRepository = repo;
     }
-
+    /**
+     * Direct connection to the UserNotifications DB.
+     */
     private static UserNotificationRepository userNotificationRepository;
     @Autowired
     public void setUserNotificationRepository(UserNotificationRepository repo) {
         NotificationsServer.userNotificationRepository = repo;
     }
-
+    /**
+     * Direct connection to the Profile DB.
+     */
     private static ProfileRepository profileRepository;
     @Autowired
     public void setProfileRepository(ProfileRepository repo) {
         NotificationsServer.profileRepository = repo;
     }
 
+    // ------------
+    // OnOpen
+    // ------------
     /**
      * This method is called when a new WebSocket connection is established.
      *
@@ -83,7 +83,6 @@ public class NotificationsServer {
      */
     @OnOpen
     public void onOpen(Session session, @PathParam("username") String username) throws IOException {
-
         // server side log
         log.info("[onOpen] " + username);
 
@@ -95,11 +94,13 @@ public class NotificationsServer {
         else {
             //map current session with username
             sessionUsernameMap.put(session, username);
-
             //map current username with session
             usernameSessionMap.put(username, session);
 
             //send a generic welcome message as an notification
+            /**
+             * Helper method soon!
+             */
             Notifications welcome1 = new Notifications();
             welcome1.setType(NotificationsType.SERVER_MESSAGE);
             welcome1.setToUsername(username);
@@ -112,7 +113,7 @@ public class NotificationsServer {
             welcome2.setMessage("Let's see if you have any messages from while you were gone!");
             sendMessageToPArticularUser(username, welcome2);
 
-            //try to send the pastNotifications and if not, send an error
+            //try to send the pastNotifications and if it fails, send an error
             try {
                 sendPastNotifications(username);
             } catch (Exception e) {
@@ -121,6 +122,9 @@ public class NotificationsServer {
         }
     }
 
+    // -------------
+    // OnClose
+    // -------------
     /**
      * This method is called when a user leaves the WebSocket connection.
      *
@@ -133,7 +137,6 @@ public class NotificationsServer {
     public void onClose(Session session) throws IOException {
         //get the username from session-username mapping
         String username = sessionUsernameMap.get(session);
-
         //server side log
         log.info("[onClose] " + username);
 
@@ -142,12 +145,21 @@ public class NotificationsServer {
         usernameSessionMap.remove(username);
     }
 
+    // ------------
+    // OnMessage
+    // ------------
     /**
-     * This method is called when someone sends a notification.
+     * This method is called when someone sends a notification. We check each type of the "message" being sent which
+     * is a String JSON object of the Notifications object. Each type is handled differently with different checks and
+     * specific messages.
      *
-     * I also developed a CLEAR_NOTIFICATIONS enum that makes it so in the UI, the user
-     * can decide to clear their notifications from the UI box as well as mark all the present
-     * pastNotifications as read so they don't continue to populate in the person's inbox.
+     * For clearing our notifications, when someone presses the "Clear Notifications" button via the frontend,
+     * it sends the Notification type as CLEAR_NOTIFICATIONS and this clears all unread Notifications objects
+     * in the UserNotifications specific to the Profile.
+     *
+     * For clearing singular notifications, when someone long-clicks on a Notifications object via the frontend,
+     * it sends the Notification type CLEAR_SINGLE_NOTIFICATION and this clears that specific Notifications object
+     * via their unique id (marks as read)
      *
      * DEVELOPED FROM THE CHATSERVER TUTORIAL
      *
@@ -157,16 +169,24 @@ public class NotificationsServer {
      */
     @OnMessage
     public void onMessage(Session session, String message) throws IOException {
+        //find the username from the session and log the connection via log
         String username = sessionUsernameMap.get(session);
         log.info("[onMessage] " + username + ": " + message);
 
+        /*
+        Try to send a Notifications object as it is needed. If it fails, catch the exception.
+         */
         try {
-            //make a new ObjectMapper to derive the notifications from strings
+            /*
+            The mapper derives the Notifications object via inputting the current structure of a Notifications
+            class object via the mapper to match and format the string message.
+             */
             ObjectMapper mapper = new ObjectMapper();
-            //derive the Notification object from the String inputted
             Notifications notification = mapper.readValue(message, Notifications.class);
 
-            //if the user want's to clear their notifications
+            // ----------------------
+            // Clearing Notifications
+            // -----------------------
             if (notification.getType().equals(NotificationsType.CLEAR_NOTIFICATIONS)) {
                 UserNotifications container = userNotificationRepository.findByProfile_Player_Username(username);
                 if (container != null){
@@ -205,6 +225,9 @@ public class NotificationsServer {
                 return;
             }
 
+            // -------------------------------
+            // Clearing a SINGLE Notification
+            // -------------------------------
             if (notification.getType().equals(NotificationsType.CLEAR_SINGLE_NOTIFICATION)) {
                 /*
                 This is the notification id from the cleared notification. When the user long clicks or whatever,
@@ -251,19 +274,25 @@ public class NotificationsServer {
                 notification.setTimestamp(new Date());
             }
 
+            // --------------------------------------
+            // Find the recievers UserNotifications
+            // --------------------------------------
             UserNotifications recipientContainer = userNotificationRepository.findByProfile_Player_Username(notification.getToUsername());
             if (recipientContainer == null) {
-                Profile profile = profileRepository.findByPlayer_Username(notification.getToUsername());
-                if (profile != null){
-                    recipientContainer = new UserNotifications(profile);
-                    userNotificationRepository.save(recipientContainer);
-                } else {
-                    log.warn("No profile found for username '{}'", notification.getToUsername());
-                }
+                log.warn("No UserNotifications found for username '{}'",  notification.getToUsername());
+                return;
             }
+            //attach to the existing container
             notification.setUserNotifications(recipientContainer);
 
+            // -------------------------
+            // Sending admin broadcasts
+            // -------------------------
             if (notification.getType().equals(NotificationsType.ADMIN_BROADCAST)) {
+                //check if the sender is a admin user and send error notification if not an admin
+                /**
+                 * Can be a helper function!
+                 */
                 Profile senderProfile = profileRepository.findByPlayer_Username(notification.getFromUsername());
                 if (senderProfile == null || !senderProfile.isAdmin()){
                     Notifications error = new  Notifications();
@@ -275,9 +304,14 @@ public class NotificationsServer {
                     log.warn("User {} attempted admin broadcast without permission",  notification.getFromUsername());
                     return;
                 }
+                //set the broadcast as false and send it via the broadcast method
                 notification.setRead(false);
                 broadcast(mapper.writeValueAsString(notification));
-            } else {
+            }
+            // ------------------------------
+            // Sending private notifications
+            // ------------------------------
+            else {
                 Session recipientSession = usernameSessionMap.get(notification.getToUsername());
                 if (recipientSession != null && recipientSession.isOpen()) {
                     sendMessageToPArticularUser(notification.getToUsername(), notification);
@@ -286,16 +320,18 @@ public class NotificationsServer {
                     notification.setRead(false);
                 }
             }
-
+            //save the notification sent to the DB and log the save
             notificationsRepository.save(notification);
             log.info("Notification saved to database");
-
         } catch (Exception e) {
+            //log the error for failure to process the notification
             log.error("Failed to process message: {}", e.getMessage(), e);
         }
     }
 
-
+    // ----------
+    // OnError
+    // ----------
     /**
      * This method is called upon an error with the websocket
      *
@@ -312,6 +348,13 @@ public class NotificationsServer {
         log.info("[onError] " + username + ": " + error.getMessage());
     }
 
+    /**
+     * Various helper methods for Notifications
+     */
+
+    // ----------------------------------------------------------
+    // Send a message to a specific user (private notifications)
+    // ----------------------------------------------------------
     /**
      * Sends a notification to a specific user. This function takes in the case, or type, or
      * a Notification and creates a generic string for it unless if it isn't a private
@@ -369,6 +412,9 @@ public class NotificationsServer {
         }
     }
 
+    // ---------------------------
+    // Broadcasting the messages
+    // ---------------------------
     /**
      * Broadcasts a message to all users in the server.
      *
@@ -386,6 +432,7 @@ public class NotificationsServer {
         });
     }
 
+    // ------------------------
     /**
      * Implementation for storing and giving out past notifications for logged out Users
      *
@@ -433,5 +480,13 @@ public class NotificationsServer {
             }
         }
     }
+
+    /**
+     * Helper method for greeting Notification seen in OnOpen
+     */
+
+    /**
+     *
+     */
 }
 
