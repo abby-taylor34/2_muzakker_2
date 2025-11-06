@@ -1,222 +1,239 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="#33FF0000"
+    android:padding="8dp">
 
+    <!-- Top button set -->
     <LinearLayout
-        android:id="@+id/linearLayout2"
-        android:layout_width="263dp"
-        android:layout_height="320dp"
-        android:layout_marginStart="30dp"
-        android:layout_marginTop="67dp"
-        android:layout_marginEnd="25dp"
-        android:layout_marginBottom="19dp"
-        android:orientation="vertical"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/linearLayout"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <EditText
-            android:id="@+id/profile_username_edt"
-            android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:fontFamily="serif"
-            android:gravity="center"
-            android:text="Username: "
-            android:textSize="16dp" />
-
-        <Button
-            android:id="@+id/profile_apply_btn"
-            android:layout_width="85dp"
-            android:layout_height="40dp"
-            android:text="Apply"
-            android:background="@drawable/rectangle_btn_shape"
-            android:layout_gravity="center"
-            />
-
-        <TextView
-            android:id="@+id/profile_last_online"
-            android:layout_width="match_parent"
-            android:layout_height="35dp"
-            android:fontFamily="serif"
-            android:gravity="center"
-            android:layout_marginTop="5dp"
-            android:text="Last online: "
-            android:textSize="16dp" />
-
-        <TextView
-            android:id="@+id/profile_account_age"
-            android:layout_width="match_parent"
-            android:layout_height="35dp"
-            android:layout_marginTop="5dp"
-            android:fontFamily="serif"
-            android:gravity="center"
-            android:text="Account age: "
-            android:textSize="16dp" />
-
-        <ImageView
-            android:id="@+id/profile_pfp"
-            android:layout_width="150dp"
-            android:layout_height="150dp"
-            android:layout_gravity="center"
-            android:layout_marginTop="5dp" />
-
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/linearLayout"
-        android:layout_width="411dp"
-        android:layout_height="320dp"
-        android:layout_marginTop="67dp"
-        android:layout_marginEnd="30dp"
-        android:layout_marginBottom="19dp"
-        android:orientation="vertical"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/linearLayout2"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <TextView
-            android:id="@+id/profile_monsters_killed"
-            android:layout_width="match_parent"
-            android:layout_height="35dp"
-            android:fontFamily="serif"
-            android:gravity="center"
-            android:text="Monsters killed: "
-            android:textSize="16dp" />
-
-        <TextView
-            android:id="@+id/profile_games_won"
-            android:layout_width="match_parent"
-            android:layout_height="35dp"
-            android:layout_marginTop="5dp"
-            android:fontFamily="serif"
-            android:gravity="center"
-            android:text="Games won: "
-            android:textSize="16dp" />
-
-        <TextView
-            android:id="@+id/profile_friends_txt"
-            android:layout_width="match_parent"
-            android:layout_height="35dp"
-            android:layout_marginTop="5dp"
-            android:fontFamily="serif"
-            android:gravity="center"
-            android:text="Friends"
-            android:textSize="16dp"
-            android:textStyle="bold" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/profile_friends_recyclerview"
-            android:layout_width="match_parent"
-            android:layout_height="200dp"
-            android:layout_marginTop="5dp"
-            android:paddingBottom="8dp"
-            android:scrollbars="vertical" />
-
-    </LinearLayout>
-
-    <ImageButton
-        android:id="@+id/profile_back_btn"
-        android:layout_width="98dp"
-        android:layout_height="58dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="620dp"
-        android:layout_marginBottom="343dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        android:id="@+id/top_bar"
+        android:layout_width="0dp"
+        android:layout_height="60dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/back_btn" />
-
-    <LinearLayout
-        android:id="@+id/profile_owner_btns"
-        android:layout_width="580dp"
-        android:layout_height="50dp"
-
-        android:layout_marginStart="125dp"
-        android:layout_marginTop="13dp"
-        android:layout_marginEnd="26dp"
-        android:layout_marginBottom="348dp"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="parent"
-
-        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintEnd_toEndOf="parent">
 
-        <Button
-            android:id="@+id/profile_notifications_btn"
-            android:layout_width="50dp"
+        <ImageButton
+            android:id="@+id/profile_back_btn"
+            android:layout_width="60dp"
             android:layout_height="50dp"
-            android:layout_marginEnd="15dp"
-            android:background="@drawable/rectangle_btn_shape"
-            android:text="!" />
+            android:layout_marginEnd="8dp"
+            android:src="@drawable/back_btn"
+            android:contentDescription="Back" />
 
-        <Button
-            android:id="@+id/profile_delete_account_btn"
-            android:layout_width="150dp"
-            android:layout_height="50dp"
-            android:layout_marginEnd="15dp"
-            android:background="@drawable/rectangle_btn_shape"
-            android:fontFamily="serif"
-            android:text="Delete account" />
+        <!-- Space to push buttons off to the right -->
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
-        <EditText
-            android:id="@+id/profile_search_bar"
-            android:layout_width="250dp"
-            android:layout_height="50dp"
-            android:fontFamily="serif"
-            android:hint="Enter username"
-            android:inputType="text" />
+        <!-- Action buttons in a scrollview -->
+        <HorizontalScrollView
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:scrollbars="none">
 
-        <Button
-            android:id="@+id/profile_search_btn"
-            android:layout_width="100dp"
-            android:layout_height="50dp"
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
-            android:background="@drawable/rectangle_btn_shape"
-            android:fontFamily="serif"
-            android:text="Search" />
+                <Button
+                    android:id="@+id/profile_notifications_btn"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/rectangle_btn_shape"
+                    android:text="!"
+                    android:fontFamily="serif"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/profile_delete_account_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="50dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/rectangle_btn_shape"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="Delete account"
+                    android:fontFamily="serif"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
+                <EditText
+                    android:id="@+id/profile_search_bar"
+                    android:layout_width="180dp"
+                    android:layout_height="50dp"
+                    android:layout_marginEnd="8dp"
+                    android:hint="Enter username"
+                    android:fontFamily="serif"
+                    android:textSize="14sp"
+                    android:inputType="text"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/profile_search_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="50dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/rectangle_btn_shape"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="Search"
+                    android:fontFamily="serif"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/profile_add_friend_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="50dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/rectangle_btn_shape"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="Add friend"
+                    android:fontFamily="serif"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/profile_remove_friend_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="50dp"
+                    android:background="@drawable/rectangle_btn_shape"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="Remove friend"
+                    android:fontFamily="serif"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+        </HorizontalScrollView>
 
     </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/profile_friend_btns"
-        android:layout_width="325dp"
-        android:layout_height="50dp"
-        android:layout_marginStart="381dp"
-        android:layout_marginTop="13dp"
-        android:layout_marginEnd="26dp"
-        android:layout_marginBottom="348dp"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:orientation="horizontal"
-        android:visibility="gone"
+        android:layout_marginTop="8dp"
+        app:layout_constraintTop_toBottomOf="@+id/top_bar"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintEnd_toEndOf="parent">
 
-        <Button
-            android:id="@+id/profile_add_friend_btn"
-            android:layout_width="150dp"
-            android:layout_height="50dp"
-            android:layout_marginEnd="25dp"
-            android:background="@drawable/rectangle_btn_shape"
-            android:fontFamily="serif"
-            android:text="Add friend" />
+        <!-- Left: User infos -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.4"
+            android:layout_marginEnd="8dp"
+            android:orientation="vertical"
+            android:gravity="center">
 
-        <Button
-            android:id="@+id/profile_remove_friend_btn"
-            android:layout_width="150dp"
-            android:layout_height="50dp"
-            android:background="@drawable/rectangle_btn_shape"
-            android:fontFamily="serif"
-            android:text="Remove friend" />
+            <EditText
+                android:id="@+id/profile_username_edt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:hint="Username"
+                android:fontFamily="serif"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/profile_apply_btn"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/rectangle_btn_shape"
+                android:text="Apply"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/profile_last_online"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:fontFamily="serif"
+                android:text="Last online: "
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/profile_account_age"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:fontFamily="serif"
+                android:text="Account age: "
+                android:textSize="14sp" />
+
+            <ImageView
+                android:id="@+id/profile_pfp"
+                android:layout_width="150dp"
+                android:layout_height="150dp"
+                android:layout_marginTop="8dp"
+                android:contentDescription="Profile picture" />
+
+        </LinearLayout>
+
+        <!-- Right: Game stats and friends list -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.6"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/profile_monsters_killed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Monsters killed: "
+                android:fontFamily="serif"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/profile_games_won"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="Games won: "
+                android:fontFamily="serif"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/profile_friends_txt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="Friends"
+                android:fontFamily="serif"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/profile_friends_recyclerview"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:layout_marginTop="4dp"
+                android:scrollbars="vertical" />
+
+        </LinearLayout>
 
     </LinearLayout>
-
 
 </androidx.constraintlayout.widget.ConstraintLayout>
