@@ -12,12 +12,8 @@ import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketListener;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
-<<<<<<< HEAD
-public class GameActivity extends AppCompatActivity {
-=======
 public class GameActivity extends AppCompatActivity implements WebSocketListener {
     private static Context gameContext;
->>>>>>> abcf3030 (Continued start of websocket functionality)
 
     private String username;
 
@@ -29,8 +25,6 @@ public class GameActivity extends AppCompatActivity implements WebSocketListener
     protected void onCreate(Bundle savedInstanceState) {
 
         super.onCreate(savedInstanceState);
-<<<<<<< HEAD
-=======
 
         gameContext = this;
 
@@ -47,7 +41,6 @@ public class GameActivity extends AppCompatActivity implements WebSocketListener
         WebSocketManager.getInstance().connectMultiplayerWebSocket(webSocketURL);
         WebSocketManager.getInstance().setMultiplayerWebSocketListener(GameActivity.this);
 
->>>>>>> abcf3030 (Continued start of websocket functionality)
         setContentView(new GamePanel(this));
 
 
@@ -72,8 +65,7 @@ public class GameActivity extends AppCompatActivity implements WebSocketListener
         return onKeyUp(keyCode, event);
     }
 
-<<<<<<< HEAD
-=======
+
     public static Context getGameContext(){
         return gameContext;
     }
@@ -97,5 +89,4 @@ public class GameActivity extends AppCompatActivity implements WebSocketListener
     public void onWebSocketError(Exception ex) {
 
     }
->>>>>>> abcf3030 (Continued start of websocket functionality)
 }
