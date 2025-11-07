@@ -110,7 +110,6 @@ public class GameParticipantsController {
      */
     @PostMapping("/{gameId}/join/{userId}")
     public ResponseEntity<GameParticipants> joinGame(@PathVariable Long gameId, @PathVariable Long userId) {
-        // Check if already in this game
         if (repo.existsByGameGameIdAndUserId(gameId, userId)) {
             return ResponseEntity.badRequest().build();
         }

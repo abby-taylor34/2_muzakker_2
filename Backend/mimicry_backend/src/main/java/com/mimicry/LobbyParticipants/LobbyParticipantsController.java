@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -42,7 +43,7 @@ public class LobbyParticipantsController {
      * @param username The participant’s username.
      * @param lobbyId The lobby’s unique identifier.
      * @param lobbyName The name of the lobby.
-     * @param isReady Whether the participant is marked as ready.
+     * @param ready Whether the participant is marked as ready.
      * @param characterDecal The selected character decal or avatar.
      * @param isOwner Whether the participant is the owner of the lobby.
      */
@@ -52,22 +53,42 @@ public class LobbyParticipantsController {
             String username,
             Long lobbyId,
             String lobbyName,
-            boolean isReady,
+            boolean ready,
             String characterDecal,
             boolean isOwner
     ) {}
 
-    /**
-     * Retrieves all participants in a given lobby.
-     *
-     * @param lobbyId The ID of the lobby to query.
-     * @return A list of participants in the lobby as DTOs.
-     */
+    @PostMapping("/join")
+    public ResponseEntity<?> joinLobby(@RequestParam int lobbyCode, @RequestParam Long userId) {
+        Lobbies lobby = lobbiesRepo.findByLobbyCode(lobbyCode)
+                .orElseThrow(() -> new RuntimeException("Lobby not found"));
+
+        if (participantsRepo.countByLobbyId(lobby.getId()) >= 4)
+            throw new IllegalStateException("Lobby full");
+
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        LobbyParticipants participant = new LobbyParticipants(lobby, user);
+        participantsRepo.save(participant);
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Successfully joined lobby " + lobby.getName(),
+                "participant", toDTO(participant)
+        ));
+    }
+
     @GetMapping("/lobby/{lobbyId}")
-    public List<LobbyParticipantDTO> getLobbyParticipants(@PathVariable Long lobbyId) {
-        return participantsRepo.findByLobbyId(lobbyId).stream()
+    public ResponseEntity<?> getLobbyParticipants(@PathVariable Long lobbyId) {
+        List<LobbyParticipantDTO> participants = participantsRepo.findByLobbyId(lobbyId).stream()
                 .map(this::toDTO)
                 .collect(Collectors.toList());
+
+        return ResponseEntity.ok(Map.of(
+                "lobbyId", lobbyId,
+                "participantCount", participants.size(),
+                "participants", participants
+        ));
     }
 
     /**

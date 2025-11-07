@@ -53,20 +53,16 @@ public class LobbiesManager {
                 .orElseThrow(() -> new RuntimeException("Lobby not found"));
 
         // Ensure lobby has capacity
-        long playerCount = participantsRepo.countByLobbyId(lobbyEntity.getId());
-        if (playerCount >= 4) {
+        if (lobbyEntity.getParticipants().size() >= 4) {
             throw new RuntimeException("Lobby full");
         }
 
-        // Add player (mock User object used here for demonstration)
-        LobbyParticipants participant = new LobbyParticipants(lobbyEntity, new User(userId, "username"));
-        participantsRepo.save(participant);
+        // Add participant to lobby
+        User user = new User(userId, "username");
+        LobbyParticipants participant = new LobbyParticipants(lobbyEntity, user);
 
-        // Retrieve or create in-memory session
-        LobbiesSession lobbySession = activeLobbies.computeIfAbsent(
-                lobbyEntity.getId(),
-                id -> new LobbiesSession(lobbyEntity)
-        );
+        lobbyEntity.addPlayer(participant);
+        lobbiesRepo.save(lobbyEntity); // saves both lobby and new participant (cascade)
 
         log.info("Player {} joined lobby {}", userId, lobbyCode);
         return lobbyEntity;
