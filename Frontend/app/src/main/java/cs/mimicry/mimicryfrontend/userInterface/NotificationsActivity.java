@@ -1,5 +1,6 @@
 package cs.mimicry.mimicryfrontend.userInterface;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
@@ -8,6 +9,8 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.gson.Gson;
 
 import org.java_websocket.handshake.ServerHandshake;
 
@@ -18,9 +21,11 @@ import cs.mimicry.mimicryfrontend.backendInfo.NotificationModel;
 import cs.mimicry.mimicryfrontend.backendInfo.NotificationsAdapter;
 import cs.mimicry.mimicryfrontend.backendInfo.NotificationsWebSocketListener;
 import cs.mimicry.mimicryfrontend.backendInfo.NotificationsWebSocketManager;
+import cs.mimicry.mimicryfrontend.backendInfo.OnNotificationActionListener;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 
-public class NotificationsActivity extends AppCompatActivity implements NotificationsWebSocketListener {
+public class NotificationsActivity extends AppCompatActivity implements NotificationsWebSocketListener, OnNotificationActionListener
+ {
 
     private Button notifications_back_btn;
     private Button clear_notifications_btn;
@@ -56,6 +61,7 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         // get instance of the notification websocket manager here
         ws_manager = NotificationsWebSocketManager.getInstance();
         ws_manager.setWebSocketListener(NotificationsActivity.this);
+        adapter.setOnNotificationActionListener(this);
     }
 
     private void initializeViews() {
@@ -77,8 +83,6 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
 
         });
     }
-
-
     private void clearNotifications(String senderUsername, String receiverUsername) {
 
     }
@@ -90,7 +94,9 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
 
     @Override
     public void onWebSocketMessage(String message) {
-
+        Gson gson = new Gson();
+        NotificationModel notification = gson.fromJson(message, NotificationModel.class);
+        runOnUiThread(() -> adapter.addNotification(notification));
     }
 
     @Override
@@ -102,4 +108,43 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
     public void onWebSocketError(Exception ex) {
 
     }
-}
+
+     @Override
+     public void onNotificationClicked(NotificationModel notification) {
+         if (notification.getType().equals("FRIEND_REQUEST")) {
+             showFriendRequestDialog(notification);
+         } else {
+             return; // do nothing
+         }
+     }
+
+     private void showFriendRequestDialog(NotificationModel notification) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Friend request");
+        builder.setMessage("Accept friend request from " + notification.getFromUsername());
+        builder.setPositiveButton("Accept", (dialog, which) -> {
+            sendFriendAcceptOrReject(notification, true);
+        });
+        builder.setNegativeButton("Reject", (dialog, which) -> {
+            sendFriendAcceptOrReject(notification, false);
+        });
+     }
+
+     private void sendFriendAcceptOrReject(NotificationModel notification, boolean accepted) {
+         NotificationModel newNotification = new NotificationModel();
+
+         newNotification.setMessage("");
+         newNotification.setFromUsername(notification.getFromUsername());
+         newNotification.setToUsername(notification.getToUsername());
+         newNotification.setType(accepted ? "FRIEND_ACCEPT" : "FRIEND_REJECT");
+         newNotification.setTimestamp("");
+         newNotification.setRead(false);
+
+         // construct gson
+
+         Gson gson = new Gson();
+         String jsonString = gson.toJson(newNotification);
+         // send the json string to the websocket
+         ws_manager.sendMessage(jsonString);
+     }
+ }
