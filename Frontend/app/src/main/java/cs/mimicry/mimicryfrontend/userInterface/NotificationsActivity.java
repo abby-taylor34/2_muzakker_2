@@ -3,6 +3,7 @@ package cs.mimicry.mimicryfrontend.userInterface;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -99,6 +100,7 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
 
     @Override
     public void onWebSocketMessage(String message) {
+        Log.d("NotificationReceived", message);
         Gson gson = new Gson();
         NotificationModel notification = gson.fromJson(message, NotificationModel.class);
         runOnUiThread(() -> adapter.addNotification(notification));

@@ -64,10 +64,6 @@ public class NotificationsAdapter extends RecyclerView.Adapter<NotificationsAdap
         return notifications.size();
     }
 
-    private void sendFriendResponse(NotificationModel n, boolean response) {
-
-    }
-
     static class NotificationsViewHolder extends RecyclerView.ViewHolder {
         TextView notification_message;
         TextView notification_timestamp;

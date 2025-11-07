@@ -133,6 +133,7 @@ public class NotificationsWebSocketManager {
         public void onMessage(String message) {
             Log.d("WebSocket", "Received message: " + message);
             if (webSocketListener != null) {
+                Log.d("WS_Manager", "Forwarding message to listener.");
                 webSocketListener.onWebSocketMessage(message);
             }
         }
