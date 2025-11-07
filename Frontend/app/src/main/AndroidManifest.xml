@@ -14,7 +14,11 @@
         android:screenOrientation="landscape"
         android:supportsRtl="true"
         android:theme="@style/Theme.MimicryFrontend"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="true"
+        >
+        <activity
+            android:name=".userInterface.NotificationsActivity"
+            android:exported="false" />
         <activity
             android:name=".userInterface.WaitingRoom.LobbyWaitingRoomActivity"
             android:exported="false" />

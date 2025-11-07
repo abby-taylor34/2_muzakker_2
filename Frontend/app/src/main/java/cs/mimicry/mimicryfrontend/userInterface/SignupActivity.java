@@ -21,6 +21,7 @@ import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
 
 import cs.mimicry.mimicryfrontend.R;
+import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 
 /**
@@ -87,7 +88,6 @@ public class SignupActivity extends AppCompatActivity {
             return;
         }
 
-        //String url = getString(R.string.base_url) + "/user";
         String url = "http://coms-3090-035.class.las.iastate.edu:8080/user";
         JSONObject jsonBody = new JSONObject(); // create JSONObject for POST request
 
