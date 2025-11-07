@@ -4,6 +4,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -27,7 +28,7 @@ import cs.mimicry.mimicryfrontend.backendInfo.User;
 public class NotificationsActivity extends AppCompatActivity implements NotificationsWebSocketListener, OnNotificationActionListener
  {
 
-    private Button notifications_back_btn;
+    private ImageButton notifications_back_btn;
     private Button clear_notifications_btn;
     private TextView notifications_txt;
     private RecyclerView notifications_list;
@@ -48,8 +49,12 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         base_url = "http://coms-3090-035.class.las.iastate.edu:8080";
         ws_base_url = "ws://coms-3090-035.class.las.iastate.edu:8080/notifications/";
 
-        Intent intent = getIntent();
-        user = (User) intent.getParcelableExtra("UserInfoToProfile");
+        Intent userIntent = getIntent();
+        if (userIntent != null) {
+            user = (User) userIntent.getParcelableExtra("UserInfoToNotifications");
+            assert user != null;
+        }
+
 
         initializeViews();
         setOnClickListeners();
@@ -65,10 +70,10 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
     }
 
     private void initializeViews() {
-        notifications_back_btn.findViewById(R.id.notifications_back_btn);
-        clear_notifications_btn.findViewById(R.id.notifications_clear_btn);
-        notifications_txt.findViewById(R.id.notifications_notifications_txt);
-        notifications_list.findViewById(R.id.notifications_recycler_view);
+        notifications_back_btn = findViewById(R.id.notifications_back_btn);
+        clear_notifications_btn = findViewById(R.id.notifications_clear_btn);
+        notifications_txt = findViewById(R.id.notifications_notifications_txt);
+        notifications_list = findViewById(R.id.notifications_recycler_view);
     }
 
     private void setOnClickListeners() {

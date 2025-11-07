@@ -16,6 +16,9 @@
         android:usesCleartextTraffic="true"
         >
         <activity
+            android:name=".userInterface.NotificationsActivity"
+            android:exported="false" />
+        <activity
             android:name=".userInterface.ProfileActivity"
             android:exported="false"/>
         <activity

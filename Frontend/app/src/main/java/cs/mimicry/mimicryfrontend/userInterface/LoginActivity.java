@@ -91,9 +91,10 @@ public class LoginActivity extends AppCompatActivity {
                             String email = response.getString("email");
                             int id = response.getInt("id");
                             int times_user_changes = response.getInt("times_user_changes");
-                            boolean is_admin = response.getBoolean("is_admin");
+                            boolean is_admin = response.optBoolean("is_admin");
                             if(checkUser.equals(username)){
                                 if(checkPass.equals(password)){
+                                    Log.d("LoginDebug", "Starting MainActivity for user " + username);
                                     userInfo = new User(id, username, email, password, times_user_changes, is_admin);
                                     Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                                     intent.putExtra("UserInfoToStart", userInfo);
