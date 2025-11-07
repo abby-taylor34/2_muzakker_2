@@ -18,10 +18,11 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Map;
 
 import cs.mimicry.mimicryfrontend.R;
-import cs.mimicry.mimicryfrontend.backendInfo.Lobby;
+import cs.mimicry.mimicryfrontend.backendInfo.LobbyInfo;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocketManager.LobbyWebSocketClient;
@@ -31,7 +32,7 @@ import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocke
 public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebsocketListener {
 
     private static final String TAG = "CreateLobbyActivity"; //Tag for logging
-    private static final String WS_URL = "ws://coms-3090-035.class.las.iastate.edu:8080/ws"; //Websocket url for server
+    private static final String WS_URL = "ws://coms-3090-035.class.las.iastate.edu:8080/ws/lobby"; //Websocket url for server
     //private static final String WS_URL = "ws://10.0.2.2:8080/ws/app/lobby/join";
 
     private Button createPublicLobby;
@@ -39,7 +40,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     private Button deleteLobby;
     private Button createLobbyBackButton;
     private User user;
-    private Lobby lobby;
+    private LobbyInfo currentLobby; // Store the current lobby information
     private LobbyWebSocketClient webSocketClient;
 
     // Store lobby details after creation
@@ -82,7 +83,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         deleteLobby.setOnClickListener(v -> deleteLobby());
 
         createLobbyBackButton.setOnClickListener(v -> {
-            disconnectWebSocket();
+            LobbyWebSocketManager.disconnectWebSocket();
             Intent intent = new Intent(CreateLobbyActivity.this, MainActivity.class);
             intent.putExtra("UserInfoToEdit", user);
             startActivity(intent);
@@ -99,10 +100,12 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                 jsonLobby,
                 response -> {
                     try {
-                        handleLobbyCreated(response);
+                        handleLobbyCreated(response, true);
                     } catch (JSONException e) {
                         Log.e(TAG, "Error parsing lobby response", e);
                         Toast.makeText(this, "Error parsing response", Toast.LENGTH_SHORT).show();
+                    } catch (URISyntaxException e) {
+                        throw new RuntimeException(e);
                     }
                 },
                 error -> {
@@ -134,10 +137,12 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                 jsonLobby,
                 response -> {
                     try {
-                        handleLobbyCreated(response);
+                        handleLobbyCreated(response, false); //is not private
                     } catch (JSONException e) {
                         Log.e(TAG, "Error parsing lobby response", e);
                         Toast.makeText(this, "Error parsing response", Toast.LENGTH_SHORT).show();
+                    } catch (URISyntaxException e) {
+                        throw new RuntimeException(e);
                     }
                 },
                 error -> {
@@ -162,23 +167,44 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     /**
      * Handle successful lobby creation and initiate WebSocket connection
      */
-    private void handleLobbyCreated(JSONObject response) throws JSONException {
-        // Parse lobby details from response
-        lobbyId = response.getLong("id");
-        System.out.println(lobbyId);
-        lobbyCode = response.getInt("lobbyCode"); //Check to see if this is actually an int
-        String lobbyName = response.optString("name", "Lobby " + lobbyCode);
-        System.out.println(lobbyName);
+    /**
+     * Handle successful lobby creation and initiate WebSocket connection
+     */
+    private void handleLobbyCreated(JSONObject response, boolean isPrivate) throws JSONException, URISyntaxException {
+        // Create LobbyInfo object from the response
+        currentLobby = new LobbyInfo();
+        currentLobby.setId(response.getLong("id"));
+        currentLobby.setLobbyCode(response.getInt("lobbyCode"));
+        currentLobby.setName(response.optString("name", "Lobby " + currentLobby.getLobbyCode()));
+        currentLobby.setOwnerId((long)user.getId());
+        currentLobby.setPrivate(isPrivate);
 
-        LobbyWebSocketManager.getInstance().sendLobby(msgEtx.getText().toString());
+        // Set additional fields if they exist in the response
+        if (response.has("maxPlayers")) {
+            currentLobby.setMaxPlayers(response.getInt("maxPlayers"));
+        }
+        if (response.has("status")) {
+            currentLobby.setStatus(response.getString("status"));
+        }
 
-        Toast.makeText(this, "Lobby created: " + lobbyName + " (Code: " + lobbyCode + ")",
+        Log.d(TAG, "Lobby created - ID: " + currentLobby.getId() + ", Code: " + currentLobby.getLobbyCode());
+
+        // Connect to WebSocket
+        URI serverUri = new URI(WS_URL);
+        LobbyWebSocketManager.getInstance().connectWebSocket(serverUri);
+
+        Toast.makeText(this, "Lobby created: " + currentLobby.getName() +
+                        " (Code: " + currentLobby.getLobbyCode() + ")",
                 Toast.LENGTH_LONG).show();
-
     }
 
 
+
     void deleteLobby() {
+        if (currentLobby == null) {
+            Toast.makeText(this, "No lobby to delete", Toast.LENGTH_SHORT).show();
+            return;
+        }
         String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies/" + user.getId();
         //String url = "http://localhost:8080/lobbies/" + user.getId();
 
@@ -187,7 +213,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                 url,
                 response -> {
                     Toast.makeText(this, "Lobby deleted", Toast.LENGTH_SHORT).show();
-                    disconnectWebSocket();
+                    LobbyWebSocketManager.disconnectWebSocket();
                     lobbyId = null;
                     lobbyCode = null;
                 },
@@ -197,93 +223,161 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         VolleySingleton.getInstance(this).addToRequestQueue(deleteReq);
     }
 
-    //CALLBACKS
-    public void onLobbyStateUpdate(Map<String, Object> state) {
-        runOnUiThread(() -> {
-            Log.d(TAG, "Lobby state update: " + state);
-
-            // Update UI with lobby state
-            // You can extract player list, ready states, etc.
-            Object playersObj = state.get("currentPlayerCount");
-            if (playersObj != null) {
-                Double count = (Double) playersObj;
-                Toast.makeText(this, "Players in lobby: " + count.intValue(),
-                        Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-
-    public void onLobbyEvent(Map<String, Object> event) {
-        runOnUiThread(() -> {
-            String eventType = (String) event.get("type");
-            Log.d(TAG, "Lobby event: " + eventType);
-
-            switch (eventType) {
-                case "GAME_STARTED":
-                    Double gameIdDouble = (Double) event.get("gameId");
-                    Long gameId = gameIdDouble.longValue();
-                    Toast.makeText(this, "Game starting! ID: " + gameId, Toast.LENGTH_LONG).show();
-                    // Navigate to game activity
-                    // startGameActivity(gameId);
-                    break;
-
-                case "READY_CHANGED":
-                    // Handle player ready state changes
-                    break;
-
-                case "OWNER_CHANGED":
-                    Toast.makeText(this, "Lobby owner changed", Toast.LENGTH_SHORT).show();
-                    break;
-
-                case "AUTO_START_READY":
-                    Toast.makeText(this, "All players ready! Owner can start game",
-                            Toast.LENGTH_SHORT).show();
-                    break;
-
-                case "LOBBY_DELETED":
-                    Toast.makeText(this, "Lobby was deleted", Toast.LENGTH_SHORT).show();
-                    finish();
-                    break;
-            }
-        });
-    }
-
-    public void onError(String code, String message) {
-        runOnUiThread(() -> {
-            Log.e(TAG, "WebSocket error: " + code + " - " + message);
-            Toast.makeText(this, "Error: " + message, Toast.LENGTH_LONG).show();
-        });
-    }
-
+    @Override
     protected void onDestroy() {
         super.onDestroy();
-        disconnectWebSocket();
+        LobbyWebSocketManager.disconnectWebSocket();
     }
 
 
+    @Override
     public void onWebSocketOpen(ServerHandshake handshakedata) {
+        runOnUiThread(() -> {
+            Log.d(TAG, "WebSocket connected");
+            Toast.makeText(this, "Connected to lobby", Toast.LENGTH_SHORT).show();
 
+            // Automatically join the lobby after connection
+            if (currentLobby != null && currentLobby.getLobbyCode() != null) {
+                LobbyWebSocketManager.getInstance().sendJoinLobby(
+                        (long)user.getId(),
+                        currentLobby.getLobbyCode()
+                );
+            }
+        });
     }
 
 
+    @Override
     public void onWebSocketMessage(String message) {
+        runOnUiThread(() -> {
+            try {
+                Log.d(TAG, "Received WebSocket message: " + message);
+                JSONObject json = new JSONObject(message);
+                String type = json.getString("type");
 
+                switch (type) {
+                    case "join_success":
+                        handleJoinSuccess(json);
+                        break;
+                    case "lobby_state":
+                        handleLobbyState(json);
+                        break;
+                    case "player_ready":
+                        handlePlayerReady(json);
+                        break;
+                    case "all_players_ready":
+                        handleAllPlayersReady();
+                        break;
+                    case "character_changed":
+                        handleCharacterChanged(json);
+                        break;
+                    case "owner_changed":
+                        handleOwnerChanged(json);
+                        break;
+                    case "lobby_deleted":
+                        handleLobbyDeleted();
+                        break;
+                    case "error":
+                        handleError(json);
+                        break;
+                    case "start_success":
+                        handleGameStart();
+                        break;
+                    default:
+                        Log.w(TAG, "Unknown message type: " + type);
+                }
+            } catch (JSONException e) {
+                Log.e(TAG, "Error parsing WebSocket message", e);
+            }
+        });
     }
 
+    private void handleJoinSuccess(JSONObject json) throws JSONException {
+        Toast.makeText(this, "Successfully joined lobby!", Toast.LENGTH_SHORT).show();
+
+        // Navigate to the lobby room activity
+        if (currentLobby != null) {
+            // Intent intent = new Intent(this, LobbyRoomActivity.class);
+            // intent.putExtra("user", user);
+            // intent.putExtra("lobbyInfo", currentLobby);
+            // startActivity(intent);
+        }
+    }
+
+    private void handleLobbyState(JSONObject json) throws JSONException {
+        // Update lobby info with current state
+        if (currentLobby != null) {
+            currentLobby.setCurrentPlayers(json.getInt("playerCount"));
+            currentLobby.setMaxPlayers(json.getInt("maxPlayers"));
+            currentLobby.setStatus(json.getString("status"));
+        }
+
+        int playerCount = json.getInt("playerCount");
+        int maxPlayers = json.getInt("maxPlayers");
+        String status = json.getString("status");
+
+        Log.d(TAG, "Lobby state - Players: " + playerCount + "/" + maxPlayers + ", Status: " + status);
+    }
+
+    private void handlePlayerReady(JSONObject json) throws JSONException {
+        Long userId = json.getLong("userId");
+        boolean ready = json.getBoolean("ready");
+        Log.d(TAG, "Player " + userId + " ready status: " + ready);
+    }
+
+    private void handleAllPlayersReady() {
+        Toast.makeText(this, "All players are ready!", Toast.LENGTH_SHORT).show();
+    }
+
+    private void handleCharacterChanged(JSONObject json) throws JSONException {
+        Long userId = json.getLong("userId");
+        String character = json.getString("character");
+        Log.d(TAG, "Player " + userId + " selected character: " + character);
+    }
+
+    private void handleOwnerChanged(JSONObject json) throws JSONException {
+        Long newOwnerId = json.getLong("newOwnerId");
+        String newOwnerName = json.getString("newOwnerName");
+
+        if (currentLobby != null) {
+            currentLobby.setOwnerId(newOwnerId);
+        }
+
+        Toast.makeText(this, newOwnerName + " is now the lobby owner", Toast.LENGTH_SHORT).show();
+    }
+
+    private void handleLobbyDeleted() {
+        Toast.makeText(this, "Lobby was deleted", Toast.LENGTH_SHORT).show();
+        LobbyWebSocketManager.disconnectWebSocket();
+        currentLobby = null;
+        finish();
+    }
+
+    private void handleError(JSONObject json) throws JSONException {
+        String errorMessage = json.getString("message");
+        Toast.makeText(this, "Error: " + errorMessage, Toast.LENGTH_LONG).show();
+        Log.e(TAG, "Server error: " + errorMessage);
+    }
+
+    private void handleGameStart() {
+        Toast.makeText(this, "Game is starting!", Toast.LENGTH_SHORT).show();
+        // TODO: Navigate to game activity
+    }
+
+    @Override
     public void onWebSocketClose(int code, String reason, boolean remote) {
-        String closedBy = remote ? "server" : "local";
-//        runOnUiThread(() -> {
-//            String s = msgTv.getText().toString();
-//            msgTv.setText(s + "---\nconnection closed by " + closedBy + "\nreason: " + reason);
-//        });
+        runOnUiThread(() -> {
+            String closedBy = remote ? "server" : "local";
+            Log.d(TAG, "WebSocket closed by " + closedBy + ": " + reason);
+            Toast.makeText(this, "Disconnected from lobby", Toast.LENGTH_SHORT).show();
+        });
     }
 
     @Override
     public void onWebSocketError(Exception ex) {
-
-    }
-
-    public String createLobbyJSON(){
-        return "";
+        runOnUiThread(() -> {
+            Log.e(TAG, "WebSocket error", ex);
+            Toast.makeText(this, "Connection error: " + ex.getMessage(), Toast.LENGTH_LONG).show();
+        });
     }
 }
