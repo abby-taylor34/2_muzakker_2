@@ -19,6 +19,10 @@ public class NotificationsAdapter extends RecyclerView.Adapter<NotificationsAdap
     private List<NotificationModel> notifications = new ArrayList<>();
     private OnNotificationActionListener actionListener;
 
+    public NotificationsAdapter(List<NotificationModel> notifications) {
+        this.notifications = notifications;
+    }
+
     public void setOnNotificationActionListener(OnNotificationActionListener listener) {
         this.actionListener = listener;
     }

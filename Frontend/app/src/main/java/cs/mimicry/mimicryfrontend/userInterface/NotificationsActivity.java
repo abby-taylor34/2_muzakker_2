@@ -7,16 +7,22 @@ import android.util.Log;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
 import com.google.gson.Gson;
+import com.google.gson.JsonSyntaxException;
 
 import org.java_websocket.handshake.ServerHandshake;
+import org.json.JSONException;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.NotificationModel;
@@ -25,6 +31,7 @@ import cs.mimicry.mimicryfrontend.backendInfo.NotificationsWebSocketListener;
 import cs.mimicry.mimicryfrontend.backendInfo.NotificationsWebSocketManager;
 import cs.mimicry.mimicryfrontend.backendInfo.OnNotificationActionListener;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
+import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 
 public class NotificationsActivity extends AppCompatActivity implements NotificationsWebSocketListener, OnNotificationActionListener
  {
@@ -36,11 +43,12 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
     private User user;
     private String base_url;
     private String ws_base_url;
+    private List<String> notificationJsonStrings;
+    private List<NotificationModel> notificationModels;
     private NotificationsWebSocketManager ws_manager;
     private NotificationsAdapter adapter;
-
-
-    private ArrayList<NotificationModel> notifications = new ArrayList<>();
+    private Gson gson;
+    private int requestId; // id of the friend requesters sender for friendship functionality
 
     protected void onCreate(Bundle savedInstanceState) {
 
@@ -60,13 +68,18 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         initializeViews();
         setOnClickListeners();
 
-        adapter = new NotificationsAdapter();
-        notifications_list.setLayoutManager(new LinearLayoutManager(this));
-        notifications_list.setAdapter(adapter);
+
+
 
         // get instance of the notification websocket manager here
         ws_manager = NotificationsWebSocketManager.getInstance();
         ws_manager.setWebSocketListener(NotificationsActivity.this);
+        gson = new Gson();
+        notificationJsonStrings = new ArrayList<>(ws_manager.getReceivedNotifications());
+        notificationModels = parseNotifications(notificationJsonStrings);
+        adapter = new NotificationsAdapter(notificationModels);
+        notifications_list.setLayoutManager(new LinearLayoutManager(this));
+        notifications_list.setAdapter(adapter);
         adapter.setOnNotificationActionListener(this);
     }
 
@@ -86,11 +99,26 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         });
 
         clear_notifications_btn.setOnClickListener(v -> {
-
+            // still left to be implemented
         });
     }
-    private void clearNotifications(String senderUsername, String receiverUsername) {
 
+    private List<NotificationModel> parseNotifications(List<String> jsonNotifications) {
+        List<NotificationModel> parsedNotifications = new ArrayList<>();
+        for (String jsonString : jsonNotifications) {
+            try {
+                NotificationModel notification = gson.fromJson(jsonString, NotificationModel.class);
+                if (notification != null) {
+                    parsedNotifications.add(notification);
+                }
+            } catch (JsonSyntaxException e) {
+                Log.e("NotificationsActivity", "Failed to parse received notifications");
+            }
+        }
+        return parsedNotifications;
+    }
+    private void clearNotifications(String senderUsername, String receiverUsername) {
+        // still left to be implemented
     }
 
     @Override
@@ -119,6 +147,7 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
      @Override
      public void onNotificationClicked(NotificationModel notification) {
          if (notification.getType().equals("FRIEND_REQUEST")) {
+             Log.d("Friend Request clicked", "TRUE");
              showFriendRequestDialog(notification);
          } else {
              return; // do nothing
@@ -130,19 +159,22 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         builder.setTitle("Friend request");
         builder.setMessage("Accept friend request from " + notification.getFromUsername());
         builder.setPositiveButton("Accept", (dialog, which) -> {
-            sendFriendAcceptOrReject(notification, true);
+            createFriendshipResponseNotification(notification, true);
+            removeNotificationFromUI(notification);
         });
         builder.setNegativeButton("Reject", (dialog, which) -> {
-            sendFriendAcceptOrReject(notification, false);
+            createFriendshipResponseNotification(notification, false);
+            removeNotificationFromUI(notification);
         });
+        builder.show();
      }
 
-     private void sendFriendAcceptOrReject(NotificationModel notification, boolean accepted) {
+     private void createFriendshipResponseNotification(NotificationModel notification, boolean accepted) {
          NotificationModel newNotification = new NotificationModel();
 
          newNotification.setMessage("");
-         newNotification.setFromUsername(notification.getFromUsername());
-         newNotification.setToUsername(notification.getToUsername());
+         newNotification.setFromUsername(notification.getToUsername());
+         newNotification.setToUsername(notification.getFromUsername());
          newNotification.setType(accepted ? "FRIEND_ACCEPT" : "FRIEND_REJECT");
          newNotification.setTimestamp("");
          newNotification.setRead(false);
@@ -153,5 +185,45 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
          String jsonString = gson.toJson(newNotification);
          // send the json string to the websocket
          ws_manager.sendMessage(jsonString);
+         friendshipResponsePOST(user.getId(), notification.getFromUsername(), accepted);
+     }
+
+     private void friendshipResponsePOST(int senderId, String toUsername, boolean accepted) {
+        getUserId(toUsername);
+        String acceptedOrRejected = accepted ? "/accept/" : "/reject/";
+        String responseString = accepted ? "accepted " : "rejected ";
+        String url = base_url + "/friendship/" + senderId + acceptedOrRejected + requestId;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, null,
+                response -> {
+                    Toast.makeText(this, "You " + responseString + toUsername + "'s friend request.",
+                            Toast.LENGTH_SHORT).show();
+                }, error -> {
+                Toast.makeText(this, "Error making friend request response.", Toast.LENGTH_SHORT).show();
+        });
+         VolleySingleton.getInstance(this).addToRequestQueue(request);
+     }
+
+     private void removeNotificationFromUI(NotificationModel notification) {
+        int position = notificationModels.indexOf(notification);
+        if (position != -1) {
+            notificationModels.remove(position);
+            adapter.notifyItemRemoved(position);
+        }
+     }
+
+     private void getUserId(String username) {
+        String url = base_url + "/user/byUser/" + username;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null,
+                response -> {
+                    try {
+                        requestId = response.getInt("id");
+                    } catch (JSONException e) {
+                        throw new RuntimeException(e);
+                    }
+
+                }, error -> {
+            Toast.makeText(this, "Failed to get sender's ID", Toast.LENGTH_SHORT).show();
+        });
+        VolleySingleton.getInstance(this).addToRequestQueue(request);
      }
  }

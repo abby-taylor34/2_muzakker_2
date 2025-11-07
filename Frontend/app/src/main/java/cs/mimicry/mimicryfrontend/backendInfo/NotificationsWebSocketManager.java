@@ -7,6 +7,8 @@ import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.handshake.ServerHandshake;
 
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Singleton WebSocketManager instance used for managing WebSocket connections
@@ -20,6 +22,12 @@ public class NotificationsWebSocketManager {
     private static NotificationsWebSocketManager instance;
     private MyWebSocketClient webSocketClient;
     private NotificationsWebSocketListener webSocketListener;
+    // Because Notifications websocket is instantiated in ProfileActivity, the websocket receives
+    // all notifications in ProfileActivity, thus not properly sending the notifications correctly
+    // to NotificationsActivity. To mitigate this, we save all received notifications to an arrayList
+    // inside the websocket manager, so NotificationsActivity can display and receive the notifications
+    // technically received by ProfileActivity.
+    private List<String> receivedNotifications = new ArrayList<>();
     private NotificationsWebSocketManager() {}
 
     /**
@@ -52,6 +60,14 @@ public class NotificationsWebSocketManager {
      */
     public void removeWebSocketListener() {
         this.webSocketListener = null;
+    }
+
+    public synchronized List<String> getReceivedNotifications() {
+        return new ArrayList<>(receivedNotifications);
+    }
+
+    public synchronized void clearNotifications() {
+        receivedNotifications.clear();
     }
 
     /**
@@ -132,6 +148,10 @@ public class NotificationsWebSocketManager {
         @Override
         public void onMessage(String message) {
             Log.d("WebSocket", "Received message: " + message);
+
+            synchronized (NotificationsWebSocketManager.this) {
+                receivedNotifications.add(message);
+            }
             if (webSocketListener != null) {
                 Log.d("WS_Manager", "Forwarding message to listener.");
                 webSocketListener.onWebSocketMessage(message);
