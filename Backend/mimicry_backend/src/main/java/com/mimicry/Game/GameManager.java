@@ -6,14 +6,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-ipackage com.mimicry.Game;
-
-import com.mimicry.LobbyParticipants.LobbyParticipants;
-import com.mimicry.LobbyToGame.GameWebSocketHandler;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -43,15 +35,19 @@ public class GameManager {
     /** Repository for persisting and retrieving {@link Game} entities. */
     private final GameRepository gameRepository;
 
+    private final GameSessionService sessionService;
+
     /**
      * Constructs a {@code GameManager} and initializes WebSocket and repository dependencies.
      *
      * @param wsHandler the handler responsible for managing game WebSocket connections
      * @param gameRepository the repository for saving and retrieving {@link Game} data
      */
-    public GameManager(GameWebSocketHandler wsHandler, GameRepository gameRepository) {
+    public GameManager(GameWebSocketHandler wsHandler, GameRepository gameRepository,
+                       GameSessionService sessionService) {
         GameManager.wsHandler = wsHandler;
         this.gameRepository = gameRepository;
+        this.sessionService = sessionService;
     }
 
     /**
@@ -61,8 +57,8 @@ public class GameManager {
      * @param players the list of participants in the lobby
      * @return the newly created {@link GameSession}
      */
-    public static GameSession createGame(Game game, List<LobbyParticipants> players) {
-        GameSession gameSession = new GameSession(game, players);
+    public static GameSession createGame(Game game, List<LobbyParticipants> players, GameSessionService sessionService) {
+        GameSession gameSession = new GameSession(game, players, sessionService);
         activeGames.put(game.getGameId(), gameSession);
         log.info("Created game session for game ID: {}", game.getGameId());
         return gameSession;

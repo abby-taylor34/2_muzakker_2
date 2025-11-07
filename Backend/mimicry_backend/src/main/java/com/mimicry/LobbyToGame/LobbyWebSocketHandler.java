@@ -3,6 +3,7 @@ package com.mimicry.LobbyToGame;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mimicry.Game.GameManager;
 import com.mimicry.Lobbies.Lobbies;
+import com.mimicry.Lobbies.LobbiesManager;
 import com.mimicry.Lobbies.LobbiesRepository;
 import com.mimicry.LobbyParticipants.LobbyParticipants;
 import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
@@ -10,8 +11,11 @@ import com.mimicry.User.User;
 import com.mimicry.User.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.validator.internal.util.stereotypes.Lazy;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.*;
+import org.springframework.web.socket.handler.TextWebSocketHandler;
 
 import java.io.IOException;
 import java.util.*;
@@ -63,16 +67,32 @@ import java.util.concurrent.ConcurrentHashMap;
  * Author: Anna Hlusak
  * Date: 10/07/2025,
  */
+
 @Slf4j
 @Component
-@RequiredArgsConstructor
-public class LobbyWebSocketHandler implements WebSocketHandler {
+public class LobbyWebSocketHandler extends TextWebSocketHandler {
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final LobbiesRepository lobbiesRepo;
     private final LobbyParticipantsRepository participantsRepo;
     private final UserRepository userRepo;
-    private final LobbyToGameService lobbyToGameService;
+
+    private LobbyToGameService lobbyToGameService;
+
+    public LobbyWebSocketHandler(
+            LobbiesRepository lobbiesRepo,
+            LobbyParticipantsRepository participantsRepo,
+            UserRepository userRepo
+    ) {
+        this.lobbiesRepo = lobbiesRepo;
+        this.participantsRepo = participantsRepo;
+        this.userRepo = userRepo;
+    }
+
+    @Autowired
+    public void setLobbyToGameService(LobbyToGameService lobbyToGameService) {
+        this.lobbyToGameService = lobbyToGameService;
+    }
 
     /**
      * Map from lobbyId -> set of WebSocket sessions connected to that lobby.
@@ -252,9 +272,14 @@ public class LobbyWebSocketHandler implements WebSocketHandler {
 
             long remainingPlayers = participantsRepo.countByLobbyId(info.lobbyId());
             if (remainingPlayers == 0) {
-                // No participants left -> delete lobby and notify any remaining sessions
-                lobbiesRepo.delete(lobby);
-                broadcastToLobby(info.lobbyId(), Map.of("type", "lobby_deleted"));
+                // Only delete if game hasn't started or is completed
+                if (lobby.getStatus() == Lobbies.LobbyStatus.WAITING ||
+                        lobby.getStatus() == Lobbies.LobbyStatus.COMPLETED) {
+                    lobbiesRepo.delete(lobby);
+                    broadcastToLobby(info.lobbyId(), Map.of("type", "lobby_deleted"));
+                } else {
+                    log.warn("Lobby {} empty but game still active, not deleting", lobby.getId());
+                }
             } else {
                 // If owner left, transfer ownership to first joined participant
                 if (lobby.getOwnerId().equals(userId)) {

@@ -1,9 +1,6 @@
 package com.mimicry.Lobbies;
 
-import com.mimicry.Game.Game;
-import com.mimicry.Game.GameManager;
-import com.mimicry.Game.GameRepository;
-import com.mimicry.Game.GameSession;
+import com.mimicry.Game.*;
 import com.mimicry.LobbyParticipants.LobbyParticipants;
 import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
 import com.mimicry.LobbyToGame.LobbyToGameService;
@@ -37,6 +34,7 @@ public class LobbiesManager {
     private final GameRepository gameRepo;
     private final LobbyToGameService lobbyToGameService;
     private final LobbyParticipantsRepository participantsRepo;
+    private GameSessionService sessionService;
 
     /** Stores active in-memory lobby sessions mapped by lobby ID. */
     private final Map<Long, LobbiesSession> activeLobbies = new ConcurrentHashMap<>();
@@ -151,7 +149,7 @@ public class LobbiesManager {
         game = gameRepo.save(game);
 
         // Create new active game session
-        GameSession gameSession = GameManager.createGame(game, players);
+        GameSession gameSession = GameManager.createGame(game, players, sessionService);
 
         // Notify all lobby participants via WebSocket
         LobbiesSession lobbySession = activeLobbies.get(lobbyId);

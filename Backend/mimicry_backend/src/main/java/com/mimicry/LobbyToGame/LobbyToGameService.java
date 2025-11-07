@@ -1,17 +1,18 @@
 package com.mimicry.LobbyToGame;
 
-import com.mimicry.Game.Game;
-import com.mimicry.Game.GameManager;
-import com.mimicry.Game.GameRepository;
-import com.mimicry.Game.GameSession;
+import com.mimicry.Game.*;
+import com.mimicry.GameParticipants.GameParticipants;
+import com.mimicry.GameParticipants.GameParticipantsRepository;
 import com.mimicry.Lobbies.Lobbies;
 import com.mimicry.Lobbies.LobbiesRepository;
 import com.mimicry.LobbyParticipants.LobbyParticipants;
 import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -33,8 +34,10 @@ public class LobbyToGameService {
     private final LobbiesRepository lobbiesRepo;
     private final LobbyParticipantsRepository participantsRepo;
     private final GameRepository gameRepo;
-    private final LobbyWebSocketHandler lobbyWebSocketHandler;
+    private LobbyWebSocketHandler lobbyWebSocketHandler;
     private final Map<Long, Lobbies> activeLobbies;
+    private GameSessionService sessionService;
+    private final GameParticipantsRepository gameParticipantsRepo;
 
     /**
      * Starts a new game session for the given lobby.
@@ -55,15 +58,30 @@ public class LobbyToGameService {
         List<LobbyParticipants> players = participantsRepo.findByLobbyId(lobbyId);
         if (players.size() < 2) throw new RuntimeException("Need at least 2 players to start");
 
+        // Create and persist game
         Game game = new Game(lobbyEntity);
         game = gameRepo.save(game);
 
-        GameSession gameSession = GameManager.createGame(game, players);
+        List<GameParticipants> gameParticipants = new ArrayList<>();
+        for (LobbyParticipants lp : players) {
+            GameParticipants gp = new GameParticipants(game, lp.getUser());
+            gameParticipants.add(gameParticipantsRepo.save(gp));
+        }
+
+        // Create game session
+        GameSession gameSession = GameManager.createGame(game, players, sessionService);
+        gameSession.startGame();
+
+        // Update lobby status
+        lobbyEntity.startGame();
+        lobbiesRepo.save(lobbyEntity);
 
         lobbyWebSocketHandler.broadcastToLobby(lobbyId, Map.of(
                 "type", "game_starting",
                 "gameId", game.getGameId(),
                 "connectTo", "/ws/game/" + game.getGameId()
         ));
+
+        log.info("Started game {} with {} participants", game.getGameId(), gameParticipants.size());
     }
 }

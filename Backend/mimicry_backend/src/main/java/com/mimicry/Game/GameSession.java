@@ -122,6 +122,8 @@ public class GameSession {
     // Constructors
     // ------------------------------------------------------------------------
 
+    private GameSessionService sessionService;
+
     /**
      * Constructs a new game session for the given {@link Game} and lobby participants.
      * Automatically initializes players, chests, and monsters for the session.
@@ -129,8 +131,11 @@ public class GameSession {
      * @param game the persistent game entity
      * @param lobbyPlayers the players participating in the session
      */
-    public GameSession(Game game, List<LobbyParticipants> lobbyPlayers) {
+
+    public GameSession(Game game, List<LobbyParticipants> lobbyPlayers,
+                       GameSessionService sessionService) {
         this.game = game;
+        this.sessionService = sessionService;
         initializePlayers(lobbyPlayers);
         generateChests();
         generateMonsters();
@@ -233,6 +238,7 @@ public class GameSession {
 
         if (monster.health == 0) {
             player.xp += monster.xpReward;
+            sessionService.recordMonsterKill(game.getGameId(), playerId, monster.xpReward);
             broadcastGameEvent(Map.of(
                     "type", "monster_killed", "playerId", playerId,
                     "monsterId", monsterId, "xp", monster.xpReward
@@ -261,6 +267,8 @@ public class GameSession {
         chest.opened = true;
         int xp = chest.mainChest ? 100 : 25;
         player.xp += xp;
+
+        sessionService.recordChestOpen(game.getGameId(), playerId, chest.mainChest, xp);
 
         broadcastGameEvent(Map.of(
                 "type", "chest_opened", "playerId", playerId,
@@ -304,19 +312,19 @@ public class GameSession {
     public void endGame() {
         phase = GamePhase.ENDED;
 
-        Player winner = players.values().stream()
-                .max(Comparator.comparingInt(p -> p.xp))
-                .orElse(null);
+        List<Player> rankedPlayers = players.values().stream()
+                .sorted(Comparator.comparingInt((Player p) -> p.xp).reversed())
+                .toList();
 
-        // TODO: Link this Player to actual User entity for persistent winner tracking
-        if (winner != null) {
-            // game.endGame(winnerUser);
-        }
+        sessionService.finalizeGame(game.getGameId(), rankedPlayers, tickCount);
 
         broadcastGameEvent(Map.of(
                 "type", "game_ended",
-                "finalScores", players.values().stream()
-                        .map(p -> Map.of("playerId", p.id, "xp", p.xp))
+                "winnerId", rankedPlayers.isEmpty() ? null : rankedPlayers.get(0).getId(),
+                "finalScores", rankedPlayers.stream()
+                        .map(p -> Map.of("playerId", p.id,
+                                "username", p.username, "xp", p.xp,
+                                "position", rankedPlayers.indexOf(p) + 1))
                         .toList()
         ));
     }

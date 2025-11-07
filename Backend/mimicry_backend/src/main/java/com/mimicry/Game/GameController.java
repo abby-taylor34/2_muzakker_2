@@ -1,14 +1,9 @@
 package com.mimicry.Game;
 
-import com.mimicry.Lobbies.Lobbies;
-import com.mimicry.Lobbies.LobbiesRepository;
-import com.mimicry.LobbyParticipants.LobbyParticipants;
-import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -23,59 +18,6 @@ import java.util.Map;
 @RequestMapping("/api/games")
 @RequiredArgsConstructor
 public class GameController {
-
-    /** Repository for managing {@link Game} persistence. */
-    private final GameRepository gameRepo;
-
-    /** Repository for accessing participants within a lobby. */
-    private final LobbyParticipantsRepository lobbyParticipantsRepo;
-
-    /** Repository for accessing and updating lobby data. */
-    private final LobbiesRepository lobbiesRepo;
-
-    /** Manages the creation and lifecycle of game sessions. */
-    private final GameManager gameManager;
-
-    /**
-     * Starts a new game associated with the given lobby.
-     *
-     * This endpoint creates a {@link Game} entity, initializes a
-     * {@link GameSession} using the {@link GameManager}, starts the session,
-     * and updates the associated lobby’s status.
-     *
-     * Typical request path:
-     * POST /api/games/start/{lobbyId}
-     *
-     * @param lobbyId the ID of the lobby from which the game should start
-     * @return a {@link ResponseEntity} containing the new game's ID
-     *         and the number of participating players
-     * @throws RuntimeException if the lobby with the given ID does not exist
-     */
-    @PostMapping("/start/{lobbyId}")
-    public ResponseEntity<Map<String, Object>> startGame(@PathVariable Long lobbyId) {
-        Lobbies lobby = lobbiesRepo.findById(lobbyId)
-                .orElseThrow(() -> new RuntimeException("Lobby not found"));
-
-        // Create and save the new game
-        Game game = new Game(lobby);
-        game = gameRepo.save(game);
-
-        // Fetch all participants in the lobby
-        List<LobbyParticipants> players = lobbyParticipantsRepo.findByLobbyId(lobbyId);
-
-        // Create and start a game session
-        GameSession gameSession = gameManager.createGame(game, players);
-        gameSession.startGame();
-
-        // Update lobby state
-        lobby.startGame();
-        lobbiesRepo.save(lobby);
-
-        return ResponseEntity.ok(Map.of(
-                "gameId", game.getGameId(),
-                "players", players.size()
-        ));
-    }
 
     /**
      * Retrieves the current state of an active game session.
