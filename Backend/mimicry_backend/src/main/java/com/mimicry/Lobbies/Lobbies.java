@@ -1,6 +1,6 @@
 package com.mimicry.Lobbies;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.mimicry.LobbyParticipants.LobbyParticipants;
 import jakarta.persistence.*;
 
@@ -83,9 +83,11 @@ public class Lobbies {
     @Column(nullable = false)
     private LobbyStatus status = LobbyStatus.WAITING;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     @Column(name = "game_started_at")
     private LocalDateTime gameStartedAt;
 
@@ -230,10 +232,6 @@ public class Lobbies {
         return status;
     }
 
-    public void setStatus() {
-        this.status = status;
-    }
-
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -260,6 +258,14 @@ public class Lobbies {
 
     public void setParticipants(List<LobbyParticipants> participants) {
         this.participants = participants;
+    }
+
+    public void setStatus(LobbyStatus status) {
+        this.status = status;
+    }
+
+    public void setGameStartedAt(LocalDateTime gameStartedAt) {
+        this.gameStartedAt = gameStartedAt;
     }
 
 }

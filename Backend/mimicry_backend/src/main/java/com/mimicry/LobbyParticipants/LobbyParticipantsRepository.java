@@ -12,7 +12,7 @@ import java.util.Optional;
  * Author: Anna Hlusak
  * Date: 10/03/2025
  *
- * <p><b>LobbyParticipantsRepository</b> provides data access methods for managing
+ * LobbyParticipantsRepository provides data access methods for managing
  * relationships between users and lobbies within the system. It extends
  * {@link JpaRepository} to offer basic CRUD functionality and defines several
  * custom queries for retrieving participants by lobby or user.

@@ -52,7 +52,6 @@ public class LobbiesManager {
         Lobbies lobbyEntity = lobbiesRepo.findByLobbyCode(lobbyCode)
                 .orElseThrow(() -> new RuntimeException("Lobby not found"));
 
-        // Ensure lobby has capacity
         if (lobbyEntity.getParticipants().size() >= 4) {
             throw new RuntimeException("Lobby full");
         }
