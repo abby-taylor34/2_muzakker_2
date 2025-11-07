@@ -52,24 +52,30 @@ public class LobbiesController {
      *         or HTTP 400 if the owner already has an active lobby.
      */
     @PostMapping("/public")
-    public ResponseEntity<LobbyResponse> createPublicLobby(@RequestParam Long ownerId,
+    public ResponseEntity<?> createPublicLobby(@RequestParam Long ownerId,
                                                            @RequestParam(required = false) String name) {
-        User owner = userRepository.findById(ownerId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        try {
+            User owner = userRepository.findById(ownerId)
+                    .orElseThrow(() -> new RuntimeException("User not found"));
 
-        if (lobbiesRepository.existsByOwnerId(ownerId)) {
-            return ResponseEntity.badRequest().build();
+            if (lobbiesRepository.existsByOwnerId(ownerId)) {
+                return ResponseEntity.badRequest().body("User already owns a lobby.");
+            }
+
+            Lobbies lobby = new Lobbies();
+            lobby.setOwnerId(ownerId);
+            if (name != null) lobby.setName(name);
+
+            lobbiesRepository.save(lobby);
+
+            LobbyResponse response = new LobbyResponse(lobby);
+            return ResponseEntity.created(URI.create("/lobbies/" + lobby.getLobbyCode()))
+                    .body(response);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body("Error: " + e.getMessage());
         }
-
-        Lobbies lobby = new Lobbies();
-        lobby.setOwnerId(ownerId);
-        if (name != null) lobby.setName(name);
-
-        lobbiesRepository.save(lobby);
-
-        LobbyResponse response = new LobbyResponse(lobby);
-        return ResponseEntity.created(URI.create("/lobbies/" + lobby.getLobbyCode()))
-                .body(response);
     }
 
     /**
@@ -197,7 +203,7 @@ public class LobbiesController {
             this.isPrivate = lobby.isPrivate();
             this.ownerId = lobby.getOwnerId();
             this.playerCount = lobby.getPlayerCount();
-            this.maxPlayers = lobby.getMaxPlayers();
+            this.maxPlayers = 4;
             this.status = lobby.getStatus();
             this.createdAt = lobby.getCreatedAt().toString();
         }

@@ -492,7 +492,7 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
                     "ownerId", lobby.getOwnerId(),
                     "status", lobby.getStatus().name(),
                     "playerCount", players.size(),
-                    "maxPlayers", lobby.getMaxPlayers(),
+                    "maxPlayers", 4,
                     "canStart", lobby.canStartGame()
             );
 

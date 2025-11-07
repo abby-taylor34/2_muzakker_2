@@ -84,9 +84,8 @@ public class Lobbies {
     @Column(name = "game_started_at")
     private LocalDateTime gameStartedAt;
 
-    public int getMaxPlayers() {
-        return 4;
-    }
+    @Column(name = "max_players", nullable = false)
+    private int maxPlayers = 4;
 
     /**
      * This Lobbies constructor is for the public objects only.
@@ -121,7 +120,7 @@ public class Lobbies {
      * Checks if you can add a player to a given lobby. Assists WebSocket management.
      */
     public boolean canAddPlayer() {
-        return playerCount < getMaxPlayers() && status == LobbyStatus.WAITING;
+        return playerCount < maxPlayers && status == LobbyStatus.WAITING;
     }
 
     /**
@@ -156,7 +155,7 @@ public class Lobbies {
     public boolean canStartGame() {
         return status == LobbyStatus.WAITING &&
                 playerCount >= 2 &&
-                playerCount <= getMaxPlayers();
+                playerCount <= maxPlayers;
     }
 
     /**
