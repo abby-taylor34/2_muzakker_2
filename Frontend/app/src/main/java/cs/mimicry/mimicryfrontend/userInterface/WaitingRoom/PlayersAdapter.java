@@ -42,7 +42,7 @@ public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerVi
         }
 
         if (player.isOwner) {
-            displayName.append(" 👑");
+            displayName.append("Owner");
         }
 
         holder.usernameText.setText(displayName.toString());
@@ -57,11 +57,11 @@ public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerVi
 
         // Set ready status with color and icon
         if (player.isReady) {
-            holder.readyStatusText.setText("✓ Ready");
+            holder.readyStatusText.setText("Ready!!");
             holder.readyStatusText.setTextColor(holder.itemView.getContext()
                     .getResources().getColor(android.R.color.holo_green_dark));
         } else {
-            holder.readyStatusText.setText("⏳ Waiting");
+            holder.readyStatusText.setText("Waiting!!");
             holder.readyStatusText.setTextColor(holder.itemView.getContext()
                     .getResources().getColor(android.R.color.darker_gray));
         }
