@@ -46,6 +46,7 @@ public class UserService {
          * functions.
          */
         UserNotifications notifications = new UserNotifications(profile);
+        notifications.setToUsername(user.getUsername());
         userNotificationRepository.save(notifications);
 
         return savedUser;

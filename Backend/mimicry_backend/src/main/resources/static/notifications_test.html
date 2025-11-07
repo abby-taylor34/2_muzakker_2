@@ -36,7 +36,7 @@
 
     function connect() {
         const username = document.getElementById('username').value;
-        socket = new WebSocket(`ws://localhost:8080/notifications/${username}`);
+        socket = new WebSocket(`ws://coms-3090-035.class.las.iastate.edu:8080/ws/notifications/${username}`);
 
         socket.onopen = () => log(`Connected as ${username}`);
         socket.onmessage = (event) => {

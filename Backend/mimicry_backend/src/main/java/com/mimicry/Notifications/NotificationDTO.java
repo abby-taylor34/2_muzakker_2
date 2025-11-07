@@ -1,12 +1,18 @@
 package com.mimicry.Notifications;
 
-import com.mimicry.Notifications.Notifications;
-import com.mimicry.Notifications.NotificationsType;
-import com.mimicry.Notifications.UserNotifications;
-
 import java.util.Date;
 
+/**
+ * @Author: Abby Taylor
+ * @Date: 11/06/2025
+ *
+ * NotificationDTO makes it so the Notifications objects are all loaded and ready to go before any type
+ * of parsing and manipulation. This makes it so no proxy errors are seen.
+ */
 public class NotificationDTO {
+    /*
+    Everything follows the same structure of a Notifications object
+     */
     private Long id;
     private String fromUsername;
     private String toUsername;
@@ -14,12 +20,21 @@ public class NotificationDTO {
     private boolean isRead;
     private Date timestamp;
     private NotificationsType type;
-    private Long userNotificationsId; // only store ID to avoid lazy loading
+    private Long fromId;
+    private Long toId;
+    /*
+    Storing the UserNotifications id allows for lazy loading so nothing get's lost.
+     */
+    private Long userNotificationsId;
 
-    // Default constructor
+    //default constructor
     public NotificationDTO() {}
 
-    // Constructor from entity
+    /*
+    Constructor from the entity. This takes a Notifications object and creates a DTO object
+    from the given information. It also finds the UserNotifications container for the user
+    and then makes sure it exists.
+     */
     public static NotificationDTO fromEntity(Notifications notification) {
         NotificationDTO dto = new NotificationDTO();
         dto.setId(notification.getId());
@@ -29,6 +44,8 @@ public class NotificationDTO {
         dto.setRead(notification.isRead());
         dto.setTimestamp(notification.getTimestamp());
         dto.setType(notification.getType());
+        dto.setFromId(notification.getFromUserId());
+        dto.setToId(notification.getToUserId());
         UserNotifications container = notification.getUserNotifications();
         if (container != null) {
             dto.setUserNotificationsId(container.getId());
@@ -36,7 +53,9 @@ public class NotificationDTO {
         return dto;
     }
 
-    // Getters & Setters
+    /*
+    Various getters and setters
+     */
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -60,5 +79,9 @@ public class NotificationDTO {
 
     public Long getUserNotificationsId() { return userNotificationsId; }
     public void setUserNotificationsId(Long userNotificationsId) { this.userNotificationsId = userNotificationsId; }
+    public Long getFromId() { return fromId; }
+    public void setFromId(Long fromId) { this.fromId = fromId; }
+    public Long getToId() { return toId; }
+    public void setToId(Long toId) { this.toId = toId; }
 }
 
