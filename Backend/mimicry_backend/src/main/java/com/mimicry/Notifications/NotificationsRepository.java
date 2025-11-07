@@ -1,42 +1,41 @@
 package com.mimicry.Notifications;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
-
 import java.util.List;
 import java.util.Optional;
 
 /**
  * @Author: Abby Taylor
- * @Date: 11/03/2025 (latest version finished)
+ * @Date: 11/06/2025
  *
- * The NotificationsRepository makes a connection between the SQL DB in the form of a
- * table of Notifications objects.
- *
- * There are various helper functions below that are explained in the code.
+ * NotificationsRepository contains the link between the notifications_websocket DB and the formatting code.
+ * This interface contains various helper functions to make sure we can populate, delete, and find the certain
+ * Notifications objects we need within the WebSocket implementation.
  */
 public interface NotificationsRepository extends JpaRepository<Notifications, Long> {
     /*
-    The findById function finds all Notifications objects by the Notifications Id inputted
+    Find the list of Notifications by id. It is optional since if none is found, it will return null or
+    populate the JSON in which the id has for a Notifications object.
      */
     Optional<Notifications> findById(Long id);
     /*
-    The deleteById function deletes a single Notifications object from the table using the
-    Notifications Id field.
+    Delete a specific Notifications object via their specific and unique id. This is used in clearing a
+    singular Notifications object from a users personal notifications list.
      */
     void deleteById(Long id);
     /*
-    findByToUsernameAndTypeAndReadFalse finds all Notifications objects relating to the username inputted
-    and the correct type inputted as well. This is specifically used for ADMIN_BROADCAST types within
-    the NotificationsServer.
+    Finds certain Notifications in a list format by their type and if they are unread. Essentially, we use this
+    for broadcasts specifically and finding the unread ones for a certain user within PastNotifications.
      */
-    List<Notifications> findByToUsernameAndTypeAndReadFalse(String username, NotificationsType type);
+    List<Notifications> findByTypeAndReadFalse(NotificationsType type);
     /*
-    findByToUsernameAndTypeNotAndReadFalse finds all Notifications objects relating to the username inputted
-    and the NotificationsType that ISN'T declared in the function. This is specifically used to find
-    any unread PRIVATE messages, so the type not is ADMIN_BROADCAST.
+    Find the user's UserNotifications list and by which ones AREN'T the specified type (we use Broadcast as the type,
+    so finding all private Notifications) and if they are unread.
      */
-    List<Notifications> findByToUsernameAndTypeNotAndReadFalse(String username, NotificationsType notificationsType);
+    List<Notifications> findByUserNotificationsAndTypeNotAndReadFalse(UserNotifications container, NotificationsType notificationsType);
+
+    List<Notifications> findByUserNotifications(UserNotifications container);
+
+    List<Notifications> findByUserNotificationsAndTypeAndReadFalse(UserNotifications container, NotificationsType notificationsType);
 }
 

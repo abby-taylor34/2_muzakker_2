@@ -1,6 +1,7 @@
 package com.mimicry.Profile;
 
 import com.mimicry.User.User;
+import com.mimicry.User.UserType;
 import jakarta.persistence.*;
 import java.util.Date;
 
@@ -67,5 +68,9 @@ public class Profile {
     public int getMembershipDurationInDays() {
         long diff = (new Date().getTime() - joinDate.getTime());
         return (int) (diff / (1000 * 60 * 60 * 24));
+    }
+
+    public boolean isAdmin() {
+        return getPlayer().getType() == UserType.ADMIN;
     }
 }

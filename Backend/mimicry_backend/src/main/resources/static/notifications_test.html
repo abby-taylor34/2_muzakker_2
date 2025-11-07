@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Notifications Full Test Client</title>
+</head>
+<body>
+<h2>WebSocket Notifications Client</h2>
+
+<label>Username: <input type="text" id="username" value="test5"></label>
+<button onclick="connect()">Connect</button>
+<button onclick="disconnect()">Disconnect</button>
+<br><br>
+
+<label>Message: <input type="text" id="message" value="Hello!"></label>
+<label>To Username: <input type="text" id="toUsername" value="test5"></label>
+<label>Notification ID (for single clear): <input type="text" id="notifId" placeholder="ID"></label>
+<br><br>
+
+<select id="notifType">
+    <option value="SERVER_MESSAGE">SERVER_MESSAGE</option>
+    <option value="FRIEND_REQUEST">FRIEND_REQUEST</option>
+    <option value="FRIEND_ACCEPT">FRIEND_ACCEPT</option>
+    <option value="FRIEND_REJECT">FRIEND_REJECT</option>
+    <option value="ADMIN_BROADCAST">ADMIN_BROADCAST</option>
+    <option value="CLEAR_NOTIFICATIONS">CLEAR_NOTIFICATIONS</option>
+    <option value="CLEAR_SINGLE_NOTIFICATION">CLEAR_SINGLE_NOTIFICATION</option>
+</select>
+
+<button onclick="sendNotification()">Send Notification</button>
+<br><br>
+
+<div id="output" style="border:1px solid #000; padding:10px; width:600px; height:300px; overflow:auto;"></div>
+
+<script>
+    let socket;
+
+    function connect() {
+        const username = document.getElementById('username').value;
+        socket = new WebSocket(`ws://localhost:8080/notifications/${username}`);
+
+        socket.onopen = () => log(`Connected as ${username}`);
+        socket.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            log(`${data.type} | From: ${data.fromUsername || 'SYSTEM'} | Msg: ${data.message} | ID: ${data.id || ''}`);
+        };
+        socket.onclose = () => log('Disconnected');
+        socket.onerror = (err) => log(`⚠️ WebSocket error: ${err}`);
+    }
+
+    function disconnect() {
+        if (socket) socket.close();
+    }
+
+    function sendNotification() {
+        const type = document.getElementById('notifType').value;
+        const message = document.getElementById('message').value;
+        const fromUsername = document.getElementById('username').value;
+        const toUsername = document.getElementById('toUsername').value;
+        const notifId = document.getElementById('notifId').value;
+
+        const dto = {
+            type: type,
+            fromUsername: fromUsername,
+            toUsername: toUsername,
+            message: message
+        };
+
+        if(type === "CLEAR_SINGLE_NOTIFICATION" && notifId){
+            dto.id = Number(notifId);
+        }
+
+        socket.send(JSON.stringify(dto));
+    }
+
+    function log(msg) {
+        const output = document.getElementById('output');
+        output.innerHTML += msg + "<br>";
+        output.scrollTop = output.scrollHeight;
+    }
+</script>
+</body>
+</html>
+
