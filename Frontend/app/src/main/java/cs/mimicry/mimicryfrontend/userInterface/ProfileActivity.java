@@ -81,7 +81,8 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         setContentView(R.layout.activity_profile);
 
         base_url = getString(R.string.base_url);
-        ws_base_url = "ws://10.0.2.2:8080/notifications/";
+//        ws_base_url = "ws://10.0.2.2:8080/notifications/";
+        ws_base_url = "ws://coms-3090-035.class.las.iastate.edu:8080/notifications/";
 
        wsManager = NotificationsWebSocketManager.getInstance();
 
