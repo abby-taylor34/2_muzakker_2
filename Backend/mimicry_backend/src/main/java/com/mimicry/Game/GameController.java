@@ -1,54 +1,38 @@
 package com.mimicry.Game;
 
-import com.mimicry.Lobbies.Lobbies;
-import com.mimicry.Lobbies.LobbiesRepository;
-import com.mimicry.LobbyParticipants.LobbyParticipants;
-import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
-//import com.mimicry.Maps.Maps;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
+/**
+ * REST controller responsible for managing game creation, initialization,
+ * and real-time state retrieval.
+ *
+ * This controller acts as the main entry point for game-related
+ * HTTP API operations, including starting new games and fetching
+ * the current state of active games.
+ */
 @RestController
 @RequestMapping("/api/games")
 @RequiredArgsConstructor
 public class GameController {
-    private final GameRepository gameRepo;
-    private final LobbyParticipantsRepository lobbyParticipantsRepo;
-    private final LobbiesRepository lobbiesRepo;
-    private final GameManager gameManager;
 
-    @PostMapping("/start/{lobbyId}")
-    public ResponseEntity<Map<String, Object>> startGame(@PathVariable Long lobbyId) {
-        // Get lobby and create persistent game record
-        Lobbies lobby = lobbiesRepo.findById(lobbyId)
-                .orElseThrow(() -> new RuntimeException("Lobby not found"));
-
-//        Maps defaultMap = new Maps();
-
-        Game game = new Game(lobby);
-        game = gameRepo.save(game);
-
-        // Get players from lobby
-        List<LobbyParticipants> players = lobbyParticipantsRepo.findByLobbyId(lobbyId);
-
-        // Create game session
-        GameSession gameSession = gameManager.createGame(game, players);
-        gameSession.startGame();
-
-        // Update lobby status
-        lobby.startGame();
-        lobbiesRepo.save(lobby);
-
-        return ResponseEntity.ok(Map.of(
-                "gameId", game.getGameId(),
-                "players", players.size()
-        ));
-    }
-
+    /**
+     * Retrieves the current state of an active game session.
+     *
+     * This endpoint allows clients (typically the frontend)
+     * to poll or fetch real-time information about the game’s
+     * progress, including its phase, active players, and tick count.
+     *
+     * Typical request path
+     * GET /api/games/{gameId}/state
+     *
+     * @param gameId the ID of the game session to fetch
+     * @return a {@link ResponseEntity} containing a map of game state attributes,
+     *         or a 404 response if the game does not exist
+     */
     @GetMapping("/{gameId}/state")
     public ResponseEntity<Map<String, Object>> getGameState(@PathVariable Long gameId) {
         GameSession game = GameManager.getGame(gameId);
