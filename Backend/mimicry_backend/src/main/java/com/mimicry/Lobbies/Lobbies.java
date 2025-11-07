@@ -3,6 +3,9 @@ package com.mimicry.Lobbies;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 
 /**
  * Author: Abby Taylor
@@ -18,6 +21,11 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "lobbies")
 public class Lobbies {
+
+    public enum LobbyStatus {
+        WAITING, STARTING, IN_GAME, COMPLETED
+    }
+
     /**
      * Creates a general id number to reference the Lobbies object by later in LobbiesController.
      * Increments by one automatically when a new Lobbies object is made regardless of
@@ -27,14 +35,20 @@ public class Lobbies {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
-    private int id;
+    private Long id;
+
+    /**
+     * Added by Anna. Should the user name their lobby, reference this variable.
+     */
+    @Column(name = "name")
+    private String name;
 
     /**
      * Creates a field for keeping track of a player count in order to ensure that a Lobbies
      * object does not have more than the max players allowed, which is 4.
      */
     @Column(name = "player_count")
-    private int playerCount;
+    private int playerCount = 0;
 
     /**
      * Creates a field to assign a randomized six number code for the Lobbies object.
@@ -61,11 +75,21 @@ public class Lobbies {
     @Column(name = "room_owner_id")
     private Long ownerId;
 
-    /**
-     * MAX_PLAYERS is used as a basic check to make sure any Lobbies object does not go over
-     * four players at a time.
-     */
-    private final int MAX_PLAYERS = 4;
+    /** ALL BELOW ARE IN DEVELOPMENT **/
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private LobbyStatus status = LobbyStatus.WAITING;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
+
+    @Column(name = "game_started_at")
+    private LocalDateTime gameStartedAt;
+
+    public int getMaxPlayers() {
+        return 4;
+    }
 
     /**
      * This Lobbies constructor is for the public objects only.
@@ -75,10 +99,9 @@ public class Lobbies {
     public Lobbies() {
         //public room
         this.isPrivate = false;
-        //random six digit code
         this.lobbyCode = (int) (Math.random() * 900000) + 100000;
-        //playerCount is zero at the moment
         this.playerCount = 0;
+        this.createdAt = LocalDateTime.now();
     }
 
     /**
@@ -90,10 +113,18 @@ public class Lobbies {
      * @param ownerId
      */
     public Lobbies(Long ownerId){
+        this();
         this.isPrivate = true;
         this.lobbyCode = (int) (Math.random() * 900000) + 100000;
-        this.playerCount = 1; //since the owner is one player
+        this.playerCount = 1;
         this.ownerId = ownerId;
+    }
+
+    /**
+     * Checks if you can add a player to a given lobby. Assists WebSocket management.
+     */
+    public boolean canAddPlayer() {
+        return playerCount < getMaxPlayers() && status == LobbyStatus.WAITING;
     }
 
     /**
@@ -103,7 +134,7 @@ public class Lobbies {
      * @return boolean true or false
      */
     public synchronized boolean addPlayer() {
-        if (playerCount < MAX_PLAYERS) {
+        if (canAddPlayer()) {
             playerCount++;
             return true;
         }
@@ -121,15 +152,52 @@ public class Lobbies {
     }
 
     /**
+     * Validates whether or not you can start the game.
+     * Requires that the lobby status is waiting, that you have
+     * between 2 to 4 players.
+     */
+    public boolean canStartGame() {
+        return status == LobbyStatus.WAITING &&
+                playerCount >= 2 &&
+                playerCount <= getMaxPlayers();
+    }
+
+    /**
+     * Starts the game from the lobby, switching the status
+     * to show the lobby is in a game. Also, marks time of start.
+     */
+    public void startGame() {
+        this.status = LobbyStatus.IN_GAME;
+        this.gameStartedAt = LocalDateTime.now();
+    }
+
+    /**
+     * Changes the status of a lobby's game to complete.
+     */
+    public void completeGame() {
+        this.status = LobbyStatus.COMPLETED;
+    }
+
+    /**
      * Traditional getters and setters for each parameter field intialized or defined in
      * the Lobbies class
      */
-    public int getId() {
+    public Long getId() {
         return id;
     }
-    public void setId(int id) {
+
+    public void setId(Long id) {
         this.id = id;
     }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
     public int getPlayerCount() {
         return playerCount;
     }
@@ -152,6 +220,26 @@ public class Lobbies {
 
     public void setPrivate(boolean isPrivate) {
         this.isPrivate = isPrivate;
+    }
+
+    public LobbyStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus() {
+        this.status = status;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getGameStartedAt() {
+        return gameStartedAt;
+    }
+
+    public void setGameStartedAt() {
+        this.gameStartedAt = gameStartedAt;
     }
 
     public Long getOwnerId() {

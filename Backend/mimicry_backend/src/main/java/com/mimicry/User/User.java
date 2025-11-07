@@ -86,6 +86,15 @@ public class User {
     }
 
     /**
+     * For translating users as lobby participants.
+     *
+     */
+    public User(Long id, String username) {
+        this.id = id;
+        this.username = username;
+    }
+
+    /**
      * Another empty contructor for project flow.
      */
     public User() {

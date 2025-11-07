@@ -1,6 +1,8 @@
 package com.mimicry.Lobbies;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -15,10 +17,18 @@ import java.util.Optional;
  */
 @Repository
 public interface LobbiesRepository extends JpaRepository<Lobbies, Long> {
-    //helps find Lobbies by their inputted code in Lobbies.java
-    Lobbies findByLobbyCode(int lobbyCode);
-    //helps make sure that owner's can't own more than one Lobbies object
+
+    Optional<Lobbies> findByLobbyCode(int lobbyCode);
     boolean existsByOwnerId(Long ownerId);
-    //helps find lobbies by their singular owner for deleting
-    Optional<Lobbies> findByOwnerId(Long ownerId);
+    List<Lobbies> findByOwnerId(Long ownerId);
+
+    @Query("SELECT l FROM Lobbies l WHERE l.isPrivate = false AND l.status = 'WAITING'")
+    List<Lobbies> findWaitingPublicLobbies();
+
+    List<Lobbies> findByStatus(Lobbies.LobbyStatus status);
+
+    // TEMPORARILY COMMENTED OUT - will handle this logic in service layer
+    // @Query("SELECT COUNT(l) > 0 FROM Lobbies l WHERE l.ownerId = :userId OR l.id IN " +
+    //     "(SELECT lp.lobby.id FROM com.mimicry.LobbyParticipants.LobbyParticipants lp WHERE lp.user.id = :userId)")
+    // boolean isUserInAnyLobby(@Param("userId") Long userId);
 }
