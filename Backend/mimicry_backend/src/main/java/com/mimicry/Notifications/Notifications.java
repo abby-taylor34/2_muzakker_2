@@ -56,13 +56,13 @@ public class Notifications {
      * LOGGED IN. This is used for the implementation of pastNotifications which will track any notification
      * recieved when not logged in and display them when the user returns.
      */
-    @Column(name = "read", nullable = false)
+    @Column(name = "is_read", nullable = false)
     private boolean read;
     /**
      * To make a unique Notifications list so users can delete and clear their own personal Notifications without
      * affecting the public read of the notifications object.
      */
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_notifications_id", referencedColumnName = "id")
     private UserNotifications userNotifications;
 

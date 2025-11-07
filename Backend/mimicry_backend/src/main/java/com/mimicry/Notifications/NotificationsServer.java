@@ -160,6 +160,7 @@ public class NotificationsServer {
         String username = sessionUsernameMap.get(session);
         log.info("[onMessage] " + username + ": " + message);
 
+        ObjectMapper mapper = new ObjectMapper();
         /*
         Try to send a Notifications object as it is needed. If it fails, catch the exception.
          */
@@ -168,66 +169,63 @@ public class NotificationsServer {
             The mapper derives the Notifications object via inputting the current structure of a Notifications
             class object via the mapper to match and format the string message.
              */
-            ObjectMapper mapper = new ObjectMapper();
-            Notifications notification = mapper.readValue(message, Notifications.class);
+            NotificationDTO notificationDTO = mapper.readValue(message, NotificationDTO.class);
 
             // ----------------------
             // Clearing Notifications
             // -----------------------
-            if (notification.getType().equals(NotificationsType.CLEAR_NOTIFICATIONS)) {
+            if (notificationDTO.getType().equals(NotificationsType.CLEAR_NOTIFICATIONS)) {
                 clearAllNotifications(username);
+                return;
             }
 
             // -------------------------------
             // Clearing a SINGLE Notification
             // -------------------------------
-            if (notification.getType().equals(NotificationsType.CLEAR_SINGLE_NOTIFICATION)) {
-                Long notifId = notification.getId();
-                String singleUser = sessionUsernameMap.get(session);
-                clearSingleNotification(notifId, singleUser);
+            if (notificationDTO.getType().equals(NotificationsType.CLEAR_SINGLE_NOTIFICATION)) {
+                clearSingleNotification(notificationDTO.getId(), username);
             }
 
-            //only set timestamp if it's null (new message from client)
-            if (notification.getTimestamp() == null) {
-                notification.setTimestamp(new Date());
+
+            // -------------------------
+            // Sending admin broadcasts
+            // -------------------------
+            if (notificationDTO.getType().equals(NotificationsType.ADMIN_BROADCAST)) {
+                //check if the sender is a admin user and send error notification if not an admin
+                Profile senderProfile = profileRepository.findByPlayer_Username(notificationDTO.getFromUsername());
+                if (!checkSenderAdmin(senderProfile)){
+                    return;
+                }
+                broadcast(notificationDTO.getMessage());
+
+                return;
             }
 
             // --------------------------------------
             // Find the recievers UserNotifications
             // --------------------------------------
-            UserNotifications recipientContainer = userNotificationRepository.findByProfile_Player_Username(notification.getToUsername());
+            UserNotifications recipientContainer = userNotificationRepository.findByProfile_Player_Username(notificationDTO.getToUsername());
             if (recipientContainer == null) {
-                log.warn("No UserNotifications found for username '{}'",  notification.getToUsername());
+                log.warn("No UserNotifications found for username '{}'",  notificationDTO.getToUsername());
                 return;
             }
-            //attach to the existing container
+            //map DTO back to entity
+            Notifications notification = new Notifications();
+            notification.setToUsername(notificationDTO.getToUsername());
+            notification.setFromUsername(notificationDTO.getFromUsername());
+            notification.setMessage(notificationDTO.getMessage());
+            notification.setType(notificationDTO.getType());
+            notification.setTimestamp(notificationDTO.getTimestamp() != null ? notificationDTO.getTimestamp() : new Date());
+            notification.setRead(false);
             notification.setUserNotifications(recipientContainer);
 
-            // -------------------------
-            // Sending admin broadcasts
-            // -------------------------
-            if (notification.getType().equals(NotificationsType.ADMIN_BROADCAST)) {
-                //check if the sender is a admin user and send error notification if not an admin
-                Profile senderProfile = profileRepository.findByPlayer_Username(notification.getFromUsername());
-                if (checkSenderAdmin(senderProfile)){
-                    notification.setRead(false);
-                    broadcast(mapper.writeValueAsString(notification));
-                }
-                else{
-                    return;
-                }
-            }
             // ------------------------------
             // Sending private notifications
             // ------------------------------
-            else { //no matter the type of notification, the read is set as false so the user has to manually clear notifications
-                Session recipientSession = usernameSessionMap.get(notification.getToUsername());
-                if (recipientSession != null && recipientSession.isOpen()) {
-                    sendMessageToPArticularUser(notification.getToUsername(), notification);
-                    notification.setRead(false);
-                } else { //if the recipient is not online, don't try and send it to them and set it read as false
-                    notification.setRead(false);
-                }
+            Session recipientSession = usernameSessionMap.get(notification.getToUsername());
+            if (recipientSession != null && recipientSession.isOpen()) {
+                sendMessageToPArticularUser(notification.getToUsername(), notification);
+
             }
             //save the notification sent to the DB and log the save
             notificationsRepository.save(notification);
@@ -310,12 +308,14 @@ public class NotificationsServer {
                 default:
                     notification.setMessage("You have a new notification!");
             }
+            //convert the entitiy to DTO to prevent lazy-loading issues
+            NotificationDTO notificationDTO = NotificationDTO.fromEntity(notification);
             //write the notification message as a string
-            String jsonMessage  = mapper.writeValueAsString(notification);
+            String jsonMessage  = mapper.writeValueAsString(notificationDTO);
             //send the notification to the user's session
             session.getBasicRemote().sendText(jsonMessage);
             //log the notification being sent
-            log.info("[Notification Sent] To: {}, Message: {}", username, notification.getMessage());
+            log.info("[Notification Sent] To: {}, Message: {}", username, notificationDTO.getMessage());
         } catch (IOException e) {
             log.error("[Notification Exception] Failed to send to {}: {}", username, e.getMessage());
         }
@@ -331,11 +331,25 @@ public class NotificationsServer {
      *
      * @param message The message to be broadcasted to all users.
      */
-    private void broadcast(String message) {
+    private void broadcast(String message) throws IOException {
         sessionUsernameMap.forEach((session, username) -> {
             try {
-                session.getBasicRemote().sendText(message);
-            } catch (IOException e) {
+                UserNotifications userNotifications = userNotificationRepository.findByProfile_Player_Username(username);
+                if (userNotifications == null){
+                    return;
+                }
+                Notifications broadcastCopy = new Notifications();
+                broadcastCopy.setUserNotifications(userNotifications);
+                broadcastCopy.setType(NotificationsType.ADMIN_BROADCAST);
+                broadcastCopy.setMessage(message);
+                broadcastCopy.setTimestamp(new Date());
+                broadcastCopy.setFromUsername("ADMIN");
+                broadcastCopy.setToUsername(username);
+                broadcastCopy.setRead(false);
+
+                notificationsRepository.save(broadcastCopy);
+                sendMessageToPArticularUser(username, broadcastCopy);
+            } catch (Exception e) {
                 log.info("[Broadcast Exception] " + e.getMessage());
             }
         });
@@ -355,35 +369,41 @@ public class NotificationsServer {
         ObjectMapper mapper = new ObjectMapper();
 
         UserNotifications container = userNotificationRepository.findByProfile_Player_Username(username);
-        List<Notifications> pastPrivate = (container != null)
-                ? notificationsRepository.findByUserNotificationsAndTypeNotAndReadFalse(container, NotificationsType.ADMIN_BROADCAST)
-                : new ArrayList<>();
-
-        List<Notifications> broadcasts = notificationsRepository.findByTypeAndReadFalse(NotificationsType.ADMIN_BROADCAST);
-
-        Session session = usernameSessionMap.get(username);
-        if (session == null || !session.isOpen()) {
+        if (container == null) {
+            log.warn("No UserNotifications found for '{}'.", username);
             return;
         }
+        // Get unread private notifications (excluding broadcasts)
+        List<Notifications> pastPrivate = notificationsRepository
+                .findByUserNotificationsAndTypeNotAndReadFalse(container, NotificationsType.ADMIN_BROADCAST);
 
+        // Get unread broadcast notifications for this user
+        List<Notifications> unreadBroadcasts = notificationsRepository
+                .findByUserNotificationsAndTypeAndReadFalse(container, NotificationsType.ADMIN_BROADCAST);
+
+        Session session = usernameSessionMap.get(username);
+        if (session == null || !session.isOpen()) return;
+
+        // Send total unread count
         Notifications unreadCount = sendUnreadCount(username);
-        unreadCount.setMessage(pastPrivate.size() + broadcasts.size() + " unread notification(s).");
+        unreadCount.setMessage(pastPrivate.size() + unreadBroadcasts.size() + " unread notification(s).");
         sendMessageToPArticularUser(username, unreadCount);
 
-        for (Notifications n : pastPrivate){
+        // Send unread private notifications
+        for (Notifications n : pastPrivate) {
             try {
                 sendMessageToPArticularUser(username, n);
-                n.setRead(false);
-                notificationsRepository.save(n);
-            }catch (Exception e){
+                // Optionally mark as read only when user clears manually
+            } catch (Exception e) {
                 log.error("Failed to send private notification to {}: {}", username, e.getMessage());
             }
         }
 
-        for (Notifications n : broadcasts){
+        // Send unread broadcasts
+        for (Notifications n : unreadBroadcasts) {
             try {
                 sendMessageToPArticularUser(username, n);
-            } catch (Exception e){
+            } catch (Exception e) {
                 log.error("Failed to send broadcast notification to {}: {}", username, e.getMessage());
             }
         }
@@ -405,36 +425,31 @@ public class NotificationsServer {
      */
     private void clearAllNotifications(String username){
         UserNotifications container = userNotificationRepository.findByProfile_Player_Username(username);
-        if (container != null){
-            List<Notifications> unreadPrivate = notificationsRepository.findByUserNotificationsAndTypeNotAndReadFalse(container, NotificationsType.ADMIN_BROADCAST);
-            for (Notifications n : unreadPrivate){
-                n.setRead(true);
-                notificationsRepository.save(n);
-            }
+        if (container == null){
+            return;
         }
 
-        List<Notifications> broadcasts = notificationsRepository.findByTypeAndReadFalse(NotificationsType.ADMIN_BROADCAST);
-        for (Notifications n : broadcasts){
-            Notifications userCopy = new Notifications();
-            userCopy.setUserNotifications(container);
-            userCopy.setType(NotificationsType.ADMIN_BROADCAST);
-            userCopy.setMessage(n.getMessage());
-            userCopy.setFromUsername(n.getFromUsername());
-            userCopy.setToUsername(username);
-            userCopy.setTimestamp(n.getTimestamp());
-            userCopy.setRead(true);
-            notificationsRepository.save(userCopy);
+        // Clear unread private notifications
+        List<Notifications> unreadPrivate = notificationsRepository
+                .findByUserNotificationsAndTypeNotAndReadFalse(container, NotificationsType.ADMIN_BROADCAST);
+        for (Notifications n : unreadPrivate) {
+            n.setRead(true);
+            notificationsRepository.save(n);
         }
 
-        Notifications confirmation = new Notifications();
-        confirmation.setType(NotificationsType.SERVER_MESSAGE);
-        confirmation.setToUsername(username);
-        confirmation.setMessage("All notifications cleared.");
-        confirmation.setTimestamp(new Date());
+        // Clear unread broadcast notifications for this user only
+        List<Notifications> unreadBroadcasts = notificationsRepository
+                .findByUserNotificationsAndTypeAndReadFalse(container, NotificationsType.ADMIN_BROADCAST);
+        for (Notifications n : unreadBroadcasts) {
+            n.setRead(true);
+            notificationsRepository.save(n);
+        }
+
+        Notifications confirmation = sendConfirmationNotification(username);
+        confirmation.setMessage("All notifications cleared");
         sendMessageToPArticularUser(username, confirmation);
 
         log.info("All notifications cleared for user {}",username);
-        return;
     }
 
     private void clearSingleNotification(Long notificationId, String username){
@@ -447,6 +462,7 @@ public class NotificationsServer {
         }
 
         Notifications target = optNotification.get();
+        // Ensure the notification belongs to the user
         if (!username.equals(target.getToUsername())){
             Notifications n = sendErrorNotification(username);
             n.setMessage("You do not have permission to clear this notification");
@@ -455,13 +471,10 @@ public class NotificationsServer {
         }
 
         target.setRead(true);
-        notificationsRepository.save(target);
-
         Notifications confirmation = sendConfirmationNotification(username);
         confirmation.setMessage("Notification cleared");
         sendMessageToPArticularUser(username, confirmation);
         log.info("Notification {} cleared for user {}", notificationId, username);
-        return;
     }
 
     private Notifications sendErrorNotification(String username){

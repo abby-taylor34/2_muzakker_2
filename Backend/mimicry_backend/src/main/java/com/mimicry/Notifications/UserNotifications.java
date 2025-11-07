@@ -2,10 +2,10 @@ package com.mimicry.Notifications;
 
 import com.mimicry.Profile.Profile;
 import jakarta.persistence.*;
-import org.springframework.data.annotation.Id;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.zip.ZipFile;
 
 @Entity
 @Table(name = "UserNotifications")
@@ -50,5 +50,10 @@ public class UserNotifications {
     public void setUserNotifications(List<Notifications> userNotifications) {
         this.notifications = userNotifications;
     }
+
+    public Long getProfileId() {
+        return profile.getId();
+    }
+
 }
 

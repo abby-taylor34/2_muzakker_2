@@ -33,5 +33,9 @@ public interface NotificationsRepository extends JpaRepository<Notifications, Lo
     so finding all private Notifications) and if they are unread.
      */
     List<Notifications> findByUserNotificationsAndTypeNotAndReadFalse(UserNotifications container, NotificationsType notificationsType);
+
+    List<Notifications> findByUserNotifications(UserNotifications container);
+
+    List<Notifications> findByUserNotificationsAndTypeAndReadFalse(UserNotifications container, NotificationsType notificationsType);
 }
 
