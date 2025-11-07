@@ -247,27 +247,27 @@ public class NotificationsServer {
             We find the recipient users session and make sure they exist. If so, we send a message to a particular
             user.
              */
-            Session recipientSession = usernameSessionMap.get(notification.getToUsername());
-            //if the session isn't null and is open
-            if (recipientSession != null && recipientSession.isOpen()) {
-                //send the message directly via DM
-                sendMessageToPArticularUser(notification.getToUsername(), notification);
-
-            }
-
-            /*
-            Any notification sent get's saved to the DB and is marked as not read until manually clearing.
-            Therefore, for both private and broadcast notifications, it all get's saved in the UserNotifications and the
-            Notifications objects.
-             */
             Profile fromProfile = profileRepository.findByPlayer_Username(notificationDTO.getFromUsername());
             Profile toProfile = profileRepository.findByPlayer_Username(notificationDTO.getToUsername());
-
+            if (fromProfile == null) {
+                log.warn("No profile found for sender '{}'", notificationDTO.getFromUsername());
+            }
+            if (toProfile == null) {
+                log.warn("No profile found for recipient '{}'", notificationDTO.getToUsername());
+            }
             if (fromProfile != null) {
                 notification.setFromUserId(fromProfile.getPlayer().getId());
             }
             if (toProfile != null) {
                 notification.setToUserId(toProfile.getPlayer().getId());
+            }
+
+            // Now send and save
+            Session recipientSession = usernameSessionMap.get(notification.getToUsername());
+            if (recipientSession != null && recipientSession.isOpen()) {
+                sendMessageToPArticularUser(notification.getToUsername(), notification);
+                log.info("Notification IDs set: fromUserId={}, toUserId={}", notification.getFromUserId(), notification.getToUserId());
+
             }
             notificationsRepository.save(notification);
             log.info("Notification saved to database");
