@@ -45,8 +45,8 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_notifications);
 
-        base_url = getString(R.string.base_url);
-        ws_base_url = "ws://10.0.2.2:8080/notifications/";
+        base_url = "http://coms-3090-035.class.las.iastate.edu:8080";
+        ws_base_url = "ws://coms-3090-035.class.las.iastate.edu:8080/notifications/";
 
         Intent intent = getIntent();
         user = (User) intent.getParcelableExtra("UserInfoToProfile");
