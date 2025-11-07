@@ -24,7 +24,7 @@ import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.Lobby;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
-import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocketClient;
+import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocketManager.LobbyWebSocketClient;
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebsocketListener;
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocketManager;
 
@@ -177,18 +177,6 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
 
     }
 
-    /**
-     * Disconnect WebSocket when leaving
-     */
-    private void disconnectWebSocket() {
-        if (webSocketClient != null && webSocketClient.isOpen()) {
-            if (lobbyId != null) {
-                webSocketClient.leaveLobby(lobbyId, (long) user.getId());
-            }
-            webSocketClient.close();
-            webSocketClient = null;
-        }
-    }
 
     void deleteLobby() {
         String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies/" + user.getId();
@@ -210,7 +198,6 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     }
 
     //CALLBACKS
-    @Override
     public void onLobbyStateUpdate(Map<String, Object> state) {
         runOnUiThread(() -> {
             Log.d(TAG, "Lobby state update: " + state);
@@ -226,7 +213,6 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         });
     }
 
-    @Override
     public void onLobbyEvent(Map<String, Object> event) {
         runOnUiThread(() -> {
             String eventType = (String) event.get("type");
@@ -262,7 +248,6 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         });
     }
 
-    @Override
     public void onError(String code, String message) {
         runOnUiThread(() -> {
             Log.e(TAG, "WebSocket error: " + code + " - " + message);
@@ -270,25 +255,27 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         });
     }
 
-    @Override
     protected void onDestroy() {
         super.onDestroy();
         disconnectWebSocket();
     }
 
-    @Override
+
     public void onWebSocketOpen(ServerHandshake handshakedata) {
 
     }
 
-    @Override
+
     public void onWebSocketMessage(String message) {
 
     }
 
-    @Override
     public void onWebSocketClose(int code, String reason, boolean remote) {
-
+        String closedBy = remote ? "server" : "local";
+//        runOnUiThread(() -> {
+//            String s = msgTv.getText().toString();
+//            msgTv.setText(s + "---\nconnection closed by " + closedBy + "\nreason: " + reason);
+//        });
     }
 
     @Override

@@ -63,7 +63,7 @@ public class LobbyWebSocketManager{
     }
 
 
-    private class LobbyWebSocketClient extends WebSocketClient {
+    public class LobbyWebSocketClient extends WebSocketClient {
 
         private LobbyWebSocketClient(URI serverUri) {
             super(serverUri);
