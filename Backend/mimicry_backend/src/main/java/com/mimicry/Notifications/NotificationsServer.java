@@ -577,7 +577,8 @@ public class NotificationsServer {
      */
     private void clearSingleNotification(Long notificationId, String username){
         /*
-        Find the notification that is being requested to be deleted.
+        Find the notification that is being requested to be deleted. If the notification doesn't exist
+        send a error notification to the user that the Notification is not found.
          */
         Optional<Notifications> optNotification = notificationsRepository.findById(notificationId);
         if (optNotification.isEmpty()){
@@ -587,8 +588,12 @@ public class NotificationsServer {
             return;
         }
 
+        /*
+        Find the target notification and make sure it belongs to the user who called for the clear.
+        If the username's don't match, send an error notification to the user that states they don't have
+        the specific permission. Then, return to exit the process.
+         */
         Notifications target = optNotification.get();
-        // Ensure the notification belongs to the user
         if (!username.equals(target.getToUsername())){
             Notifications n = sendErrorNotification(username);
             n.setMessage("You do not have permission to clear this notification");
@@ -596,6 +601,11 @@ public class NotificationsServer {
             return;
         }
 
+        /*
+        If the target exists and the usernames match, set the target as read and then send a confirmation
+        notification to the user that their notification cleared. Log to the console when the notification
+        is cleared for the specific user.
+         */
         target.setRead(true);
         Notifications confirmation = sendConfirmationNotification(username);
         confirmation.setMessage("Notification cleared");
@@ -603,6 +613,17 @@ public class NotificationsServer {
         log.info("Notification {} cleared for user {}", notificationId, username);
     }
 
+    // ---------------------------
+    // Send a error notification
+    // ---------------------------
+
+    /**
+     * sendErrorNotification sends a type notification as a SERVER_MESSSAGE in order to hand out errors to
+     * users across their notifications interface.
+     *
+     * @param username
+     * @return
+     */
     private Notifications sendErrorNotification(String username){
         Notifications error = new Notifications();
         error.setType(NotificationsType.SERVER_MESSAGE);
@@ -611,6 +632,15 @@ public class NotificationsServer {
         return error;
     }
 
+    // -------------------------------
+    // Send confirmation notification
+    // -------------------------------
+
+    /**
+     * sendConfirmationNotification makes a new Notifications object as a SERVER_MESSAGE
+     * @param username
+     * @return
+     */
     private Notifications sendConfirmationNotification(String username){
         Notifications confirmation = new Notifications();
         confirmation.setType(NotificationsType.SERVER_MESSAGE);
