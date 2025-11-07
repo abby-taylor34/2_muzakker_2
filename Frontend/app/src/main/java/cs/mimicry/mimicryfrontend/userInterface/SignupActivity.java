@@ -87,7 +87,8 @@ public class SignupActivity extends AppCompatActivity {
             return;
         }
 
-        String url = getString(R.string.base_url) + "/user";
+        //String url = getString(R.string.base_url) + "/user";
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/user";
         JSONObject jsonBody = new JSONObject(); // create JSONObject for POST request
 
         // adding key value pairs to jsonBody (email, username, password)
@@ -125,6 +126,7 @@ public class SignupActivity extends AppCompatActivity {
                         message = error.toString();
                     }
                     Toast.makeText(SignupActivity.this, "Signup failed: " + message, Toast.LENGTH_SHORT).show();
+                    System.out.println(message);
 
                 })
         {
