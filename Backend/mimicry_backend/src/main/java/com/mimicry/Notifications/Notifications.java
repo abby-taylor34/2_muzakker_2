@@ -60,7 +60,8 @@ public class Notifications {
     private boolean read;
     /**
      * To make a unique Notifications list so users can delete and clear their own personal Notifications without
-     * affecting the public read of the notifications object.
+     * affecting the public read of the notifications object. Making the fetch type as EAGER helps load everything
+     * within the system in due time so nothing contains a proxy error.
      */
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_notifications_id", referencedColumnName = "id")
@@ -143,7 +144,6 @@ public class Notifications {
     public void setRead(boolean read) {
         this.read = read;
     }
-
     public UserNotifications getUserNotifications() {
         return userNotifications;
     }

@@ -17,12 +17,14 @@ import java.util.*;
 
 /**
  * @Author: Abby Taylor
- * @Date: 10/29/2025 (when I imported the files from the experiment)
+ * @Date: 11/06/2025
  *
  * In NotificationServer you will find the general groundwork for a simple version of Notifications implement.
  *
- * The various methods are defined: OnOpen, OnMessage, OnError, OnClose. These each contain a general ground work with
+ * The various methods are defined: OnOpen, OnMessage, OnError, OnClose. These each contain a general ground-work with
  * OnMessage being the most complex since it takes care of sending all types and handling Notifications.
+ *
+ * There are also various helper methods for this server as well which are at the end of the file.
  *
  * We also have a past notification print system implemented and a clearing notification systems. All thoughts and ideas
  * for each aspect of the websocket are in the code's comments.
@@ -159,57 +161,75 @@ public class NotificationsServer {
         //find the username from the session and log the connection via log
         String username = sessionUsernameMap.get(session);
         log.info("[onMessage] " + username + ": " + message);
-
+        //create a new ObjectMapper object
         ObjectMapper mapper = new ObjectMapper();
+
         /*
         Try to send a Notifications object as it is needed. If it fails, catch the exception.
          */
         try {
             /*
-            The mapper derives the Notifications object via inputting the current structure of a Notifications
-            class object via the mapper to match and format the string message.
+            The mapper derives the NotificationDTO object via input and maps it using the class outline.
              */
             NotificationDTO notificationDTO = mapper.readValue(message, NotificationDTO.class);
 
-            // ----------------------
-            // Clearing Notifications
-            // -----------------------
+            /*
+            Clearing Notifications:
+            If the DTO is a CLEAR_NOTIFICATIONS type sent to the backend, it will use the
+            clearAllNotifications helper function to clear all unread Notifications
+             */
             if (notificationDTO.getType().equals(NotificationsType.CLEAR_NOTIFICATIONS)) {
                 clearAllNotifications(username);
                 return;
             }
 
-            // -------------------------------
-            // Clearing a SINGLE Notification
-            // -------------------------------
+            /*
+            Clearing Single Notification:
+            If the DTO is a CLEAR_SINGLE_NOTIFICATION type sent to the backend, it will use the
+            clearSingleNotification helper function to clear the singular unread Notification
+             */
             if (notificationDTO.getType().equals(NotificationsType.CLEAR_SINGLE_NOTIFICATION)) {
                 clearSingleNotification(notificationDTO.getId(), username);
             }
 
 
-            // -------------------------
-            // Sending admin broadcasts
-            // -------------------------
+            /*
+            Sending Admin Broadcasts:
+            We check if the sender is an admin type via their sender profile object and then let them send a
+            specific broadcast if they are an admin type. If not, we send them an error notification.
+             */
             if (notificationDTO.getType().equals(NotificationsType.ADMIN_BROADCAST)) {
-                //check if the sender is a admin user and send error notification if not an admin
+                //get the sender's profile
                 Profile senderProfile = profileRepository.findByPlayer_Username(notificationDTO.getFromUsername());
+                //using the checkSenderAdmin helper function, if they are not an admin, send an error notification
                 if (!checkSenderAdmin(senderProfile)){
+                    Notifications notifications = sendErrorNotification(senderProfile.getPlayer().getUsername());
+                    notifications.setMessage("Cannot send a broadcast due to not being an admin");
+                    notifications.setToUsername(senderProfile.getPlayer().getUsername());
+                    sendMessageToPArticularUser(senderProfile.getPlayer().getUsername(), notifications);
                     return;
                 }
+                /*
+                If the user is an admin, broadcast the message to all users via the broadcast helper function
+                 */
                 broadcast(notificationDTO.getMessage());
-
                 return;
             }
 
-            // --------------------------------------
-            // Find the recievers UserNotifications
-            // --------------------------------------
+            /*
+            Find the Receiever user's UserNotifications:
+            We use the UserNotificationRepository to find the user's notifications via their username. We also
+            check if the container is null, and if so, we send a warning to the log and exit.
+             */
             UserNotifications recipientContainer = userNotificationRepository.findByProfile_Player_Username(notificationDTO.getToUsername());
             if (recipientContainer == null) {
                 log.warn("No UserNotifications found for username '{}'",  notificationDTO.getToUsername());
                 return;
             }
-            //map DTO back to entity
+
+            /*
+            Map the DTO back to the Notifications entity to send Notifications objects to the users
+             */
             Notifications notification = new Notifications();
             notification.setToUsername(notificationDTO.getToUsername());
             notification.setFromUsername(notificationDTO.getFromUsername());
@@ -217,17 +237,29 @@ public class NotificationsServer {
             notification.setType(notificationDTO.getType());
             notification.setTimestamp(notificationDTO.getTimestamp() != null ? notificationDTO.getTimestamp() : new Date());
             notification.setRead(false);
+            /*
+            Set the notification object to the specific user's UserNotifications
+             */
             notification.setUserNotifications(recipientContainer);
 
-            // ------------------------------
-            // Sending private notifications
-            // ------------------------------
+            /*
+            Sending Private Notifications:
+            We find the recipient users session and make sure they exist. If so, we send a message to a particular
+            user.
+             */
             Session recipientSession = usernameSessionMap.get(notification.getToUsername());
+            //if the session isn't null and is open
             if (recipientSession != null && recipientSession.isOpen()) {
+                //send the message directly via DM
                 sendMessageToPArticularUser(notification.getToUsername(), notification);
 
             }
-            //save the notification sent to the DB and log the save
+
+            /*
+            Any notification sent get's saved to the DB and is marked as not read until manually clearing.
+            Therefore, for both private and broadcast notifications, it all get's saved in the UserNotifications and the
+            Notifications objects.
+             */
             notificationsRepository.save(notification);
             log.info("Notification saved to database");
         } catch (Exception e) {
@@ -256,7 +288,7 @@ public class NotificationsServer {
     }
 
     /**
-     * Various helper methods for Notifications
+     * VARIOUS HELPERS FOR NOTIFICATIONS
      */
 
     // ----------------------------------------------------------
@@ -289,7 +321,11 @@ public class NotificationsServer {
                 notification.setTimestamp(new Date());
             }
 
-            //build the generic messages
+            /*
+            We build the generic messages for each Notifications object by finding it's type and seeing the
+            specific message for said Notifications object. Both SERVER_MESSAGE and ADMIN_BROADCASTs messages are
+            kept as the user inputted messages since they are the two types that accept unique messages.
+             */
             switch (notification.getType()) {
                 case FRIEND_REQUEST:
                     notification.setMessage(notification.getFromUsername() + " sent a friend request! Would you like to accept?");
@@ -308,8 +344,13 @@ public class NotificationsServer {
                 default:
                     notification.setMessage("You have a new notification!");
             }
-            //convert the entitiy to DTO to prevent lazy-loading issues
+
+            /*
+            We convert the Notifications object into a NotificationsDTO in order to make sure there are no lazy loading
+            issues. This would cause a proxy error so, therefore we make sure everything is put together.
+             */
             NotificationDTO notificationDTO = NotificationDTO.fromEntity(notification);
+
             //write the notification message as a string
             String jsonMessage  = mapper.writeValueAsString(notificationDTO);
             //send the notification to the user's session
@@ -317,6 +358,7 @@ public class NotificationsServer {
             //log the notification being sent
             log.info("[Notification Sent] To: {}, Message: {}", username, notificationDTO.getMessage());
         } catch (IOException e) {
+            //if there is an error, log the error and the exception
             log.error("[Notification Exception] Failed to send to {}: {}", username, e.getMessage());
         }
     }
@@ -327,17 +369,29 @@ public class NotificationsServer {
     /**
      * Broadcasts a message to all users in the server.
      *
-     * TAKEN FROM CHATSERVER TUTORIAL
+     * In order for their to be user specific message clearing for broadcasts, we make a copy of each broadcast
+     * to each UserNotifications object found in every session via their username. This makes it so each
+     * person has a specific copy that they may clear or delete so the read field isn't updated for the public
+     * eye.
      *
      * @param message The message to be broadcasted to all users.
      */
     private void broadcast(String message) throws IOException {
+        /*
+        For each session and username within it, try to find their UserNotifications and save a broadcastCopy to
+        it for specific user deletion.
+         */
         sessionUsernameMap.forEach((session, username) -> {
             try {
+                //get the session specific users UserNotifications list
                 UserNotifications userNotifications = userNotificationRepository.findByProfile_Player_Username(username);
+                //if the UserNotifications doesn't exist, return and exit
                 if (userNotifications == null){
                     return;
                 }
+                /*
+                Make a broadcast copy for each UserNotifications object in the sessions.
+                 */
                 Notifications broadcastCopy = new Notifications();
                 broadcastCopy.setUserNotifications(userNotifications);
                 broadcastCopy.setType(NotificationsType.ADMIN_BROADCAST);
@@ -347,9 +401,14 @@ public class NotificationsServer {
                 broadcastCopy.setToUsername(username);
                 broadcastCopy.setRead(false);
 
+                /*
+                Save the copy notification to the NotificationsRepository and send the message to the
+                particular user needed.
+                 */
                 notificationsRepository.save(broadcastCopy);
                 sendMessageToPArticularUser(username, broadcastCopy);
             } catch (Exception e) {
+                //if there is a failure, log the error and exception
                 log.info("[Broadcast Exception] " + e.getMessage());
             }
         });
@@ -359,7 +418,7 @@ public class NotificationsServer {
     // Sending Past Notifications to Users
     // ------------------------------------
     /**
-     * Implementation for storing and giving out past notifications for logged out Users
+     * Implementation for storing and giving out past notifications for logged-out Users
      *
      * The idea would be that any messages sent to the user when not in the session will be stored in a list
      * or an array which would be sent to them onOpen
@@ -368,38 +427,59 @@ public class NotificationsServer {
         //create a new mapper object to read strings
         ObjectMapper mapper = new ObjectMapper();
 
+        /*
+        Find the specific UserNotifications container for the user opening the server.
+        If the container is null, warn the console and exit the system.
+         */
         UserNotifications container = userNotificationRepository.findByProfile_Player_Username(username);
         if (container == null) {
             log.warn("No UserNotifications found for '{}'.", username);
             return;
         }
-        // Get unread private notifications (excluding broadcasts)
+
+        /*
+        Get the UserNotifications that exclude the ADMIN_BROADCAST type, therefore being unread private
+        notifications.
+         */
         List<Notifications> pastPrivate = notificationsRepository
                 .findByUserNotificationsAndTypeNotAndReadFalse(container, NotificationsType.ADMIN_BROADCAST);
-
-        // Get unread broadcast notifications for this user
+        /*
+        Get the UserNotifications that are ONLY ADMIN_BROADCAST and unread.
+         */
         List<Notifications> unreadBroadcasts = notificationsRepository
                 .findByUserNotificationsAndTypeAndReadFalse(container, NotificationsType.ADMIN_BROADCAST);
 
+        //find the session for the user and return if it is null or unopened
         Session session = usernameSessionMap.get(username);
         if (session == null || !session.isOpen()) return;
 
-        // Send total unread count
+        /*
+        Send the user's total unread count in the form of a helper function with the total
+        unread notifications as the message.
+         */
         Notifications unreadCount = sendUnreadCount(username);
         unreadCount.setMessage(pastPrivate.size() + unreadBroadcasts.size() + " unread notification(s).");
         sendMessageToPArticularUser(username, unreadCount);
 
-        // Send unread private notifications
+        /*
+        Send the private notifications first. For each notification, just send a DM.
+        We do not mark as read in this situation due to the User needing to manually clear
+        their Notifications in their Profile list.
+        If it fails, log the error and the message.
+         */
         for (Notifications n : pastPrivate) {
             try {
                 sendMessageToPArticularUser(username, n);
-                // Optionally mark as read only when user clears manually
             } catch (Exception e) {
                 log.error("Failed to send private notification to {}: {}", username, e.getMessage());
             }
         }
 
-        // Send unread broadcasts
+        /*
+        Send unread broadcasts second. For each broadcast in the list of the users unread, DM it to them
+        and still do not mark as read since the user must manually clear them
+        If it fails, log the error and the message with it.
+         */
         for (Notifications n : unreadBroadcasts) {
             try {
                 sendMessageToPArticularUser(username, n);
@@ -409,8 +489,14 @@ public class NotificationsServer {
         }
     }
 
+    // --------------------------------------
+    // Sending generic welcome message onOpen
+    // --------------------------------------
     /**
-     * Helper method for greeting Notification seen in OnOpen
+     * Helper method for greeting Notification seen in OnOpen.
+     *
+     * This welcome message introduces the past notifications population by giving the user a fun
+     * message about seeing the messages they missed while they were gone.
      */
     private void welcomeMessage(String username){
         Notifications n = new Notifications();
@@ -420,16 +506,28 @@ public class NotificationsServer {
         sendMessageToPArticularUser(username, n);
     }
 
+    // ----------------------------
+    // Clearing all Notifications
+    // ----------------------------
     /**
      * Helper method for clearing all notifications
      */
     private void clearAllNotifications(String username){
+        /*
+        Find the specific users UserNotifications container. If the container doesn't exist (null),
+        return and exit the application.
+         */
         UserNotifications container = userNotificationRepository.findByProfile_Player_Username(username);
         if (container == null){
             return;
         }
 
-        // Clear unread private notifications
+        /*
+        Clear all unread private notifications. This is found by pulling the UserNotifications, sorting by anything
+        that is NOT an ADMIN_BROADCAST and unread.
+        Each is set as read, which clears the notification from their populating UserNotifications object upon
+        onOpen. Then we save the notification to the DB so the notification doesn't continue to populate.
+         */
         List<Notifications> unreadPrivate = notificationsRepository
                 .findByUserNotificationsAndTypeNotAndReadFalse(container, NotificationsType.ADMIN_BROADCAST);
         for (Notifications n : unreadPrivate) {
@@ -437,7 +535,11 @@ public class NotificationsServer {
             notificationsRepository.save(n);
         }
 
-        // Clear unread broadcast notifications for this user only
+        /*
+        Clear all unread broadcast notifications. This is found by pulling the UserNotifications, sorting by only
+        ADMIN_BROADCAST and unread.
+        Each is set as read and then saved to the DB to prevent repopulation.
+         */
         List<Notifications> unreadBroadcasts = notificationsRepository
                 .findByUserNotificationsAndTypeAndReadFalse(container, NotificationsType.ADMIN_BROADCAST);
         for (Notifications n : unreadBroadcasts) {
@@ -445,14 +547,38 @@ public class NotificationsServer {
             notificationsRepository.save(n);
         }
 
+        /*
+        Send the user a confirmation Notifications object that all their notifications are cleared.
+         */
         Notifications confirmation = sendConfirmationNotification(username);
         confirmation.setMessage("All notifications cleared");
         sendMessageToPArticularUser(username, confirmation);
 
+        //log that all the notifications were cleared for a specific user
         log.info("All notifications cleared for user {}",username);
     }
 
+    // -------------------------------
+    // Clearing a single notification
+    // -------------------------------
+    /**
+     * For clearSingleNotification, we take in a specific Notifications Id object and the username associated
+     * with the cleared notification.
+     * The username is needed to verify that it if that certain user's notification so they aren't deleting other
+     * people's notifications in case of a mis-population.
+     *
+     * We first by the notification and make sure it exists. If it doesn't exist, we send a error notification back.
+     * We then get the target notification and verify the proper username's are there. If the usernames don't match
+     * we send a error notification back stating so. If all else works, we clear the notification by marking it as read
+     * and then sending the user a confirmation notification back.
+     *
+     * @param notificationId
+     * @param username
+     */
     private void clearSingleNotification(Long notificationId, String username){
+        /*
+        Find the notification that is being requested to be deleted.
+         */
         Optional<Notifications> optNotification = notificationsRepository.findById(notificationId);
         if (optNotification.isEmpty()){
             Notifications n = sendErrorNotification(username);
