@@ -3,13 +3,22 @@
 ## Welcome to Mimicry!
 
 ## Description
-As a team (2muzakker2), we decided to develop a fun game using Android Studio and IntelliJ simutaneously to bring a fun and unqiue experience to all! This is a 4 player PVP format adventure/combat game involving the mechanics of our custom Java game engine. More to come further in development... 
+As a team (2muzakker2), we decided to develop a fun game using Android Studio and IntelliJ simutaneously to bring a fun and unqiue experience to all! This is a 4 player PVP format adventure/combat game involving the mechanics of our custom Java game engine. With each lobby comes four connected players that can either play with friends or can join a public lobby and have some fun with people around the world.
 
 ## Project status
-We are currently in development and use for Demo3 for COMS 3090. The current notion for Demo3 is four more main features (Lobby Waiting Room, Game Engine, Map Table and Distribution, and Player Profile and Friends System) and two websockets (one for the Player Profile and Friends, one for the Lobby Waiting Room). 
+We have currently finished all development for Demo3. Our changes are as follows: 
+
+    Backend:
+    - Full WebSocket implementation for our Notifications system
+    - Full WebSocket implementation for our GameTables and the GameEngine
+    - New table for Map support in the GameEngine come time for custom maps
+    
+    Frontend: 
+    - Full Profile, Notifications, and Friends page/notification pushing implementation
+    - Further development on the GameEngine and Map development
 
 ## Visuals
-Coming soon...
+Visuals coming soon...
 
 ## Installation
 For this project, we have used Android Studio and IntelliJ as our main development IDEs. mySQL was used in order to keep track of and make sure our database is running/updating on our custom team server. Before pulling the code, please download Android Studio to be able to access the screen emulator. If you are curious about playing with the database and http's seperatley, please download both IntelliJ and Postman. 
@@ -126,8 +135,6 @@ If you recieve a Port:8080 error due to something already running, run these fol
     lsof -i:8080
     kill -9 PID (listed in the thing that comes up when running lsof)
 
-
-
 ## Usage
 See Frontend and Backend README's for the information you seek!
 
@@ -145,25 +152,7 @@ Frontend Contacts:
     huynh05@iastate.edu
 
 ## Roadmap
-We are currently preparing for Demo2 for COMS 3090. For this demo, we have implemented User, Lobbies, Beastiary, and Monster classes/tables/screens. This creates a signup, login, edit, and delete process for our app. 
-
-For Full Development: 
-
-    We are current in development of all maps for the game as well as finishing/implementing the Game Engine within the server. 
-
-    We are also working towards developing full README's for each aspect of the project tabs (Frontend, Backend, Experiments, and Documents).
-
-For Backend Development: 
-
-    Anna is currently working directly with the Profile, Friends, and Game Engine tables. She is also involved with developing the websocket for the Lobby Waiting Room and designing the Waypoint Critter map.
-
-    Abby is currently developing the first of our Maps based on the Stone Golem mob as well as the Maps table. She is also involved with developing the websocket for the Player Profile and developing the Lobby Waiting Room. 
-
-For Frontend Development: 
-
-    Cole is currently working on and finishing his own Java Game Engine. He will also be involved in the development of the possible Map Discovery Screen and the websocket pertaining to the Lobby Waiting Room. 
-
-    Corbyn is working on pixel art, buttons, and screens as well as development for the Profile screen and the Lobby Waiting room. He is also involved in the websocket for the Player Profile and Friends List. 
+We are currently preparing for Demo4 for COMS 3090. This includes the full development and deploy of our app and all it's features. The responsibilities and next steps for each part of our team will be updated soon after a team meeting following Demo3.
 
 ## Contributing
 We are not currently open to contributions. 

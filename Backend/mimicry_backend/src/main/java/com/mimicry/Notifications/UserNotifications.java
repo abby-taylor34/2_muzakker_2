@@ -1,116 +1,87 @@
 package com.mimicry.Notifications;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.mimicry.Profile.Profile;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * @Author: Abby Taylor
- * @Date: 11/03/2025 (latest version finished)
+ * @Date: 11/06/2025
  *
- * UserNotifications provides the specific implements for a specific users notifications list.
- * This makes it easier for clearing notifications, finding notifications, etc.
+ * UserNotifications creates the general structure for a UserNotifications object which contains
+ * the id of the object, the toUsername, the profile, and a personal list of notifications.
+ *
+ * UserNotifications is primarily used for deleting and storing personal notifications.
  */
 @Entity
-@Table(name = "user_notifications")
-@Getter
-@Setter
+@Table(name = "UserNotifications")
 public class UserNotifications {
-    /**
-     * Creates the server's necessary id implement. Incremented by one per UserNotification object
-     * made. This is a unique value
+    /*
+    Create the needed generated Id via the server specifications
      */
-    @Column
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
-
-    /**
-     * Join the profile user id with the profile object in the UserNotifications table.
-     * This is a one-to-one relation since only one Profile has a specific UserNotification instance.
+    /*
+    Create the toUsername and it must exist within the repository
      */
-    @OneToOne
-    @JoinColumn(name = "profile_id",  nullable = false, unique = true)
+    @Column(unique = true, nullable = false)
+    String toUsername;
+    /*
+    Profile for thr specific user is a foreign key back to the Profile objects
+    within our backend code. See as Profile profile_id -> Profile id.
+     */
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "profile_id", referencedColumnName = "id")
     private Profile profile;
-
-    /**
-     * This notifications list creates a one-to-many relation so many Notifications objects can be saved
-     * to one list in a UserNotifications object. The cascade involves ensures that the notifications are
-     * saved/removed with the parent when deleted from UserNotifications.
+    /*
+    The List of Notifications that is the specific user list. There is a singular UserNotifications
+    list for the many Notifications objects. This is NOT a foreign key due to the implement errors
+    it would cause to join since it is a List and that is not allowed as a column in SQL.
      */
-    @OneToMany(mappedBy = "userNotifications", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @JsonManagedReference
+    @OneToMany(mappedBy = "userNotifications", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Notifications> notifications = new ArrayList<>();
 
-    /**
-     * Create a column for the toUsername for simple checks and balances.
-     * This is truly not used within the actual infrastructure, just for repository functions.
+    /*
+    Arguments constructor which creates the UserNotifications object via the users specific
+    Profile object. This makes it so we can assign the Profile their specific UserNotifications
+    for displaying and deleting specific notifications
      */
-    @Column(name = "to_username", nullable = false)
-    private String toUsername;
-
     public UserNotifications(Profile profile) {
         this.profile = profile;
-        this.toUsername = profile.getPlayer().getUsername();
-
     }
 
+    /*
+    No arguments constructor.
+     */
     public UserNotifications() {}
 
     /**
-     * Various getters and setters for all fields
+     * Various getters and setters for UserNotifications
      */
-    public String getToUsername() {
-        return toUsername;
-    }
-    public void setToUsername(String toUsername) {
-        this.toUsername = toUsername;
-    }
     public Long getId() {
         return id;
     }
     public void setId(Long id) {
         this.id = id;
     }
-    public Profile getProfile() {
-        return profile;
+    public String getToUsername() {
+        return toUsername;
     }
-    public void setProfile(Profile profile) {
-        this.profile = profile;
+    public void setToUsername(String toUsername) {
+        this.toUsername = toUsername;
     }
-    public List<Notifications> getNotifications() {
+    public List<Notifications> getUserNotifications() {
         return notifications;
     }
-    public void setNotifications(List<Notifications> notifications) {
-        this.notifications = notifications;
+    public void setUserNotifications(List<Notifications> userNotifications) {
+        this.notifications = userNotifications;
+    }
+    public Long getProfileId() {
+        return profile.getId();
     }
 
-
-    /*
-     Helper method to clearNotifications found in the UserNotifications list specific to a user.
-     Remove the notification is it is a private notification, and then mark any broadcast as true.
-     */
-    public void clearNotifications() {
-        //create a list of all notifications that are to be removed
-        List<Notifications> toRemove = new ArrayList<>();
-        //for each notification in the actual notifications object defined before
-        for (Notifications n : notifications){
-            //if the type is a broadcast, make it as read
-            if (n.getType() == NotificationsType.ADMIN_BROADCAST){
-                n.setRead(true);
-            } else if (!n.isRead()){ //if the notification is unread, therefore it is private since we marked all broadcasts read
-                //add the private notification to the removal list
-                toRemove.add(n);
-            }
-        }
-        //remove all notifications in the list
-        notifications.removeAll(toRemove);
-    }
 }
 

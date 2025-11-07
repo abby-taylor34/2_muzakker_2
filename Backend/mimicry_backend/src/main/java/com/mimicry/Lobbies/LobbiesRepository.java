@@ -65,6 +65,15 @@ public interface LobbiesRepository extends JpaRepository<Lobbies, Long> {
     List<Lobbies> findByStatus(Lobbies.LobbyStatus status);
 
     /**
+     * Counts the number of participants currently in a specific lobby.
+     *
+     * @param lobbyId the ID of the lobby to count participants for
+     * @return the number of players currently in that lobby
+     */
+    @Query("SELECT COUNT(lp) FROM LobbyParticipants lp WHERE lp.lobby.id = :lobbyId")
+    long countByLobbyId(Long lobbyId);
+
+    /**
      * [Optional Future Method] Determines whether a user is currently
      * participating in or owns any lobby.
      *
@@ -75,3 +84,4 @@ public interface LobbiesRepository extends JpaRepository<Lobbies, Long> {
     //     "(SELECT lp.lobby.id FROM com.mimicry.LobbyParticipants.LobbyParticipants lp WHERE lp.user.id = :userId)")
     // boolean isUserInAnyLobby(@Param("userId") Long userId);
 }
+

@@ -1,21 +1,26 @@
 package cs.mimicry.mimicryfrontend.userInterface;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.StringRequest;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -24,13 +29,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import cs.mimicry.mimicryfrontend.R;
-import cs.mimicry.mimicryfrontend.backendInfo.BestiaryBeastEntry;
 import cs.mimicry.mimicryfrontend.backendInfo.FriendsListAdapter;
 import cs.mimicry.mimicryfrontend.backendInfo.ProfileFriend;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 
-/**
+/** HELLO
  * @author Corbyn Huynh
  * This class is for the user to view their own profile, as well as other player profiles registered
  * in Mimicry.
@@ -48,12 +52,11 @@ import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
  */
 public class ProfileActivity extends AppCompatActivity {
 
-    final private String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080/";
+    private String base_url;
     private User owner_user;
-    private User friend_user;
+    private int profile_id = -1; // the id of the current profile the client is viewing
     private List<ProfileFriend> friendsList = new ArrayList<ProfileFriend>();
-    private int id;
-    private boolean isOwner; // if true, display the current logged in user's profile, else display
+    private boolean isOwner = false; // if true, display the current logged in user's profile, else display
     // as friend profile (Hide delete account button, search bar, and friends list)
     private ImageButton back_btn;
     private Button search, apply, notifications, delete_account, add_friend, remove_friend;
@@ -70,16 +73,246 @@ public class ProfileActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
 
-        // grab user intent for information displaying
+        base_url = getString(R.string.base_url);
 
         Intent userIntent = getIntent();
         if (userIntent != null) {
             owner_user = (User) userIntent.getParcelableExtra("UserInfoToProfile");
             assert owner_user != null;
-            id = owner_user.getId();
         }
 
-        /*
+        // Initialize ALL UI elements
+        initializeViews();
+
+        // Set up ALL click listeners ONCE
+        setupClickListeners();
+
+        // Load profile data (async)
+        int friendId = userIntent.getIntExtra("FriendId", -1);
+        if (friendId != -1) {
+            getProfile(friendId, owner_user.getId());
+            getFriends(friendId);
+            profile_id = friendId;
+        } else {
+            getProfile(owner_user.getId(), owner_user.getId());
+            getFriends(owner_user.getId());
+            profile_id = owner_user.getId();
+        }
+
+    }
+
+    /**
+     * Gets all requested information for the profile via http request, and
+     * displays fetched information.
+     * @param playerId Id of the user to be viewed
+     * @param viewerId Id of the user that is viewing
+     */
+    private void getProfile(int playerId, int viewerId) {
+        // if no playerId is passed, then default to viewing current logged in user's profile
+        if (playerId == -1) {
+            playerId = viewerId;
+        }
+
+        String url = base_url + "/profiles/player/" + playerId + "?viewerId=" + viewerId;
+
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null,
+                response -> {
+                    Log.d("PROFILE_RESPONSE", response.toString());
+
+                    try {
+
+                        JSONObject profileJson = response.getJSONObject("profile");
+
+                        // Extract profile data
+                        int profileId = profileJson.getInt("id");
+                        String usernameString = profileJson.getString("username");
+                        String statusString = profileJson.getString("status");
+                        String lastOnlineString = profileJson.getString("lastActive");
+                        int totalKills = profileJson.getInt("totalKills");
+                        int totalWins = profileJson.getInt("totalGamesWon");
+                        String profilePicURL = profileJson.optString("profilePicture", "");
+
+                        // Get ownership/friendship flags
+                        boolean isOwnerResponse = profileJson.getBoolean("owner");
+                        boolean isFriendResponse = profileJson.getBoolean("friend");
+
+                        // set isOwner boolean for frontend UI display logic
+                        this.isOwner = isOwnerResponse;
+
+                        // set UI text for profile
+                        username.setText(usernameString);
+                        last_online.setText(getString(R.string.profile_last_online) + lastOnlineString);
+                        monsters_killed.setText(getString(R.string.profile_monsters_killed) + totalKills);
+                        games_won.setText(getString(R.string.profile_games_won) + totalWins);
+
+                        // logic for displaying the profile image. Will be a later implementation.
+
+                        // after profile information has been updated, display the correct UI
+                        setupButtonVisibility(isOwnerResponse, isFriendResponse);
+
+                    } catch (JSONException e) {
+                        Toast.makeText(this, "Error parsing profile data", Toast.LENGTH_SHORT).show();
+                    }
+                }, error -> {
+                    Toast.makeText(this, "Failed to fetch profile", Toast.LENGTH_SHORT).show();
+        });
+        VolleySingleton.getInstance(this).addToRequestQueue(request);
+
+    }
+
+    /**
+     * Gets the list of friends for the requested user ID. Then calls to displayFriends()
+     * to update RecyclerView UI to display the friends list for user ID.
+     * @param id ID of user we want to get friends list for
+     */
+    private void getFriends(int id) {
+        String url = base_url + "/profiles/player/" + id + "/friends";
+        JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null,
+                response -> {
+                    // clear current friends list for new friends list
+                    friendsList.clear();
+
+                    // parse friends list information and update friendsList ArrayList
+                    for (int i = 0; i < response.length(); i++) {
+                        try {
+                            JSONObject friendObj = response.getJSONObject(i);
+                            String friendUsername = friendObj.getString("username");
+                            int friendId = friendObj.getInt("userId");
+//                            String profilePic = friendObj.optString("profilePicture", ""); // commented out, we do not have a field for profile pictures yet
+                            friendsList.add(new ProfileFriend(friendUsername, friendId, null)); // passing in null for image, we do not have a field for profile pictures yet
+                        } catch (JSONException e) {
+                            throw new RuntimeException(e);
+                        }
+                    }
+                    displayFriendsList(); // update RecyclerView friends list
+
+
+                }, error -> {
+            Toast.makeText(this, "Error: " + error.toString(), Toast.LENGTH_SHORT).show();
+        });
+        VolleySingleton.getInstance(this).addToRequestQueue(req);
+    }
+
+    /**
+     * Calls to the recycler view and its adapter to show the profile's friends list.
+     */
+    private void displayFriendsList() {
+        if (friends_recycler_view.getLayoutManager() == null) {
+            friends_recycler_view.setLayoutManager(new LinearLayoutManager(this));
+        }
+        FriendsListAdapter adapter= new FriendsListAdapter(friendsList, friend -> {
+            if (!isOwner) return; // logged-in user can only click on profiles in their own friends list.
+            Intent intent = new Intent(ProfileActivity.this, ProfileActivity.class);
+            intent.putExtra("UserInfoToProfile", owner_user); // viewer
+            intent.putExtra("FriendId", friend.getFriendId());
+            startActivity(intent);
+        });
+        friends_recycler_view.setAdapter(adapter);
+    }
+
+    /**
+     * Used to search for profiles, and then loads the profile for information and display.
+     * @param username
+     */
+    private void searchProfile(String username) {
+        // grab id via username
+        String url = base_url + "/user/byUser/" + username;
+        JsonObjectRequest userRequest = new JsonObjectRequest(Request.Method.GET, url, null,
+                response -> {
+                    try {
+                        int playerId = response.getInt("id");  // get id of searched user
+                        int viewerId = owner_user.getId(); // get id of current client's user
+
+                        // get the profile and display using our requested id
+                        getProfile(playerId, viewerId);
+                        // keep the id of the profile we are viewing for friend/remove friend functions
+                        profile_id = playerId;
+
+                    } catch (JSONException e) {
+                        Toast.makeText(this, "Invalid user data", Toast.LENGTH_SHORT).show();
+                    }
+                },
+                error -> {
+                    Toast.makeText(this, "User not found: " + username, Toast.LENGTH_SHORT).show();
+                }
+        );
+        VolleySingleton.getInstance(this).addToRequestQueue(userRequest);
+    }
+
+    /**
+     * Method is called when add friend is clicked, takes the logged in user's id and the
+     * friend receiver's id to create friend request.
+     * @param senderId
+     * @param receiverId
+     */
+    private void addFriend(int senderId, int receiverId) {
+        // this url sends a friend request from senderId to receiverId
+        String url = base_url + "/friendship/" + senderId + "/request/" + receiverId;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, null,
+                response -> Toast.makeText(this, "Friend request sent!", Toast.LENGTH_SHORT).show(),
+                error -> Toast.makeText(this, "Friend request failed", Toast.LENGTH_SHORT).show());
+
+        VolleySingleton.getInstance(this).addToRequestQueue(request);
+    }
+
+    /**
+     *  Method is called when remove friend is clicked, takes sender id and receiver id and creates
+     *  DELETE request to remove receiverId from userId's friendlist.
+     * @param senderId
+     * @param receiverId
+     */
+    private void removeFriend(int senderId, int receiverId) { // shows failed to remove friend because there is no response body, but does work.
+        String url = base_url + "/friendship/" + senderId + "/unfriend/" + receiverId;
+        Log.d("REMOVE_FRIEND", "Sender id: " + senderId);
+        Log.d("REMOVE_FRIEND", "Receiver id: " + receiverId);
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, url, null,
+                response -> Toast.makeText(this, "Removed friend", Toast.LENGTH_SHORT).show(),
+                error -> Toast.makeText(this, "Failed to remove friend", Toast.LENGTH_SHORT).show());
+        VolleySingleton.getInstance(this).addToRequestQueue(request);
+
+    }
+
+    /**
+     * Configures visibility for owner buttons vs non-owner buttons
+     * @param isOwner
+     * @param isFriend
+     */
+    private void setupButtonVisibility(boolean isOwner, boolean isFriend) {
+        if (isOwner) {
+            // Show owner specific buttons
+            notifications.setVisibility(View.VISIBLE);
+            delete_account.setVisibility(View.VISIBLE);
+            search_bar.setVisibility(View.VISIBLE);
+            search.setVisibility(View.VISIBLE);
+            apply.setVisibility(View.VISIBLE);
+
+            // Hide friend buttons
+            add_friend.setVisibility(View.GONE);
+            remove_friend.setVisibility(View.GONE);
+        } else {
+            // Hide owner specific buttons
+            notifications.setVisibility(View.GONE);
+            delete_account.setVisibility(View.GONE);
+            search_bar.setVisibility(View.GONE);
+            search.setVisibility(View.GONE);
+            apply.setVisibility(View.GONE);
+
+            // show non-owner buttons (add and remove friend buttons)
+            if (isFriend) {
+                add_friend.setVisibility(View.GONE);
+                remove_friend.setVisibility(View.VISIBLE);
+            } else {
+                add_friend.setVisibility(View.VISIBLE);
+                remove_friend.setVisibility(View.GONE);
+            }
+        }
+    }
+
+    /**
+     * helper method that initializes all UI elements for display for profile
+     */
+    private void initializeViews() {
+         /*
         initialize UI elements
          */
         back_btn = findViewById(R.id.profile_back_btn);
@@ -98,199 +331,117 @@ public class ProfileActivity extends AppCompatActivity {
         friends = findViewById(R.id.profile_friends_txt);
         profile_picture = findViewById(R.id.profile_pfp);
         friends_recycler_view = findViewById(R.id.profile_friends_recyclerview);
-
-        back_btn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // if isOwner is true, player is looking at their own account. Thus sends user back
-                // to main.
-                if (isOwner) {
-                    Intent intent = new Intent(ProfileActivity.this, MainActivity.class);
-                    intent.putExtra("UserInfoToStart", owner_user);
-                    startActivity(intent);
-                } else { // else, player is looking at another account, so load the players account
-                    // for back functionality.
-                }
-            }
-        });
-
-        search.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String friendUsername = search_bar.getText().toString().trim();
-                searchFriend(friendUsername);
-            }
-        });
     }
 
-    // anticipated methods
-
     /**
-     * Gets all requested information for the profile via http request, and
-     * displays fetched information.
-     * @param playerId Id of the user to be viewed
-     * @param viewerId Id of the user that is viewing
+     * Sets up click listeners for the UI
      */
-    private void getProfile(int playerId, int viewerId) {
-        // if no playerId is passed, then default to viewing current logged in user's profile
-        if (playerId == -1) {
-            playerId = viewerId;
-        }
+    private void setupClickListeners() {
+        // send user back to the main screen if they are looking at their own profile
+        // or send user back to their profile if they are looking at another profile
+        back_btn.setOnClickListener(v -> {
+            Log.d("BUTTON_CLICK", "Back button clicked!");
+            if (isOwner) { // user is looking at their own profile, send back to main screen
+                Intent intent = new Intent(ProfileActivity.this, MainActivity.class);
+                intent.putExtra("UserInfoToStart", owner_user);
+                startActivity(intent);
+            } else { // user is looking at another profile, display their own account
+                getProfile(owner_user.getId(), owner_user.getId());
+                getFriends(owner_user.getId());
+                profile_id = owner_user.getId();
+            }
+        });
 
-        String url = BASE_URL + "profiles/player/" + playerId + "?viewerId=" + viewerId;
+        // search for profile after text is inputted into search bar
+        search.setOnClickListener(v -> {
+            Log.d("BUTTON_CLICK", "Search button clicked!");
+            String searchedUsername = search_bar.getText().toString().trim();
+            if (!searchedUsername.isEmpty()) {
+                searchProfile(searchedUsername);
+            }
+        });
 
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null,
-                response -> {
-                    try {
+        // confirm friend request send, and then send friend request
+        add_friend.setOnClickListener(v -> {
 
-                        // parse requested profile data
-                        JSONObject profileWrapper = response.getJSONObject("profileDTO");
-                        JSONObject profileJson = profileWrapper.getJSONObject("profile");
-                        JSONObject playerJson = profileJson.getJSONObject("player");
+            new AlertDialog.Builder(this)
+                    .setTitle("Add friend")
+                    .setMessage("Send friend request to this user. Confirm?")
+                    .setPositiveButton("Send friend request", (dialogue, which) -> {
+                        addFriend(owner_user.getId(), profile_id);
+                    })
+                    .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
+                    .setIcon(android.R.drawable.ic_dialog_alert)
+                    .show();
 
-                        String usernameString = playerJson.getString("username");
-                        String lastOnlineString = profileJson.getString("lastActive");
-                        int totalKills = profileJson.getInt("totalKills");
-                        int totalWins = profileJson.getInt("totalGamesWon");
-                        String profilePicURL = profileJson.optString("profilePicture", "");
+        });
 
-                        // parse the boolean flags sent by the backend
-                        boolean isOwnerResponse = profileWrapper.getBoolean("owner");
-                        boolean isFriendResponse = profileWrapper.getBoolean("friend");
+        // confirm friend deletion, and then send DELETE request
+        remove_friend.setOnClickListener(v -> {
 
-                        // set isOwner boolean for frontend UI display logic
-                        this.isOwner = isOwnerResponse;
+            new AlertDialog.Builder(this)
+                    .setTitle("Remove friend")
+                    .setMessage("Remove this friend from your friends list. Confirm?")
+                    .setPositiveButton("Remove friend", (dialogue, which) -> {
+                        removeFriend(owner_user.getId(), profile_id);
+                    })
+                    .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
+                    .setIcon(android.R.drawable.ic_dialog_alert)
+                    .show();
 
-                        // set UI text for profile
-                        username.setText(usernameString);
-                        last_online.setText(R.string.profile_last_online + lastOnlineString);
-                        monsters_killed.setText(R.string.profile_monsters_killed + totalKills);
-                        games_won.setText(R.string.profile_games_won + totalWins);
+        });
 
-                        // logic for displaying the profile image. Will be a later implementation.
-
-                        // Toggle visibility based on owner/friend status
-                        if (isOwner) { // show owner specific buttons, hide add/remove friend btns
-                            delete_account.setVisibility(View.VISIBLE);
-                            search_bar.setVisibility(View.VISIBLE);
-                            search.setVisibility(View.VISIBLE);
-                            notifications.setVisibility(View.VISIBLE);
-                            apply.setVisibility(View.VISIBLE);
-                            add_friend.setVisibility(View.GONE);
-                            remove_friend.setVisibility(View.GONE);
-                        } else { // hide owner specific buttons
-                            delete_account.setVisibility(View.GONE);
-                            search_bar.setVisibility(View.GONE);
-                            search.setVisibility(View.GONE);
-                            notifications.setVisibility(View.GONE);
-                            apply.setVisibility(View.GONE);
-
-                            if (isFriendResponse) {
-                                // if user is a friend, show remove friend, hide add friend
-                                add_friend.setVisibility(View.GONE);
-                                remove_friend.setVisibility(View.VISIBLE);
-                            } else {
-                                // if user is not a friend, show add friend, hide remove friend
-                                add_friend.setVisibility(View.VISIBLE);
-                                remove_friend.setVisibility(View.GONE);
-                            }
+        // confirm for account deletion, then call to send DELETE request
+        delete_account.setOnClickListener(v -> {
+            new AlertDialog.Builder(this)
+                    .setTitle("Delete account?")
+                    .setMessage("You will permanently delete your current user account. Confirm?")
+                    .setPositiveButton("Delete account", (dialogue, which) -> {
+                        try {
+                            deleteUser();
+                        } catch (JSONException e) {
+                            throw new RuntimeException(e);
                         }
-
-                    } catch (JSONException e) {
-                        e.printStackTrace();
-                        Toast.makeText(this, "Error parsing profile data", Toast.LENGTH_SHORT).show();
-                    }
-                }, error -> {
-                    error.printStackTrace();
-                    Toast.makeText(this, "Failed to fetch profile", Toast.LENGTH_SHORT).show();
+                    })
+                    .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
+                    .setIcon(android.R.drawable.ic_dialog_alert)
+                    .show();
         });
-        VolleySingleton.getInstance(this).addToRequestQueue(request);
-
     }
 
     /**
-     * Gets the list of friends for the requested user ID. Then calls to displayFriends()
-     * to update RecyclerView UI to display the friends list for user ID.
-     * @param id ID of user we want to get friends list for
+     * sends delete request to delete owner user's account
      */
-//    private void getFriends(int id) {
-//        String url = BASE_URL + "profiles/player/" + id + "/friends";
-//        JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null,
-//                response -> {
-//                    // clear current friends list for new friends list
-//                    friendsList.clear();
-//
-//                    // parse friends list information and update friendsList ArrayList
-//                    for (int i = 0; i < response.length(); i++) {
-//                        try {
-//                            JSONObject friendObj = response.getJSONObject(i);
-//                            String friendUsername = friendObj.getString("username");
-//                            int friendId = friendObj.getInt("id");
-//                            String profilePic = friendObj.optString("profilePicture", "");
-//                            friendsList.add(new ProfileFriend(friendUsername, friendId, profilePic));
-//                        } catch (JSONException e) {
-//                            throw new RuntimeException(e);
-//                        }
-//                    }
-//                    displayFriends(); // update RecyclerView friends list
-//
-//
-//                }, error -> {
-//            Toast.makeText(this, "Error: " + error.toString(), Toast.LENGTH_SHORT).show();
-//        });
-//        VolleySingleton.getInstance(this).addToRequestQueue(req);
-//    }
+    private void deleteUser() throws JSONException {
+        String url = getString(R.string.base_url) + "/user/" + owner_user.getId();
 
-//    private void displayFriends() {
-//        FriendsListAdapter adapter= new FriendsListAdapter(friendsList, friend -> {
-//            Intent intent = new Intent(ProfileActivity.this, ProfileActivity.class);
-//            intent.putExtra("UserInfoToProfile", owner_user); // viewer
-//            intent.putExtra("FriendId", friend.getId()); // fix this tomorrow i am tired
-//            startActivity(intent);
-//        });
-//        friends_recycler_view.setAdapter(adapter);
-//
-//
-//    }
+        StringRequest deleteReq = new StringRequest(
+                Request.Method.DELETE, url,
+                response -> Toast.makeText(this, "Successfully deleted account.", Toast.LENGTH_SHORT).show(),
+                error -> Toast.makeText(this, "Error deleting user", Toast.LENGTH_SHORT).show()
+        );
+        VolleySingleton.getInstance(this).addToRequestQueue(deleteReq);
 
-    private void searchFriend(String friendUsername) {
-        // logic when "SEARCH" button is clicked, checks if username in search box
-        // is valid
-
-        // if username is valid, display AlertDialogue to send friend request or not
-
-        // else if username is invalid, display toast that user is invalid and to search again
+        Intent intent = new Intent(ProfileActivity.this, LoginActivity.class);
+        startActivity(intent);
     }
-
-    private void addFriend(String username) {
-        // Called from searchFriend() when username is valid
-        // sends POST http request to send friend request to searched user
-        // Should use websocket to send the friend request to the searched user's client
-    }
-
-    private void removeFriend(String username) {
-
-    }
-
-    private void displayProfile(JSONObject profileData, boolean isOwner, boolean isFriend) {
-        // This method can be used if I want to clean up getProfile() and separate some
-        // its functionality. TBD.
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

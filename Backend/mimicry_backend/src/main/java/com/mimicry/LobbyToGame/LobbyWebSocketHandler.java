@@ -3,15 +3,12 @@ package com.mimicry.LobbyToGame;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mimicry.Game.GameManager;
 import com.mimicry.Lobbies.Lobbies;
-import com.mimicry.Lobbies.LobbiesManager;
 import com.mimicry.Lobbies.LobbiesRepository;
 import com.mimicry.LobbyParticipants.LobbyParticipants;
 import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
 import com.mimicry.User.User;
 import com.mimicry.User.UserRepository;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.hibernate.validator.internal.util.stereotypes.Lazy;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.*;
@@ -184,7 +181,7 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
      *
      * On success:
      * - Persists a {@link LobbyParticipants} entry.
-     * - Increments lobby player count (via {@link Lobbies#addPlayer()}).
+     * - Increments lobby player count (via {@link Lobbies#addPlayer(LobbyParticipants)}).
      * - Stores mapping from session -> (lobbyId, userId).
      * - Adds session to {@code lobbySessions.get(lobbyId)} set.
      * - Sends {@code {"type":"join_success","lobbyId":...}} to joining client.
@@ -217,8 +214,8 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
                 throw new RuntimeException("Already in this lobby");
 
             // Persist participant and update lobby metadata
-            participantsRepo.save(new LobbyParticipants(lobby, user));
-            lobby.addPlayer();
+            LobbyParticipants participant = new LobbyParticipants(lobby, user);
+            lobby.addPlayer(participant);
             lobbiesRepo.save(lobby);
 
             // Track session -> (lobbyId, userId)

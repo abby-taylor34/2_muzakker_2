@@ -50,8 +50,8 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 //start_button.setText(user.getUsername()); //For testing
-                Intent intent = new Intent(MainActivity.this, MyAccountActivity.class);
-                intent.putExtra("UserInfoToEdit", user); //Here we get the user info so that we don't have
+                Intent intent = new Intent(MainActivity.this, ProfileActivity.class);
+                intent.putExtra("UserInfoToProfile", user); //Here we get the user info so that we don't have
                 startActivity(intent);                         //to continuously call get functions for user info
             }
         });

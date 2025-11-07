@@ -1,8 +1,13 @@
 package com.mimicry.Lobbies;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.mimicry.LobbyParticipants.LobbyParticipants;
 import jakarta.persistence.*;
-import java.time.LocalDate;
+
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Author: Abby Taylor
@@ -44,8 +49,9 @@ public class Lobbies {
      * Creates a field for keeping track of a player count in order to ensure that a Lobbies
      * object does not have more than the max players allowed, which is 4.
      */
+    @Transient
     @Column(name = "player_count")
-    private int playerCount = 0;
+    private int playerCount;
 
     /**
      * Creates a field to assign a randomized six number code for the Lobbies object.
@@ -78,14 +84,19 @@ public class Lobbies {
     @Column(nullable = false)
     private LobbyStatus status = LobbyStatus.WAITING;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     @Column(name = "game_started_at")
     private LocalDateTime gameStartedAt;
 
     @Column(name = "max_players", nullable = false)
     private int maxPlayers = 4;
+
+    @OneToMany(mappedBy = "lobby", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<LobbyParticipants> participants = new ArrayList<>();
 
     /**
      * This Lobbies constructor is for the public objects only.
@@ -129,7 +140,7 @@ public class Lobbies {
      *
      * @return boolean true or false
      */
-    public synchronized boolean addPlayer() {
+    public synchronized boolean addPlayer(LobbyParticipants participant) {
         if (canAddPlayer()) {
             playerCount++;
             return true;
@@ -222,10 +233,6 @@ public class Lobbies {
         return status;
     }
 
-    public void setStatus() {
-        this.status = status;
-    }
-
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -244,6 +251,22 @@ public class Lobbies {
 
     public void setOwnerId(Long ownerId) {
         this.ownerId = ownerId;
+    }
+
+    public List<LobbyParticipants> getParticipants() {
+        return participants;
+    }
+
+    public void setParticipants(List<LobbyParticipants> participants) {
+        this.participants = participants;
+    }
+
+    public void setStatus(LobbyStatus status) {
+        this.status = status;
+    }
+
+    public void setGameStartedAt(LocalDateTime gameStartedAt) {
+        this.gameStartedAt = gameStartedAt;
     }
 
 }

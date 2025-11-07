@@ -30,6 +30,8 @@
         <activity
             android:name=".userInterface.publicLobbyActivity"
             android:exported="false" />
+        <activity android:name=".userInterface.ProfileActivity"
+            android:exported="false"/>
         <activity
             android:name=".userInterface.MyAccountActivity"
             android:exported="false" />

@@ -2,13 +2,16 @@ package com.mimicry.LobbyParticipants;
 
 import com.mimicry.Lobbies.Lobbies;
 import com.mimicry.Lobbies.LobbiesRepository;
+import com.mimicry.LobbyToGame.LobbyToGameService;
 import com.mimicry.User.User;
 import com.mimicry.User.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -31,51 +34,78 @@ import java.util.stream.Collectors;
 public class LobbyParticipantsController {
 
     private final LobbyParticipantsRepository participantsRepo;
+    private final LobbyToGameService lobbyToGameService;
     private final LobbiesRepository lobbiesRepo;
     private final UserRepository userRepo;
 
     /**
-     * Data Transfer Object representing a participant in a lobby, returned in API responses.
-     *
-     * @param participantId The unique identifier of the participant record.
-     * @param userId The user's unique identifier.
-     * @param username The participant’s username.
-     * @param lobbyId The lobby’s unique identifier.
-     * @param lobbyName The name of the lobby.
-     * @param isReady Whether the participant is marked as ready.
-     * @param characterDecal The selected character decal or avatar.
-     * @param isOwner Whether the participant is the owner of the lobby.
+     * DTO for participant responses.
      */
     public record LobbyParticipantDTO(
             Long participantId,
-            Long userId,
             String username,
-            Long lobbyId,
-            String lobbyName,
-            boolean isReady,
+            boolean ready,
             String characterDecal,
             boolean isOwner
     ) {}
 
-    /**
-     * Retrieves all participants in a given lobby.
-     *
-     * @param lobbyId The ID of the lobby to query.
-     * @return A list of participants in the lobby as DTOs.
-     */
-    @GetMapping("/lobby/{lobbyId}")
-    public List<LobbyParticipantDTO> getLobbyParticipants(@PathVariable Long lobbyId) {
-        return participantsRepo.findByLobbyId(lobbyId).stream()
-                .map(this::toDTO)
-                .collect(Collectors.toList());
+    // ------------------------ JOIN LOBBY ------------------------
+
+    @PostMapping("/join")
+    public ResponseEntity<?> joinLobby(@RequestParam int lobbyCode, @RequestParam Long userId) {
+        Lobbies lobby = lobbiesRepo.findByLobbyCode(lobbyCode)
+                .orElseThrow(() -> new RuntimeException("Lobby not found"));
+
+        if (participantsRepo.countByLobbyId(lobby.getId()) >= 4)
+            throw new IllegalStateException("Lobby is full");
+
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        LobbyParticipants participant = new LobbyParticipants(lobby, user);
+        participantsRepo.save(participant);
+
+        String displayName = lobby.getName() != null && !lobby.getName().isBlank()
+                ? lobby.getName()
+                : "Lobby " + lobby.getLobbyCode();
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Successfully joined " + displayName,
+                "participant", toDTO(participant)
+        ));
     }
 
+    // ------------------------ GET PARTICIPANTS ------------------------
+
     /**
-     * Retrieves a specific participant by their participant ID.
-     *
-     * @param participantId The unique ID of the participant.
-     * @return A {@link ResponseEntity} containing the participant DTO if found, or 404 otherwise.
+     * Retrieves all participants for a given lobby.
      */
+    @GetMapping("/lobby/{lobbyId}")
+    public ResponseEntity<?> getLobbyParticipants(@PathVariable Long lobbyId) {
+        Lobbies lobby = lobbiesRepo.findById(lobbyId)
+                .orElseThrow(() -> new RuntimeException("Lobby not found"));
+
+        List<LobbyParticipantDTO> participants = participantsRepo.findByLobbyId(lobbyId).stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+
+        String displayName = lobby.getName() != null && !lobby.getName().isBlank()
+                ? lobby.getName()
+                : "Lobby " + lobby.getLobbyCode();
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("lobbyId", lobbyId);
+        response.put("lobbyCode", lobby.getLobbyCode());
+        response.put("lobbyName", displayName);
+        response.put("status", lobby.getStatus());
+        response.put("participantCount", participants.size());
+        response.put("participants", participants);
+
+        return ResponseEntity.ok(response);
+    }
+
+    // ------------------------ GET SPECIFIC PARTICIPANT ------------------------
+
     @GetMapping("/{participantId}")
     public ResponseEntity<LobbyParticipantDTO> getParticipant(@PathVariable Long participantId) {
         return participantsRepo.findById(participantId)
@@ -84,34 +114,31 @@ public class LobbyParticipantsController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    /**
-     * Updates the readiness status of a participant.
-     *
-     * @param participantId The participant’s ID.
-     * @param ready The new ready state (true/false).
-     * @return The updated participant DTO, or 404 if not found.
-     */
+    // ------------------------ UPDATE READY STATE ------------------------
+
     @PutMapping("/{participantId}/ready")
     public ResponseEntity<LobbyParticipantDTO> setReadyStatus(
             @PathVariable Long participantId,
             @RequestParam boolean ready) {
+
         return participantsRepo.findById(participantId)
                 .map(participant -> {
                     participant.setReady(ready);
-                    return participantsRepo.save(participant);
+                    participantsRepo.save(participant);
+
+                    // After updating readiness, check if lobby can start a game
+                    Long lobbyId = participant.getLobby().getId();
+                    lobbyToGameService.checkAndStartGameIfReady(lobbyId);
+
+                    return participant;
                 })
                 .map(this::toDTO)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    /**
-     * Updates the selected character decal for a participant.
-     *
-     * @param participantId The participant’s ID.
-     * @param character The new character decal or identifier.
-     * @return The updated participant DTO, or 404 if not found.
-     */
+    // ------------------------ UPDATE CHARACTER ------------------------
+
     @PutMapping("/{participantId}/character")
     public ResponseEntity<LobbyParticipantDTO> setCharacter(
             @PathVariable Long participantId,
@@ -126,39 +153,25 @@ public class LobbyParticipantsController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    /**
-     * Removes a participant from their current lobby.
-     *
-     * @param participantId The participant’s unique ID.
-     * @return {@code 200 OK} if successfully removed, {@code 404 Not Found} otherwise.
-     */
+    // ------------------------ REMOVE PARTICIPANT ------------------------
+
     @DeleteMapping("/{participantId}")
     public ResponseEntity<Void> removeFromLobby(@PathVariable Long participantId) {
         return participantsRepo.findById(participantId)
                 .map(participant -> {
                     participantsRepo.delete(participant);
+                    System.out.println("Participant " + participant.getId() + " was removed from the lobby."); // <-- log message
                     return ResponseEntity.ok().<Void>build();
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
+    // ------------------------ USER CHECKS ------------------------
 
-    /**
-     * Checks if a specific user is currently in any lobby.
-     *
-     * @param userId The user’s unique ID.
-     * @return {@code true} if the user is in a lobby, {@code false} otherwise.
-     */
     @GetMapping("/user/{userId}/in-lobby")
     public boolean isUserInLobby(@PathVariable Long userId) {
         return participantsRepo.existsByUserId(userId);
     }
 
-    /**
-     * Retrieves all lobbies that a user is currently part of.
-     *
-     * @param userId The user’s unique ID.
-     * @return A list of {@link LobbyParticipantDTO} objects representing the user’s lobby memberships.
-     */
     @GetMapping("/user/{userId}/lobbies")
     public List<LobbyParticipantDTO> getUserLobbies(@PathVariable Long userId) {
         return participantsRepo.findByUserId(userId).stream()
@@ -166,22 +179,49 @@ public class LobbyParticipantsController {
                 .collect(Collectors.toList());
     }
 
+    // ------------------------ ALL LOBBIES + PARTICIPANTS ------------------------
+
     /**
-     * Helper method for converting a {@link LobbyParticipants} entity into a {@link LobbyParticipantDTO}.
-     *
-     * @param participant The {@link LobbyParticipants} entity to convert.
-     * @return The corresponding {@link LobbyParticipantDTO}.
+     * Retrieves all lobbies with their participants,
+     * showing player-chosen lobby names where available.
      */
+    @GetMapping("/all/by-lobby")
+    public ResponseEntity<?> getAllParticipantsGroupedByLobby() {
+        List<Lobbies> lobbies = lobbiesRepo.findAll();
+
+        List<Map<String, Object>> result = lobbies.stream().map(lobby -> {
+            List<LobbyParticipantDTO> participants = participantsRepo.findByLobbyId(lobby.getId())
+                    .stream()
+                    .map(this::toDTO)
+                    .collect(Collectors.toList());
+
+            String displayName = lobby.getName() != null && !lobby.getName().isBlank()
+                    ? lobby.getName()
+                    : "Lobby " + lobby.getLobbyCode();
+
+            Map<String, Object> lobbyData = new HashMap<>();
+            lobbyData.put("lobbyCode", lobby.getLobbyCode());
+            lobbyData.put("lobbyId", lobby.getId());
+            lobbyData.put("lobbyName", displayName);
+            lobbyData.put("status", lobby.getStatus());
+            lobbyData.put("participantCount", participants.size());
+            lobbyData.put("participants", participants);
+
+            return lobbyData;
+        }).collect(Collectors.toList());
+
+        return ResponseEntity.ok(result);
+    }
+
+    // ------------------------ HELPER ------------------------
+
     private LobbyParticipantDTO toDTO(LobbyParticipants participant) {
         Lobbies lobby = participant.getLobby();
         User user = participant.getUser();
 
         return new LobbyParticipantDTO(
                 participant.getId(),
-                user.getId(),
                 user.getUsername(),
-                lobby.getId(),
-                lobby.getName(),
                 participant.isReady(),
                 participant.getCharacterDecal(),
                 lobby.getOwnerId() != null && lobby.getOwnerId().equals(user.getId())
