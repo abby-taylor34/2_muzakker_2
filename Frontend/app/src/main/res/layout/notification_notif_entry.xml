@@ -7,6 +7,7 @@
     android:padding="10dp"
     android:clickable="true"
     android:focusable="true"
+    android:background="@drawable/notifications_recycler_view_border"
     android:foreground="?attr/selectableItemBackground">
 
     <TextView

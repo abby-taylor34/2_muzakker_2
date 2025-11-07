@@ -175,6 +175,8 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
          newNotification.setMessage("");
          newNotification.setFromUsername(notification.getToUsername());
          newNotification.setToUsername(notification.getFromUsername());
+         newNotification.setFromId(notification.getToId());
+         newNotification.setToId(notification.getFromId());
          newNotification.setType(accepted ? "FRIEND_ACCEPT" : "FRIEND_REJECT");
          newNotification.setTimestamp("");
          newNotification.setRead(false);

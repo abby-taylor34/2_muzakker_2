@@ -4,7 +4,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#33FF0000"
     android:padding="8dp">
 
     <!-- Top button set -->
@@ -165,6 +164,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:fontFamily="serif"
+                android:background="@drawable/notifications_recycler_view_border"
                 android:text="Last online: "
                 android:textSize="14sp" />
 
@@ -176,6 +176,7 @@
                 android:gravity="center"
                 android:fontFamily="serif"
                 android:text="Account age: "
+                android:background="@drawable/notifications_recycler_view_border"
                 android:textSize="14sp" />
 
             <ImageView
@@ -198,6 +199,7 @@
                 android:id="@+id/profile_monsters_killed"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/notifications_recycler_view_border"
                 android:gravity="center"
                 android:text="Monsters killed: "
                 android:fontFamily="serif"
@@ -209,6 +211,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:gravity="center"
+                android:background="@drawable/notifications_recycler_view_border"
                 android:text="Games won: "
                 android:fontFamily="serif"
                 android:textSize="14sp" />
@@ -228,6 +231,7 @@
                 android:id="@+id/profile_friends_recyclerview"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
+                android:background="@drawable/notifications_recycler_view_border"
                 android:layout_weight="1"
                 android:layout_marginTop="4dp"
                 android:scrollbars="vertical" />
