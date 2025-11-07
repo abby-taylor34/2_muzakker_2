@@ -77,7 +77,8 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        String url = getString(R.string.base_url) + "/user/byUser/" + username;
+        //String url = getString(R.string.base_url) + "/user/byUser/" + username;
+       String url = "http://coms-3090-035.class.las.iastate.edu:8080/" + "user/byUser/" + username;
         //String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/14";
         //String url = "http://localhost:8080/user/byUser/" + username;
         JsonObjectRequest stringRequest = new JsonObjectRequest(Request.Method.GET, url, null,
@@ -91,7 +92,7 @@ public class LoginActivity extends AppCompatActivity {
                             String email = response.getString("email");
                             int id = response.getInt("id");
                             int times_user_changes = response.getInt("times_user_changes");
-                            boolean is_admin = response.getBoolean("is_admin");
+                            boolean is_admin = response.optBoolean("is_admin");
                             if(checkUser.equals(username)){
                                 if(checkPass.equals(password)){
                                     userInfo = new User(id, username, email, password, times_user_changes, is_admin, "");

@@ -16,6 +16,9 @@
         android:theme="@style/Theme.MimicryFrontend"
         android:usesCleartextTraffic="true">
         <activity
+            android:name=".userInterface.WaitingRoom.LobbyWaitingRoomActivity"
+            android:exported="false" />
+        <activity
             android:name=".userInterface.LobbyWebsocketInfo.LobbyWaitingRoom"
             android:exported="false" />
         <activity
@@ -35,7 +38,7 @@
             android:exported="false" />
         <activity
             android:name=".gameEngine.GameActivity"
-            android:exported="false"></activity>
+            android:exported="false" />
         <activity
             android:name=".userInterface.SignupActivity"
             android:exported="false" />

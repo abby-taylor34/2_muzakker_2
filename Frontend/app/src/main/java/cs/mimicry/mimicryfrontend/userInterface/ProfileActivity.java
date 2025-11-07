@@ -213,45 +213,45 @@ public class ProfileActivity extends AppCompatActivity {
      * to update RecyclerView UI to display the friends list for user ID.
      * @param id ID of user we want to get friends list for
      */
-    private void getFriends(int id) {
-        String url = BASE_URL + "profiles/player/" + id + "/friends";
-        JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null,
-                response -> {
-                    // clear current friends list for new friends list
-                    friendsList.clear();
+//    private void getFriends(int id) {
+//        String url = BASE_URL + "profiles/player/" + id + "/friends";
+//        JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null,
+//                response -> {
+//                    // clear current friends list for new friends list
+//                    friendsList.clear();
+//
+//                    // parse friends list information and update friendsList ArrayList
+//                    for (int i = 0; i < response.length(); i++) {
+//                        try {
+//                            JSONObject friendObj = response.getJSONObject(i);
+//                            String friendUsername = friendObj.getString("username");
+//                            int friendId = friendObj.getInt("id");
+//                            String profilePic = friendObj.optString("profilePicture", "");
+//                            friendsList.add(new ProfileFriend(friendUsername, friendId, profilePic));
+//                        } catch (JSONException e) {
+//                            throw new RuntimeException(e);
+//                        }
+//                    }
+//                    displayFriends(); // update RecyclerView friends list
+//
+//
+//                }, error -> {
+//            Toast.makeText(this, "Error: " + error.toString(), Toast.LENGTH_SHORT).show();
+//        });
+//        VolleySingleton.getInstance(this).addToRequestQueue(req);
+//    }
 
-                    // parse friends list information and update friendsList ArrayList
-                    for (int i = 0; i < response.length(); i++) {
-                        try {
-                            JSONObject friendObj = response.getJSONObject(i);
-                            String friendUsername = friendObj.getString("username");
-                            int friendId = friendObj.getInt("id");
-                            String profilePic = friendObj.optString("profilePicture", "");
-                            friendsList.add(new ProfileFriend(friendUsername, friendId, profilePic));
-                        } catch (JSONException e) {
-                            throw new RuntimeException(e);
-                        }
-                    }
-                    displayFriends(); // update RecyclerView friends list
-
-
-                }, error -> {
-            Toast.makeText(this, "Error: " + error.toString(), Toast.LENGTH_SHORT).show();
-        });
-        VolleySingleton.getInstance(this).addToRequestQueue(req);
-    }
-
-    private void displayFriends() {
-        FriendsListAdapter adapter= new FriendsListAdapter(friendsList, friend -> {
-            Intent intent = new Intent(ProfileActivity.this, ProfileActivity.class);
-            intent.putExtra("UserInfoToProfile", owner_user); // viewer
-            intent.putExtra("FriendId", friend.getId()); // fix this tomorrow i am tired
-            startActivity(intent);
-        });
-        friends_recycler_view.setAdapter(adapter);
-
-
-    }
+//    private void displayFriends() {
+//        FriendsListAdapter adapter= new FriendsListAdapter(friendsList, friend -> {
+//            Intent intent = new Intent(ProfileActivity.this, ProfileActivity.class);
+//            intent.putExtra("UserInfoToProfile", owner_user); // viewer
+//            intent.putExtra("FriendId", friend.getId()); // fix this tomorrow i am tired
+//            startActivity(intent);
+//        });
+//        friends_recycler_view.setAdapter(adapter);
+//
+//
+//    }
 
     private void searchFriend(String friendUsername) {
         // logic when "SEARCH" button is clicked, checks if username in search box

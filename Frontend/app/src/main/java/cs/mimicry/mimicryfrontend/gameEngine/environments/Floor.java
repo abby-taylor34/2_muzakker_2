@@ -23,7 +23,7 @@ import cs.mimicry.mimicryfrontend.gameEngine.helpers.interfaces.BitmapMethods;
  */
 public enum Floor implements BitmapMethods {
     //the stone golem tileset is located in drawables and is 21x2
-    OUTSIDE(R.drawable.,21,2);
+    OUTSIDE(R.drawable.tilesetfloor,22,26);
     private Bitmap[] sprites;
 
 
@@ -49,7 +49,7 @@ public enum Floor implements BitmapMethods {
     I was experiencing an off by one error so I took the tiles back one and it worked like a charm.
      */
     public Bitmap getSprites(int id){
-        return sprites[id - 1];
+        return sprites[id];
     }
 
 

@@ -128,7 +128,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     }
 
     void createPublicLobby() throws JSONException {
-        String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies/" + user.getId();
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies/public?ownerId=" + (long)user.getId();// + "&name=" + user.getUsername();
         JSONObject jsonLobby = new JSONObject();
 
         JsonObjectRequest request = new JsonObjectRequest(
@@ -136,6 +136,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                 url,
                 jsonLobby,
                 response -> {
+                    System.out.println("i'm working");
                     try {
                         handleLobbyCreated(response, false); //is not private
                     } catch (JSONException e) {
@@ -175,6 +176,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         currentLobby = new LobbyInfo();
         currentLobby.setId(response.getLong("id"));
         currentLobby.setLobbyCode(response.getInt("lobbyCode"));
+        System.out.println(response.getInt("lobbyCode"));
         currentLobby.setName(response.optString("name", "Lobby " + currentLobby.getLobbyCode()));
         currentLobby.setOwnerId((long)user.getId());
         currentLobby.setPrivate(isPrivate);
