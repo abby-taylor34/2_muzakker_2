@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -18,6 +19,8 @@ import java.util.Map;
 @RequestMapping("/api/games")
 @RequiredArgsConstructor
 public class GameController {
+
+    private final GameRepository gameRepo;
 
     /**
      * Retrieves the current state of an active game session.
@@ -34,15 +37,21 @@ public class GameController {
      *         or a 404 response if the game does not exist
      */
     @GetMapping("/{gameId}/state")
-    public ResponseEntity<Map<String, Object>> getGameState(@PathVariable Long gameId) {
-        GameSession game = GameManager.getGame(gameId);
-        if (game == null) return ResponseEntity.notFound().build();
-
-        return ResponseEntity.ok(Map.of(
-                "gameId", gameId,
-                "phase", game.getPhase(),
-                "players", game.getPlayers().size(),
-                "tick", game.getTickCount()
-        ));
+    public ResponseEntity<?> getGameState(@PathVariable Long gameId) {
+        return gameRepo.findById(gameId)
+                .map(game -> {
+                    Map<String, Object> response = new HashMap<>();
+                    response.put("gameId", game.getGameId());
+                    response.put("lobbyId",
+                            game.getLobbyId() != null ? game.getLobbyId().getId() : null);
+                    response.put("status", game.getStatus());
+                    response.put("startTime", game.getStartTime());
+                    response.put("endTime", game.getEndTime());
+                    response.put("durationSeconds", game.getDurationSeconds());
+                    response.put("stateData", game.getGameState());
+                    return ResponseEntity.ok(response);
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
+
 }

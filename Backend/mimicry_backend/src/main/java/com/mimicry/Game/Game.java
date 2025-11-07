@@ -1,5 +1,6 @@
 package com.mimicry.Game;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.mimicry.Lobbies.Lobbies;
 import com.mimicry.User.User;
 import jakarta.persistence.*;
@@ -43,10 +44,12 @@ public class Game {
     private Lobbies lobby;
 
     /** The timestamp marking when the game started. */
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     @Column(name = "start_time")
     private LocalDateTime startTime;
 
     /** The timestamp marking when the game ended. */
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     @Column(name = "end_time")
     private LocalDateTime endTime;
 
