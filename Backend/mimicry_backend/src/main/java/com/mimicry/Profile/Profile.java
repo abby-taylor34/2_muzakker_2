@@ -1,6 +1,7 @@
 package com.mimicry.Profile;
 
 import com.mimicry.User.User;
+import com.mimicry.UserStats.UserStats;
 import jakarta.persistence.*;
 import java.util.Date;
 
@@ -17,18 +18,16 @@ public class Profile {
     private User player;
 
     private String status;
-    /**
-     * Abby: I made the date and timestamp as Date objects instead for easier parsing
-     * and compatibility with the NotificationWebsocket.
-     * lastActive remains a timestamp and joinDate remains a date.
-     */
+
     @Temporal(TemporalType.TIMESTAMP)
-    private Date lastActive;// Last online timestamp
+    private Date lastActive;
+
     @Temporal(TemporalType.DATE)
-    private Date joinDate;        // Account creation date
+    private Date joinDate;
+
     private int totalKills = 0;
     private int totalGamesWon = 0;
-    private String profilePicture;     // optional cosmetic avatar
+    private String profilePicture;
 
     public Profile() {}
 
@@ -67,5 +66,13 @@ public class Profile {
     public int getMembershipDurationInDays() {
         long diff = (new Date().getTime() - joinDate.getTime());
         return (int) (diff / (1000 * 60 * 60 * 24));
+    }
+
+    public void updateFromUserStats(UserStats userStats) {
+        if (userStats == null) return;
+
+        this.totalKills = userStats.getTotalKills();
+        this.totalGamesWon = userStats.getTotalGamesWon();
+        this.lastActive = new Date();
     }
 }
