@@ -1,6 +1,12 @@
 package com.mimicry.Notifications;
 
+import com.mimicry.Profile.Profile;
+import com.mimicry.Profile.ProfileRepository;
+import com.mimicry.User.User;
 import jakarta.persistence.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
 import java.util.Date;
 
 /**
@@ -60,11 +66,18 @@ public class Notifications {
     private boolean read;
     /**
      * To make a unique Notifications list so users can delete and clear their own personal Notifications without
-     * affecting the public read of the notifications object.
+     * affecting the public read of the notifications object. Making the fetch type as EAGER helps load everything
+     * within the system in due time so nothing contains a proxy error.
      */
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_notifications_id", referencedColumnName = "id")
     private UserNotifications userNotifications;
+
+    @Column(name = "from_user_id")
+    private Long fromUserId;
+
+    @Column(name = "to_user_id")
+    private Long toUserId;
 
     /**
      * The constructor for a new Notification in the table and for the users.
@@ -84,13 +97,16 @@ public class Notifications {
      * @param toUsername
      * @param timestamp
      */
-    public Notifications(String message, String fromUsername, String toUsername, Date timestamp, NotificationsType type, boolean read) {
+    public Notifications(String message, String fromUsername, String toUsername, Date timestamp, NotificationsType type, boolean read, Long toId, Long fromId) {
         this.message = message;
         this.fromUsername = fromUsername;
         this.toUsername = toUsername;
         this.timestamp = timestamp;
         this.type = type;
         this.read = read;
+
+        this.fromUserId = fromId;
+        this.toUserId = toId;
     }
 
     /**
@@ -143,12 +159,23 @@ public class Notifications {
     public void setRead(boolean read) {
         this.read = read;
     }
-
     public UserNotifications getUserNotifications() {
         return userNotifications;
     }
     public void setUserNotifications(UserNotifications userNotifications) {
         this.userNotifications = userNotifications;
+    }
+    public Long getFromUserId() {
+        return fromUserId;
+    }
+    public void setFromUserId(Long fromUserId) {
+        this.fromUserId = fromUserId;
+    }
+    public Long getToUserId() {
+        return toUserId;
+    }
+    public void setToUserId(Long toUserId) {
+        this.toUserId = toUserId;
     }
 }
 

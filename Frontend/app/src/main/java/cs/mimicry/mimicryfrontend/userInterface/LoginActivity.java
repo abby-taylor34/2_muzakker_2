@@ -80,6 +80,7 @@ public class LoginActivity extends AppCompatActivity {
 //        String url = getString(R.string.base_url) + "/user/byUser/" + username;
         String url = "http://coms-3090-035.class.las.iastate.edu:8080" + "/user/byUser/" + username;
         //String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/14";
+        //String url = "http://localhost:8080/user/byUser/" + username;
         JsonObjectRequest stringRequest = new JsonObjectRequest(Request.Method.GET, url, null,
                 new Response.Listener<JSONObject>() {
                     @Override
@@ -94,8 +95,7 @@ public class LoginActivity extends AppCompatActivity {
                             boolean is_admin = response.optBoolean("is_admin");
                             if(checkUser.equals(username)){
                                 if(checkPass.equals(password)){
-                                    Log.d("LoginDebug", "Starting MainActivity for user " + username);
-                                    userInfo = new User(id, username, email, password, times_user_changes, is_admin);
+                                    userInfo = new User(id, username, email, password, times_user_changes, is_admin, "");
                                     Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                                     intent.putExtra("UserInfoToStart", userInfo);
                                     startActivity(intent);

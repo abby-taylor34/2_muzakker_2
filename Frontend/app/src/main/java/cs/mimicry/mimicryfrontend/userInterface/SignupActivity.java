@@ -126,6 +126,7 @@ public class SignupActivity extends AppCompatActivity {
                         message = error.toString();
                     }
                     Toast.makeText(SignupActivity.this, "Signup failed: " + message, Toast.LENGTH_SHORT).show();
+                    System.out.println(message);
 
                 })
         {

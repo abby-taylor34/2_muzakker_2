@@ -23,7 +23,11 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
         "com.mimicry.Monster",
         "com.mimicry.Profile",
         "com.mimicry.Friendship",
-        "com.mimicry.Notifications"
+        "com.mimicry.Notifications",
+        "com.mimicry.Game",
+        "com.mimicry.GameParticipants",
+        "com.mimicry.LobbyParticipants",
+        "com.mimicry.LobbyToGame"
 })
 @EnableJpaRepositories(basePackages = {
         "com.mimicry.User",
@@ -32,7 +36,11 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
         "com.mimicry.Monster",
         "com.mimicry.Profile",
         "com.mimicry.Friendship",
-        "com.mimicry.Notifications"
+        "com.mimicry.Notifications",
+        "com.mimicry.Game",
+        "com.mimicry.GameParticipants",
+        "com.mimicry.LobbyParticipants",
+        "com.mimicry.LobbyToGame"
 })
 @EntityScan(basePackages = {
         "com.mimicry.User",
@@ -41,7 +49,11 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
         "com.mimicry.Monster",
         "com.mimicry.Profile",
         "com.mimicry.Friendship",
-        "com.mimicry.Notifications"
+        "com.mimicry.Notifications",
+        "com.mimicry.Game",
+        "com.mimicry.GameParticipants",
+        "com.mimicry.LobbyParticipants",
+        "com.mimicry.LobbyToGame"
 })
 public class MimicryMain {
     public static void main(String[] args) {

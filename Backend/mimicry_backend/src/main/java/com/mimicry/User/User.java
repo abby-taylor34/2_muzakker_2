@@ -1,5 +1,6 @@
 package com.mimicry.User;
 
+import com.mimicry.Profile.Profile;
 import jakarta.persistence.*;
 
 /**
@@ -83,6 +84,15 @@ public class User {
         this.password = password;
         this.times_user_changes = 0;
         this.type = UserType.USER;
+    }
+
+    /**
+     * For translating users as lobby participants.
+     *
+     */
+    public User(Long id, String username) {
+        this.id = id;
+        this.username = username;
     }
 
     /**

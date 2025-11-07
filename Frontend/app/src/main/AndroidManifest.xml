@@ -11,6 +11,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
+        android:screenOrientation="landscape"
         android:supportsRtl="true"
         android:theme="@style/Theme.MimicryFrontend"
         android:usesCleartextTraffic="true"
@@ -19,8 +20,8 @@
             android:name=".userInterface.NotificationsActivity"
             android:exported="false" />
         <activity
-            android:name=".userInterface.ProfileActivity"
-            android:exported="false"/>
+            android:name=".userInterface.WaitingRoom.LobbyWaitingRoomActivity"
+            android:exported="false" />
         <activity
             android:name=".userInterface.CreateLobbyActivity"
             android:exported="false" />
@@ -29,17 +30,18 @@
             android:exported="false" />
         <activity
             android:name=".userInterface.BestiaryActivity"
-            android:exported="false"/>
+            android:exported="false" />
         <activity
             android:name=".userInterface.publicLobbyActivity"
             android:exported="false" />
+        <activity android:name=".userInterface.ProfileActivity"
+            android:exported="false"/>
         <activity
             android:name=".userInterface.MyAccountActivity"
             android:exported="false" />
         <activity
             android:name=".gameEngine.GameActivity"
             android:exported="false" />
-
         <activity
             android:name=".userInterface.SignupActivity"
             android:exported="false" />

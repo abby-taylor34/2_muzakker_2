@@ -24,18 +24,14 @@ public interface NotificationsRepository extends JpaRepository<Notifications, Lo
      */
     void deleteById(Long id);
     /*
-    Finds certain Notifications in a list format by their type and if they are unread. Essentially, we use this
-    for broadcasts specifically and finding the unread ones for a certain user within PastNotifications.
-     */
-    List<Notifications> findByTypeAndReadFalse(NotificationsType type);
-    /*
     Find the user's UserNotifications list and by which ones AREN'T the specified type (we use Broadcast as the type,
     so finding all private Notifications) and if they are unread.
      */
     List<Notifications> findByUserNotificationsAndTypeNotAndReadFalse(UserNotifications container, NotificationsType notificationsType);
-
-    List<Notifications> findByUserNotifications(UserNotifications container);
-
+    /*
+    Finds all the unread notifications of a certain type in a specific user's notifications list. This is primarily used for
+    admin broadcasts.
+     */
     List<Notifications> findByUserNotificationsAndTypeAndReadFalse(UserNotifications container, NotificationsType notificationsType);
 }
 

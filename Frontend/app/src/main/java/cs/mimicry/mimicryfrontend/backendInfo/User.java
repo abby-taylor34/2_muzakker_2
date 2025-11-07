@@ -10,19 +10,20 @@ public class User extends AppCompatActivity implements Parcelable {
 
     private String username;
     private String password;
-
     private String email;
     private int id;
     private int times_user_changed;
     private boolean is_admin;
+    private String webSocketURL;
 
-    public User(int id, String username, String email, String password, int times_user_changed, boolean is_admin){
+    public User(int id, String username, String email, String password, int times_user_changed, boolean is_admin, String webSocketURL){
         this.id = id;
         this.username = username;
         this.email = email;
         this.password = email;
         this.times_user_changed = times_user_changed;
         this.is_admin = is_admin;
+        this.webSocketURL = webSocketURL;
     }
 
     protected User(Parcel in) {
@@ -32,6 +33,7 @@ public class User extends AppCompatActivity implements Parcelable {
         id = in.readInt();
         times_user_changed = in.readInt();
         is_admin = in.readByte() != 0;
+        webSocketURL = in.readString();
     }
 
     public static final Creator<User> CREATOR = new Creator<User>() {
@@ -80,6 +82,11 @@ public class User extends AppCompatActivity implements Parcelable {
     }
     public void setIs_Admin(boolean newIs_admin){this.is_admin = newIs_admin;}
 
+    public String getWebSocketURL(){return webSocketURL;}
+    public void setWebSocketURL(String webSocketURL){
+        this.webSocketURL = webSocketURL;
+    }
+
     //PARCELABLE STUFF
     @Override
     public int describeContents() {
@@ -94,6 +101,7 @@ public class User extends AppCompatActivity implements Parcelable {
         dest.writeInt(id);
         dest.writeInt(times_user_changed);
         dest.writeByte((byte) (is_admin ? 1 : 0));
+        dest.writeString(webSocketURL);
     }
 }
 
