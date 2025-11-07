@@ -1,28 +1,9 @@
 package com.mimicry.Profile;
 
 import com.mimicry.User.User;
-import com.mimicry.UserStats.UserStats;
 import jakarta.persistence.*;
+import java.util.Date;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
-
-/**
- * Author: Anna Hlusak
- *
- * Entity representing a player's profile within the system.
- *
- * A Profile stores information such as:
- *     Link to the associated User
- *     Current online/offline status
- *     Last active timestamp
- *     Account creation date
- *     Total kills and total games won
- *     Optional profile picture
- *
- * Profiles are updated based on activity tracked in {@link UserStats}.
- */
 @Entity
 @Table(name = "profile")
 public class Profile {
@@ -35,28 +16,27 @@ public class Profile {
     @JoinColumn(name = "player_id", nullable = false, unique = true)
     private User player;
 
-    private LocalDateTime lastActive;  // Last online timestamp
-    private LocalDate joinDate;        // Account creation date
+    private String status;
+    /**
+     * Abby: I made the date and timestamp as Date objects instead for easier parsing
+     * and compatibility with the NotificationWebsocket.
+     * lastActive remains a timestamp and joinDate remains a date.
+     */
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date lastActive;// Last online timestamp
+    @Temporal(TemporalType.DATE)
+    private Date joinDate;        // Account creation date
     private int totalKills = 0;
     private int totalGamesWon = 0;
     private String profilePicture;     // optional cosmetic avatar
 
     public Profile() {}
 
-    public Profile(User player, String status, LocalDateTime lastActive, LocalDate joinDate) {
+    public Profile(User player, String status, Date lastActive, Date joinDate) {
         this.player = player;
+        this.status = status;
         this.lastActive = lastActive;
         this.joinDate = joinDate;
-    }
-
-    /**
-     * Updates statistics according to the UserStats tracker
-      * @param userStats
-     */
-    public void updateFromUserStats(UserStats userStats) {
-        this.totalGamesWon = userStats.getTotalGamesWon();
-        this.totalKills = userStats.getTotalKills();
-        this.lastActive = LocalDateTime.now();
     }
 
     // ---------------- Getters & Setters ----------------
@@ -65,17 +45,14 @@ public class Profile {
     public User getPlayer() { return player; }
     public void setPlayer(User player) { this.player = player; }
 
-    public String getStatus() {
-        if (lastActive == null) return "OFFLINE";
-        return lastActive.isAfter(LocalDateTime.now().minusMinutes(5)) ? "ONLINE" : "OFFLINE";
-    }
-    public void setStatus(String status) { this.lastActive = LocalDateTime.now(); }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
 
-    public LocalDateTime getLastActive() { return lastActive; }
-    public void setLastActive(LocalDateTime lastActive) { this.lastActive = lastActive; }
+    public Date getLastActive() { return lastActive; }
+    public void setLastActive(Date lastActive) { this.lastActive = lastActive; }
 
-    public LocalDate getJoinDate() { return joinDate; }
-    public void setJoinDate(LocalDate joinDate) { this.joinDate = joinDate; }
+    public Date getJoinDate() { return joinDate; }
+    public void setJoinDate(Date joinDate) { this.joinDate = joinDate; }
 
     public int getTotalKills() { return totalKills; }
     public void setTotalKills(int totalKills) { this.totalKills = totalKills; }
@@ -86,8 +63,9 @@ public class Profile {
     public String getProfilePicture() { return profilePicture; }
     public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
 
+    // ---------------- Helper Methods ----------------
     public int getMembershipDurationInDays() {
-        if (joinDate == null) return 0;
-        return (int) ChronoUnit.DAYS.between(joinDate, LocalDate.now());
+        long diff = (new Date().getTime() - joinDate.getTime());
+        return (int) (diff / (1000 * 60 * 60 * 24));
     }
 }

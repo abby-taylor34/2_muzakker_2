@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -80,7 +81,7 @@ public class ProfileController {
         }
 
         profile.setStatus(status.toUpperCase());
-        profile.setLastActive(LocalDateTime.now());
+        profile.setLastActive(new Date());
         profileRepository.save(profile);
 
         return ResponseEntity.ok().build();

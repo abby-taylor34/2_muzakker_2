@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mimicry Notifications</title>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 28px;
+        }
+
+        h2 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        input, select, button {
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        select {
+            min-width: 180px;
+            background: white;
+            cursor: pointer;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        button.secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        button.secondary:hover:not(:disabled) {
+            background: #d0d0d0;
+        }
+
+        button.danger {
+            background: #f44336;
+        }
+
+        button.danger:hover:not(:disabled) {
+            background: #da190b;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        #messageForm {
+            display: none;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            align-items: flex-start;
+        }
+
+        .form-row input, .form-row select {
+            flex: 1;
+        }
+
+        #notifications {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 2px solid #f0f0f0;
+            border-radius: 8px;
+            padding: 16px;
+            background: #fafafa;
+        }
+
+        .notification {
+            background: white;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            animation: slideIn 0.3s ease-out;
+            position: relative;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+        }
+
+        .notification.friend-request {
+            border-left-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .notification.friend-accept {
+            border-left-color: #2196f3;
+            background: #e3f2fd;
+        }
+
+        .notification.friend-reject {
+            border-left-color: #ff9800;
+            background: #fff3e0;
+        }
+
+        .notification.broadcast {
+            border-left-color: #ffc107;
+            background: #fffbf0;
+        }
+
+        .notification.server {
+            border-left-color: #9e9e9e;
+            background: #f5f5f5;
+        }
+
+        .notification.error {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .notification-type {
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .notification-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .notification-message {
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .notification-from {
+            font-size: 12px;
+            color: #666;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        #console {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .console-line {
+            margin-bottom: 4px;
+            word-break: break-all;
+        }
+
+        .console-time {
+            color: #888;
+            margin-right: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            background: #f44336;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #f44336;
+            color: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            opacity: 0.7;
+        }
+
+        .delete-btn:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h1>🔔 Mimicry Notifications</h1>
+        <p class="subtitle">Real-time notification system powered by WebSocket</p>
+
+        <div class="input-group">
+            <input type="text" id="username" placeholder="Enter your username" />
+            <button id="connectBtn" onclick="connect()">Connect</button>
+            <button id="disconnectBtn" class="secondary" onclick="disconnect()" disabled>Disconnect</button>
+        </div>
+
+        <div id="connectionStatus">
+                <span class="status disconnected">
+                    <span class="status-dot"></span>
+                    Not Connected
+                </span>
+        </div>
+    </div>
+
+    <div id="messageForm" class="card">
+        <h2>📨 Send Notification</h2>
+
+        <div class="form-row">
+            <select id="type" onchange="updateFormFields()">
+                <option value="FRIEND_REQUEST">Friend Request</option>
+                <option value="FRIEND_ACCEPT">Friend Accept</option>
+                <option value="FRIEND_REJECT">Friend Reject</option>
+                <option value="ADMIN_BROADCAST">Admin Broadcast</option>
+            </select>
+            <input type="text" id="toUser" placeholder="Recipient username" />
+        </div>
+
+        <div class="form-row" id="messageRow" style="display: none;">
+            <input type="text" id="message" placeholder="Enter your message" />
+        </div>
+
+        <button onclick="sendNotification()">Send Notification</button>
+        <button class="danger" onclick="clearNotifications()">Clear All Notifications</button>
+    </div>
+
+    <div class="card">
+        <h2>
+            📬 Notifications
+            <span id="unreadBadge" class="badge" style="display: none;">0</span>
+        </h2>
+        <div id="notifications">
+            <div class="empty-state">
+                <div class="empty-state-icon">📭</div>
+                <p>No notifications yet</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🖥️ Debug Console</h2>
+        <div id="console"></div>
+    </div>
+</div>
+
+<script>
+    let stompClient = null;
+    let currentUser = null;
+    let unreadCount = 0;
+
+    function log(message, type = 'info') {
+        const console = document.getElementById('console');
+        const line = document.createElement('div');
+        line.className = 'console-line';
+
+        const time = new Date().toLocaleTimeString();
+        const icon = type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️';
+
+        line.innerHTML = `<span class="console-time">[${time}]</span> ${icon} ${message}`;
+        console.appendChild(line);
+        console.scrollTop = console.scrollHeight;
+    }
+
+    function updateFormFields() {
+        const type = document.getElementById('type').value;
+        const messageRow = document.getElementById('messageRow');
+        const toUserInput = document.getElementById('toUser');
+
+        if (type === 'ADMIN_BROADCAST') {
+            messageRow.style.display = 'flex';
+            toUserInput.style.display = 'none';
+        } else {
+            messageRow.style.display = 'none';
+            toUserInput.style.display = 'block';
+        }
+    }
+
+    function connect() {
+        currentUser = document.getElementById('username').value.trim();
+        if (!currentUser) {
+            alert('Please enter a username');
+            return;
+        }
+
+        log(`Connecting as ${currentUser}...`);
+
+        const socket = new SockJS('/ws');
+        stompClient = Stomp.over(socket);
+        stompClient.debug = null;
+
+        const headers = { username: currentUser };
+
+        stompClient.connect(headers,
+            function(frame) {
+                log(`Connected successfully as ${currentUser}`, 'success');
+
+                document.getElementById('connectionStatus').innerHTML = `
+                    <span class="status connected">
+                        <span class="status-dot"></span>
+                        Connected as ${currentUser}
+                    </span>
+                `;
+                document.getElementById('messageForm').style.display = 'block';
+                document.getElementById('connectBtn').disabled = true;
+                document.getElementById('disconnectBtn').disabled = false;
+
+                stompClient.subscribe('/user/queue/notifications', function(message) {
+                    log('Received private notification');
+                    handleNotification(JSON.parse(message.body));
+                });
+
+                stompClient.subscribe('/topic/broadcasts', function(message) {
+                    log('Received broadcast notification');
+                    handleNotification(JSON.parse(message.body));
+                });
+
+                stompClient.subscribe('/user/queue/errors', function(message) {
+                    log('Received error message', 'error');
+                    handleNotification(JSON.parse(message.body));
+                });
+            },
+            function(error) {
+                log(`Connection failed: ${error}`, 'error');
+                alert('Connection failed. Please try again.');
+            }
+        );
+    }
+
+    function disconnect() {
+        if (stompClient !== null) {
+            stompClient.disconnect();
+            log('Disconnected', 'info');
+        }
+
+        document.getElementById('connectionStatus').innerHTML = `
+            <span class="status disconnected">
+                <span class="status-dot"></span>
+                Not Connected
+            </span>
+        `;
+        document.getElementById('messageForm').style.display = 'none';
+        document.getElementById('connectBtn').disabled = false;
+        document.getElementById('disconnectBtn').disabled = true;
+        currentUser = null;
+    }
+
+    function sendNotification() {
+        if (!stompClient || !stompClient.connected) {
+            alert('Not connected!');
+            return;
+        }
+
+        const type = document.getElementById('type').value;
+        const toUser = document.getElementById('toUser').value.trim();
+        const message = document.getElementById('message').value.trim();
+
+        if (type === 'ADMIN_BROADCAST' && !message) {
+            alert('Please enter a message for the broadcast');
+            return;
+        }
+
+        if (type !== 'ADMIN_BROADCAST' && !toUser) {
+            alert('Please enter a recipient username');
+            return;
+        }
+
+        const notification = {
+            type: type,
+            fromUsername: currentUser,
+            toUsername: toUser || null,
+            message: message || null,
+            timestamp: new Date().toISOString()
+        };
+
+        let endpoint = '/app/sendFriendRequest';
+        switch(type) {
+            case 'FRIEND_ACCEPT':
+                endpoint = '/app/sendFriendAccept';
+                break;
+            case 'FRIEND_REJECT':
+                endpoint = '/app/sendFriendReject';
+                break;
+            case 'ADMIN_BROADCAST':
+                endpoint = '/app/sendBroadcast';
+                break;
+        }
+
+        log(`Sending ${type} to ${toUser || 'ALL'}`);
+        stompClient.send(endpoint, {}, JSON.stringify(notification));
+
+        document.getElementById('message').value = '';
+        document.getElementById('toUser').value = '';
+    }
+
+    function clearNotifications() {
+        if (!stompClient || !stompClient.connected) {
+            alert('Not connected!');
+            return;
+        }
+
+        if (confirm('Clear all notifications?')) {
+            log('Clearing all notifications');
+            stompClient.send('/app/clearNotifications', {}, currentUser);
+
+            setTimeout(() => {
+                document.getElementById('notifications').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✨</div>
+                        <p>All notifications cleared!</p>
+                    </div>
+                `;
+                updateUnreadBadge(0);
+            }, 500);
+        }
+    }
+
+    function clearSingleNotification(notificationId, element) {
+        if (!stompClient || !stompClient.connected) {
+            alert('Not connected!');
+            return;
+        }
+
+        log(`Clearing notification ${notificationId}`);
+        stompClient.send('/app/clearNotification', {}, JSON.stringify(notificationId));
+
+        // Remove from UI
+        element.style.animation = 'slideOut 0.3s ease-out';
+        setTimeout(() => {
+            element.remove();
+
+            // Check if there are no more notifications
+            const container = document.getElementById('notifications');
+            if (container.children.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No notifications</p>
+                    </div>
+                `;
+            }
+
+            if (unreadCount > 0) {
+                unreadCount--;
+                updateUnreadBadge(unreadCount);
+            }
+        }, 300);
+    }
+
+    function handleNotification(notification) {
+        const container = document.getElementById('notifications');
+
+        if (container.querySelector('.empty-state')) {
+            container.innerHTML = '';
+        }
+
+        const notifDiv = document.createElement('div');
+        notifDiv.className = 'notification';
+
+        const typeClass = notification.type.toLowerCase().replace('_', '-');
+        notifDiv.classList.add(typeClass);
+
+        const time = notification.timestamp ?
+            new Date(notification.timestamp).toLocaleTimeString() :
+            new Date().toLocaleTimeString();
+
+        let typeLabel = notification.type.replace('_', ' ');
+        let message = notification.message || getDefaultMessage(notification);
+
+        // Add delete button (don't show for server messages)
+        const deleteBtn = notification.type !== 'SERVER_MESSAGE' && notification.id ?
+            `<button class="delete-btn" onclick="clearSingleNotification(${notification.id}, this.parentElement)" title="Delete notification">×</button>` :
+            '';
+
+        notifDiv.innerHTML = `
+            ${deleteBtn}
+            <div class="notification-header">
+                <span class="notification-type">${typeLabel}</span>
+                <span class="notification-time">${time}</span>
+            </div>
+            <div class="notification-message">${message}</div>
+            ${notification.fromUsername ? `<div class="notification-from">From: ${notification.fromUsername}</div>` : ''}
+        `;
+
+        container.insertBefore(notifDiv, container.firstChild);
+
+        if (!notification.read && notification.type !== 'SERVER_MESSAGE') {
+            unreadCount++;
+            updateUnreadBadge(unreadCount);
+        }
+    }
+
+    function getDefaultMessage(notification) {
+        switch(notification.type) {
+            case 'FRIEND_REQUEST':
+                return `${notification.fromUsername} sent you a friend request!`;
+            case 'FRIEND_ACCEPT':
+                return `${notification.fromUsername} accepted your friend request!`;
+            case 'FRIEND_REJECT':
+                return `${notification.fromUsername} rejected your friend request.`;
+            default:
+                return 'New notification';
+        }
+    }
+
+    function updateUnreadBadge(count) {
+        const badge = document.getElementById('unreadBadge');
+        if (count > 0) {
+            badge.textContent = count;
+            badge.style.display = 'inline-block';
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+
+    window.addEventListener('beforeunload', function() {
+        if (stompClient !== null) {
+            stompClient.disconnect();
+        }
+    });
+
+    log('Page loaded. Enter username and click Connect.');
+</script>
+</body>
+</html>

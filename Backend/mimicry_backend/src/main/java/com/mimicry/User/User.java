@@ -65,13 +65,11 @@ public class User {
     private int times_user_changes;
 
     /**
-    The com.mimicry.com.mimicry.Lobbies.Lobbies.User's admin status was another suggestion via Front developer Cole Flickinger.
-    With this feature, it will allow the Mimicry team and other collaborators to have specific access to rooms and
-    features within the system when logging in. The complete implementation has not been completely done, so more
-    to come.
+     * The UserType is the specific type a Notifications object is compared to its function.
+     * This will be set in frontend usage and is implemented in backend and Notifications usage.
      */
-    @Column(name = "is_admin")
-    private boolean is_admin;
+    @Column(name = "user_type")
+    private UserType type;
 
     /**
      * This is the public constructor for taking in objects used in JSON body format to assign to a new com.mimicry.com.mimicry.Lobbies.Lobbies.User.
@@ -85,7 +83,16 @@ public class User {
         this.email = email;
         this.password = password;
         this.times_user_changes = 0;
-        this.is_admin = false;
+        this.type = UserType.USER;
+    }
+
+    /**
+     * For translating users as lobby participants.
+     *
+     */
+    public User(Long id, String username) {
+        this.id = id;
+        this.username = username;
     }
 
     /**
@@ -186,20 +193,12 @@ public class User {
     }
 
     /**
-     * This function gets the current com.mimicry.com.mimicry.Lobbies.Lobbies.User's admin status for which they are trying to fetch.
-     *
-     * @return boolean is_admin
+     * Getters and setters for the NotificationsType
      */
-    public boolean isIs_admin() {
-        return is_admin;
+    public UserType getType() {
+        return type;
     }
-
-    /**
-     * Sets the com.mimicry.com.mimicry.Lobbies.Lobbies.User's admin status.
-     *
-     * @param is_admin
-     */
-    public void setIs_admin(boolean is_admin) {
-        this.is_admin = is_admin;
+    public void setType(UserType type) {
+        this.type = type;
     }
 }

@@ -18,42 +18,42 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 @SpringBootApplication
 @ComponentScan(basePackages = {
         "com.mimicry.User",
-        "com.mimicry.UserStats",
         "com.mimicry.Lobbies",
-        "com.mimicry.LobbyParticipants",
         "com.mimicry.Beastiary",
         "com.mimicry.Monster",
         "com.mimicry.Profile",
         "com.mimicry.Friendship",
-        "com.mimicry.Maps",
+        "com.mimicry.Notifications",
         "com.mimicry.Game",
         "com.mimicry.GameParticipants",
+        "com.mimicry.LobbyParticipants",
+        "com.mimicry.LobbyToGame"
 })
 @EnableJpaRepositories(basePackages = {
         "com.mimicry.User",
-        "com.mimicry.UserStats",
         "com.mimicry.Lobbies",
-        "com.mimicry.LobbyParticipants",
         "com.mimicry.Beastiary",
         "com.mimicry.Monster",
         "com.mimicry.Profile",
         "com.mimicry.Friendship",
-        "com.mimicry.Maps",
+        "com.mimicry.Notifications",
         "com.mimicry.Game",
         "com.mimicry.GameParticipants",
+        "com.mimicry.LobbyParticipants",
+        "com.mimicry.LobbyToGame"
 })
 @EntityScan(basePackages = {
         "com.mimicry.User",
-        "com.mimicry.UserStats",
         "com.mimicry.Lobbies",
-        "com.mimicry.LobbyParticipants",
         "com.mimicry.Beastiary",
         "com.mimicry.Monster",
         "com.mimicry.Profile",
         "com.mimicry.Friendship",
-        "com.mimicry.Maps",
+        "com.mimicry.Notifications",
         "com.mimicry.Game",
         "com.mimicry.GameParticipants",
+        "com.mimicry.LobbyParticipants",
+        "com.mimicry.LobbyToGame"
 })
 public class MimicryMain {
     public static void main(String[] args) {

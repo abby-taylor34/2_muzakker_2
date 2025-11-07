@@ -1,6 +1,8 @@
 package com.mimicry.Lobbies;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -15,37 +17,18 @@ import java.util.Optional;
  */
 @Repository
 public interface LobbiesRepository extends JpaRepository<Lobbies, Long> {
-    /**
-     * Finds a lobby by its unique lobby code.
-     *
-     * @param lobbyCode the code assigned to the lobby
-     * @return an {@link Optional} containing the found {@link Lobbies} if present
-     */
+
     Optional<Lobbies> findByLobbyCode(int lobbyCode);
-
-    /**
-     * Checks whether a lobby exists for a given owner.
-     * Prevents users from owning multiple lobbies simultaneously.
-     *
-     * @param ownerId the ID of the lobby owner
-     * @return {@code true} if the owner already has a lobby; {@code false} otherwise
-     */
     boolean existsByOwnerId(Long ownerId);
+    List<Lobbies> findByOwnerId(Long ownerId);
 
-    /**
-     * Finds a lobby associated with a specific owner.
-     *
-     * @param ownerId the ID of the lobby owner
-     * @return an {@link Optional} containing the {@link Lobbies} if found
-     */
-    Optional<Lobbies> findByOwnerId(Long ownerId);
+    @Query("SELECT l FROM Lobbies l WHERE l.isPrivate = false AND l.status = 'WAITING'")
+    List<Lobbies> findWaitingPublicLobbies();
 
-    /**
-     * Finds lobbies based on their privacy setting and current status.
-     *
-     * @param isPrivate whether the lobby is private or public
-     * @param status    the current {@link Lobbies.LobbyStatus} of the lobby
-     * @return a list of matching {@link Lobbies}
-     */
-    List<Lobbies> findByIsPrivateAndStatus(boolean isPrivate, Lobbies.LobbyStatus status);
+    List<Lobbies> findByStatus(Lobbies.LobbyStatus status);
+
+    // TEMPORARILY COMMENTED OUT - will handle this logic in service layer
+    // @Query("SELECT COUNT(l) > 0 FROM Lobbies l WHERE l.ownerId = :userId OR l.id IN " +
+    //     "(SELECT lp.lobby.id FROM com.mimicry.LobbyParticipants.LobbyParticipants lp WHERE lp.user.id = :userId)")
+    // boolean isUserInAnyLobby(@Param("userId") Long userId);
 }

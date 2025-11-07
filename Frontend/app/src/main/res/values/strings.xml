@@ -4,4 +4,13 @@
     <string name="isDiscovered">Discovered: Found!</string>
     <string name="notDiscovered">Discovered: Not found!</string>
     <string name="my_account_activity_username">Placeholder</string>
+
+    <!-- ProfileActivity strings -->
+    <string name="profile_last_online">Last online: </string>
+    <string name="profile_monsters_killed">Monster kills: </string>
+    <string name="profile_games_won">Games won: </string>
+
+    <!-- base_url is http://10.0.2.2:8080 for LOCAL testing
+            and http://coms-3090-035.class.las.iastate.edu:8080 for remote server-->
+    <string name="base_url">http://10.0.2.2:8080</string>
 </resources>
