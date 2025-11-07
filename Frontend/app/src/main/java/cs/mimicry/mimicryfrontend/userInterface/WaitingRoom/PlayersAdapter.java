@@ -3,7 +3,6 @@ package cs.mimicry.mimicryfrontend.userInterface.WaitingRoom;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -35,17 +34,28 @@ public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerVi
     public void onBindViewHolder(@NonNull PlayerViewHolder holder, int position) {
         LobbyWaitingRoomActivity.PlayerInfo player = players.get(position);
 
-        // Set username
-        String displayName = player.username;
-        if (player.userId == currentUserId) {
-            displayName += " (You)";
-        }
-        if (player.isOwner) {
-            displayName += " 👑";
-        }
-        holder.usernameText.setText(displayName);
+        // Build display name with owner crown and "you" indicator
+        StringBuilder displayName = new StringBuilder(player.username);
 
-        // Set ready status
+        if (player.userId == currentUserId) {
+            displayName.append(" (You)");
+        }
+
+        if (player.isOwner) {
+            displayName.append(" 👑");
+        }
+
+        holder.usernameText.setText(displayName.toString());
+
+        // Display character selection if available
+        if (player.characterDecal != null && !player.characterDecal.isEmpty()) {
+            holder.characterText.setVisibility(View.VISIBLE);
+            holder.characterText.setText("Character: " + player.characterDecal);
+        } else {
+            holder.characterText.setVisibility(View.GONE);
+        }
+
+        // Set ready status with color and icon
         if (player.isReady) {
             holder.readyStatusText.setText("✓ Ready");
             holder.readyStatusText.setTextColor(holder.itemView.getContext()
@@ -56,7 +66,7 @@ public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerVi
                     .getResources().getColor(android.R.color.darker_gray));
         }
 
-        // Highlight current user's row
+        // Highlight current user's row with a subtle background
         if (player.userId == currentUserId) {
             holder.itemView.setBackgroundColor(holder.itemView.getContext()
                     .getResources().getColor(android.R.color.holo_blue_light));
@@ -76,11 +86,13 @@ public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerVi
     static class PlayerViewHolder extends RecyclerView.ViewHolder {
         TextView usernameText;
         TextView readyStatusText;
+        TextView characterText;
 
         public PlayerViewHolder(@NonNull View itemView) {
             super(itemView);
             usernameText = itemView.findViewById(R.id.player_username_text);
             readyStatusText = itemView.findViewById(R.id.player_ready_status_text);
+            characterText = itemView.findViewById(R.id.player_character_text);
         }
     }
 }
