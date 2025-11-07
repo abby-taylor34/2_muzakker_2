@@ -5,6 +5,7 @@ import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.RecyclerView;
 
 import org.java_websocket.handshake.ServerHandshake;
 
@@ -19,6 +20,8 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
     private Button notifications_back_btn;
     private Button clear_notifications_btn;
     private TextView notifications_txt;
+    private RecyclerView notifications_list;
+
     private ArrayList<NotificationModel> notifications = new ArrayList<>();
 
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,7 +31,10 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
     }
 
     private void initializeViews() {
-
+        notifications_back_btn.findViewById(R.id.notifications_back_btn);
+        clear_notifications_btn.findViewById(R.id.notifications_clear_btn);
+        notifications_txt.findViewById(R.id.notifications_notifications_txt);
+        notifications_list.findViewById(R.id.notifications_recycler_view);
     }
 
 
