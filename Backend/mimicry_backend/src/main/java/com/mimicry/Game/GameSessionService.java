@@ -23,7 +23,7 @@ public class GameSessionService {
     private final UserRepository userRepo;
 
     /**
-     * Records that a player killed a monster
+     * Records that a player killed a monster.
      */
     public void recordMonsterKill(Long gameId, Long userId, int xpGained) {
         gameParticipantsRepo.findByGameGameIdAndUserId(gameId, userId)

@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -41,17 +43,27 @@ public class GameController {
         return gameRepo.findById(gameId)
                 .map(game -> {
                     Map<String, Object> response = new HashMap<>();
+
+                    // Compute live duration if game is active
+                    Long duration = null;
+                    if (game.getEndTime() != null) {
+                        duration = game.getDurationSeconds() != null
+                                ? game.getDurationSeconds().longValue() : 0L;
+                    } else if (game.getStartTime() != null) {
+                        duration = Duration.between(
+                                game.getStartTime(), LocalDateTime.now()).getSeconds();
+                    }
+
                     response.put("gameId", game.getGameId());
                     response.put("lobbyId",
                             game.getLobbyId() != null ? game.getLobbyId().getId() : null);
                     response.put("status", game.getStatus());
                     response.put("startTime", game.getStartTime());
                     response.put("endTime", game.getEndTime());
-                    response.put("durationSeconds", game.getDurationSeconds());
+                    response.put("durationSeconds", duration);
                     response.put("stateData", game.getGameState());
                     return ResponseEntity.ok(response);
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
-
 }

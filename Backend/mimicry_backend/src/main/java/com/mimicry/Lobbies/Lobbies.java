@@ -1,7 +1,6 @@
 package com.mimicry.Lobbies;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.mimicry.LobbyParticipants.LobbyParticipants;
 import jakarta.persistence.*;
 
