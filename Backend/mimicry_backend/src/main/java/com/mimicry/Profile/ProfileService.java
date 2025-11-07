@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -49,7 +50,8 @@ public class ProfileService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        Profile profile = new Profile(user, "ACTIVE", LocalDateTime.now(), LocalDate.now());
+        Profile profile = new Profile(user, "ACTIVE", java.sql.Timestamp.valueOf(LocalDateTime.now()),
+                java.sql.Date.valueOf(LocalDate.now()));
         return profileRepository.save(profile);
     }
 
@@ -81,7 +83,7 @@ public class ProfileService {
     public void updateProfileStatus(Long userId, String status) {
         Profile profile = getOrCreateProfile(userId);
         profile.setStatus(status);
-        profile.setLastActive(java.time.LocalDateTime.now());
+        profile.setLastActive(Timestamp.valueOf(LocalDateTime.now()));
         profileRepository.save(profile);
     }
 
@@ -94,7 +96,7 @@ public class ProfileService {
     @Transactional
     public void updateProfileActivity(Long userId) {
         Profile profile = getOrCreateProfile(userId);
-        profile.setLastActive(java.time.LocalDateTime.now());
+        profile.setLastActive(Timestamp.valueOf(LocalDateTime.now()));
         profile.setStatus("ONLINE");
         profileRepository.save(profile);
     }
