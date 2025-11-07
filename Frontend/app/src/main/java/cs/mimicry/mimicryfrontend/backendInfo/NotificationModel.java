@@ -2,12 +2,14 @@ package cs.mimicry.mimicryfrontend.backendInfo;
 
 public class NotificationModel {
 
-    String message;
-    String fromUsername;
-    String toUsername;
-    String timestamp;
-    String type;
-    boolean read;
+    private String message; // message of the notification
+    private String fromUsername; // the username of the sender
+    private String toUsername; // the username of the receiver
+    private int fromId; // the id of the sender
+    private int toId; // the id of the receiver
+    private String timestamp; // timestamp of the notification
+    private String type; // the type of the notification
+    private boolean read; // boolean if the notification has been read or not
     public String getMessage() {
         return message;
     }
@@ -26,9 +28,11 @@ public class NotificationModel {
     public void setToUsername(String toUsername) {
         this.toUsername = toUsername;
     }
-    public String getTimestamp() {
-        return timestamp;
-    }
+    public int getFromId() { return fromId; };
+    public void setFromId(int id) { this.fromId = id; }
+    public int getToId() { return toId; }
+    public void setToId(int id) { this.toId = id; }
+    public String getTimestamp() { return timestamp; }
     public void setTimestamp(String timestamp) {
         this.timestamp = timestamp;
     }

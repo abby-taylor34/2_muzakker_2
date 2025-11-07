@@ -185,17 +185,16 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
          String jsonString = gson.toJson(newNotification);
          // send the json string to the websocket
          ws_manager.sendMessage(jsonString);
-         friendshipResponsePOST(user.getId(), notification.getFromUsername(), accepted);
+         friendshipResponsePOST(user.getId(), notification.getFromId(), notification.getFromUsername(), accepted);
      }
 
-     private void friendshipResponsePOST(int senderId, String toUsername, boolean accepted) {
-        getUserId(toUsername);
+     private void friendshipResponsePOST(int senderId, int receiverId, String receiverUsername, boolean accepted) {
         String acceptedOrRejected = accepted ? "/accept/" : "/reject/";
         String responseString = accepted ? "accepted " : "rejected ";
-        String url = base_url + "/friendship/" + senderId + acceptedOrRejected + requestId;
+        String url = base_url + "/friendship/" + senderId + acceptedOrRejected + receiverId;
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, null,
                 response -> {
-                    Toast.makeText(this, "You " + responseString + toUsername + "'s friend request.",
+                    Toast.makeText(this, "You " + responseString + receiverUsername + "'s friend request.",
                             Toast.LENGTH_SHORT).show();
                 }, error -> {
                 Toast.makeText(this, "Error making friend request response.", Toast.LENGTH_SHORT).show();
@@ -211,19 +210,4 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         }
      }
 
-     private void getUserId(String username) {
-        String url = base_url + "/user/byUser/" + username;
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null,
-                response -> {
-                    try {
-                        requestId = response.getInt("id");
-                    } catch (JSONException e) {
-                        throw new RuntimeException(e);
-                    }
-
-                }, error -> {
-            Toast.makeText(this, "Failed to get sender's ID", Toast.LENGTH_SHORT).show();
-        });
-        VolleySingleton.getInstance(this).addToRequestQueue(request);
-     }
  }

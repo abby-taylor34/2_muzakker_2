@@ -466,6 +466,10 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         n.setMessage("");
         n.setFromUsername(senderUsername);
         n.setToUsername(receiverUsername);
+        // new to and from id fields
+        n.setFromId(owner_user.getId());
+        n.setToId(profile_id);
+
         n.setType("FRIEND_REQUEST");
         n.setTimestamp("");
         n.setRead(false);
