@@ -38,10 +38,8 @@ public class LobbyToGameService {
         Game game = new Game(lobbyEntity);
         game = gameRepo.save(game); // Save to get the generated gameId
 
-        // FIX 2: Pass Game object instead of Long
         GameSession gameSession = GameManager.createGame(game, players);
 
-        // FIX 3: Use WebSocket service instead of Lobbies.broadcastToAll()
         webSocketService.broadcastToLobby(lobbyId, Map.of(
                 "type", "game_starting",
                 "gameId", game.getGameId(), // Use actual game ID, not lobbyId
