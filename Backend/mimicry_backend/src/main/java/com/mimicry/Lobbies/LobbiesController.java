@@ -12,35 +12,44 @@ import java.util.stream.Collectors;
 
 /**
  * Author: Abby Taylor and Anna Hlusak
- * Date: 10/03/2025, Edits: 11/6/2025
+ * Date: 10/03/2025, Edits: 11/06/2025
  *
- * LobbiesController acts as a RestController for intializing, editing, and deleting Lobbies objects
- * across our mySQL database. The Lobbies table is directly connected to the User table in the aspect of
- * the userId becoming the ownerId for the Lobbies object that is private in which they are assigned.
+ * <p><b>LobbiesController</b> is a REST controller responsible for managing {@link Lobbies}
+ * objects in the database. It allows clients to create, retrieve, and delete both public
+ * and private lobbies. Each lobby is associated with a {@link User} who owns it, and
+ * ownership determines permission to delete or modify the lobby.</p>
+ *
+ * <p>This controller connects the {@link LobbiesRepository} and {@link UserRepository}
+ * for full CRUD operations, ensuring that lobby ownership and player participation
+ * are validated through existing database entities.</p>
  */
 @RestController
 @RequestMapping("/lobbies")
 public class LobbiesController {
 
-    /**
-     * In order for the repositories to work together, they must be truly initialized within the program to
-     * exist and be able to be ran in the same application. This is done with the private final parameter
-     * and the initialzation of a LobbiesController with each repository.
-     *
-     * In the future, this would look the same for each file that relates to each other in some way.
-     * E.X.: com.mimicry.Beastiary would have Users table implemented this same way.
-     *
-     */
     private final UserRepository userRepository;
     private final LobbiesRepository lobbiesRepository;
 
+    /**
+     * Constructs a new LobbiesController with initialized repository dependencies.
+     *
+     * @param userRepository    Repository for user data access.
+     * @param lobbiesRepository Repository for lobby data access.
+     */
     public LobbiesController(UserRepository userRepository, LobbiesRepository lobbiesRepository) {
         this.userRepository = userRepository;
         this.lobbiesRepository = lobbiesRepository;
     }
 
     /**
-     * Create public lobby - returns basic info for WebSocket connection
+     * Creates a new PUBLIC lobby for a given owner.
+     * The lobby can be joined by any other users and returns
+     * basic connection data for WebSocket setup.
+     *
+     * @param ownerId The ID of the user creating the lobby.
+     * @param name    Optional name for the lobby.
+     * @return A {@link ResponseEntity} containing a {@link LobbyResponse} with lobby data,
+     *         or HTTP 400 if the owner already has an active lobby.
      */
     @PostMapping("/public")
     public ResponseEntity<LobbyResponse> createPublicLobby(@RequestParam Long ownerId,
@@ -64,7 +73,13 @@ public class LobbiesController {
     }
 
     /**
-     * Create private lobby
+     * Creates a new PRIVATE lobby for a given owner.
+     * The lobby can only be joined by invited players.
+     *
+     * @param ownerId The ID of the user creating the lobby.
+     * @param name    Optional name for the lobby.
+     * @return A {@link ResponseEntity} containing the new lobby information,
+     *         or HTTP 400 if the owner already has an existing lobby.
      */
     @PostMapping("/private")
     public ResponseEntity<LobbyResponse> createPrivateLobby(@RequestParam Long ownerId,
@@ -87,7 +102,10 @@ public class LobbiesController {
     }
 
     /**
-     * Browse public lobbies for joining
+     * Retrieves a list of all PUBLIC lobbies that are currently waiting
+     * for players to join (i.e., not in progress).
+     *
+     * @return A list of {@link LobbyResponse} objects representing active public lobbies.
      */
     @GetMapping("/public")
     public List<LobbyResponse> getPublicLobbies() {
@@ -97,7 +115,12 @@ public class LobbiesController {
     }
 
     /**
-     * Get lobby by code (for pre-join validation)
+     * Retrieves a lobby by its unique lobby code.
+     * This endpoint is typically used for pre-join validation.
+     *
+     * @param lobbyCode The numeric lobby code.
+     * @return A {@link ResponseEntity} containing the {@link LobbyResponse} if found,
+     *         or HTTP 404 if no lobby exists with that code.
      */
     @GetMapping("/code/{lobbyCode}")
     public ResponseEntity<LobbyResponse> getLobbyByCode(@PathVariable int lobbyCode) {
@@ -108,7 +131,10 @@ public class LobbiesController {
     }
 
     /**
-     * Get user's owned lobbies
+     * Retrieves all lobbies created by a specific user.
+     *
+     * @param ownerId The ID of the lobby owner.
+     * @return A list of {@link LobbyResponse} objects owned by the given user.
      */
     @GetMapping("/owner/{ownerId}")
     public List<LobbyResponse> getLobbiesByOwner(@PathVariable Long ownerId) {
@@ -119,7 +145,12 @@ public class LobbiesController {
     }
 
     /**
-     * Delete lobby by owner
+     * Deletes a lobby by its ID if the requesting user is the lobby’s owner.
+     * The lobby cannot be deleted if a game is already in progress.
+     *
+     * @param lobbyId The ID of the lobby to delete.
+     * @param ownerId The ID of the user requesting deletion.
+     * @return A {@link ResponseEntity} containing a success or failure message.
      */
     @DeleteMapping("/{lobbyId}")
     public ResponseEntity<String> deleteLobby(@PathVariable Long lobbyId,
@@ -139,7 +170,10 @@ public class LobbiesController {
         return ResponseEntity.ok("Lobby deleted successfully");
     }
 
-    // Simple response DTO
+    /**
+     * A simple response DTO used to return lobby information
+     * in a user-friendly and API-safe format.
+     */
     public static class LobbyResponse {
         public final Long id;
         public final int lobbyCode;
@@ -151,6 +185,11 @@ public class LobbiesController {
         public final Lobbies.LobbyStatus status;
         public final String createdAt;
 
+        /**
+         * Constructs a {@code LobbyResponse} object from a {@link Lobbies} entity.
+         *
+         * @param lobby The lobby entity to convert.
+         */
         public LobbyResponse(Lobbies lobby) {
             this.id = lobby.getId();
             this.lobbyCode = lobby.getLobbyCode();

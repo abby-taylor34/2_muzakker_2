@@ -7,17 +7,50 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Represents an in-memory, real-time session of an active {@link Game}.
+ *
+ * This class maintains the dynamic runtime state of a game,
+ * including players, monsters, chests, and the overall phase of the match.
+ * GameSessions are created and managed by {@link GameManager} and are not
+ * persisted directly — instead, they synchronize key data back to the
+ * persistent {@link Game} entity as needed.
+ *
+ * GameSessions handle core gameplay logic such as:
+ *     Player movement and actions=
+ *     Monster spawning and combat
+ *     Chest interactions
+ *     Tick-based updates for real-time synchronization
+ */
 @Slf4j
 @Data
 public class GameSession {
-    private Game game; // Reference to persistent game entity
+
+    /** The persistent game entity this session is based on. */
+    private Game game;
+
+    /** A map of players currently active in this session, keyed by user ID. */
     private Map<Long, Player> players = new ConcurrentHashMap<>();
+
+    /** A map of all chests currently spawned in the game. */
     private Map<String, Chest> chests = new ConcurrentHashMap<>();
+
+    /** A map of all monsters currently spawned in the game. */
     private Map<String, Monster> monsters = new ConcurrentHashMap<>();
+
+    /** The current phase of the game (WAITING, ACTIVE, or ENDED). */
     private GamePhase phase = GamePhase.WAITING;
+
+    /** Internal tick counter for timing and synchronization logic. */
     private int tickCount = 0;
 
-    // Inner classes for game objects
+    // ------------------------------------------------------------------------
+    // Inner Types
+    // ------------------------------------------------------------------------
+
+    /**
+     * Represents a player participating in the game session.
+     */
     @Data
     public static class Player {
         private Long id;
@@ -29,10 +62,21 @@ public class GameSession {
         private boolean alive = true;
         private transient long lastAttackTime;
 
+        /**
+         * Determines if the player is allowed to attack again,
+         * enforcing a cooldown of one second between attacks.
+         *
+         * @return true if the player can attack, false otherwise
+         */
         public boolean canAttack() {
             return System.currentTimeMillis() - lastAttackTime > 1000;
         }
 
+        /**
+         * Converts this player’s state to a map for WebSocket broadcasting.
+         *
+         * @return a map representation of the player
+         */
         public Map<String, Object> toMap() {
             return Map.of(
                     "id", id, "username", username,
@@ -42,6 +86,9 @@ public class GameSession {
         }
     }
 
+    /**
+     * Represents a collectible chest within the game world.
+     */
     @Data
     public static class Chest {
         private String id;
@@ -50,6 +97,9 @@ public class GameSession {
         private boolean mainChest = false;
     }
 
+    /**
+     * Represents a monster entity that can be attacked by players.
+     */
     @Data
     public static class Monster {
         private String id;
@@ -58,10 +108,27 @@ public class GameSession {
         private int xpReward = 25;
     }
 
+    /**
+     * Represents a position (x, y) in the game world.
+     */
     public record Position(float x, float y) {}
 
+    /**
+     * Enum representing the current phase of a game session.
+     */
     public enum GamePhase { WAITING, ACTIVE, ENDED }
 
+    // ------------------------------------------------------------------------
+    // Constructors
+    // ------------------------------------------------------------------------
+
+    /**
+     * Constructs a new game session for the given {@link Game} and lobby participants.
+     * Automatically initializes players, chests, and monsters for the session.
+     *
+     * @param game the persistent game entity
+     * @param lobbyPlayers the players participating in the session
+     */
     public GameSession(Game game, List<LobbyParticipants> lobbyPlayers) {
         this.game = game;
         initializePlayers(lobbyPlayers);
@@ -69,6 +136,16 @@ public class GameSession {
         generateMonsters();
     }
 
+    // ------------------------------------------------------------------------
+    // Initialization Methods
+    // ------------------------------------------------------------------------
+
+    /**
+     * Initializes player instances based on the provided lobby participants.
+     * Assigns spawn positions to each player.
+     *
+     * @param lobbyPlayers the list of players in the lobby
+     */
     private void initializePlayers(List<LobbyParticipants> lobbyPlayers) {
         Position[] spawns = {
                 new Position(2, 2), new Position(18, 2),
@@ -85,15 +162,16 @@ public class GameSession {
         }
     }
 
+    /**
+     * Generates a main chest and several smaller chests throughout the map.
+     */
     private void generateChests() {
-        // Main chest
         Chest main = new Chest();
         main.id = "main_" + game.getGameId();
         main.position = new Position(10, 10);
         main.mainChest = true;
         chests.put(main.id, main);
 
-        // Small chests
         Random rand = new Random();
         for (int i = 0; i < 5; i++) {
             Chest chest = new Chest();
@@ -103,6 +181,9 @@ public class GameSession {
         }
     }
 
+    /**
+     * Randomly generates a group of monsters in the game world.
+     */
     private void generateMonsters() {
         Random rand = new Random();
         for (int i = 0; i < 8; i++) {
@@ -113,7 +194,17 @@ public class GameSession {
         }
     }
 
-    // Game logic methods (same as before)
+    // ------------------------------------------------------------------------
+    // Game Logic
+    // ------------------------------------------------------------------------
+
+    /**
+     * Updates a player's position and facing direction.
+     *
+     * @param playerId the player’s unique ID
+     * @param pos the new position
+     * @param direction the direction the player is facing
+     */
     public void updatePlayerPosition(Long playerId, Position pos, int direction) {
         Player player = players.get(playerId);
         if (player != null && player.alive) {
@@ -122,6 +213,12 @@ public class GameSession {
         }
     }
 
+    /**
+     * Handles a player attacking a monster.
+     *
+     * @param playerId the ID of the attacking player
+     * @param monsterId the ID of the monster being attacked
+     */
     public void handleAttack(Long playerId, String monsterId) {
         Player player = players.get(playerId);
         Monster monster = monsters.get(monsterId);
@@ -148,6 +245,12 @@ public class GameSession {
         }
     }
 
+    /**
+     * Handles a player opening a chest, granting XP and broadcasting the event.
+     *
+     * @param playerId the ID of the player opening the chest
+     * @param chestId the ID of the chest being opened
+     */
     public void handleChestOpen(Long playerId, String chestId) {
         Player player = players.get(playerId);
         Chest chest = chests.get(chestId);
@@ -165,6 +268,10 @@ public class GameSession {
         ));
     }
 
+    /**
+     * Performs one tick update, broadcasting player states and checking end conditions.
+     * Called automatically by {@link GameManager#gameTick()}.
+     */
     public void tick() {
         if (phase != GamePhase.ACTIVE) return;
         tickCount++;
@@ -180,22 +287,29 @@ public class GameSession {
         }
     }
 
+    /**
+     * Starts the game session and sets its phase to ACTIVE.
+     * Broadcasts a {@code "game_started"} event.
+     */
     public void startGame() {
         phase = GamePhase.ACTIVE;
-        game.startGame(); // Update persistent entity
+        game.startGame();
         broadcastGameEvent(Map.of("type", "game_started"));
     }
 
+    /**
+     * Ends the current game session, determines the winner based on XP,
+     * and broadcasts a {@code "game_ended"} event.
+     */
     public void endGame() {
         phase = GamePhase.ENDED;
 
-        // Determine winner based on XP
         Player winner = players.values().stream()
                 .max(Comparator.comparingInt(p -> p.xp))
                 .orElse(null);
 
+        // TODO: Link this Player to actual User entity for persistent winner tracking
         if (winner != null) {
-            // This would need to be implemented to convert to User entity
             // game.endGame(winnerUser);
         }
 
@@ -207,12 +321,28 @@ public class GameSession {
         ));
     }
 
+    // ------------------------------------------------------------------------
+    // Utility
+    // ------------------------------------------------------------------------
+
+    /**
+     * Calculates the distance between two positions.
+     *
+     * @param a the first position
+     * @param b the second position
+     * @return the Euclidean distance between the two points
+     */
     private float distance(Position a, Position b) {
         float dx = a.x - b.x;
         float dy = a.y - b.y;
         return (float) Math.sqrt(dx * dx + dy * dy);
     }
 
+    /**
+     * Sends a real-time game event to all connected WebSocket clients.
+     *
+     * @param event the event payload to broadcast
+     */
     private void broadcastGameEvent(Map<String, Object> event) {
         GameManager.broadcastToGame(game.getGameId(), event);
     }

@@ -15,39 +15,55 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Author: Anna Hlusak
+ * Date: 10/07/2025, Edits: 11/06/2025
+ *
+ * LobbyToGameService is responsible for transitioning a lobby into an active game session.
+ * It retrieves the lobby and its participants, creates a new {@link Game} entity, registers it
+ * in the {@link GameManager}, and broadcasts a "game_starting" event to all connected lobby players.
+ *
+ * This service acts as the main bridge between the lobby system and the live game WebSocket layer.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class LobbyToGameService {
+
     private final LobbiesRepository lobbiesRepo;
     private final LobbyParticipantsRepository participantsRepo;
     private final GameRepository gameRepo;
-    private final WebSocketService webSocketService; // For broadcasting
+    private final LobbyWebSocketHandler lobbyWebSocketHandler;
     private final Map<Long, Lobbies> activeLobbies;
 
+    /**
+     * Starts a new game session for the given lobby.
+     *
+     * Steps performed:
+     *     Validates that the lobby exists and has enough players.
+     *     Creates and persists a new {@link Game} entity.
+     *     Initializes a new {@link GameSession} in {@link GameManager}.
+     *     Broadcasts a "game_starting" event to all connected players via WebSocket.
+     *
+     * @param lobbyId The unique ID of the lobby to start the game from.
+     * @throws RuntimeException if the lobby does not exist or has fewer than 2 players.
+     */
     public void startGame(Long lobbyId) {
         Lobbies lobbyEntity = lobbiesRepo.findById(lobbyId)
                 .orElseThrow(() -> new RuntimeException("Lobby not found"));
 
         List<LobbyParticipants> players = participantsRepo.findByLobbyId(lobbyId);
-
-        if (players.size() < 2) {
-            throw new RuntimeException("Need at least 2 players to start");
-        }
+        if (players.size() < 2) throw new RuntimeException("Need at least 2 players to start");
 
         Game game = new Game(lobbyEntity);
-        game = gameRepo.save(game); // Save to get the generated gameId
+        game = gameRepo.save(game);
 
-        // FIX 2: Pass Game object instead of Long
         GameSession gameSession = GameManager.createGame(game, players);
 
-        // FIX 3: Use WebSocket service instead of Lobbies.broadcastToAll()
-        webSocketService.broadcastToLobby(lobbyId, Map.of(
+        lobbyWebSocketHandler.broadcastToLobby(lobbyId, Map.of(
                 "type", "game_starting",
-                "gameId", game.getGameId(), // Use actual game ID, not lobbyId
+                "gameId", game.getGameId(),
                 "connectTo", "/ws/game/" + game.getGameId()
         ));
-
-        log.info("Game started from lobby {} with game ID {}", lobbyId, game.getGameId());
     }
 }

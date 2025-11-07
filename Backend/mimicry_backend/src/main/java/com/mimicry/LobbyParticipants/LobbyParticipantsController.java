@@ -11,6 +11,20 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Anna Hlusak
+ * Date: 10/03/2025
+ *
+ * LobbyParticipantsController provides REST endpoints for managing
+ * player participation within lobbies. This includes retrieving participants,
+ * setting readiness or character selections, and managing join/leave operations.
+ *
+ * The controller directly interacts with {@link LobbyParticipantsRepository},
+ * {@link LobbiesRepository}, and {@link UserRepository} to persist and retrieve
+ * participant-related data across the system.
+ *
+ * Endpoints follow RESTful conventions under the base path {@code /api/lobby-participants}.
+ */
 @RestController
 @RequestMapping("/api/lobby-participants")
 @RequiredArgsConstructor
@@ -20,7 +34,18 @@ public class LobbyParticipantsController {
     private final LobbiesRepository lobbiesRepo;
     private final UserRepository userRepo;
 
-    // DTO for responses
+    /**
+     * Data Transfer Object representing a participant in a lobby, returned in API responses.
+     *
+     * @param participantId The unique identifier of the participant record.
+     * @param userId The user's unique identifier.
+     * @param username The participant’s username.
+     * @param lobbyId The lobby’s unique identifier.
+     * @param lobbyName The name of the lobby.
+     * @param isReady Whether the participant is marked as ready.
+     * @param characterDecal The selected character decal or avatar.
+     * @param isOwner Whether the participant is the owner of the lobby.
+     */
     public record LobbyParticipantDTO(
             Long participantId,
             Long userId,
@@ -32,7 +57,12 @@ public class LobbyParticipantsController {
             boolean isOwner
     ) {}
 
-    // Get all participants for a lobby
+    /**
+     * Retrieves all participants in a given lobby.
+     *
+     * @param lobbyId The ID of the lobby to query.
+     * @return A list of participants in the lobby as DTOs.
+     */
     @GetMapping("/lobby/{lobbyId}")
     public List<LobbyParticipantDTO> getLobbyParticipants(@PathVariable Long lobbyId) {
         return participantsRepo.findByLobbyId(lobbyId).stream()
@@ -40,7 +70,12 @@ public class LobbyParticipantsController {
                 .collect(Collectors.toList());
     }
 
-    // Get specific participant
+    /**
+     * Retrieves a specific participant by their participant ID.
+     *
+     * @param participantId The unique ID of the participant.
+     * @return A {@link ResponseEntity} containing the participant DTO if found, or 404 otherwise.
+     */
     @GetMapping("/{participantId}")
     public ResponseEntity<LobbyParticipantDTO> getParticipant(@PathVariable Long participantId) {
         return participantsRepo.findById(participantId)
@@ -49,7 +84,13 @@ public class LobbyParticipantsController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // Set ready status
+    /**
+     * Updates the readiness status of a participant.
+     *
+     * @param participantId The participant’s ID.
+     * @param ready The new ready state (true/false).
+     * @return The updated participant DTO, or 404 if not found.
+     */
     @PutMapping("/{participantId}/ready")
     public ResponseEntity<LobbyParticipantDTO> setReadyStatus(
             @PathVariable Long participantId,
@@ -64,7 +105,13 @@ public class LobbyParticipantsController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // Set character
+    /**
+     * Updates the selected character decal for a participant.
+     *
+     * @param participantId The participant’s ID.
+     * @param character The new character decal or identifier.
+     * @return The updated participant DTO, or 404 if not found.
+     */
     @PutMapping("/{participantId}/character")
     public ResponseEntity<LobbyParticipantDTO> setCharacter(
             @PathVariable Long participantId,
@@ -79,7 +126,12 @@ public class LobbyParticipantsController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // Remove participant from lobby
+    /**
+     * Removes a participant from their current lobby.
+     *
+     * @param participantId The participant’s unique ID.
+     * @return {@code 200 OK} if successfully removed, {@code 404 Not Found} otherwise.
+     */
     @DeleteMapping("/{participantId}")
     public ResponseEntity<Void> removeFromLobby(@PathVariable Long participantId) {
         return participantsRepo.findById(participantId)
@@ -90,13 +142,23 @@ public class LobbyParticipantsController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // Check if user is in any lobby
+    /**
+     * Checks if a specific user is currently in any lobby.
+     *
+     * @param userId The user’s unique ID.
+     * @return {@code true} if the user is in a lobby, {@code false} otherwise.
+     */
     @GetMapping("/user/{userId}/in-lobby")
     public boolean isUserInLobby(@PathVariable Long userId) {
         return participantsRepo.existsByUserId(userId);
     }
 
-    // Get all lobbies a user is in
+    /**
+     * Retrieves all lobbies that a user is currently part of.
+     *
+     * @param userId The user’s unique ID.
+     * @return A list of {@link LobbyParticipantDTO} objects representing the user’s lobby memberships.
+     */
     @GetMapping("/user/{userId}/lobbies")
     public List<LobbyParticipantDTO> getUserLobbies(@PathVariable Long userId) {
         return participantsRepo.findByUserId(userId).stream()
@@ -104,7 +166,12 @@ public class LobbyParticipantsController {
                 .collect(Collectors.toList());
     }
 
-    // Helper method to convert to DTO
+    /**
+     * Helper method for converting a {@link LobbyParticipants} entity into a {@link LobbyParticipantDTO}.
+     *
+     * @param participant The {@link LobbyParticipants} entity to convert.
+     * @return The corresponding {@link LobbyParticipantDTO}.
+     */
     private LobbyParticipantDTO toDTO(LobbyParticipants participant) {
         Lobbies lobby = participant.getLobby();
         User user = participant.getUser();
