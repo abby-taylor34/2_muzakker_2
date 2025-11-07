@@ -638,6 +638,7 @@ public class NotificationsServer {
 
     /**
      * sendConfirmationNotification makes a new Notifications object as a SERVER_MESSAGE
+     *
      * @param username
      * @return
      */
@@ -649,6 +650,15 @@ public class NotificationsServer {
         return confirmation;
     }
 
+    // ------------------------------
+    // Check if the sender is Admin
+    // ------------------------------
+    /**
+     * checkSenderAdmin checks via the profile trying to send a broadcast
+     *
+     * @param profile
+     * @return
+     */
     private boolean checkSenderAdmin(Profile profile){
         if (profile == null || !profile.isAdmin()){
             Notifications error = sendErrorNotification(profile.getPlayer().getUsername());
@@ -660,6 +670,15 @@ public class NotificationsServer {
         return true;
     }
 
+    // -------------------------------
+    // Send unread count Notification
+    // --------------------------------
+
+    /**
+     * sendUnreadCount creates a new SERVER_MESSAGE notification to help send a welcome message
+     * @param username
+     * @return
+     */
     private Notifications sendUnreadCount(String username){
         Notifications unread = new Notifications();
         unread.setType(NotificationsType.SERVER_MESSAGE);

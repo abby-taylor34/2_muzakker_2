@@ -5,8 +5,13 @@ import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.zip.ZipFile;
 
+/**
+ * @Author: Abby Taylor
+ * @Date: 11/06/2025
+ *
+ *
+ */
 @Entity
 @Table(name = "UserNotifications")
 public class UserNotifications {
