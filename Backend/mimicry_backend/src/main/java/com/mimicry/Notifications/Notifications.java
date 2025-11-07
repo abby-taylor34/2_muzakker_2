@@ -79,12 +79,6 @@ public class Notifications {
     @Column(name = "to_user_id")
     private Long toUserId;
 
-    private static ProfileRepository profileRepository;
-    @Autowired
-    public void setProfileRepository(ProfileRepository profileRepository) {
-        Notifications.profileRepository = profileRepository;
-    }
-
     /**
      * The constructor for a new Notification in the table and for the users.
      *
@@ -103,7 +97,7 @@ public class Notifications {
      * @param toUsername
      * @param timestamp
      */
-    public Notifications(String message, String fromUsername, String toUsername, Date timestamp, NotificationsType type, boolean read) {
+    public Notifications(String message, String fromUsername, String toUsername, Date timestamp, NotificationsType type, boolean read, Long toId, Long fromId) {
         this.message = message;
         this.fromUsername = fromUsername;
         this.toUsername = toUsername;
@@ -111,10 +105,8 @@ public class Notifications {
         this.type = type;
         this.read = read;
 
-        Profile fromProfile = profileRepository.findByPlayer_Username(fromUsername);
-        Profile toProfile = profileRepository.findByPlayer_Username(toUsername);
-        this.fromUserId = fromProfile.getPlayer().getId();
-        this.toUserId = toProfile.getPlayer().getId();
+        this.fromUserId = fromId;
+        this.toUserId = toId;
     }
 
     /**

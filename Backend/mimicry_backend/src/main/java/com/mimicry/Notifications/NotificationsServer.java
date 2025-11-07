@@ -260,6 +260,15 @@ public class NotificationsServer {
             Therefore, for both private and broadcast notifications, it all get's saved in the UserNotifications and the
             Notifications objects.
              */
+            Profile fromProfile = profileRepository.findByPlayer_Username(notificationDTO.getFromUsername());
+            Profile toProfile = profileRepository.findByPlayer_Username(notificationDTO.getToUsername());
+
+            if (fromProfile != null) {
+                notification.setFromUserId(fromProfile.getPlayer().getId());
+            }
+            if (toProfile != null) {
+                notification.setToUserId(toProfile.getPlayer().getId());
+            }
             notificationsRepository.save(notification);
             log.info("Notification saved to database");
         } catch (Exception e) {
