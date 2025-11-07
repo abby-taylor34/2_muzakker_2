@@ -19,9 +19,6 @@
             android:name=".userInterface.WaitingRoom.LobbyWaitingRoomActivity"
             android:exported="false" />
         <activity
-            android:name=".userInterface.LobbyWebsocketInfo.LobbyWaitingRoom"
-            android:exported="false" />
-        <activity
             android:name=".userInterface.CreateLobbyActivity"
             android:exported="false" />
         <activity

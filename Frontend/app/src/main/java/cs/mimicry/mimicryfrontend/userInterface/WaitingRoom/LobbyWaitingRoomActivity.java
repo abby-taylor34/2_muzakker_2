@@ -39,7 +39,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     private Button startGameButton;
     private Button leaveLobbyButton;
 
-    // Data
+    //Data
     private User currentUser;
     private LobbyInfo lobbyInfo;
     private List<PlayerInfo> playersList = new ArrayList<>();
@@ -52,7 +52,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_lobby_waiting_room);
 
-        // Get user and lobby info from intent
+        //Get user and lobby info from intent
         Intent intent = getIntent();
         currentUser = intent.getParcelableExtra("user");
         lobbyInfo = intent.getParcelableExtra("lobbyInfo");
@@ -69,7 +69,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         setupRecyclerView();
         updateLobbyInfo();
 
-        // Set WebSocket listener
+        //Set WebSocket listener
         LobbyWebSocketManager.getInstance().setWebSocketListener(this);
     }
 
@@ -83,12 +83,12 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         startGameButton = findViewById(R.id.start_game_button);
         leaveLobbyButton = findViewById(R.id.leave_lobby_button);
 
-        // Setup button listeners
+        //Setup button listeners
         readyButton.setOnClickListener(v -> toggleReady());
         startGameButton.setOnClickListener(v -> startGame());
         leaveLobbyButton.setOnClickListener(v -> leaveLobby());
 
-        // Only owner can start game
+        //Only owner can start game
         startGameButton.setEnabled(isOwner);
         startGameButton.setVisibility(isOwner ? Button.VISIBLE : Button.GONE);
     }
@@ -118,7 +118,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                 isReady ? android.R.color.holo_orange_dark : android.R.color.holo_green_dark
         ));
 
-        // Send ready status to server
+        //Send ready status to server
         LobbyWebSocketManager.getInstance().sendReadyStatus((long)currentUser.getId(), isReady);
 
         Toast.makeText(this, isReady ? "You are ready!" : "You are not ready", Toast.LENGTH_SHORT).show();
@@ -130,7 +130,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
             return;
         }
 
-        // Check if all players are ready
+        //Check if all players are ready
         boolean allReady = true;
         for (PlayerInfo player : playersList) {
             if (!player.isReady) {
@@ -144,20 +144,20 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
             return;
         }
 
-        // Send start game message
+        //Send start game message
         LobbyWebSocketManager.getInstance().sendStartGame(lobbyInfo.getLobbyCode());
     }
 
     private void leaveLobby() {
-        // Send leave message
+        //Send leave message
         LobbyWebSocketManager.getInstance().sendLeaveLobby((long)currentUser.getId());
 
-        // Disconnect and go back
+        //Disconnect and go back
         LobbyWebSocketManager.disconnectWebSocket();
         finish();
     }
 
-    // WebSocket Listener Methods
+    //WebSocket Listener Methods
     @Override
     public void onWebSocketOpen(ServerHandshake handshakedata) {
         runOnUiThread(() -> {
