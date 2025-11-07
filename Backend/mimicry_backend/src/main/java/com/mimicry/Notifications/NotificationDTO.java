@@ -20,6 +20,8 @@ public class NotificationDTO {
     private boolean isRead;
     private Date timestamp;
     private NotificationsType type;
+    private Long fromId;
+    private Long toId;
     /*
     Storing the UserNotifications id allows for lazy loading so nothing get's lost.
      */
@@ -42,6 +44,8 @@ public class NotificationDTO {
         dto.setRead(notification.isRead());
         dto.setTimestamp(notification.getTimestamp());
         dto.setType(notification.getType());
+        dto.setFromId(notification.getFromUserId());
+        dto.setToId(notification.getToUserId());
         UserNotifications container = notification.getUserNotifications();
         if (container != null) {
             dto.setUserNotificationsId(container.getId());
@@ -75,5 +79,9 @@ public class NotificationDTO {
 
     public Long getUserNotificationsId() { return userNotificationsId; }
     public void setUserNotificationsId(Long userNotificationsId) { this.userNotificationsId = userNotificationsId; }
+    public Long getFromId() { return fromId; }
+    public void setFromId(Long fromId) { this.fromId = fromId; }
+    public Long getToId() { return toId; }
+    public void setToId(Long toId) { this.toId = toId; }
 }
 
