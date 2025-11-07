@@ -187,7 +187,7 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
          String jsonString = gson.toJson(newNotification);
          // send the json string to the websocket
          ws_manager.sendMessage(jsonString);
-         friendshipResponsePOST(user.getId(), notification.getFromId(), notification.getFromUsername(), accepted);
+         friendshipResponsePOST(notification.getFromId(), notification.getToId(), notification.getFromUsername(), accepted);
      }
 
      private void friendshipResponsePOST(int senderId, int receiverId, String receiverUsername, boolean accepted) {
