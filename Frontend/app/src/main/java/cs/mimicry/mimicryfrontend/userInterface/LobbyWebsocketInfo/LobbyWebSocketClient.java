@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend.userInterface;
+package cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo;
 
 
 import com.google.gson.Gson;
@@ -145,6 +145,7 @@ public class LobbyWebSocketClient extends WebSocketClient {
     /**
      * Create STOMP SEND frame
      */
+    //Recieves the payload as a mapped object and converts to
     private String createStompMessage(String destination, Map<String, Object> payload) {
         String json = gson.toJson(payload);
         return "SEND\n" +

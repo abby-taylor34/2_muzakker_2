@@ -16,7 +16,7 @@
         android:theme="@style/Theme.MimicryFrontend"
         android:usesCleartextTraffic="true">
         <activity
-            android:name=".userInterface.LobbyWaitingRoom"
+            android:name=".userInterface.LobbyWebsocketInfo.LobbyWaitingRoom"
             android:exported="false" />
         <activity
             android:name=".userInterface.CreateLobbyActivity"

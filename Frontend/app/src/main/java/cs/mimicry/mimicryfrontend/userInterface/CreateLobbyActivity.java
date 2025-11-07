@@ -3,7 +3,6 @@ package cs.mimicry.mimicryfrontend.userInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.View;
 import android.widget.Button;
 import android.widget.Toast;
 
@@ -14,6 +13,7 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 
+import org.java_websocket.handshake.ServerHandshake;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -24,9 +24,11 @@ import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.Lobby;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
-import cs.mimicry.mimicryfrontend.userInterface.LobbyWebSocketClient;
+import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocketClient;
+import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebsocketListener;
+import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocketManager;
 
-public class CreateLobbyActivity extends AppCompatActivity implements cs.mimicry.mimicryfrontend.userInterface.LobbyWebSocketClient.LobbyWebSocketListener {
+public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebsocketListener {
 
     private static final String TAG = "CreateLobbyActivity"; //Tag for logging
     private static final String WS_URL = "ws://coms-3090-035.class.las.iastate.edu:8080/ws"; //Websocket url for server
@@ -56,6 +58,8 @@ public class CreateLobbyActivity extends AppCompatActivity implements cs.mimicry
         createPublicLobby = findViewById(R.id.create_public_button);
         createLobbyBackButton = findViewById(R.id.create_lobby_back_button);
         deleteLobby = findViewById(R.id.create_lobby_delete_button);
+
+        LobbyWebSocketManager.getInstance().setWebSocketListener(CreateLobbyActivity.this);
 
         createPrivateLobby.setOnClickListener(v -> {
             try {
@@ -162,33 +166,15 @@ public class CreateLobbyActivity extends AppCompatActivity implements cs.mimicry
         // Parse lobby details from response
         lobbyId = response.getLong("id");
         System.out.println(lobbyId);
-        lobbyCode = response.getInt("lobbyCode");
+        lobbyCode = response.getInt("lobbyCode"); //Check to see if this is actually an int
         String lobbyName = response.optString("name", "Lobby " + lobbyCode);
         System.out.println(lobbyName);
+
+        LobbyWebSocketManager.getInstance().sendLobby(msgEtx.getText().toString());
 
         Toast.makeText(this, "Lobby created: " + lobbyName + " (Code: " + lobbyCode + ")",
                 Toast.LENGTH_LONG).show();
 
-        // Connect to WebSocket
-        connectWebSocket();
-    }
-
-    /**
-     * Establish WebSocket connection and join the lobby
-     */
-    private void connectWebSocket() {
-        try {
-            URI serverUri = new URI(WS_URL);
-            webSocketClient = new LobbyWebSocketClient(serverUri, this);
-            webSocketClient.connect();
-
-            Log.d(TAG, "Connecting to WebSocket...");
-            Toast.makeText(this, "Connecting to lobby...", Toast.LENGTH_SHORT).show();
-
-        } catch (Exception e) {
-            Log.e(TAG, "Error connecting to WebSocket", e);
-            Toast.makeText(this, "Failed to connect to lobby", Toast.LENGTH_SHORT).show();
-        }
     }
 
     /**
@@ -224,27 +210,6 @@ public class CreateLobbyActivity extends AppCompatActivity implements cs.mimicry
     }
 
     //CALLBACKS
-    @Override
-    public void onConnectionEstablished() {
-        runOnUiThread(() -> {
-            Toast.makeText(this, "Connected to lobby server", Toast.LENGTH_SHORT).show();
-
-            // Send STOMP CONNECT frame
-            webSocketClient.sendConnectFrame();
-
-            // Wait a moment for STOMP connection, then subscribe and join
-            new android.os.Handler().postDelayed(() -> {
-                if (lobbyId != null && lobbyCode != null) {
-                    // Subscribe to lobby updates
-                    webSocketClient.subscribeLobby(lobbyId);
-
-                    // Join the lobby
-                    webSocketClient.joinLobby((long) user.getId(), lobbyCode);
-                }
-            }, 500);
-        });
-    }
-
     @Override
     public void onLobbyStateUpdate(Map<String, Object> state) {
         runOnUiThread(() -> {
@@ -309,5 +274,29 @@ public class CreateLobbyActivity extends AppCompatActivity implements cs.mimicry
     protected void onDestroy() {
         super.onDestroy();
         disconnectWebSocket();
+    }
+
+    @Override
+    public void onWebSocketOpen(ServerHandshake handshakedata) {
+
+    }
+
+    @Override
+    public void onWebSocketMessage(String message) {
+
+    }
+
+    @Override
+    public void onWebSocketClose(int code, String reason, boolean remote) {
+
+    }
+
+    @Override
+    public void onWebSocketError(Exception ex) {
+
+    }
+
+    public String createLobbyJSON(){
+        return "";
     }
 }
