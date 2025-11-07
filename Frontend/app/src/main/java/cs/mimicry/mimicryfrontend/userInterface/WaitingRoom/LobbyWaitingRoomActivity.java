@@ -138,7 +138,6 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
                         for (int i = 0; i < response.length(); i++) {
                             JSONObject participantJson = response.getJSONObject(i);
-
                             PlayerInfo player = new PlayerInfo();
                             player.participantId = participantJson.getLong("participantId");
                             player.userId = participantJson.getLong("userId");
@@ -148,6 +147,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                             player.characterDecal = participantJson.optString("characterDecal", null);
 
                             playersList.add(player);
+                            System.out.println(player.username);
 
                             //Store our own participant ID for later use
                             if (player.userId.equals((long)currentUser.getId())) {

@@ -92,16 +92,18 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
     }
 
     private void loadPublicLobbies() {
-        JsonArrayRequest stringRequest = new JsonArrayRequest(Request.Method.GET, LOBBIES_URL, null,
+        JsonArrayRequest stringRequest = new JsonArrayRequest(Request.Method.GET, LOBBIES_URL + "/public", null,
                 new Response.Listener<JSONArray>() {
                     @Override
                     public void onResponse(JSONArray response) {
                         try {
                             for(int i = 0; i < response.length(); i++){
+                                //System.out.println(response.length());
                                 JSONObject lobby = response.getJSONObject(i);
                                 int lobbyCode = lobby.getInt("lobbyCode");
                                 int playerCount = lobby.getInt("playerCount");
-                                boolean is_private = lobby.getBoolean("private");
+                                boolean is_private = lobby.getBoolean("isPrivate");
+                                System.out.println(lobbyCode);
 
                                 if(!is_private){
                                     createLobbyRow(lobby, lobbyCode, playerCount);
@@ -235,6 +237,7 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
 
     private void handleJoinSuccess(JSONObject json) throws JSONException {
         Toast.makeText(this, "Successfully joined lobby!", Toast.LENGTH_SHORT).show();
+        System.out.println("I work");
 
         //Navigate to the waiting room activity
         Intent intent = new Intent(publicLobbyActivity.this, LobbyWaitingRoomActivity.class);

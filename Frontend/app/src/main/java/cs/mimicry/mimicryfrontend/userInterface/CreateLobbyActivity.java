@@ -28,6 +28,7 @@ import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocketManager.LobbyWebSocketClient;
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebsocketListener;
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocketManager;
+import cs.mimicry.mimicryfrontend.userInterface.WaitingRoom.LobbyWaitingRoomActivity;
 
 public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebsocketListener {
 
@@ -138,7 +139,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                 url,
                 jsonLobby,
                 response -> {
-                    System.out.println("i'm working");
+                    //System.out.println("i'm working");
                     try {
                         handleLobbyCreated(response, false); //is not private
                     } catch (JSONException e) {
@@ -197,6 +198,8 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         URI serverUri = new URI(WS_URL);
         LobbyWebSocketManager.getInstance().connectWebSocket(serverUri);
 
+
+
         Toast.makeText(this, "Lobby created: " + currentLobby.getName() +
                         " (Code: " + currentLobby.getLobbyCode() + ")",
                 Toast.LENGTH_LONG).show();
@@ -209,7 +212,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             Toast.makeText(this, "No lobby to delete", Toast.LENGTH_SHORT).show();
             return;
         }
-        String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies/" + user.getId();
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies/" + currentLobby.getId() + "?ownerId=" + currentLobby.getOwnerId();
         //String url = "http://localhost:8080/lobbies/" + user.getId();
 
         StringRequest deleteReq = new StringRequest(
@@ -241,11 +244,20 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             Toast.makeText(this, "Connected to lobby", Toast.LENGTH_SHORT).show();
 
             // Automatically join the lobby after connection
+            //System.out.println("current lobby" + currentLobby);
+            //System.out.println("lobbyID" + currentLobby.getId());
             if (currentLobby != null && currentLobby.getLobbyCode() != null) {
-                LobbyWebSocketManager.getInstance().sendJoinLobby(
+                LobbyWebSocketManager.getInstance().sendJoinLobby( //Might need to switch this to the intent swap
                         (long)user.getId(),
                         currentLobby.getLobbyCode()
                 );
+
+                System.out.println("Successfully joined lobby!");
+                Intent intent = new Intent(this, LobbyWaitingRoomActivity.class);
+                intent.putExtra("user", user);
+                intent.putExtra("lobbyInfo", currentLobby);
+                startActivity(intent);
+
             }
         });
     }
@@ -297,14 +309,17 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     }
 
     private void handleJoinSuccess(JSONObject json) throws JSONException {
-        Toast.makeText(this, "Successfully joined lobby!", Toast.LENGTH_SHORT).show();
+        System.out.println(json);
+        System.out.println("hello there guys");
 
         // Navigate to the lobby room activity
-        if (currentLobby != null) {
-            // Intent intent = new Intent(this, LobbyRoomActivity.class);
-            // intent.putExtra("user", user);
-            // intent.putExtra("lobbyInfo", currentLobby);
-            // startActivity(intent);
+        if (json != null) {
+            Toast.makeText(this, "Successfully joined lo,bby!", Toast.LENGTH_SHORT).show();
+            System.out.println("Successfully joined lobby!");
+            Intent intent = new Intent(this, LobbyWaitingRoomActivity.class);
+            intent.putExtra("user", user);
+            intent.putExtra("lobbyInfo", currentLobby);
+            startActivity(intent);
         }
     }
 
