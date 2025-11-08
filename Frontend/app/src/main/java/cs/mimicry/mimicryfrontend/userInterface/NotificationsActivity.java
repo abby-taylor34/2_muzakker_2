@@ -33,6 +33,17 @@ import cs.mimicry.mimicryfrontend.backendInfo.OnNotificationActionListener;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 
+/**
+ * This class displays all past and incoming notifications to the logged in user in a list.
+ * User can receive:
+ *      - Friend requests, friend request rejects, friend request accepts
+ *      - Server broadcasts
+ *      - Admin broadcasts
+ * User can accept/reject friend requests by clicking on friend requests.
+ * User can delete singular notifications by long clicking on any notification,
+ * except for friend requests.
+ * User can also clear all read notifications.
+ */
 public class NotificationsActivity extends AppCompatActivity implements NotificationsWebSocketListener, OnNotificationActionListener
  {
 
@@ -57,12 +68,14 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         base_url = "http://coms-3090-035.class.las.iastate.edu:8080";
         ws_base_url = "ws://coms-3090-035.class.las.iastate.edu:8080/notifications/";
 
+        // grab user object from ProfileActivity
         Intent userIntent = getIntent();
         if (userIntent != null) {
             user = (User) userIntent.getParcelableExtra("UserInfoToNotifications");
             assert user != null;
         }
 
+        // initialize UI elements
         initializeViews();
         setOnClickListeners();
 
@@ -70,14 +83,21 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         ws_manager = NotificationsWebSocketManager.getInstance();
         ws_manager.setWebSocketListener(NotificationsActivity.this);
         gson = new Gson();
+
+        // receive notification json strings that were sent from Notifications web socket
         notificationJsonStrings = new ArrayList<>(ws_manager.getReceivedNotifications());
         notificationModels = parseNotifications(notificationJsonStrings);
+
+        // set up adapter for notification recycler view, and notification click listeners
         adapter = new NotificationsAdapter(notificationModels);
         notifications_list.setLayoutManager(new LinearLayoutManager(this));
         notifications_list.setAdapter(adapter);
         adapter.setOnNotificationActionListener(this);
     }
 
+     /**
+      * Method to initialize UI elements all at once
+      */
     private void initializeViews() {
         notifications_back_btn = findViewById(R.id.notifications_back_btn);
         clear_notifications_btn = findViewById(R.id.notifications_clear_btn);
@@ -85,24 +105,37 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         notifications_list = findViewById(R.id.notifications_recycler_view);
     }
 
+     /**
+      * Sets up the main NotificationActivity click listeners
+      */
     private void setOnClickListeners() {
-        // send user back to their profile page
+
+        // send user back to Profile page, and pass user object back
         notifications_back_btn.setOnClickListener(v -> {
             Intent intent = new Intent(NotificationsActivity.this, ProfileActivity.class);
             intent.putExtra("UserInfoToProfile", user);
             startActivity(intent);
         });
 
+        // clear user notifications from UI and database
         clear_notifications_btn.setOnClickListener(v -> {
             // still left to be implemented
             clearNotifications();
         });
     }
 
+     /**
+      * Parses the already received past notifications that were received when Notification
+      * Websocket was connected
+      * @param jsonNotifications the list of json notification strings to be parsed
+      * @return a list of NotificationModel notifications
+      */
     private List<NotificationModel> parseNotifications(List<String> jsonNotifications) {
         List<NotificationModel> parsedNotifications = new ArrayList<>();
+        // parse each jsonString in jsonNotifications
         for (String jsonString : jsonNotifications) {
             try {
+                // convert json strings into NotificationModel objects using Gson, then add to list
                 NotificationModel notification = gson.fromJson(jsonString, NotificationModel.class);
                 if (notification != null) {
                     parsedNotifications.add(notification);
@@ -111,12 +144,19 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
                 Log.e("NotificationsActivity", "Failed to parse received notifications");
             }
         }
+        // return the list of finished parsed notifications
         return parsedNotifications;
     }
+
+     /**
+      * sends a notification with type CLEAR_NOTIFICATIONS to clear user's notifications,
+      * and updates UI
+      */
     private void clearNotifications() {
         // send notification with sender username and id with type CLEAR_NOTIFICATIONS
         NotificationModel newNotification = new NotificationModel();
 
+        // construct the NotificationModel object to be sent over websocket
         newNotification.setMessage("");
         newNotification.setFromUsername(user.getUsername());
         newNotification.setToUsername("");
@@ -127,10 +167,10 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         newNotification.setRead(false);
 
         // construct gson
-
         Gson gson = new Gson();
         String jsonString = gson.toJson(newNotification);
-        // send the json string to the websocket
+
+        // send the json string to the websocket, and update UI
         ws_manager.sendMessage(jsonString);
         notificationModels.clear();
         adapter.notifyDataSetChanged();
@@ -146,6 +186,7 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
     public void onWebSocketMessage(String message) {
         Log.d("NotificationReceived", message);
         Gson gson = new Gson();
+        // convert incoming notifications into NotificationModel object, then add to recyclerView
         NotificationModel notification = gson.fromJson(message, NotificationModel.class);
         runOnUiThread(() -> adapter.addNotification(notification));
     }
