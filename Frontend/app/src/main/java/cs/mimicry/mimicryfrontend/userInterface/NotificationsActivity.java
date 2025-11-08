@@ -48,7 +48,6 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
     private NotificationsWebSocketManager ws_manager;
     private NotificationsAdapter adapter;
     private Gson gson;
-    private int requestId; // id of the friend requesters sender for friendship functionality
 
     protected void onCreate(Bundle savedInstanceState) {
 
@@ -64,12 +63,8 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
             assert user != null;
         }
 
-
         initializeViews();
         setOnClickListeners();
-
-
-
 
         // get instance of the notification websocket manager here
         ws_manager = NotificationsWebSocketManager.getInstance();
@@ -100,6 +95,7 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
 
         clear_notifications_btn.setOnClickListener(v -> {
             // still left to be implemented
+            clearNotifications();
         });
     }
 
@@ -117,8 +113,28 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         }
         return parsedNotifications;
     }
-    private void clearNotifications(String senderUsername, String receiverUsername) {
-        // still left to be implemented
+    private void clearNotifications() {
+        // send notification with sender username and id with type CLEAR_NOTIFICATIONS
+        NotificationModel newNotification = new NotificationModel();
+
+        newNotification.setMessage("");
+        newNotification.setFromUsername(user.getUsername());
+        newNotification.setToUsername("");
+        newNotification.setFromId(user.getId());
+        newNotification.setToId(0);
+        newNotification.setType("CLEAR_NOTIFICATIONS");
+        newNotification.setTimestamp("");
+        newNotification.setRead(false);
+
+        // construct gson
+
+        Gson gson = new Gson();
+        String jsonString = gson.toJson(newNotification);
+        // send the json string to the websocket
+        ws_manager.sendMessage(jsonString);
+        notificationModels.clear();
+        adapter.notifyDataSetChanged();
+
     }
 
     @Override
@@ -152,6 +168,11 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
          } else {
              return; // do nothing
          }
+     }
+
+     @Override
+     public void onNotificationLongPressed(NotificationModel notification) {
+        // logic for clear singular notification
      }
 
      private void showFriendRequestDialog(NotificationModel notification) {
