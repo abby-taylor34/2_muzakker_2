@@ -47,18 +47,17 @@ import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 public class NotificationsActivity extends AppCompatActivity implements NotificationsWebSocketListener, OnNotificationActionListener
  {
 
-    private ImageButton notifications_back_btn;
-    private Button clear_notifications_btn;
-    private TextView notifications_txt;
-    private RecyclerView notifications_list;
-    private User user;
-    private String base_url;
-    private String ws_base_url;
-    private List<String> notificationJsonStrings;
-    private List<NotificationModel> notificationModels;
-    private NotificationsWebSocketManager ws_manager;
-    private NotificationsAdapter adapter;
-    private Gson gson;
+    private ImageButton notifications_back_btn; // back btn to profile
+    private Button clear_notifications_btn; // clear notifications btn
+    private TextView notifications_txt; // textview for notification title text
+    private RecyclerView notifications_list; // recycler view that holds notifications
+    private User user; // current user object
+    private String base_url; // http url
+    private List<String> notificationJsonStrings; // pre-received json string notifications
+    private List<NotificationModel> notificationModels; // current list of notifications for adapter
+    private NotificationsWebSocketManager ws_manager; // notification websocket manager
+    private NotificationsAdapter adapter; // adapter for recycler view
+    private Gson gson; // gson
 
     protected void onCreate(Bundle savedInstanceState) {
 
@@ -66,7 +65,6 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         setContentView(R.layout.activity_notifications);
 
         base_url = "http://coms-3090-035.class.las.iastate.edu:8080";
-        ws_base_url = "ws://coms-3090-035.class.las.iastate.edu:8080/notifications/";
 
         // grab user object from ProfileActivity
         Intent userIntent = getIntent();
@@ -201,14 +199,19 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
 
     }
 
+     /**
+      * Click listener for friend request notifications
+      * @param notification the notification that was clicked
+      */
      @Override
      public void onNotificationClicked(NotificationModel notification) {
+         // check if notification type is a FRIEND_REQUEST
          if (notification.getType().equals("FRIEND_REQUEST")) {
              Log.d("Friend Request clicked", "TRUE");
+             // show alert dialog
              showFriendRequestDialog(notification);
-         } else {
-             return; // do nothing
          }
+         // else, do nothing.
      }
 
      @Override
@@ -216,24 +219,36 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         // logic for clear singular notification
      }
 
+     /**
+      * Shows an alert dialog to accept or reject a friend request from notification's sender
+      * @param notification friend request notification
+      */
      private void showFriendRequestDialog(NotificationModel notification) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Friend request");
         builder.setMessage("Accept friend request from " + notification.getFromUsername());
         builder.setPositiveButton("Accept", (dialog, which) -> {
+            // send accepted response notification to sender
             createFriendshipResponseNotification(notification, true);
             removeNotificationFromUI(notification);
         });
         builder.setNegativeButton("Reject", (dialog, which) -> {
+            // send rejected response notification to sender
             createFriendshipResponseNotification(notification, false);
             removeNotificationFromUI(notification);
         });
         builder.show();
      }
 
+     /**
+      * Creates a friend request response notification from the current user to the request's
+      * sender.
+      * @param notification the original friend request notification object
+      * @param accepted true if current user accepted, false if user accepted.
+      */
      private void createFriendshipResponseNotification(NotificationModel notification, boolean accepted) {
+         // build the notification to be sent
          NotificationModel newNotification = new NotificationModel();
-
          newNotification.setMessage("");
          newNotification.setFromUsername(notification.getToUsername());
          newNotification.setToUsername(notification.getFromUsername());
@@ -243,15 +258,21 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
          newNotification.setTimestamp("");
          newNotification.setRead(false);
 
-         // construct gson
-
-         Gson gson = new Gson();
+         // construct json string for the notification using Gson
          String jsonString = gson.toJson(newNotification);
-         // send the json string to the websocket
+         // send the json notification string through NotificationsWebSocketManager instance
          ws_manager.sendMessage(jsonString);
+         // update friendship status
          friendshipResponsePOST(notification.getFromId(), notification.getToId(), notification.getFromUsername(), accepted);
      }
 
+     /**
+      * Sends a POST friendship accept/reject
+      * @param senderId id of the sender
+      * @param receiverId id of the receiver
+      * @param receiverUsername the username of the receiver
+      * @param accepted true if accepted, false if rejected
+      */
      private void friendshipResponsePOST(int senderId, int receiverId, String receiverUsername, boolean accepted) {
         String acceptedOrRejected = accepted ? "/accept/" : "/reject/";
         String responseString = accepted ? "accepted " : "rejected ";
@@ -266,6 +287,10 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
          VolleySingleton.getInstance(this).addToRequestQueue(request);
      }
 
+     /**
+      * Removes singular notification from UI
+      * @param notification to be removed
+      */
      private void removeNotificationFromUI(NotificationModel notification) {
         int position = notificationModels.indexOf(notification);
         if (position != -1) {
