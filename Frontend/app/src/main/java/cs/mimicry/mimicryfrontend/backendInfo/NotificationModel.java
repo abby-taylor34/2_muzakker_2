@@ -1,5 +1,9 @@
 package cs.mimicry.mimicryfrontend.backendInfo;
 
+/**
+ * @author Corbyn Huynh
+ * This class models a notification object that is received from backend.
+ */
 public class NotificationModel {
 
     private String message; // message of the notification
@@ -10,6 +14,9 @@ public class NotificationModel {
     private String timestamp; // timestamp of the notification
     private String type; // the type of the notification
     private boolean read; // boolean if the notification has been read or not
+
+    /* Getters and setters */
+
     public String getMessage() {
         return message;
     }

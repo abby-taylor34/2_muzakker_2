@@ -34,6 +34,7 @@ import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 
 /**
+ * @author Corbyn Huynh
  * This class displays all past and incoming notifications to the logged in user in a list.
  * User can receive:
  *      - Friend requests, friend request rejects, friend request accepts

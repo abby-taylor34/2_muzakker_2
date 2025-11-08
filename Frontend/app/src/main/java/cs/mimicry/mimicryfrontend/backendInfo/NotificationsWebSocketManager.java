@@ -22,6 +22,7 @@ public class NotificationsWebSocketManager {
     private static NotificationsWebSocketManager instance;
     private MyWebSocketClient webSocketClient;
     private NotificationsWebSocketListener webSocketListener;
+
     // Because Notifications websocket is instantiated in ProfileActivity, the websocket receives
     // all notifications in ProfileActivity, thus not properly sending the notifications correctly
     // to NotificationsActivity. To mitigate this, we save all received notifications to an arrayList
@@ -62,12 +63,12 @@ public class NotificationsWebSocketManager {
         this.webSocketListener = null;
     }
 
+    /**
+     * returns the list of received notifications when the websocket was opened
+     * @return x
+     */
     public synchronized List<String> getReceivedNotifications() {
         return new ArrayList<>(receivedNotifications);
-    }
-
-    public synchronized void clearNotifications() {
-        receivedNotifications.clear();
     }
 
     /**

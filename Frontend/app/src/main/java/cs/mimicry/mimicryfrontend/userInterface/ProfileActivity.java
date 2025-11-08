@@ -38,7 +38,7 @@ import cs.mimicry.mimicryfrontend.backendInfo.ProfileFriend;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 
-/** HELLO
+/**
  * @author Corbyn Huynh
  * This class is for the user to view their own profile, as well as other player profiles registered
  * in Mimicry.
@@ -81,9 +81,9 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         setContentView(R.layout.activity_profile);
 
         base_url = "http://coms-3090-035.class.las.iastate.edu:8080";
-//        ws_base_url = "ws://10.0.2.2:8080/notifications/";
         ws_base_url = "ws://coms-3090-035.class.las.iastate.edu:8080/notifications/";
 
+        // get NotificationsWebSocketManager for this activity
        wsManager = NotificationsWebSocketManager.getInstance();
 
         Intent userIntent = getIntent();
@@ -110,10 +110,10 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             profile_id = owner_user.getId();
         }
 
+        // setup websocket manager
         String ws_url = ws_base_url + owner_user.getUsername();
         NotificationsWebSocketManager.getInstance().connectWebSocket(ws_url);
         NotificationsWebSocketManager.getInstance().setWebSocketListener(ProfileActivity.this);
-
 
     }
 
@@ -456,26 +456,27 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     WEBSOCKET METHODS
      */
 
+    /**
+     * constructs a friend request notification object to send over websocket
+     * @param senderUsername username of the sender
+     * @param receiverUsername username of the receiver
+     */
     private void sendFriendRequestNotification(String senderUsername, String receiverUsername) {
-        // Construct a notification object
-        // create gson object, parse notification object into JSON object string
-        // use websocket manager to send string via websocket
 
         // Construct Friend request Notification
         NotificationModel n = new NotificationModel();
         n.setMessage("");
         n.setFromUsername(senderUsername);
         n.setToUsername(receiverUsername);
+
         // new to and from id fields
         n.setFromId(owner_user.getId());
         n.setToId(profile_id);
-
         n.setType("FRIEND_REQUEST");
         n.setTimestamp("");
         n.setRead(false);
 
         // construct gson
-
         Gson gson = new Gson();
         String jsonString = gson.toJson(n);
         // send the json string to the websocket
