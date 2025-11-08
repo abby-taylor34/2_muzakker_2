@@ -1,5 +1,6 @@
 package com.mimicry.User;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
 /**
@@ -12,6 +13,7 @@ import jakarta.persistence.*;
  * is kept track of and is available for frontend development per their request. The admin boolean is to differentiate the account
  * types available via the project specifications.
  */
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Entity
 //take will show as "user" in mySQL
 @Table (name = "user")

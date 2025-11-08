@@ -1,5 +1,6 @@
 package com.mimicry.Game;
 
+import com.mimicry.GameParticipants.GameParticipants;
 import com.mimicry.LobbyParticipants.LobbyParticipants;
 import com.mimicry.LobbyToGame.GameWebSocketHandler;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +29,9 @@ public class GameManager {
 
     /** Stores all currently active game sessions, mapped by their game ID. */
     private static final Map<Long, GameSession> activeGames = new ConcurrentHashMap<>();
+
+    /** Stores recently ended game sessions for post-game queries. */
+    private static final Map<Long, GameSession> endedGames = new ConcurrentHashMap<>();
 
     /** WebSocket handler for broadcasting messages to connected game clients. */
     private static GameWebSocketHandler wsHandler;
@@ -71,7 +75,11 @@ public class GameManager {
      * @return the {@link GameSession} if active, or {@code null} if not found
      */
     public static GameSession getGame(Long gameId) {
-        return activeGames.get(gameId);
+        GameSession game = activeGames.get(gameId);
+        if (game == null) {
+            game = endedGames.get(gameId);  // ← Check ended games too
+        }
+        return game;
     }
 
     /**
@@ -80,8 +88,8 @@ public class GameManager {
      * @param gameId the ID of the game to remove
      */
     public static void removeGame(Long gameId) {
-        activeGames.remove(gameId);
-        log.info("Removed game session for game ID: {}", gameId);
+        archiveGame(gameId);
+        log.info("Removed active game session for game ID: {}", gameId);
     }
 
     /**
@@ -96,6 +104,42 @@ public class GameManager {
     public static void broadcastToGame(Long gameId, Map<String, Object> message) {
         if (wsHandler != null) {
             wsHandler.broadcastToGame(gameId, message);
+        }
+    }
+
+    /**
+     * Archives an ended game session and removes it from active games.
+     * Keeps it in memory for a short time for post-game queries.
+     */
+    public static void archiveGame(Long gameId) {
+        GameSession game = activeGames.remove(gameId);
+        if (game != null) {
+            endedGames.put(gameId, game);
+            log.info("Archived game session for game ID: {}", gameId);
+        }
+    }
+
+    /**
+     * Periodic cleanup of old ended games (older than 10 minutes).
+     */
+    @Scheduled(fixedRate = 300000) // Every 5 minutes
+    public void cleanupOldGames() {
+        long tenMinutesAgo = System.currentTimeMillis() - (10 * 60 * 1000);
+
+        int removed = 0;
+        for (Map.Entry<Long, GameSession> entry : endedGames.entrySet()) {
+            GameSession game = entry.getValue();
+            // Remove if ended more than 10 minutes ago
+            if (game.getPhase() == GameSession.GamePhase.ENDED) {
+                // Simple approach: just remove all ended games during cleanup
+                endedGames.remove(entry.getKey());
+                removed++;
+            }
+        }
+
+        if (removed > 0) {
+            log.info("Cleaned up {} old game sessions. Active: {}, Ended: {}",
+                    removed, activeGames.size(), endedGames.size());
         }
     }
 

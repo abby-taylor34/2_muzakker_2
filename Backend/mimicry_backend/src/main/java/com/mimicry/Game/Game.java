@@ -1,11 +1,15 @@
 package com.mimicry.Game;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.mimicry.GameParticipants.GameParticipants;
 import com.mimicry.Lobbies.Lobbies;
 import com.mimicry.User.User;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -16,6 +20,7 @@ import java.util.Map;
  * through a key-value map, which can be used to persist transient data
  * about gameplay or progress.
  */
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Entity
 @Table(name = "games")
 public class Game {
@@ -41,6 +46,7 @@ public class Game {
     /** The lobby associated with this game. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "lobby_id", nullable = false)
+    @JsonIgnoreProperties({"participants"})
     private Lobbies lobby;
 
     /** The timestamp marking when the game started. */
@@ -66,6 +72,11 @@ public class Game {
     /** The total duration of the game in seconds. */
     @Column(name = "duration_seconds")
     private Integer durationSeconds;
+
+    /** Contains the participants of each given game **/
+    @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnoreProperties({"game"})
+    private List<GameParticipants> participants = new ArrayList<>();
 
     /**
      * A map storing key-value pairs that represent the current game state.
@@ -162,4 +173,14 @@ public class Game {
 
     /** @param winner the user who won the game */
     public void setWinner(User winner) { this.winner = winner; }
+
+    /** @return the participants in a game **/
+    public List<GameParticipants> getParticipants() {
+        return participants;
+    }
+
+    /** sets participants **/
+    public void setParticipants() {
+        this.participants = participants;
+    }
 }
