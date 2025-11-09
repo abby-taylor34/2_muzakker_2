@@ -45,7 +45,7 @@ public interface LobbiesRepository extends JpaRepository<Lobbies, Long> {
      * @param ownerId The ID of the lobby owner.
      * @return A list of {@link Lobbies} owned by the specified user.
      */
-    List<Lobbies> findByOwnerId(Long ownerId);
+    Optional<Lobbies> findByOwnerId(Long ownerId);
 
     /**
      * Retrieves all public lobbies currently in the WAITING state.
