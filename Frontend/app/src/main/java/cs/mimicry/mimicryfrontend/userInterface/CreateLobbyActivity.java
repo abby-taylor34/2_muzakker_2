@@ -180,7 +180,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         currentLobby.setId(response.getLong("id"));
         currentLobby.setLobbyCode(response.getInt("lobbyCode"));
         System.out.println(response.getInt("lobbyCode"));
-        currentLobby.setName(response.optString("name", "Lobby " + currentLobby.getLobbyCode()));
+        //currentLobby.setName(response.optString("name", "Lobby " + currentLobby.getLobbyCode()));
         currentLobby.setOwnerId((long)user.getId());
         currentLobby.setPrivate(isPrivate);
 
@@ -190,6 +190,9 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         }
         if (response.has("status")) {
             currentLobby.setStatus(response.getString("status"));
+        }
+        if (response.has("name")) {
+            currentLobby.setStatus(response.getString("name"));
         }
 
         Log.d(TAG, "Lobby created - ID: " + currentLobby.getId() + ", Code: " + currentLobby.getLobbyCode());
@@ -208,11 +211,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
 
 
     void deleteLobby() {
-        if (currentLobby == null) {
-            Toast.makeText(this, "No lobby to delete", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies/" + currentLobby.getId() + "?ownerId=" + currentLobby.getOwnerId();
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies/" + currentLobby.getId();
         //String url = "http://localhost:8080/lobbies/" + user.getId();
 
         StringRequest deleteReq = new StringRequest(

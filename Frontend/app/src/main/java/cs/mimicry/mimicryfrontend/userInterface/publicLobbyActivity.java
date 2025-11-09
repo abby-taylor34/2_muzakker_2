@@ -61,7 +61,8 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
         linLay = findViewById(R.id.linLay);
 
         Intent userIntent = getIntent();
-        user = (User) userIntent.getParcelableExtra("UserInfoToStart");
+        user = (User) userIntent.getParcelableExtra("StartPageToPublicJoin");
+        System.out.println(user.getUsername());
 
         go_to_private_lobby = findViewById(R.id.go_to_private_lobby_button);
         publicLobbyBackButton = findViewById(R.id.public_lobby_back_button);
@@ -177,6 +178,7 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
             joiningLobby.setMaxPlayers(lobbyJson.optInt("maxPlayers", 4));
             joiningLobby.setOwnerId(lobbyJson.getLong("ownerId"));
             joiningLobby.setStatus(lobbyJson.optString("status", "WAITING"));
+            System.out.println(joiningLobby.getLobbyCode());
 
             Log.d(TAG, "Joining lobby - Code: " + lobbyCode + ", ID: " + joiningLobby.getId());
 
