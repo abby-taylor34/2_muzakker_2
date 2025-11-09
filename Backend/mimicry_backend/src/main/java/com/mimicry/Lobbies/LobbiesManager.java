@@ -151,7 +151,7 @@ public class LobbiesManager {
         if (lobbySession != null) {
             lobbySession.broadcastToAll(Map.of(
                     "type", "game_starting",
-                    "gameId", lobbyId,
+                    "gameId", game.getGameId(),
                     "connectTo", "/ws/game"
             ));
         }

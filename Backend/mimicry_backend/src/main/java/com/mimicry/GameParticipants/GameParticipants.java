@@ -1,5 +1,6 @@
 package com.mimicry.GameParticipants;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.mimicry.Game.Game;
 import com.mimicry.User.User;
 import jakarta.persistence.*;
@@ -16,6 +17,7 @@ import java.time.LocalDateTime;
  * linking a {@link User} to a {@link Game}. When the game ends, the record is updated
  * with the player's final statistics and completion status.
  */
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Entity
 @Table(name = "game_participants")
 public class GameParticipants {

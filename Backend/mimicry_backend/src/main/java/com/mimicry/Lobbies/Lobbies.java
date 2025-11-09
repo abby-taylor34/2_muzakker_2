@@ -1,6 +1,7 @@
 package com.mimicry.Lobbies;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.mimicry.LobbyParticipants.LobbyParticipants;
 import jakarta.persistence.*;
 
@@ -19,6 +20,7 @@ import java.util.List;
  * owner of said lobby so that they can spread the code for it to their friends via other communication resources outside
  * of the Mimicry app.
  */
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Entity
 @Table(name = "lobbies")
 public class Lobbies {

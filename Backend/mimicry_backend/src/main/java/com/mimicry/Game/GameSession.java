@@ -44,6 +44,9 @@ public class GameSession {
     /** Internal tick counter for timing and synchronization logic. */
     private int tickCount = 0;
 
+    /** Tracks when the game ended **/
+    private long endedAt = 0;
+
     // ------------------------------------------------------------------------
     // Inner Types
     // ------------------------------------------------------------------------
@@ -311,6 +314,7 @@ public class GameSession {
      */
     public void endGame() {
         phase = GamePhase.ENDED;
+        endedAt = System.currentTimeMillis();
 
         List<Player> rankedPlayers = players.values().stream()
                 .sorted(Comparator.comparingInt((Player p) -> p.xp).reversed())
@@ -327,6 +331,8 @@ public class GameSession {
                                 "position", rankedPlayers.indexOf(p) + 1))
                         .toList()
         ));
+
+        GameManager.archiveGame(game.getGameId());
     }
 
     // ------------------------------------------------------------------------
