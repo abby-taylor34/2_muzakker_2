@@ -9,7 +9,6 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -21,7 +20,9 @@ import com.android.volley.Request;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
+import com.google.gson.Gson;
 
+import org.java_websocket.handshake.ServerHandshake;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -30,6 +31,9 @@ import java.util.List;
 
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.FriendsListAdapter;
+import cs.mimicry.mimicryfrontend.backendInfo.NotificationModel;
+import cs.mimicry.mimicryfrontend.backendInfo.NotificationsWebSocketListener;
+import cs.mimicry.mimicryfrontend.backendInfo.NotificationsWebSocketManager;
 import cs.mimicry.mimicryfrontend.backendInfo.ProfileFriend;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
@@ -50,9 +54,11 @@ import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
  *      - Remove them as a friend
  * Both viewing types can see the displayed profile's basic game statistics.
  */
-public class ProfileActivity extends AppCompatActivity {
+public class ProfileActivity extends AppCompatActivity implements NotificationsWebSocketListener {
 
     private String base_url;
+    private String profile_username;
+    private String ws_base_url;
     private User owner_user;
     private int profile_id = -1; // the id of the current profile the client is viewing
     private List<ProfileFriend> friendsList = new ArrayList<ProfileFriend>();
@@ -64,6 +70,7 @@ public class ProfileActivity extends AppCompatActivity {
     private TextView last_online, account_age, monsters_killed, games_won, friends;
     private ImageView profile_picture;
     private RecyclerView friends_recycler_view;
+    private NotificationsWebSocketManager wsManager;
 
     // I need to implement logic to tell the application whether to display current client's profile
     // or friends profile
@@ -73,7 +80,11 @@ public class ProfileActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
 
-        base_url = getString(R.string.base_url);
+        base_url = "http://coms-3090-035.class.las.iastate.edu:8080";
+//        ws_base_url = "ws://10.0.2.2:8080/notifications/";
+        ws_base_url = "ws://coms-3090-035.class.las.iastate.edu:8080/notifications/";
+
+       wsManager = NotificationsWebSocketManager.getInstance();
 
         Intent userIntent = getIntent();
         if (userIntent != null) {
@@ -98,6 +109,11 @@ public class ProfileActivity extends AppCompatActivity {
             getFriends(owner_user.getId());
             profile_id = owner_user.getId();
         }
+
+        String ws_url = ws_base_url + owner_user.getUsername();
+        NotificationsWebSocketManager.getInstance().connectWebSocket(ws_url);
+        NotificationsWebSocketManager.getInstance().setWebSocketListener(ProfileActivity.this);
+
 
     }
 
@@ -126,6 +142,7 @@ public class ProfileActivity extends AppCompatActivity {
                         // Extract profile data
                         int profileId = profileJson.getInt("id");
                         String usernameString = profileJson.getString("username");
+                        profile_username = usernameString;
                         String statusString = profileJson.getString("status");
                         String lastOnlineString = profileJson.getString("lastActive");
                         int totalKills = profileJson.getInt("totalKills");
@@ -249,7 +266,9 @@ public class ProfileActivity extends AppCompatActivity {
         // this url sends a friend request from senderId to receiverId
         String url = base_url + "/friendship/" + senderId + "/request/" + receiverId;
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, null,
-                response -> Toast.makeText(this, "Friend request sent!", Toast.LENGTH_SHORT).show(),
+                response -> {Toast.makeText(this, "Friend request sent!", Toast.LENGTH_SHORT).show();
+            sendFriendRequestNotification(owner_user.getUsername(), profile_username);}
+                ,
                 error -> Toast.makeText(this, "Friend request failed", Toast.LENGTH_SHORT).show());
 
         VolleySingleton.getInstance(this).addToRequestQueue(request);
@@ -407,6 +426,13 @@ public class ProfileActivity extends AppCompatActivity {
                     .setIcon(android.R.drawable.ic_dialog_alert)
                     .show();
         });
+
+        notifications.setOnClickListener(v -> {
+            Intent intent = new Intent(ProfileActivity.this, NotificationsActivity.class);
+            intent.putExtra("UserInfoToNotifications", owner_user);
+            startActivity(intent);
+
+        });
     }
 
     /**
@@ -426,6 +452,57 @@ public class ProfileActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
+    /*
+    WEBSOCKET METHODS
+     */
+
+    private void sendFriendRequestNotification(String senderUsername, String receiverUsername) {
+        // Construct a notification object
+        // create gson object, parse notification object into JSON object string
+        // use websocket manager to send string via websocket
+
+        // Construct Friend request Notification
+        NotificationModel n = new NotificationModel();
+        n.setMessage("");
+        n.setFromUsername(senderUsername);
+        n.setToUsername(receiverUsername);
+        // new to and from id fields
+        n.setFromId(owner_user.getId());
+        n.setToId(profile_id);
+
+        n.setType("FRIEND_REQUEST");
+        n.setTimestamp("");
+        n.setRead(false);
+
+        // construct gson
+
+        Gson gson = new Gson();
+        String jsonString = gson.toJson(n);
+        // send the json string to the websocket
+        wsManager.sendMessage(jsonString);
+    }
+
+    @Override
+    public void onWebSocketOpen(ServerHandshake handshakedata) {
+        runOnUiThread(() -> {
+           Toast.makeText(this, "Websocket connection successfully opened", Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    @Override
+    public void onWebSocketMessage(String message) {
+
+    }
+
+    @Override
+    public void onWebSocketClose(int code, String reason, boolean remote) {
+
+    }
+
+    @Override
+    public void onWebSocketError(Exception ex) {
+
+    }
 }
 
 
