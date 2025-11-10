@@ -14,10 +14,10 @@ import cs.mimicry.mimicryfrontend.R;
 
 public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerViewHolder> {
 
-    private List<LobbyWaitingRoomActivity.PlayerInfo> players;
+    private List<LobbyWaitingRoomActivity.Participant> players;
     private long currentUserId;
 
-    public PlayersAdapter(List<LobbyWaitingRoomActivity.PlayerInfo> players, long currentUserId) {
+    public PlayersAdapter(List<LobbyWaitingRoomActivity.Participant> players, long currentUserId) {
         this.players = players;
         this.currentUserId = currentUserId;
     }
@@ -32,12 +32,13 @@ public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerVi
 
     @Override
     public void onBindViewHolder(@NonNull PlayerViewHolder holder, int position) {
-        LobbyWaitingRoomActivity.PlayerInfo player = players.get(position);
+        LobbyWaitingRoomActivity.Participant player = players.get(position);
 
         // Build display name with owner crown and "you" indicator
         StringBuilder displayName = new StringBuilder(player.username);
+        System.out.println(player.participantId + " : " + currentUserId);
 
-        if (player.userId == currentUserId) {
+        if (player.participantId == currentUserId) {
             displayName.append(" (You)");
         }
 
@@ -56,7 +57,7 @@ public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerVi
         }
 
         // Set ready status with color and icon
-        if (player.isReady) {
+        if (player.ready) {
             holder.readyStatusText.setText("Ready!!");
             holder.readyStatusText.setTextColor(holder.itemView.getContext()
                     .getResources().getColor(android.R.color.holo_green_dark));
@@ -67,7 +68,7 @@ public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerVi
         }
 
         // Highlight current user's row with a subtle background
-        if (player.userId == currentUserId) {
+        if (player.participantId == currentUserId) {
             holder.itemView.setBackgroundColor(holder.itemView.getContext()
                     .getResources().getColor(android.R.color.holo_blue_light));
             holder.itemView.setAlpha(0.3f);

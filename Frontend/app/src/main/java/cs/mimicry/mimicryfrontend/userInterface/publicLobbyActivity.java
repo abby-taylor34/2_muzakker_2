@@ -104,7 +104,7 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
                                 int lobbyCode = lobby.getInt("lobbyCode");
                                 int playerCount = lobby.getInt("playerCount");
                                 boolean is_private = lobby.getBoolean("isPrivate");
-                                System.out.println(lobbyCode);
+                                //System.out.println(lobbyCode);
 
                                 if(!is_private){
                                     createLobbyRow(lobby, lobbyCode, playerCount);
