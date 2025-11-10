@@ -126,6 +126,13 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
       * and updates UI
       */
     private void clearNotifications() {
+        for (NotificationModel n : notificationModels) {
+            if (n.getType().equals("FRIEND_REQUEST")) {
+                Toast.makeText(this, "You cannot clear your notifications at this time.",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
         // send notification with sender username and id with type CLEAR_NOTIFICATIONS
         NotificationModel newNotification = new NotificationModel();
 
