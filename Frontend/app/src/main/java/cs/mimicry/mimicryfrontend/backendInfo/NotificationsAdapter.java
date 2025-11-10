@@ -64,8 +64,7 @@ public class NotificationsAdapter extends RecyclerView.Adapter<NotificationsAdap
 
         // set long click listener
         holder.itemView.setOnLongClickListener(v -> {
-            if (actionListener != null && (!currentNotification.getType()
-                    .equals("FRIEND_REQUEST"))) {
+            if (actionListener != null) {
                 actionListener.onNotificationLongPressed(currentNotification);
             }
             return true;

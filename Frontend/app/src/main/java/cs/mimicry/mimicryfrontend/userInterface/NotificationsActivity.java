@@ -153,6 +153,7 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         // send the json string to the websocket, and update UI
         ws_manager.sendMessage(jsonString);
         notificationModels.clear();
+        ws_manager.receivedNotifications.clear();
         adapter.notifyDataSetChanged();
 
     }
@@ -199,6 +200,21 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
      @Override
      public void onNotificationLongPressed(NotificationModel notification) {
         // logic for clear singular notification
+         if (!notification.getType().equals("FRIEND_REQUEST")) {
+            showClearSingleNotificationDialog(notification);
+         }
+     }
+
+     private void showClearSingleNotificationDialog(NotificationModel notification) {
+         AlertDialog.Builder builder = new AlertDialog.Builder(this);
+         builder.setTitle("Clear this notification?");
+         builder.setMessage("Confirm.");
+         builder.setPositiveButton("Delete", (dialog, which) -> {
+             clearSingleNotification(notification);
+
+         });
+         builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
+         builder.show();
      }
 
      /**
@@ -279,6 +295,7 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
          clear.setType("CLEAR_SINGLE_NOTIFICATION");
          String jsonString = gson.toJson(clear);
          ws_manager.sendMessage(jsonString);
+         removeNotificationFromUI(n);
          Log.d("CLEAR_SINGLE_NOTIF", jsonString);
      }
 

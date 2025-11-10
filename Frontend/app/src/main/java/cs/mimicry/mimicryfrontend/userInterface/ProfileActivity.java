@@ -67,7 +67,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     private ImageButton back_btn;
     private Button search, apply, notifications, delete_account, add_friend, remove_friend;
     private EditText search_bar, username;
-    private TextView last_online, account_age, monsters_killed, games_won, friends;
+    private TextView last_online, monsters_killed, games_won, friends;
     private ImageView profile_picture;
     private RecyclerView friends_recycler_view;
     private NotificationsWebSocketManager wsManager;
@@ -344,7 +344,6 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         search = findViewById(R.id.profile_search_btn);
         username = findViewById(R.id.profile_username_edt);
         last_online = findViewById(R.id.profile_last_online);
-        account_age = findViewById(R.id.profile_account_age);
         monsters_killed = findViewById(R.id.profile_monsters_killed);
         games_won = findViewById(R.id.profile_games_won);
         friends = findViewById(R.id.profile_friends_txt);
