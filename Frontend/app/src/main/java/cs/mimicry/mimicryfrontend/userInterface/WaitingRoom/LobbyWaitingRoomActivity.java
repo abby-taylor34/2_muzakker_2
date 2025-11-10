@@ -26,8 +26,11 @@ import java.util.List;
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.LobbyInfo;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
+import cs.mimicry.mimicryfrontend.gameEngine.GameActivity;
+import cs.mimicry.mimicryfrontend.userInterface.CreateLobbyActivity;
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebsocketListener;
+import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
 public class LobbyWaitingRoomActivity extends AppCompatActivity implements LobbyWebsocketListener {
 
@@ -245,26 +248,28 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         }
 
         // Check if all players are ready
-        boolean allReady = true;
-        for (Participant player : playersList) {
-            if (!player.ready) {
-                allReady = false;
-                break;
-            }
-        }
-
-        if (!allReady) {
-            Toast.makeText(this, "Not all players are ready", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        if (playersList.isEmpty()) {
-            Toast.makeText(this, "No players in lobby", Toast.LENGTH_SHORT).show();
-            return;
-        }
+//        boolean allReady = true;
+//        for (Participant player : playersList) {
+//            if (!player.ready) {
+//                allReady = false;
+//                break;
+//            }
+//        }
+//
+//        if (!allReady) {
+//            Toast.makeText(this, "Not all players are ready", Toast.LENGTH_SHORT).show();
+//            return;
+//        }
+//
+//        if (playersList.isEmpty()) {
+//            Toast.makeText(this, "No players in lobby", Toast.LENGTH_SHORT).show();
+//            return;
+//        }
 
         // Send start game message via WebSocket
-        LobbyWebSocketManager.getInstance().sendStartGame(lobbyInfo.getLobbyCode());
+        //LobbyWebSocketManager.getInstance().sendStartGame(lobbyInfo.getLobbyCode());
+        Intent intent = new Intent(LobbyWaitingRoomActivity.this, GameActivity.class);
+        startActivity(intent);
     }
 
     /**
