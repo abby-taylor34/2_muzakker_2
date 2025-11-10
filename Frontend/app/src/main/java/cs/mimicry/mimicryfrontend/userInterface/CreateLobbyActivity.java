@@ -126,18 +126,18 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             currentLobby.setOwnerId((long)user.getId());
             currentLobby.setPrivate(isPrivate);
 
-            // Handle lobby name - backend returns it as "name" field
+            //Handle lobby name - backend returns it as "name" field
             String lobbyName = response.optString("name", null);
             if (lobbyName == null || lobbyName.isEmpty()) {
                 lobbyName = "Lobby " + currentLobby.getLobbyCode();
             }
             currentLobby.setName(lobbyName);
 
-            // Set player counts
+            //Set player counts
             currentLobby.setMaxPlayers(response.optInt("maxPlayers", 4));
             currentLobby.setCurrentPlayers(response.optInt("playerCount", 1));
 
-            // Set status
+            //Set status
             String status = response.optString("status", "WAITING");
             currentLobby.setStatus(status);
 
@@ -145,8 +145,8 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                     ", Code: " + currentLobby.getLobbyCode() +
                     ", Name: " + currentLobby.getName());
 
-            // Backend automatically adds owner as participant when lobby is created
-            // Connect to WebSocket for real-time updates
+            //Backend automatically adds owner as participant when lobby is created
+            //Connect to WebSocket for real-time updates
             connectToWebSocket();
 
         } catch (JSONException e) {
@@ -248,7 +248,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     }
 
     private void handleLobbyState(JSONObject json) throws JSONException {
-        // Update lobby info with current state
+        //Update lobby info with current state
         if (currentLobby != null) {
             currentLobby.setCurrentPlayers(json.optInt("playerCount", 0));
             currentLobby.setMaxPlayers(json.optInt("maxPlayers", 4));
