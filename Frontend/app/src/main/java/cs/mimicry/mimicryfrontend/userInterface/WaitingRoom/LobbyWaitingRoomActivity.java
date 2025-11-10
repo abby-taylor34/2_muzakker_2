@@ -27,10 +27,8 @@ import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.LobbyInfo;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.gameEngine.GameActivity;
-import cs.mimicry.mimicryfrontend.userInterface.CreateLobbyActivity;
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebsocketListener;
-import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
 public class LobbyWaitingRoomActivity extends AppCompatActivity implements LobbyWebsocketListener {
 
@@ -73,6 +71,10 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
         isOwner = lobbyInfo.getOwnerId().equals((long)currentUser.getId());
 
+        Log.d(TAG, "Current User: " + currentUser.getUsername() +
+                " (ID: " + currentUser.getId() + ")");
+        Log.d(TAG, "Lobby Owner ID: " + lobbyInfo.getOwnerId());
+
         initializeViews();
         setupRecyclerView();
         updateLobbyInfo();
@@ -100,7 +102,8 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     }
 
     private void setupRecyclerView() {
-        playersAdapter = new PlayersAdapter(playersList, currentUser.getId());
+        // Pass currentUser.getId() to adapter for comparison
+        playersAdapter = new PlayersAdapter(playersList, (long)currentUser.getId());
         playersRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         playersRecyclerView.setAdapter(playersAdapter);
     }
@@ -129,9 +132,8 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                 null,
                 response -> {
                     try {
-                        Log.d(TAG, "Received response: " + response.toString());
+                        Log.d(TAG, "Received participants response: " + response.toString());
 
-                        //Gets the participants array
                         JSONArray participantsArray = response.getJSONArray("participants");
 
                         playersList.clear();
@@ -141,31 +143,40 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
                             Participant player = new Participant();
                             player.participantId = participantJson.getLong("participantId");
+                            player.userId = (long)currentUser.getId(); // Get actual user ID from backend
                             player.username = participantJson.getString("username");
                             player.ready = participantJson.getBoolean("ready");
                             player.isOwner = participantJson.getBoolean("isOwner");
                             player.characterDecal = participantJson.optString("characterDecal", null);
-                            player.participantUserId = (long)currentUser.getId();
 
                             playersList.add(player);
-                            Log.d(TAG, "Added player: " + player.username + " (ID: " + player.participantId + ")");
 
-                            // Store our own participant ID and ready state
-                            if (player.username.equals(currentUser.getUsername())) {
+                            Log.d(TAG, "Added player: " + player.username +
+                                    " (UserID: " + player.userId +
+                                    ", ParticipantID: " + player.participantId + ")");
+
+                            // Store our own participant ID and ready state by matching user ID
+                            if (player.userId.equals((long)currentUser.getId())) {
                                 myParticipantId = player.participantId;
                                 isReady = player.ready;
                                 updateReadyButtonState();
+                                Log.d(TAG, "Found self - UserID: " + player.userId +
+                                        ", ParticipantID: " + myParticipantId);
                             }
                         }
 
-                        playersAdapter.notifyDataSetChanged();
-                        updatePlayerCount();
+                        runOnUiThread(() -> {
+                            playersAdapter.notifyDataSetChanged();
+                            updatePlayerCount();
+                        });
 
-                        Log.d(TAG, "Loaded " + playersList.size() + " participants from backend");
+                        Log.d(TAG, "Loaded " + playersList.size() + " participants");
 
                     } catch (JSONException e) {
                         Log.e(TAG, "Error parsing participants", e);
-                        Toast.makeText(this, "Error loading players", Toast.LENGTH_SHORT).show();
+                        runOnUiThread(() ->
+                                Toast.makeText(this, "Error loading players", Toast.LENGTH_SHORT).show()
+                        );
                     }
                 },
                 error -> {
@@ -173,7 +184,9 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                     if (error.networkResponse != null) {
                         Log.e(TAG, "Status code: " + error.networkResponse.statusCode);
                     }
-                    Toast.makeText(this, "Could not load players", Toast.LENGTH_SHORT).show();
+                    runOnUiThread(() ->
+                            Toast.makeText(this, "Could not load players", Toast.LENGTH_SHORT).show()
+                    );
                 }
         );
 
@@ -204,7 +217,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
                         // Send WebSocket message to notify other players
                         LobbyWebSocketManager.getInstance().sendReadyStatus(
-                                myParticipantId,
+                                (long)currentUser.getId(),
                                 isReady
                         );
 
@@ -212,14 +225,11 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                                 isReady ? "You are ready!" : "You are not ready",
                                 Toast.LENGTH_SHORT).show();
 
-                        // Update local player list
-                        for (Participant player : playersList) {
-                            if (player.participantId.equals(myParticipantId)) {
-                                player.ready = isReady;
-                                playersAdapter.notifyDataSetChanged();
-                                break;
-                            }
-                        }
+                        // Update local player list by userId
+                        updateParticipantByUserId((long)currentUser.getId(), participant -> {
+                            participant.ready = isReady;
+                            return true;
+                        });
 
                     } catch (JSONException e) {
                         Log.e(TAG, "Error parsing ready response", e);
@@ -247,29 +257,12 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
             return;
         }
 
-        // Check if all players are ready
-//        boolean allReady = true;
-//        for (Participant player : playersList) {
-//            if (!player.ready) {
-//                allReady = false;
-//                break;
-//            }
-//        }
-//
-//        if (!allReady) {
-//            Toast.makeText(this, "Not all players are ready", Toast.LENGTH_SHORT).show();
-//            return;
-//        }
-//
-//        if (playersList.isEmpty()) {
-//            Toast.makeText(this, "No players in lobby", Toast.LENGTH_SHORT).show();
-//            return;
-//        }
-
         // Send start game message via WebSocket
-        //LobbyWebSocketManager.getInstance().sendStartGame(lobbyInfo.getLobbyCode());
-        Intent intent = new Intent(LobbyWaitingRoomActivity.this, GameActivity.class);
-        startActivity(intent);
+        LobbyWebSocketManager.getInstance().sendStartGame(lobbyInfo.getLobbyCode());
+
+        // Or navigate directly (for testing)
+        // Intent intent = new Intent(LobbyWaitingRoomActivity.this, GameActivity.class);
+        // startActivity(intent);
     }
 
     /**
@@ -289,8 +282,8 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                 url,
                 null,
                 response -> {
-                    // Send WebSocket leave message
-                    LobbyWebSocketManager.getInstance().sendLeaveLobby(myParticipantId);
+                    // Send WebSocket leave message using our user ID
+                    LobbyWebSocketManager.getInstance().sendLeaveLobby((long)currentUser.getId());
                     LobbyWebSocketManager.disconnectWebSocket();
 
                     Toast.makeText(this, "Left lobby", Toast.LENGTH_SHORT).show();
@@ -299,7 +292,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                 error -> {
                     Log.e(TAG, "Error leaving lobby: " + error.getMessage());
                     // Still try to leave via WebSocket
-                    LobbyWebSocketManager.getInstance().sendLeaveLobby(myParticipantId);
+                    LobbyWebSocketManager.getInstance().sendLeaveLobby((long)currentUser.getId());
                     LobbyWebSocketManager.disconnectWebSocket();
                     finish();
                 }
@@ -308,7 +301,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         Volley.newRequestQueue(this).add(request);
     }
 
-    // WEBSOCKET LISTENER METHODS
+    // ==================== WEBSOCKET LISTENER METHODS ====================
 
     @Override
     public void onWebSocketOpen(ServerHandshake handshakedata) {
@@ -322,7 +315,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     public void onWebSocketMessage(String message) {
         runOnUiThread(() -> {
             try {
-                Log.d(TAG, "Received: " + message);
+                Log.d(TAG, "Received WebSocket message: " + message);
                 JSONObject json = new JSONObject(message);
                 String type = json.getString("type");
 
@@ -361,19 +354,27 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                         Log.w(TAG, "Unknown message type: " + type);
                 }
             } catch (JSONException e) {
-                Log.e(TAG, "Error parsing message", e);
+                Log.e(TAG, "Error parsing WebSocket message", e);
             }
         });
     }
 
     private void handleLobbyState(JSONObject json) throws JSONException {
+        Log.d(TAG, "Handling lobby state update");
+        // Reload all participants to sync state
         loadParticipantsFromBackend();
         statusText.setText("Status: " + json.optString("status", "Waiting"));
     }
 
     private void handlePlayerJoined(JSONObject json) throws JSONException {
         String username = json.getString("username");
+        Long userId = json.optLong("userId", -1L);
+
+        Log.d(TAG, "Player joined: " + username + " (UserID: " + userId + ")");
+
         Toast.makeText(this, username + " joined the lobby", Toast.LENGTH_SHORT).show();
+
+        // Reload participants from backend to get complete info
         loadParticipantsFromBackend();
     }
 
@@ -381,12 +382,25 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         Long userId = json.getLong("userId");
         String username = json.optString("username", "Player");
 
-        for (int i = 0; i < playersList.size(); i++) {
-            if (playersList.get(i).participantUserId.equals(userId)) {
+        Log.d(TAG, "Player left: " + username + " (UserID: " + userId + ")");
+
+        // Find and remove by userId
+        boolean removed = false;
+        for (int i = playersList.size() - 1; i >= 0; i--) {
+            Participant participant = playersList.get(i);
+            if (participant.userId.equals(userId)) {
                 playersList.remove(i);
                 playersAdapter.notifyItemRemoved(i);
+                removed = true;
+                Log.d(TAG, "Removed player from list: " + username);
                 break;
             }
+        }
+
+        if (!removed) {
+            Log.w(TAG, "Could not find player to remove: " + username);
+            // Fallback: reload from backend
+            loadParticipantsFromBackend();
         }
 
         updatePlayerCount();
@@ -396,13 +410,19 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     private void handlePlayerReady(JSONObject json) throws JSONException {
         Long userId = json.getLong("userId");
         boolean ready = json.getBoolean("ready");
+        String username = json.optString("username", "");
 
-        for (int i = 0; i < playersList.size(); i++) {
-            if (playersList.get(i).participantUserId.equals(userId)) {
-                playersList.get(i).ready = ready;
-                playersAdapter.notifyItemChanged(i);
-                break;
-            }
+        Log.d(TAG, "Player ready update: UserID=" + userId + ", ready=" + ready +
+                ", username=" + username);
+
+        // Update participant by userId
+        boolean updated = updateParticipantByUserId(userId, participant -> {
+            participant.ready = ready;
+            return true;
+        });
+
+        if (!updated) {
+            Log.w(TAG, "Could not find participant to update ready status");
         }
 
         // Check if all players are now ready
@@ -413,15 +433,36 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         Long userId = json.getLong("userId");
         String character = json.getString("character");
 
+        Log.d(TAG, "Character changed: UserID=" + userId + ", character=" + character);
+
+        updateParticipantByUserId(userId, participant -> {
+            participant.characterDecal = character;
+            return true;
+        });
+    }
+
+    private void handleOwnerChanged(JSONObject json) throws JSONException {
+        Long newOwnerId = json.getLong("newOwnerId");
+        String newOwnerName = json.getString("newOwnerName");
+
+        Log.d(TAG, "Owner changed to: " + newOwnerName + " (ID: " + newOwnerId + ")");
+
+        lobbyInfo.setOwnerId(newOwnerId);
+        isOwner = newOwnerId.equals((long)currentUser.getId());
+
+        // Update owner status in players list by userId
         for (int i = 0; i < playersList.size(); i++) {
-            if (playersList.get(i).participantUserId.equals(userId)) {
-                playersList.get(i).characterDecal = character;
-                playersAdapter.notifyItemChanged(i);
-                break;
-            }
+            Participant participant = playersList.get(i);
+            participant.isOwner = participant.userId.equals(newOwnerId);
+            playersAdapter.notifyItemChanged(i);
         }
 
-        Log.d(TAG, "Player " + userId + " changed character to: " + character);
+        // Update UI for owner controls
+        startGameButton.setEnabled(isOwner);
+        startGameButton.setVisibility(isOwner ? Button.VISIBLE : Button.GONE);
+
+        Toast.makeText(this, newOwnerName + " is now the lobby owner",
+                Toast.LENGTH_LONG).show();
     }
 
     private void checkIfAllPlayersReady() {
@@ -450,36 +491,14 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         }
     }
 
-    private void handleOwnerChanged(JSONObject json) throws JSONException {
-        Long newOwnerId = json.getLong("newOwnerId");
-        String newOwnerName = json.getString("newOwnerName");
-
-        lobbyInfo.setOwnerId(newOwnerId);
-        isOwner = newOwnerId.equals((long)currentUser.getId());
-
-        // Update owner status in players list
-        for (Participant player : playersList) {
-            player.isOwner = player.participantId.equals(newOwnerId);
-        }
-        playersAdapter.notifyDataSetChanged();
-
-        // Update UI for owner controls
-        startGameButton.setEnabled(isOwner);
-        startGameButton.setVisibility(isOwner ? Button.VISIBLE : Button.GONE);
-
-        Toast.makeText(this, newOwnerName + " is now the lobby owner",
-                Toast.LENGTH_LONG).show();
-    }
-
     private void handleGameStart() {
         Toast.makeText(this, "Game is starting!", Toast.LENGTH_SHORT).show();
 
-        // TODO: Navigate to game activity
-        // Intent gameIntent = new Intent(this, GameActivity.class);
-        // gameIntent.putExtra("user", currentUser);
-        // gameIntent.putExtra("lobbyInfo", lobbyInfo);
-        // startActivity(gameIntent);
-        // finish();
+        Intent gameIntent = new Intent(this, GameActivity.class);
+        gameIntent.putExtra("user", currentUser);
+        gameIntent.putExtra("lobbyInfo", lobbyInfo);
+        startActivity(gameIntent);
+        finish();
     }
 
     private void handleLobbyDeleted() {
@@ -518,12 +537,39 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         // Let the leave button handle disconnection
     }
 
+    // ==================== HELPER METHODS ====================
+
+    /**
+     * Update a participant in the list by their userId (from currentUser.getId())
+     */
+    private boolean updateParticipantByUserId(Long userId, ParticipantUpdater updater) {
+        for (int i = 0; i < playersList.size(); i++) {
+            Participant participant = playersList.get(i);
+            if (participant.userId.equals(userId)) {
+                if (updater.update(participant)) {
+                    playersAdapter.notifyItemChanged(i);
+                    Log.d(TAG, "Updated participant: " + participant.username +
+                            " (UserID: " + userId + ")");
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Functional interface for updating participants
+     */
+    private interface ParticipantUpdater {
+        boolean update(Participant participant);
+    }
+
     /**
      * Inner class representing a participant in the lobby
      */
     public static class Participant {
-        public Long participantId;
-        public Long participantUserId;
+        public Long participantId;      //Database participant ID
+        public Long userId;              //User's actual ID (from currentUser.getId())
         public String username;
         public boolean ready;
         public String characterDecal;
