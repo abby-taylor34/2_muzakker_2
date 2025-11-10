@@ -635,6 +635,7 @@ public class NotificationsServer {
         target.setRead(true);
         Notifications confirmation = sendConfirmationNotification(username);
         confirmation.setMessage("Notification cleared");
+        notificationsRepository.save(target);
         sendMessageToPArticularUser(username, confirmation);
         log.info("Notification {} cleared for user {}", notificationId, username);
     }
