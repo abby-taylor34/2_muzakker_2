@@ -54,7 +54,6 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
     private RecyclerView notifications_list; // recycler view that holds notifications
     private User user; // current user object
     private String base_url; // http url
-    private List<String> notificationJsonStrings; // pre-received json string notifications
     private List<NotificationModel> notificationModels; // current list of notifications for adapter
     private NotificationsWebSocketManager ws_manager; // notification websocket manager
     private NotificationsAdapter adapter; // adapter for recycler view
@@ -84,8 +83,7 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         gson = new Gson();
 
         // receive notification json strings that were sent from Notifications web socket
-        notificationJsonStrings = new ArrayList<>(ws_manager.getReceivedNotifications());
-        notificationModels = parseNotifications(notificationJsonStrings);
+        notificationModels = ws_manager.getReceivedNotifications();
 
         // set up adapter for notification recycler view, and notification click listeners
         adapter = new NotificationsAdapter(notificationModels);
@@ -121,30 +119,6 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
             // still left to be implemented
             clearNotifications();
         });
-    }
-
-     /**
-      * Parses the already received past notifications that were received when Notification
-      * Websocket was connected
-      * @param jsonNotifications the list of json notification strings to be parsed
-      * @return a list of NotificationModel notifications
-      */
-    private List<NotificationModel> parseNotifications(List<String> jsonNotifications) {
-        List<NotificationModel> parsedNotifications = new ArrayList<>();
-        // parse each jsonString in jsonNotifications
-        for (String jsonString : jsonNotifications) {
-            try {
-                // convert json strings into NotificationModel objects using Gson, then add to list
-                NotificationModel notification = gson.fromJson(jsonString, NotificationModel.class);
-                if (notification != null) {
-                    parsedNotifications.add(notification);
-                }
-            } catch (JsonSyntaxException e) {
-                Log.e("NotificationsActivity", "Failed to parse received notifications");
-            }
-        }
-        // return the list of finished parsed notifications
-        return parsedNotifications;
     }
 
      /**
@@ -298,14 +272,15 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
          clear.setType("CLEAR_SINGLE_NOTIFICATION");
          String jsonString = gson.toJson(clear);
          ws_manager.sendMessage(jsonString);
+         Log.d("CLEAR_SINGLE_NOTIF", jsonString);
      }
-
 
      /**
       * Removes singular notification from UI
       * @param notification to be removed
       */
      private void removeNotificationFromUI(NotificationModel notification) {
+         ws_manager.receivedNotifications.remove(notification);
         int position = notificationModels.indexOf(notification);
         if (position != -1) {
             notificationModels.remove(position);

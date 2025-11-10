@@ -24,14 +24,14 @@ public class NotificationsWebSocketManager {
     private static NotificationsWebSocketManager instance;
     private MyWebSocketClient webSocketClient;
     private NotificationsWebSocketListener webSocketListener;
-    private Gson gson;
+    private Gson gson = new Gson();
 
     // Because Notifications websocket is instantiated in ProfileActivity, the websocket receives
     // all notifications in ProfileActivity, thus not properly sending the notifications correctly
     // to NotificationsActivity. To mitigate this, we save all received notifications to an arrayList
     // inside the websocket manager, so NotificationsActivity can display and receive the notifications
     // technically received by ProfileActivity.
-    private List<String> receivedNotifications = new ArrayList<>();
+    public List<NotificationModel> receivedNotifications = new ArrayList<>();
     private NotificationsWebSocketManager() {}
 
     /**
@@ -70,7 +70,7 @@ public class NotificationsWebSocketManager {
      * returns the list of received notifications when the websocket was opened
      * @return x
      */
-    public synchronized List<String> getReceivedNotifications() {
+    public synchronized List<NotificationModel> getReceivedNotifications() {
         return new ArrayList<>(receivedNotifications);
     }
 
@@ -153,8 +153,10 @@ public class NotificationsWebSocketManager {
         public void onMessage(String message) {
             Log.d("WebSocket", "Received message: " + message);
 
+
             synchronized (NotificationsWebSocketManager.this) {
-                receivedNotifications.add(message);
+                NotificationModel notification = gson.fromJson(message, NotificationModel.class);
+                receivedNotifications.add(notification);
             }
             if (webSocketListener != null) {
                 Log.d("WS_Manager", "Forwarding message to listener.");
