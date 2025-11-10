@@ -376,7 +376,9 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         Toast.makeText(this, username + " joined the lobby", Toast.LENGTH_SHORT).show();
         loadParticipantsFromBackend();
         for(int i = 0; i < playersList.size(); i++){
-            playersAdapter.notifyItemInserted(i);
+            if(!(playersList.get(i).username.equals(username))){
+                playersAdapter.notifyItemInserted(i);
+            }
         }
     }
 
