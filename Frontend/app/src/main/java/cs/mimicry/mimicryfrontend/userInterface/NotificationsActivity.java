@@ -232,11 +232,13 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
             // send accepted response notification to sender
             createFriendshipResponseNotification(notification, true);
             removeNotificationFromUI(notification);
+            clearSingleNotification(notification);
         });
         builder.setNegativeButton("Reject", (dialog, which) -> {
             // send rejected response notification to sender
             createFriendshipResponseNotification(notification, false);
             removeNotificationFromUI(notification);
+            clearSingleNotification(notification);
         });
         builder.show();
      }
@@ -287,6 +289,17 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         });
          VolleySingleton.getInstance(this).addToRequestQueue(request);
      }
+
+     public void clearSingleNotification(NotificationModel n) {
+
+         NotificationModel clear = new NotificationModel();
+         clear.setNotifId(n.getNotifId());
+         clear.setToUsername(n.getToUsername());
+         clear.setType("CLEAR_SINGLE_NOTIFICATION");
+         String jsonString = gson.toJson(clear);
+         ws_manager.sendMessage(jsonString);
+     }
+
 
      /**
       * Removes singular notification from UI

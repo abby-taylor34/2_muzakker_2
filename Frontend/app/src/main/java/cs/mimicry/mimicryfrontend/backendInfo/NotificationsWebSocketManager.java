@@ -2,6 +2,8 @@ package cs.mimicry.mimicryfrontend.backendInfo;
 
 import android.util.Log;
 
+import com.google.gson.Gson;
+
 import org.java_websocket.WebSocketListener;
 import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.handshake.ServerHandshake;
@@ -22,6 +24,7 @@ public class NotificationsWebSocketManager {
     private static NotificationsWebSocketManager instance;
     private MyWebSocketClient webSocketClient;
     private NotificationsWebSocketListener webSocketListener;
+    private Gson gson;
 
     // Because Notifications websocket is instantiated in ProfileActivity, the websocket receives
     // all notifications in ProfileActivity, thus not properly sending the notifications correctly
