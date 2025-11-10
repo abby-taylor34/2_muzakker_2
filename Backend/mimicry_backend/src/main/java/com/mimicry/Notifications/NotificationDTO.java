@@ -20,6 +20,9 @@ public class NotificationDTO {
     private boolean isRead;
     private Date timestamp;
     private NotificationsType type;
+    /*
+    Storing and utilizing the fromId to toId for Friends functioning in the frontend.
+     */
     private Long fromId;
     private Long toId;
     /*

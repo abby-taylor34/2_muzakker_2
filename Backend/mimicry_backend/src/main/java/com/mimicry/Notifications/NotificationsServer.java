@@ -244,17 +244,27 @@ public class NotificationsServer {
 
             /*
             Sending Private Notifications:
-            We find the recipient users session and make sure they exist. If so, we send a message to a particular
-            user.
+            We find the from and to user's Profile objects to verify they (a) exist and (b) so we can assign
+            them their proper Ids. This is commonly used for our Friends structuring and processes.
              */
+            //find both the fromProfile and toProfile using ProfileRepository functions
             Profile fromProfile = profileRepository.findByPlayer_Username(notificationDTO.getFromUsername());
             Profile toProfile = profileRepository.findByPlayer_Username(notificationDTO.getToUsername());
+            /*
+            If either of the profiles are null, return a log warning to the console with the specific username
+            but do not terminate the process. Make sure the Notifications object sends.
+             */
             if (fromProfile == null) {
                 log.warn("No profile found for sender '{}'", notificationDTO.getFromUsername());
             }
             if (toProfile == null) {
                 log.warn("No profile found for recipient '{}'", notificationDTO.getToUsername());
             }
+            /*
+            If the Profiles do exist, set the fromId or toId based on the profile given.
+            This ensures that the Id objects are included in the sent Notifications object to
+            the users for their Friendship structures (which are apart of the private notifications).
+             */
             if (fromProfile != null) {
                 notification.setFromUserId(fromProfile.getPlayer().getId());
             }
@@ -262,13 +272,20 @@ public class NotificationsServer {
                 notification.setToUserId(toProfile.getPlayer().getId());
             }
 
-            // Now send and save
+            /*
+            Make sure that the user's session exists and is open so we make sure the user is online.
+            If the user is not online, we just save the Notifications object which will be found later when
+            the user opens their PastNotifications.
+             */
             Session recipientSession = usernameSessionMap.get(notification.getToUsername());
+            //if the users session exists and is open
             if (recipientSession != null && recipientSession.isOpen()) {
+                //send the message to the user with the updated id parameters and log the sending
                 sendMessageToPArticularUser(notification.getToUsername(), notification);
                 log.info("Notification IDs set: fromUserId={}, toUserId={}", notification.getFromUserId(), notification.getToUserId());
 
             }
+            //save the notification to the repository in the event of a user being online or offline
             notificationsRepository.save(notification);
             log.info("Notification saved to database");
         } catch (Exception e) {
