@@ -120,7 +120,6 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     }
 
     public void update(double delta){
-
         updatePlayerMove(delta);
         player.update(delta, movePlayer);
         //Can add the same thing for any characters
@@ -144,7 +143,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         if(!movePlayer){
             return;
         }
-        float baseSpeed = (float)delta * 300;
+        float baseSpeed = (float)delta * 600;
         //Change in Y / Change in X
         //Now we put it into arctan
 
@@ -179,7 +178,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         cameraX += xSpeed * baseSpeed * -1; //The coords
         //Log.d("cameraX", "" + cameraX);
-        //System.out.println(baseSpeed);
+        //System.out.println(delta);
         cameraY += ySpeed * baseSpeed * -1; //The coords
         //System.out.println(cameraX + ", " + cameraY);
 
