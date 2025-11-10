@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@android:color/darker_gray"
+    android:background="#9ecc87"
     tools:context=".userInterface.LoginActivity">
 
     <TextView
@@ -15,7 +15,7 @@
         android:layout_marginBottom="20dp"
         android:text="MIMICRY"
         android:fontFamily="serif"
-        android:textColor="#0000B4"
+        android:textColor="#5c4c42"
         android:textSize="40sp"/>
 
     <LinearLayout
@@ -82,8 +82,9 @@
             android:text="Login"
             android:fontFamily="serif"
             android:textColor="#ffffff"
-            android:textSize="20sp"
-            android:background="@drawable/rectangle_btn_shape"/>
+            android:backgroundTint="#5c4c42"
+            android:textSize="25sp"
+            />
 
         <Button
             android:id="@+id/login_signup_btn"
@@ -93,8 +94,9 @@
             android:text="Signup"
             android:fontFamily="serif"
             android:textColor="#ffffff"
-            android:textSize="20sp"
-            android:background="@drawable/rectangle_btn_shape"/>
+            android:backgroundTint="#5c4c42"
+            android:textSize="25sp"
+           />
 
     </LinearLayout>
     <TextView
