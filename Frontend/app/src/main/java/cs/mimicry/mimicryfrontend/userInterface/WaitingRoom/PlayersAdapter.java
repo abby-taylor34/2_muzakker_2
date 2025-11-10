@@ -15,7 +15,7 @@ import cs.mimicry.mimicryfrontend.R;
 public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerViewHolder> {
 
     private List<LobbyWaitingRoomActivity.Participant> players;
-    private long currentUserId;  // This is currentUser.getId() from the intent
+    private long currentUserId;
 
     public PlayersAdapter(List<LobbyWaitingRoomActivity.Participant> players, long currentUserId) {
         this.players = players;
@@ -34,20 +34,15 @@ public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerVi
     public void onBindViewHolder(@NonNull PlayerViewHolder holder, int position) {
         LobbyWaitingRoomActivity.Participant player = players.get(position);
 
-        // Build display name with owner indicator and "you" indicator
-        StringBuilder displayName = new StringBuilder();
+        // Build display name with owner crown and "you" indicator
+        StringBuilder displayName = new StringBuilder(player.username);
 
-        // Add owner crown emoji if this player is the owner
-        if (player.isOwner) {
-            displayName.append(" Owner ");
+        if (player.participantId == currentUserId) {
+            displayName.append(" (You)");
         }
 
-        displayName.append(player.username);
-
-        // Check if this is the current user by comparing userId with currentUserId
-        // player.userId comes from backend DTO, currentUserId comes from currentUser.getId()
-        if (player.userId != null && player.userId.equals(currentUserId)) {
-            displayName.append(" (You)");
+        if (player.isOwner) {
+            displayName.append("Owner");
         }
 
         holder.usernameText.setText(displayName.toString());
@@ -56,29 +51,23 @@ public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerVi
         if (player.characterDecal != null && !player.characterDecal.isEmpty()) {
             holder.characterText.setVisibility(View.VISIBLE);
             holder.characterText.setText("Character: " + player.characterDecal);
-            holder.characterText.setTextColor(holder.itemView.getContext()
-                    .getResources().getColor(android.R.color.black));
         } else {
-            holder.characterText.setVisibility(View.VISIBLE);
-            holder.characterText.setText("Character: Not selected");
-            holder.characterText.setTextColor(holder.itemView.getContext()
-                    .getResources().getColor(android.R.color.darker_gray));
+            holder.characterText.setVisibility(View.GONE);
         }
 
-        // Set ready status with color and emoji
+        // Set ready status with color and icon
         if (player.ready) {
-            holder.readyStatusText.setText("Ready");
+            holder.readyStatusText.setText("Ready!!");
             holder.readyStatusText.setTextColor(holder.itemView.getContext()
                     .getResources().getColor(android.R.color.holo_green_dark));
         } else {
-            holder.readyStatusText.setText("Waiting...");
+            holder.readyStatusText.setText("Waiting!!");
             holder.readyStatusText.setTextColor(holder.itemView.getContext()
                     .getResources().getColor(android.R.color.darker_gray));
         }
 
         // Highlight current user's row with a subtle background
-        // Compare using userId (from backend) with currentUserId (from intent)
-        if (player.userId != null && player.userId.equals(currentUserId)) {
+        if (player.participantId == currentUserId) {
             holder.itemView.setBackgroundColor(holder.itemView.getContext()
                     .getResources().getColor(android.R.color.holo_blue_light));
             holder.itemView.setAlpha(0.3f);
@@ -92,59 +81,6 @@ public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerVi
     @Override
     public int getItemCount() {
         return players.size();
-    }
-
-    /**
-     * Update the entire players list and notify the adapter
-     */
-    public void updatePlayers(List<LobbyWaitingRoomActivity.Participant> newPlayers) {
-        this.players.clear();
-        this.players.addAll(newPlayers);
-        notifyDataSetChanged();
-    }
-
-    /**
-     * Add a single player to the list
-     */
-    public void addPlayer(LobbyWaitingRoomActivity.Participant player) {
-        players.add(player);
-        notifyItemInserted(players.size() - 1);
-    }
-
-    /**
-     * Remove a player from the list by userId
-     */
-    public boolean removePlayerByUserId(Long userId) {
-        for (int i = 0; i < players.size(); i++) {
-            if (players.get(i).userId != null && players.get(i).userId.equals(userId)) {
-                players.remove(i);
-                notifyItemRemoved(i);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Remove a player from the list by username (fallback method)
-     */
-    public boolean removePlayerByUsername(String username) {
-        for (int i = 0; i < players.size(); i++) {
-            if (players.get(i).username.equals(username)) {
-                players.remove(i);
-                notifyItemRemoved(i);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Update current user ID (useful if user changes)
-     */
-    public void setCurrentUserId(long userId) {
-        this.currentUserId = userId;
-        notifyDataSetChanged();
     }
 
     static class PlayerViewHolder extends RecyclerView.ViewHolder {
