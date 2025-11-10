@@ -145,7 +145,6 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                             player.ready = participantJson.getBoolean("ready");
                             player.isOwner = participantJson.getBoolean("isOwner");
                             player.characterDecal = participantJson.optString("characterDecal", null);
-                            player.participantUserId = (long)currentUser.getId();
 
                             playersList.add(player);
                             Log.d(TAG, "Added player: " + player.username + " (ID: " + player.participantId + ")");
@@ -372,14 +371,10 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     }
 
     private void handlePlayerJoined(JSONObject json) throws JSONException {
+        Log.d(TAG, json.getString("username"));
         String username = json.getString("username");
         Toast.makeText(this, username + " joined the lobby", Toast.LENGTH_SHORT).show();
         loadParticipantsFromBackend();
-        for(int i = 0; i < playersList.size(); i++){
-            if(!(playersList.get(i).username.equals(username))){
-                playersAdapter.notifyItemInserted(i);
-            }
-        }
     }
 
     private void handlePlayerLeft(JSONObject json) throws JSONException {
@@ -399,7 +394,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     }
 
     private void handlePlayerReady(JSONObject json) throws JSONException {
-        Long userId = json.getLong("userId");
+        Long userId = json.getLong("participantId");
         boolean ready = json.getBoolean("ready");
 
         for (int i = 0; i < playersList.size(); i++) {

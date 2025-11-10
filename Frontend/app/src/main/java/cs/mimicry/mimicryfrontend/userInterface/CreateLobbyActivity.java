@@ -187,6 +187,8 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             return;
         }
 
+        shouldNavigateToWaitingRoom = true;
+
         Log.d(TAG, "Navigating to waiting room");
         Intent intent = new Intent(this, LobbyWaitingRoomActivity.class);
         intent.putExtra("user", user);
