@@ -5,10 +5,10 @@ package cs.mimicry.mimicryfrontend.backendInfo;
  * This class models a notification object that is received from backend.
  */
 public class NotificationModel {
-
     private String message; // message of the notification
     private String fromUsername; // the username of the sender
     private String toUsername; // the username of the receiver
+    private int notifId;
     private int fromId; // the id of the sender
     private int toId; // the id of the receiver
     private String timestamp; // timestamp of the notification
