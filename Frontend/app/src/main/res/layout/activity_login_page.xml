@@ -7,36 +7,39 @@
     android:background="@android:color/darker_gray"
     tools:context=".userInterface.LoginActivity">
 
-
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:layout_marginTop="50dp"
         android:layout_marginBottom="20dp"
-        android:text="Login"
+        android:text="MIMICRY"
+        android:fontFamily="serif"
         android:textColor="#0000B4"
-        android:textSize="30dp"></TextView>
+        android:textSize="40sp"/>
 
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
+        android:layout_marginTop="20dp"
         android:layout_marginBottom="20dp"
         android:orientation="horizontal">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="username: "
+            android:text="Username: "
+            android:fontFamily="serif"
             android:textColor="#000000"
-            android:textSize="24sp"></TextView>
+            android:textSize="24sp"/>
 
         <EditText
             android:id="@+id/login_username_edt"
             android:layout_width="wrap_content"
             android:layout_height="50dp"
-            android:hint="Enter Username Here"></EditText>
+            android:fontFamily="serif"
+            android:hint="Enter Username Here"/>
 
     </LinearLayout>
 
@@ -49,16 +52,18 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="password: "
+            android:text="Password: "
+            android:fontFamily="serif"
             android:textColor="#000000"
-            android:textSize="24sp"></TextView>
+            android:textSize="24sp"/>
 
         <EditText
             android:id="@+id/login_password_edt"
             android:layout_width="wrap_content"
             android:layout_height="50dp"
             android:hint="Enter Password Here"
-            android:inputType="textPassword"></EditText>
+            android:fontFamily="serif"
+            android:inputType="textPassword"/>
 
     </LinearLayout>
 
@@ -66,26 +71,30 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="30dp"
         android:orientation="horizontal">
 
         <Button
             android:id="@+id/login_login_btn"
-            android:layout_width="196dp"
-            android:layout_height="98dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginRight="10dp"
             android:text="Login"
+            android:fontFamily="serif"
             android:textColor="#ffffff"
-            android:textSize="20sp"></Button>
+            android:textSize="20sp"
+            android:background="@drawable/rectangle_btn_shape"/>
 
         <Button
             android:id="@+id/login_signup_btn"
-            android:layout_width="196dp"
-            android:layout_height="98dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginLeft="10dp"
             android:text="Signup"
+            android:fontFamily="serif"
             android:textColor="#ffffff"
-            android:textSize="20sp"></Button>
+            android:textSize="20sp"
+            android:background="@drawable/rectangle_btn_shape"/>
 
     </LinearLayout>
     <TextView
@@ -94,7 +103,7 @@
         android:layout_height="wrap_content"
         android:text="Test Text "
         android:textColor="#000000"
-        android:textSize="24sp"></TextView>
+        android:textSize="24sp"/>
 
 
 
