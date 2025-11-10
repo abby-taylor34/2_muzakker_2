@@ -367,6 +367,10 @@ public class NotificationsServer {
                 case ADMIN_BROADCAST:
                     //message is kept as it
                     break;
+                case CLEAR_NOTIFICATIONS:
+                    //no message needed
+                case CLEAR_SINGLE_NOTIFICATION:
+                    //no message needed
                 default:
                     notification.setMessage("You have a new notification!");
             }
