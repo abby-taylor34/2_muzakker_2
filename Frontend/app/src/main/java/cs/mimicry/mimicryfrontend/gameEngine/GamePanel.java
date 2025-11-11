@@ -39,6 +39,8 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private Paint redPaint = new Paint();
     private SurfaceHolder surfaceHolder; //Allows us to acess the surfaceHolder from other methods besides surfaceCreated
+
+    private float playerX = GAME_WIDTH / 2, playerY = GAME_HEIGHT / 2;
     private float cameraX;
     private float cameraY;
     protected boolean movePlayer;
@@ -174,13 +176,21 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
             ySpeed *= -1;
         }
 
+        int pWidth = GameConstants.Sprite.CHARACTER_DEFAULT_SIZE;
+        int pHeight = GameConstants.Sprite.CHARACTER_DEFAULT_SIZE;
+
         distance += xSpeed;
 
-        cameraX += xSpeed * baseSpeed * -1; //The coords
-        //Log.d("cameraX", "" + cameraX);
-        //System.out.println(delta);
-        cameraY += ySpeed * baseSpeed * -1; //The coords
-        //System.out.println(cameraX + ", " + cameraY);
+        float deltaX = xSpeed * baseSpeed * -1;
+        float deltaY = ySpeed * baseSpeed * -1;
+
+        if (mapManager.canMoveHere(playerX + cameraX * -1 + deltaX * -1 + pWidth, playerY + cameraY * -1 + deltaY * -1+ pHeight)){
+            cameraX += deltaX; //The coords
+            Log.d("cameraX", "" + cameraX);
+            System.out.println(delta);
+            cameraY += deltaY; //The coords
+            System.out.println(cameraX + ", " + cameraY);
+        }
 
         sendPlayerInfo.receivedCoord(cameraX, cameraY);
 

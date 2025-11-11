@@ -54,6 +54,24 @@ public class MapManager {
         this.cameraY = cameraY;
     }
 
+    public boolean canMoveHere(float x, float y){
+        if (x < 0 || y < 0){
+            return false;
+        }
+        if (x >= getMaxWidthCurrentMap() || y >= getMaxHeightCurrentMap()){
+            return false;
+        }
+        return true;
+    }
+
+    public int getMaxWidthCurrentMap(){
+        return currentMap.getArrayWidth() + GameConstants.Sprite.DEFAULT_SIZE;
+    }
+
+    public int getMaxHeightCurrentMap(){
+        return currentMap.getArrayHeight() + GameConstants.Sprite.DEFAULT_SIZE;
+    }
+
     public float getCameraX() {
         return cameraX;
     }
