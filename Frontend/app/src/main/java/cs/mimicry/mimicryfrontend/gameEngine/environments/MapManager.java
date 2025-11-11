@@ -64,12 +64,16 @@ public class MapManager {
         return true;
     }
 
+    /*
+    We need to times the maxWidth getting by the map scale multiplier otherwise it will be very off, if using a scale
+    multiplier that is. In this case, it is three.
+     */
     public int getMaxWidthCurrentMap(){
-        return currentMap.getArrayWidth() + GameConstants.Sprite.DEFAULT_SIZE;
+        return currentMap.getArrayWidth() * GameConstants.Sprite.DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER;
     }
 
     public int getMaxHeightCurrentMap(){
-        return currentMap.getArrayHeight() + GameConstants.Sprite.DEFAULT_SIZE;
+        return currentMap.getArrayHeight() * GameConstants.Sprite.DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER;
     }
 
     public float getCameraX() {
@@ -173,5 +177,9 @@ public class MapManager {
     public PointF getPlayerMapSize(){
         PointF bottomRight = new PointF(GAME_WIDTH, GAME_HEIGHT);
         return bottomRight;
+    }
+
+    public GameMap getCurrentMap(){
+        return currentMap;
     }
 }

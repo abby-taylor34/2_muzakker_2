@@ -32,6 +32,7 @@ import cs.mimicry.mimicryfrontend.gameEngine.entities.Player;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.GameMap;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.MapManager;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
+import cs.mimicry.mimicryfrontend.gameEngine.helpers.HelpMethods;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.TouchEvents;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.SendPlayerInfo;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
@@ -179,18 +180,33 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         int pWidth = GameConstants.Sprite.CHARACTER_DEFAULT_SIZE;
         int pHeight = GameConstants.Sprite.CHARACTER_DEFAULT_SIZE;
 
+        if (xSpeed <= 0){
+            pWidth = 0;
+        }
+        if (ySpeed <= 0){
+            pHeight = 0;
+        }
+
         distance += xSpeed;
 
         float deltaX = xSpeed * baseSpeed * -1;
         float deltaY = ySpeed * baseSpeed * -1;
 
-        if (mapManager.canMoveHere(playerX + cameraX * -1 + deltaX * -1 + pWidth, playerY + cameraY * -1 + deltaY * -1+ pHeight)){
-            cameraX += deltaX; //The coords
-            Log.d("cameraX", "" + cameraX);
-            System.out.println(delta);
-            cameraY += deltaY; //The coords
-            System.out.println(cameraX + ", " + cameraY);
+        float xPosToCheck = playerX + cameraX * -1 + deltaX * -1 + pWidth;
+        float yPosToCheck = playerY + cameraY * -1 + deltaY * -1 + pHeight;
+
+        if (HelpMethods.canWalkHere(xPosToCheck, yPosToCheck, mapManager.getCurrentMap())){
+            cameraX += deltaX;
+            cameraY += deltaY;
         }
+
+//        if (mapManager.canMoveHere(playerX + cameraX * -1 + deltaX * -1 + pWidth, playerY + cameraY * -1 + deltaY * -1 + pHeight)){
+//            cameraX += deltaX; //The coords
+//            Log.d("cameraX", "" + cameraX);
+//            System.out.println(delta);
+//            cameraY += deltaY; //The coords
+//            System.out.println(cameraX + ", " + cameraY);
+//        }
 
         sendPlayerInfo.receivedCoord(cameraX, cameraY);
 
