@@ -372,6 +372,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
     private void handlePlayerJoined(JSONObject json) throws JSONException {
         Log.d(TAG, json.getString("username"));
+        System.out.println("Hello a user has joined");
         String username = json.getString("username");
         Toast.makeText(this, username + " joined the lobby", Toast.LENGTH_SHORT).show();
         loadParticipantsFromBackend();

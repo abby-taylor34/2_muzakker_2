@@ -216,14 +216,14 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             Log.d(TAG, "WebSocket connected successfully");
             isWebSocketConnected = true;
 
-            if (currentLobby != null) {
-                LobbyWebSocketManager.getInstance().sendJoinLobby(
-                        (long) user.getId(),
-                        currentLobby.getLobbyCode()
-                );
-                Log.d(TAG, "Sent join message for lobby creator - userId: " + user.getId() +
-                        ", lobbyCode: " + currentLobby.getLobbyCode());
-            }
+//            if (currentLobby != null) {
+//                LobbyWebSocketManager.getInstance().sendJoinLobby(
+//                        (long) user.getId(),
+//                        currentLobby.getLobbyCode()
+//                );
+//                Log.d(TAG, "Sent join message for lobby creator - userId: " + user.getId() +
+//                        ", lobbyCode: " + currentLobby.getLobbyCode());
+//            }
 
             // Navigate directly to waiting room - no need to send join message
             // The REST API already handled joining the lobby
