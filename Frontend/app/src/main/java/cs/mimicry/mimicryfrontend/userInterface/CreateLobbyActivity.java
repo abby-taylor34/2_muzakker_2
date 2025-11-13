@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 
 import org.java_websocket.handshake.ServerHandshake;
@@ -23,6 +24,7 @@ import java.net.URISyntaxException;
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.LobbyInfo;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
+import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebsocketListener;
 import cs.mimicry.mimicryfrontend.userInterface.WaitingRoom.LobbyWaitingRoomActivity;
@@ -37,6 +39,8 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     private Button createPublicLobby;
     private Button createPrivateLobby;
     private Button createLobbyBackButton;
+
+    private Button deleteLobby;
 
     private User user;
     private LobbyInfo currentLobby;
@@ -69,9 +73,18 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         createPrivateLobby = findViewById(R.id.create_private_button);
         createPublicLobby = findViewById(R.id.create_public_button);
         createLobbyBackButton = findViewById(R.id.create_lobby_back_button);
+        deleteLobby = findViewById(R.id.create_lobby_delete_button);
+
 
         createPrivateLobby.setOnClickListener(v -> createLobby(true));
         createPublicLobby.setOnClickListener(v -> createLobby(false));
+        deleteLobby.setOnClickListener(v -> {
+            try {
+                deleteLobby();
+            } catch (JSONException e) {
+                throw new RuntimeException(e);
+            }
+        });
         createLobbyBackButton.setOnClickListener(v -> navigateBack());
     }
 
@@ -156,6 +169,8 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             Toast.makeText(this, "Error parsing server response", Toast.LENGTH_SHORT).show();
         }
     }
+
+
 
     /**
      * Establish WebSocket connection for real-time lobby updates
@@ -265,6 +280,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
 
                 switch (type) {
                     case "join_success":
+                        System.out.println("I'm recieving a message");
                         handleJoinSuccess(json);
                         break;
                     case "lobby_state":
@@ -372,5 +388,16 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
 
             LobbyWebSocketManager.getInstance().setWebSocketListener(null);
         }
+    }
+
+    private void deleteLobby() throws JSONException {
+        String url = getString(R.string.base_url) + "/owner/" + user.getId();
+
+        StringRequest deleteReq = new StringRequest(
+                Request.Method.DELETE, url,
+                response -> Toast.makeText(this, "Successfully deleted lobby.", Toast.LENGTH_SHORT).show(),
+                error -> Toast.makeText(this, "Error deleting lobby", Toast.LENGTH_SHORT).show()
+        );
+        VolleySingleton.getInstance(this).addToRequestQueue(deleteReq);
     }
 }
