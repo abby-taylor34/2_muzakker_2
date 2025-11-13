@@ -33,6 +33,7 @@ import cs.mimicry.mimicryfrontend.gameEngine.environments.GameMap;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.MapManager;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.HelpMethods;
+import cs.mimicry.mimicryfrontend.gameEngine.inputs.Coordinates;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.TouchEvents;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.SendPlayerInfo;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
@@ -57,7 +58,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     //PLAYER
     private Player player;
 
-    private SendPlayerInfo sendPlayerInfo;
+    private Coordinates[] spawnCoords;
 
 
     private GameLoop gameLoop;
@@ -80,7 +81,19 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         player = new Player();
 
-        sendPlayerInfo = new SendPlayerInfo();
+        spawnCoords = new Coordinates[4];
+
+        mapManager.setPlayerMapPosition(spawnCoords);
+        /*
+        System.out.println(spawnCoords[0].getCoordX() + " " + spawnCoords[0].getCoordY());
+        System.out.println(spawnCoords[1].getCoordX() + " " + spawnCoords[1].getCoordY());
+        System.out.println(spawnCoords[2].getCoordX() + " " + spawnCoords[2].getCoordY());
+        System.out.println(spawnCoords[3].getCoordX() + " " + spawnCoords[3].getCoordY());
+        */
+        //cameraX = spawnCoords[0].getCoordX(); //Sets the spawn point of the player?
+        //cameraY = spawnCoords[0].getCoordY();
+        System.out.println(cameraX);
+        System.out.println(cameraY);
     }
 
     /**
@@ -195,10 +208,12 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         float xPosToCheck = playerX + cameraX * -1 + deltaX * -1 + pWidth;
         float yPosToCheck = playerY + cameraY * -1 + deltaY * -1 + pHeight;
 
-        if (HelpMethods.canWalkHere(xPosToCheck, yPosToCheck, mapManager.getCurrentMap())){
+       // if (HelpMethods.canWalkHere(xPosToCheck, yPosToCheck, mapManager.getCurrentMap())){
             cameraX += deltaX;
             cameraY += deltaY;
-        }
+            //System.out.println(cameraX); //-22888.973
+            //System.out.println(cameraY); //-23712.6
+        //}
 
 //        if (mapManager.canMoveHere(playerX + cameraX * -1 + deltaX * -1 + pWidth, playerY + cameraY * -1 + deltaY * -1 + pHeight)){
 //            cameraX += deltaX; //The coords
@@ -207,8 +222,6 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 //            cameraY += deltaY; //The coords
 //            System.out.println(cameraX + ", " + cameraY);
 //        }
-
-        sendPlayerInfo.receivedCoord(cameraX, cameraY);
 
     }
 

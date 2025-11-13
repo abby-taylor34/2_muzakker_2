@@ -25,7 +25,10 @@ import org.json.JSONObject;
 import java.io.InputStream;
 
 import cs.mimicry.mimicryfrontend.gameEngine.GameActivity;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.Player;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.otherPlayerCharacter;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
+import cs.mimicry.mimicryfrontend.gameEngine.inputs.Coordinates;
 
 public class MapManager {
 
@@ -33,6 +36,7 @@ public class MapManager {
     private GameMap currentMap;
 
     private float cameraX, cameraY;
+    private float playerCameraX, playerCameraY;
 
     private Context context;
 
@@ -52,6 +56,11 @@ public class MapManager {
     public void setCameraValues(float cameraX, float cameraY){
         this.cameraX = cameraX;
         this.cameraY = cameraY;
+    }
+
+    public void setPlayerCameraValues(float playerCameraX, float playerCameraY){
+        this.playerCameraX = playerCameraX;
+        this.playerCameraY = this.playerCameraY;
     }
 
     public boolean canMoveHere(float x, float y){
@@ -167,16 +176,27 @@ public class MapManager {
     }
 
     public PointF getWorldMapSize(){
-        PointF bottomRight = new PointF(currentMap.getArrayWidth() * GameConstants.Sprite.MAP_SIZE, currentMap.getArrayHeight() * GameConstants.Sprite.MAP_SIZE);
-        return bottomRight;
+        return new PointF(currentMap.getArrayWidth() * GameConstants.Sprite.MAP_SIZE, currentMap.getArrayHeight() * GameConstants.Sprite.MAP_SIZE);
     }
 
-    public void setPlayerMapPosition(){
-
+    /**
+     * Okay, I'm thinking that this will be capable of setting the player
+     * @param spawnCoords
+     * @return
+     */
+    public Coordinates[] setPlayerMapPosition(Coordinates[] spawnCoords){
+        System.out.println("world map width " + getWorldMapSize().x);
+        System.out.println("world map height " + getWorldMapSize().y);
+        //System.out.println(GAME_HEIGHT + " , " + GAME_WIDTH);
+        spawnCoords[0]  = new Coordinates(getWorldMapSize().x - GAME_WIDTH, getWorldMapSize().y - GAME_HEIGHT); //Should set player1 position in the bottom right(?)
+        //System.out.println(spawnCoords[0].getCoordX());
+        spawnCoords[1] = new Coordinates(GAME_WIDTH, getWorldMapSize().y - GAME_HEIGHT); //Should set player2 in the bottom left
+        spawnCoords[2] = new Coordinates(getWorldMapSize().x - GAME_WIDTH,  GAME_HEIGHT); //Should set player3 position in the top left
+        spawnCoords[3] = new Coordinates(GAME_WIDTH, getWorldMapSize().y + GAME_HEIGHT); //Should set player4 position in the top right
+        return spawnCoords;
     }
     public PointF getPlayerMapSize(){
-        PointF bottomRight = new PointF(GAME_WIDTH, GAME_HEIGHT);
-        return bottomRight;
+        return new PointF(GAME_WIDTH, GAME_HEIGHT);
     }
 
     public GameMap getCurrentMap(){
