@@ -42,6 +42,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     private LobbyInfo currentLobby;
     private boolean isWebSocketConnected = false;
     private boolean shouldNavigateToWaitingRoom = false;
+    private boolean hasJoinedLobby = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,6 +77,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
 
     /**
      * Create a lobby (public or private) with optional custom name
+     * Backend auto-adds creator as participant
      */
     private void createLobby(boolean isPrivate) {
         String lobbyName = lobbyNameInput.getText().toString().trim();
@@ -126,18 +128,18 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             currentLobby.setOwnerId((long)user.getId());
             currentLobby.setPrivate(isPrivate);
 
-            //Handle lobby name - backend returns it as "name" field
+            // Handle lobby name - backend returns it as "name" field
             String lobbyName = response.optString("name", null);
             if (lobbyName == null || lobbyName.isEmpty()) {
                 lobbyName = "Lobby " + currentLobby.getLobbyCode();
             }
             currentLobby.setName(lobbyName);
 
-            //Set player counts
+            // Set player counts
             currentLobby.setMaxPlayers(response.optInt("maxPlayers", 4));
             currentLobby.setCurrentPlayers(response.optInt("playerCount", 1));
 
-            //Set status
+            // Set status
             String status = response.optString("status", "WAITING");
             currentLobby.setStatus(status);
 
@@ -145,8 +147,8 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                     ", Code: " + currentLobby.getLobbyCode() +
                     ", Name: " + currentLobby.getName());
 
-            //Backend automatically adds owner as participant when lobby is created
-            //Connect to WebSocket for real-time updates
+            // Important: Backend automatically creates participant record when lobby is created
+            // Now connect to WebSocket and join the session
             connectToWebSocket();
 
         } catch (JSONException e) {
@@ -162,8 +164,9 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         try {
             // Check if already connected
             if (LobbyWebSocketManager.getInstance().isConnected()) {
-                Log.d(TAG, "WebSocket already connected, navigating to waiting room");
-                navigateToWaitingRoom();
+                Log.d(TAG, "WebSocket already connected, sending join message");
+                // Already connected, just join the lobby session
+                joinLobbySession();
                 return;
             }
 
@@ -176,6 +179,32 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             Log.e(TAG, "Invalid WebSocket URL", e);
             Toast.makeText(this, "Connection error", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    /**
+     * Join the lobby WebSocket session
+     * This tells the backend which lobby this WebSocket connection belongs to
+     */
+    private void joinLobbySession() {
+        if (currentLobby == null) {
+            Log.e(TAG, "Cannot join session: currentLobby is null");
+            return;
+        }
+
+        if (hasJoinedLobby) {
+            Log.d(TAG, "Already joined lobby session, skipping");
+            return;
+        }
+
+        Log.d(TAG, "Joining lobby session - userId: " + user.getId() +
+                ", lobbyCode: " + currentLobby.getLobbyCode());
+
+        LobbyWebSocketManager.getInstance().sendJoinLobby(
+                (long) user.getId(),
+                currentLobby.getLobbyCode()
+        );
+
+        hasJoinedLobby = true;
     }
 
     /**
@@ -201,6 +230,11 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
      * Navigate back to main activity
      */
     private void navigateBack() {
+        // If we created a lobby but are backing out, we should leave it
+        if (currentLobby != null && hasJoinedLobby) {
+            LobbyWebSocketManager.getInstance().sendLeaveLobby((long) user.getId());
+        }
+
         LobbyWebSocketManager.disconnectWebSocket();
         Intent intent = new Intent(CreateLobbyActivity.this, MainActivity.class);
         intent.putExtra("UserInfoToEdit", user);
@@ -216,19 +250,8 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             Log.d(TAG, "WebSocket connected successfully");
             isWebSocketConnected = true;
 
-            if (currentLobby != null) {
-                LobbyWebSocketManager.getInstance().sendJoinLobby(
-                        (long) user.getId(),
-                        currentLobby.getLobbyCode()
-                );
-                Log.d(TAG, "Sent join message for lobby creator - userId: " + user.getId() +
-                        ", lobbyCode: " + currentLobby.getLobbyCode());
-            }
-
-            // Navigate directly to waiting room - no need to send join message
-            // The REST API already handled joining the lobby
-            Toast.makeText(this, "Connected to lobby!", Toast.LENGTH_SHORT).show();
-            navigateToWaitingRoom();
+            // Now that we're connected, join the lobby session
+            joinLobbySession();
         });
     }
 
@@ -241,6 +264,9 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                 String type = json.getString("type");
 
                 switch (type) {
+                    case "join_success":
+                        handleJoinSuccess(json);
+                        break;
                     case "lobby_state":
                         handleLobbyState(json);
                         break;
@@ -256,8 +282,25 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         });
     }
 
+    /**
+     * Handle successful join confirmation from backend
+     * This means our WebSocket session is now associated with the lobby
+     */
+    private void handleJoinSuccess(JSONObject json) throws JSONException {
+        Long lobbyId = json.getLong("lobbyId");
+        Log.d(TAG, "Successfully joined lobby session - lobbyId: " + lobbyId);
+
+        Toast.makeText(this, "Connected to lobby!", Toast.LENGTH_SHORT).show();
+
+        // Now we can safely navigate to the waiting room
+        navigateToWaitingRoom();
+    }
+
+    /**
+     * Handle lobby state updates from backend
+     */
     private void handleLobbyState(JSONObject json) throws JSONException {
-        //Update lobby info with current state
+        // Update lobby info with current state
         if (currentLobby != null) {
             currentLobby.setCurrentPlayers(json.optInt("playerCount", 0));
             currentLobby.setMaxPlayers(json.optInt("maxPlayers", 4));
@@ -268,13 +311,25 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                 currentLobby.getCurrentPlayers() + "/" + currentLobby.getMaxPlayers());
     }
 
+    /**
+     * Handle error messages from backend
+     */
     private void handleError(JSONObject json) throws JSONException {
         String errorMessage = json.getString("message");
         Toast.makeText(this, "Error: " + errorMessage, Toast.LENGTH_LONG).show();
         Log.e(TAG, "Server error: " + errorMessage);
 
-        // If we get an error, don't try to navigate
+        // If we get an error during join, don't navigate
         shouldNavigateToWaitingRoom = false;
+        hasJoinedLobby = false;
+
+        // Specific error handling
+        if (errorMessage.contains("already in a lobby") ||
+                errorMessage.contains("Lobby is full")) {
+            // Disconnect and go back
+            LobbyWebSocketManager.disconnectWebSocket();
+            finish();
+        }
     }
 
     @Override
@@ -285,7 +340,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             Log.d(TAG, "WebSocket closed by " + closedBy + " - Code: " + code + ", Reason: " + reason);
 
             // Only show toast if we weren't expecting the close
-            if (remote && !isFinishing()) {
+            if (remote && !isFinishing() && !shouldNavigateToWaitingRoom) {
                 Toast.makeText(this, "Connection closed by server", Toast.LENGTH_SHORT).show();
             }
         });
@@ -297,6 +352,9 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             isWebSocketConnected = false;
             Log.e(TAG, "WebSocket error", ex);
             Toast.makeText(this, "Connection error: " + ex.getMessage(), Toast.LENGTH_LONG).show();
+
+            // Reset join flag on error
+            hasJoinedLobby = false;
         });
     }
 
@@ -306,6 +364,12 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         // Only disconnect if we're actually finishing and not navigating to waiting room
         if (isFinishing() && !shouldNavigateToWaitingRoom) {
             Log.d(TAG, "Activity finishing, disconnecting WebSocket");
+
+            // If we joined a lobby but are leaving before entering waiting room
+            if (hasJoinedLobby && currentLobby != null) {
+                LobbyWebSocketManager.getInstance().sendLeaveLobby((long) user.getId());
+            }
+
             LobbyWebSocketManager.getInstance().setWebSocketListener(null);
         }
     }
