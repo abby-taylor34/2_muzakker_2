@@ -45,6 +45,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private float playerX = GAME_WIDTH / 2, playerY = GAME_HEIGHT / 2;
     private float cameraX;
     private float cameraY;
+    private float playerCameraX, playerCameraY;
     protected boolean movePlayer;
     private PointF lastTouchDiff;
     private Random rand = new Random();
@@ -140,7 +141,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         player.update(delta, movePlayer);
         //Can add the same thing for any characters
 
-        mapManager.setCameraValues(cameraX, cameraY);
+        mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);
 
     }
 
@@ -200,17 +201,18 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
             pHeight = 0;
         }
 
-        distance += xSpeed;
+        //distance += xSpeed;
 
         float deltaX = xSpeed * baseSpeed * -1;
         float deltaY = ySpeed * baseSpeed * -1;
 
-        float xPosToCheck = playerX + cameraX * -1 + deltaX * -1 + pWidth;
-        float yPosToCheck = playerY + cameraY * -1 + deltaY * -1 + pHeight;
+        //float xPosToCheck = playerX + cameraX * -1 + deltaX * -1 + pWidth;
+        //float yPosToCheck = playerY + cameraY * -1 + deltaY * -1 + pHeight;
 
        // if (HelpMethods.canWalkHere(xPosToCheck, yPosToCheck, mapManager.getCurrentMap())){
-            cameraX += deltaX;
-            cameraY += deltaY;
+            playerCameraX += deltaX;
+            playerCameraY += deltaY;
+            //System.out.println(playerCameraX);
             //System.out.println(cameraX); //-22888.973
             //System.out.println(cameraY); //-23712.6
         //}
