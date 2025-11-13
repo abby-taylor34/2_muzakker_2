@@ -95,6 +95,11 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         */
         //cameraX = spawnCoords[0].getCoordX(); //Sets the spawn point of the player?
         //cameraY = spawnCoords[0].getCoordY();
+        //BIG NOTE, SINCE CANVAS HATES ME PLEASE MULTIPLY THINGS BY NEGATIVE ONE
+        playerCameraX = spawnCoords[0].getCoordX();
+        playerCameraY = spawnCoords[0].getCoordY();
+        cameraX = spawnCoords[0].getCoordX() * -1;
+        cameraY = spawnCoords[0].getCoordY() * -1;
         System.out.println(cameraX);
         System.out.println(cameraY);
     }
@@ -142,8 +147,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         updatePlayerMove(delta);
         player.update(delta, movePlayer);
         //Can add the same thing for any characters
-
-        mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);
+        mapManager.setCameraValues(cameraX, cameraY);
+        //mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);
         System.out.println(playerCameraX);
     }
 
@@ -212,8 +217,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         //float yPosToCheck = playerY + cameraY * -1 + deltaY * -1 + pHeight;
 
        // if (HelpMethods.canWalkHere(xPosToCheck, yPosToCheck, mapManager.getCurrentMap())){
-            playerCameraX += deltaX;
-            playerCameraY += deltaY;
+            cameraX += deltaX;
+            cameraY += deltaY;
             //System.out.println(playerCameraX);
             //System.out.println(cameraX); //-22888.973
             //System.out.println(cameraY); //-23712.6
