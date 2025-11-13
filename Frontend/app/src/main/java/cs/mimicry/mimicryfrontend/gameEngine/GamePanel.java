@@ -84,6 +84,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         spawnCoords = new Coordinates[4];
 
+        mapManager.setCameraValues(cameraX, cameraY);
+
         mapManager.setPlayerMapPosition(spawnCoords);
         /*
         System.out.println(spawnCoords[0].getCoordX() + " " + spawnCoords[0].getCoordY());
@@ -142,7 +144,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         //Can add the same thing for any characters
 
         mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);
-
+        System.out.println(playerCameraX);
     }
 
     /**
