@@ -54,8 +54,8 @@ public class MapManager {
      * @param cameraY
      */
     public void setCameraValues(float cameraX, float cameraY){
-        this.cameraX = cameraX;
-        this.cameraY = cameraY;
+        this.cameraX = cameraX + (GAME_WIDTH/2);
+        this.cameraY = cameraY + (GAME_HEIGHT/2);
     }
 
     public void setPlayerCameraValues(float playerCameraX, float playerCameraY){
