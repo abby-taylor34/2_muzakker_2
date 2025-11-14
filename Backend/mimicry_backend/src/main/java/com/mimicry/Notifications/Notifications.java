@@ -72,18 +72,16 @@ public class Notifications {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_notifications_id", referencedColumnName = "id")
     private UserNotifications userNotifications;
-
+    /**
+     * We are now storing the fromUserId and the toUserId. This is mainly empty until OnMessage functioning.
+     * These slots are nullable due to the server messaging as well as the broadcasting functions.
+     * For Friends functioning, these Id's come in handy for making sure the Friends process executes how it
+     * should since it requires Id's, not usernames.
+     */
     @Column(name = "from_user_id")
     private Long fromUserId;
-
     @Column(name = "to_user_id")
     private Long toUserId;
-
-    private static ProfileRepository profileRepository;
-    @Autowired
-    public void setProfileRepository(ProfileRepository profileRepository) {
-        Notifications.profileRepository = profileRepository;
-    }
 
     /**
      * The constructor for a new Notification in the table and for the users.
@@ -95,7 +93,9 @@ public class Notifications {
      *     "toUsername" : String username,
      *     "timestamp" : Date object (can be new or can be preset),
      *     "type" : NotificationsType type,
-     *     "read" : boolean read (always false unless if the user is online)
+     *     "read" : boolean read (always false unless if the user is online),
+     *     "fromId" : Long Id,
+     *     "toId" : Long Id
      * }
      *
      * @param message
@@ -103,18 +103,15 @@ public class Notifications {
      * @param toUsername
      * @param timestamp
      */
-    public Notifications(String message, String fromUsername, String toUsername, Date timestamp, NotificationsType type, boolean read) {
+    public Notifications(String message, String fromUsername, String toUsername, Date timestamp, NotificationsType type, boolean read, Long toId, Long fromId) {
         this.message = message;
         this.fromUsername = fromUsername;
         this.toUsername = toUsername;
         this.timestamp = timestamp;
         this.type = type;
         this.read = read;
-
-        Profile fromProfile = profileRepository.findByPlayer_Username(fromUsername);
-        Profile toProfile = profileRepository.findByPlayer_Username(toUsername);
-        this.fromUserId = fromProfile.getPlayer().getId();
-        this.toUserId = toProfile.getPlayer().getId();
+        this.fromUserId = fromId;
+        this.toUserId = toId;
     }
 
     /**

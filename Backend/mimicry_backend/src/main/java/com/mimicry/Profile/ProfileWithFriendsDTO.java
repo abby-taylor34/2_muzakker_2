@@ -3,6 +3,11 @@ package com.mimicry.Profile;
 import com.mimicry.Friendship.FriendDTO;
 import java.util.List;
 
+/**
+ * Author: Anna Hlusak
+ *
+ * Returns a DTO for frontend displaying the friends of a given user.
+ **/
 public class ProfileWithFriendsDTO {
     private ProfileViewResponseDTO profile;
     private List<FriendDTO> friends;
