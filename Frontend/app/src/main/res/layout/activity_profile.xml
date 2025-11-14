@@ -187,6 +187,15 @@
                 android:layout_marginTop="8dp"
                 android:contentDescription="Profile picture" />
 
+            <Button
+                android:id="@+id/profile_change_pfp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Change Picture"
+                android:fontFamily="serif"
+                android:backgroundTint="#382d26"
+                android:visibility="gone"/>
+
         </LinearLayout>
 
         <!-- Right: Game stats and friends list -->
