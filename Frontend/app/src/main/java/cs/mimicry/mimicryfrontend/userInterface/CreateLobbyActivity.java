@@ -102,6 +102,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
 
         String endpoint = isPrivate ? "/lobbies/private" : "/lobbies/public";
         String url = BASE_URL + endpoint + "?ownerId=" + user.getId() + "&name=" + lobbyName;
+        System.out.println(url);
 
         Log.d(TAG, "Creating lobby: " + url);
 
@@ -214,12 +215,15 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         Log.d(TAG, "Joining lobby session - userId: " + user.getId() +
                 ", lobbyCode: " + currentLobby.getLobbyCode());
 
-        LobbyWebSocketManager.getInstance().sendJoinLobby(
-                (long) user.getId(),
-                currentLobby.getLobbyCode()
-        );
+//        LobbyWebSocketManager.getInstance().sendJoinLobby(
+//                (long) user.getId(),
+//                currentLobby.getLobbyCode()
+//        );
+        System.out.println("hello I am working");
 
         hasJoinedLobby = true;
+
+        navigateToWaitingRoom();
     }
 
     /**
@@ -245,7 +249,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
      * Navigate back to main activity
      */
     private void navigateBack() {
-        // If we created a lobby but are backing out, we should leave it
+        //If we created a lobby but are backing out, we should leave it
         if (currentLobby != null && hasJoinedLobby) {
             LobbyWebSocketManager.getInstance().sendLeaveLobby((long) user.getId());
         }
@@ -257,7 +261,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         finish();
     }
 
-    // ==================== WEBSOCKET LISTENER METHODS ====================
+    //WEBSOCKET LISTENER METHODS UNDER HERE ALSO DELETE MAPPING UNTIL I CHANGE WHERE IT IS LOLOL
 
     @Override
     public void onWebSocketOpen(ServerHandshake handshakedata) {
@@ -391,12 +395,15 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     }
 
     private void deleteLobby() throws JSONException {
-        String url = getString(R.string.base_url) + "/owner/" + user.getId();
+        String url = BASE_URL + "/lobbies/owner/" + user.getId();
 
         StringRequest deleteReq = new StringRequest(
                 Request.Method.DELETE, url,
                 response -> Toast.makeText(this, "Successfully deleted lobby.", Toast.LENGTH_SHORT).show(),
-                error -> Toast.makeText(this, "Error deleting lobby", Toast.LENGTH_SHORT).show()
+                error -> {
+                    Toast.makeText(this, "Error deleting lobby", Toast.LENGTH_SHORT).show();
+                    Log.d(TAG, "Lobby isn't deleting " + error.toString());
+                }
         );
         VolleySingleton.getInstance(this).addToRequestQueue(deleteReq);
     }
