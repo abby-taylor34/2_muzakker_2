@@ -4,35 +4,30 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#9ecc87"
+    android:background="@drawable/main_background"
     tools:context=".userInterface.LoginActivity">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+    <ImageView
+        android:layout_marginTop="30dp"
+        android:layout_width="512dp"
+        android:layout_height="150dp"
         android:layout_gravity="center"
-        android:layout_marginTop="50dp"
-        android:layout_marginBottom="20dp"
-        android:text="MIMICRY"
-        android:fontFamily="serif"
-        android:textColor="#5c4c42"
-        android:textSize="40sp"/>
+        android:src="@drawable/mimicry_logo" />
 
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_marginTop="20dp"
         android:layout_marginBottom="20dp"
         android:orientation="horizontal">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Username: "
             android:fontFamily="serif"
+            android:text="Username: "
             android:textColor="#000000"
-            android:textSize="24sp"/>
+            android:textSize="24sp" />
 
         <EditText
             android:id="@+id/login_username_edt"
