@@ -31,12 +31,15 @@ import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.gameEngine.GameActivity;
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebsocketListener;
+import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
 public class LobbyWaitingRoomActivity extends AppCompatActivity implements LobbyWebsocketListener {
 
     private static final String TAG = "LobbyWaitingRoom";
     private static final String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080";
+    //private static final String BASE_URL = "http://localhost:8080";
     private static final String WS_URL = "ws://coms-3090-035.class.las.iastate.edu:8080/ws/lobby";
+    //private static final String WS_URL = "ws://10.0.2.2:8080";
 
     // UI Components
     private TextView lobbyNameText;
@@ -55,7 +58,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     private PlayersAdapter playersAdapter;
     private boolean isReady = false;
     private boolean isOwner = false;
-    private Long myParticipantId;
+    private long myParticipantId;
     private boolean hasJoinedSession = false;
     private boolean isLeaving = false;
 
@@ -63,6 +66,9 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_lobby_waiting_room);
+
+        //Set listener BEFORE any operations
+        LobbyWebSocketManager.getInstance().setWebSocketListener(this);
 
         Intent intent = getIntent();
         currentUser = intent.getParcelableExtra("user");
@@ -81,14 +87,13 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         setupRecyclerView();
         updateLobbyInfo();
 
-        // Set listener BEFORE any operations
-        LobbyWebSocketManager.getInstance().setWebSocketListener(this);
-
         // Check WebSocket connection state
         if (LobbyWebSocketManager.getInstance().isConnected()) {
             Log.d(TAG, "WebSocket already connected from previous activity");
             // Load participants first, then we'll already be in the session
             loadParticipantsFromBackend();
+            //joinLobbySession();
+            System.out.println("The person should be joined now");
         } else {
             // Need to connect and join
             connectAndJoinLobby();
@@ -113,7 +118,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         startGameButton.setEnabled(false); // Enable when all ready
         startGameButton.setVisibility(isOwner ? Button.VISIBLE : Button.GONE);
 
-        statusText.setText("Status: Connecting...");
+        statusText.setText("This needs to become dynamic");
     }
 
     private void setupRecyclerView() {
@@ -190,9 +195,12 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                         for (int i = 0; i < participantsArray.length(); i++) {
                             JSONObject participantJson = participantsArray.getJSONObject(i);
 
+                            Log.d(TAG, "Raw participant JSON: " + participantJson.toString());
+
                             Participant player = new Participant();
                             player.participantId = participantJson.getLong("participantId");
-                            //player.participantUserId = participantJson.getLong("userId");
+                            //myParticipantId = player.participantId;
+                            player.participantUserId = participantJson.getLong("userId");
                             player.username = participantJson.getString("username");
                             player.ready = participantJson.getBoolean("ready");
                             player.isOwner = participantJson.getBoolean("isOwner");
@@ -204,12 +212,13 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                                     ", User ID: " + player.participantUserId + ")");
 
                             // Store our own participant ID and ready state
-//                            if (player.participantUserId.equals((long)currentUser.getId())) {
-//                                myParticipantId = player.participantId;
-//                                isReady = player.ready;
-//                                updateReadyButtonState();
-//                                Log.d(TAG, "Found my participant record - ID: " + myParticipantId);
-//                            }
+                            if (player.participantUserId.equals((long)currentUser.getId())) {
+                                myParticipantId = player.participantId;
+                                isReady = player.ready;
+                                updateReadyButtonState();
+                                Log.d(TAG, "Found my participant record - ID: " + myParticipantId +
+                                        ", User ID: " + player.participantUserId);
+                            }
                         }
 
                         playersAdapter.notifyDataSetChanged();
@@ -239,18 +248,19 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
      * Toggle ready status via WebSocket only
      */
     private void toggleReady() {
-        if (myParticipantId == null) {
-            Toast.makeText(this, "Error: Not properly connected to lobby", Toast.LENGTH_SHORT).show();
+        if (!LobbyWebSocketManager.getInstance().isConnected()) {
+            Toast.makeText(this, "Error: Not connected to lobby", Toast.LENGTH_SHORT).show();
             return;
         }
 
         boolean newReadyState = !isReady;
 
-        // Send via WebSocket - backend updates database and broadcasts to all
+        // Send via WebSocket with USER ID, not participant ID
         LobbyWebSocketManager.getInstance().sendReadyStatus(
-                (long)currentUser.getId(),
+                (long) currentUser.getId(),  //Need to use the userID
                 newReadyState
         );
+        System.out.println("UserID = " + (long)currentUser.getId());
 
         // Optimistically update local state
         isReady = newReadyState;
@@ -258,7 +268,8 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
         // Update local player list
         for (Participant player : playersList) {
-            if (player.participantId.equals(myParticipantId)) {
+            if (player.participantUserId != null &&
+                    player.participantUserId.equals((long)currentUser.getId())) {
                 player.ready = isReady;
                 playersAdapter.notifyDataSetChanged();
                 break;
@@ -332,7 +343,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
             LobbyWebSocketManager.disconnectWebSocket();
             finish();
         }, 500);
-        Intent intent = new Intent(this, LobbyWaitingRoomActivity.class);
+        Intent intent = new Intent(this, MainActivity.class);
         intent.putExtra("user", currentUser);
         intent.putExtra("lobbyInfo", lobbyInfo);
         startActivity(intent);
@@ -399,6 +410,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                         handleError(json);
                         break;
                     default:
+                        System.out.println("Hello this isn't working");
                         Log.w(TAG, "Unknown message type: " + type);
                 }
             } catch (JSONException e) {

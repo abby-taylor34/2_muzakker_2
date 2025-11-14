@@ -34,6 +34,8 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     private static final String TAG = "CreateLobbyActivity";
     private static final String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080";
     private static final String WS_URL = "ws://coms-3090-035.class.las.iastate.edu:8080/ws/lobby";
+   // private static final String BASE_URL = "http://localhost:8080";
+    //private static final String WS_URL = "ws://10.0.2.2:8080";
 
     private EditText lobbyNameInput;
     private Button createPublicLobby;
@@ -78,13 +80,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
 
         createPrivateLobby.setOnClickListener(v -> createLobby(true));
         createPublicLobby.setOnClickListener(v -> createLobby(false));
-        deleteLobby.setOnClickListener(v -> {
-            try {
-                deleteLobby();
-            } catch (JSONException e) {
-                throw new RuntimeException(e);
-            }
-        });
+        deleteLobby.setOnClickListener(v -> {deleteLobby();});
         createLobbyBackButton.setOnClickListener(v -> navigateBack());
     }
 
@@ -215,10 +211,10 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         Log.d(TAG, "Joining lobby session - userId: " + user.getId() +
                 ", lobbyCode: " + currentLobby.getLobbyCode());
 
-//        LobbyWebSocketManager.getInstance().sendJoinLobby(
-//                (long) user.getId(),
-//                currentLobby.getLobbyCode()
-//        );
+        LobbyWebSocketManager.getInstance().sendJoinLobby(
+                (long) user.getId(),
+                currentLobby.getLobbyCode()
+        );
         System.out.println("hello I am working");
 
         hasJoinedLobby = true;
@@ -390,21 +386,27 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                 LobbyWebSocketManager.getInstance().sendLeaveLobby((long) user.getId());
             }
 
-            LobbyWebSocketManager.getInstance().setWebSocketListener(null);
+            //LobbyWebSocketManager.getInstance().setWebSocketListener(null);
+            LobbyWebSocketManager.disconnectWebSocket();
         }
     }
 
-    private void deleteLobby() throws JSONException {
+    private void deleteLobby() {
         String url = BASE_URL + "/lobbies/owner/" + user.getId();
 
         StringRequest deleteReq = new StringRequest(
-                Request.Method.DELETE, url,
-                response -> Toast.makeText(this, "Successfully deleted lobby.", Toast.LENGTH_SHORT).show(),
+                Request.Method.DELETE,
+                url,
+                response -> {
+                    Toast.makeText(this, "Successfully deleted lobby: " + response, Toast.LENGTH_SHORT).show();
+                    Log.d(TAG, "Lobby deleted successfully");
+                },
                 error -> {
                     Toast.makeText(this, "Error deleting lobby", Toast.LENGTH_SHORT).show();
-                    Log.d(TAG, "Lobby isn't deleting " + error.toString());
+                    Log.e(TAG, "Lobby deletion error: " + error.toString());
                 }
         );
+
         VolleySingleton.getInstance(this).addToRequestQueue(deleteReq);
     }
 }

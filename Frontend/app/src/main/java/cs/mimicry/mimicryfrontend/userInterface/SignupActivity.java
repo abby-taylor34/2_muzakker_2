@@ -89,6 +89,7 @@ public class SignupActivity extends AppCompatActivity {
         }
 
         String url = "http://coms-3090-035.class.las.iastate.edu:8080/user";
+        //String url = "http://localhost:8080/user";
         JSONObject jsonBody = new JSONObject(); // create JSONObject for POST request
 
         // adding key value pairs to jsonBody (email, username, password)
