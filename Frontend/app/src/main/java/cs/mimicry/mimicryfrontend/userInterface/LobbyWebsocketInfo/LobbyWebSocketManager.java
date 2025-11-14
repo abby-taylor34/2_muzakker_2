@@ -145,7 +145,7 @@ public class LobbyWebSocketManager {
      * Send start game command (owner only)
      * Backend expects: {"action": "start", "lobbyCode": 456789}
      */
-    public void sendStartGame(int lobbyCode) {
+    public void sendStartGame(Long userId) {
         if (!isConnected()) {
             Log.e(TAG, "Cannot send start game - WebSocket not connected");
             return;
@@ -154,7 +154,7 @@ public class LobbyWebSocketManager {
         try {
             JSONObject json = new JSONObject();
             json.put("action", "start");
-            json.put("lobbyCode", lobbyCode);
+            json.put("userId", userId);  // ← CORRECT! Backend validates ownership
 
             String message = json.toString();
             webSocketClient.send(message);
@@ -163,11 +163,10 @@ public class LobbyWebSocketManager {
             Log.e(TAG, "Error creating start game message", e);
         }
     }
-
-    /**
-     * Send character selection
-     * Backend expects: {"action": "select_character", "userId": 123, "character": "Knight"}
-     */
+/*
+ * Send character selection
+ * Backend expects: {"action": "character", "userId": 123, "character": "Knight"}
+ */
     public void sendCharacterSelection(Long userId, String character) {
         if (!isConnected()) {
             Log.e(TAG, "Cannot send character selection - WebSocket not connected");
@@ -176,7 +175,7 @@ public class LobbyWebSocketManager {
 
         try {
             JSONObject json = new JSONObject();
-            json.put("action", "select_character");
+            json.put("action", "character");  // ← Fixed action name
             json.put("userId", userId);
             json.put("character", character);
 
@@ -185,29 +184,6 @@ public class LobbyWebSocketManager {
             Log.d(TAG, "Sent character selection: " + message);
         } catch (JSONException e) {
             Log.e(TAG, "Error creating character selection message", e);
-        }
-    }
-
-    /**
-     * Send delete lobby command (owner only)
-     * Backend expects: {"action": "delete", "lobbyCode": 456789}
-     */
-    public void sendDeleteLobby(int lobbyCode) {
-        if (!isConnected()) {
-            Log.e(TAG, "Cannot send delete lobby - WebSocket not connected");
-            return;
-        }
-
-        try {
-            JSONObject json = new JSONObject();
-            json.put("action", "delete");
-            json.put("lobbyCode", lobbyCode);
-
-            String message = json.toString();
-            webSocketClient.send(message);
-            Log.d(TAG, "Sent delete lobby request: " + message);
-        } catch (JSONException e) {
-            Log.e(TAG, "Error creating delete lobby message", e);
         }
     }
 

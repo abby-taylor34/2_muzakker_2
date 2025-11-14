@@ -355,15 +355,14 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
     /**
      * Handle a lobby owner requesting to start the game.
      *
-     * <p><b>Expected request payload</b>:
-     * <pre>
+     * Expected request payload:
+     *
      * {
      *   "action": "start",
      *   "userId": 123
      * }
-     * </pre>
      *
-     * <p>Behavior:
+     * Behavior:
      * - Validates session->lobby mapping and owner permission.
      * - Invokes {@link LobbyToGameService#startGame(Long)} which creates a {@link com.mimicry.Game.Game}
      *   and registers a {@link com.mimicry.Game.GameSession} via {@link GameManager}.</p>
@@ -467,7 +466,7 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
      *
      * @param lobbyId id of the lobby to broadcast
      */
-    private void broadcastLobbyState(Long lobbyId) {
+    public void broadcastLobbyState(Long lobbyId) {
         try {
             Lobbies lobby = lobbiesRepo.findById(lobbyId).orElseThrow();
             List<LobbyParticipants> participants = participantsRepo.findByLobbyId(lobbyId);

@@ -390,7 +390,7 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
     private void navigateBack() {
         LobbyWebSocketManager.disconnectWebSocket();
         Intent intent = new Intent(publicLobbyActivity.this, MainActivity.class);
-        intent.putExtra("UserInfoToEdit", user);
+        intent.putExtra("UserInfoToStart", user);
         startActivity(intent);
         finish();
     }

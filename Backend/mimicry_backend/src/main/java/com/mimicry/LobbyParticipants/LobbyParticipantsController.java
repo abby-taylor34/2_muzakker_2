@@ -3,6 +3,7 @@ package com.mimicry.LobbyParticipants;
 import com.mimicry.Lobbies.Lobbies;
 import com.mimicry.Lobbies.LobbiesRepository;
 import com.mimicry.LobbyToGame.LobbyToGameService;
+import com.mimicry.LobbyToGame.LobbyWebSocketHandler;
 import com.mimicry.User.User;
 import com.mimicry.User.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +35,7 @@ import java.util.stream.Collectors;
 public class LobbyParticipantsController {
 
     private final LobbyParticipantsRepository participantsRepo;
+    private final LobbyWebSocketHandler lobbyWebSocketHandler;
     private final LobbyToGameService lobbyToGameService;
     private final LobbiesRepository lobbiesRepo;
     private final UserRepository userRepo;
@@ -43,6 +45,7 @@ public class LobbyParticipantsController {
      */
     public record LobbyParticipantDTO(
             Long participantId,
+            Long userId,
             String username,
             boolean ready,
             String characterDecal,
@@ -68,6 +71,15 @@ public class LobbyParticipantsController {
         String displayName = lobby.getName() != null && !lobby.getName().isBlank()
                 ? lobby.getName()
                 : "Lobby " + lobby.getLobbyCode();
+
+        lobbyWebSocketHandler.broadcastToLobby(lobby.getId(), Map.of(
+                "type", "player_joined",
+                "userId", userId,
+                "username", user.getUsername(),
+                "participantId", participant.getId()
+        ));
+
+        lobbyWebSocketHandler.broadcastLobbyState(lobby.getId());
 
         return ResponseEntity.ok(Map.of(
                 "message", "Successfully joined " + displayName,
@@ -221,6 +233,7 @@ public class LobbyParticipantsController {
 
         return new LobbyParticipantDTO(
                 participant.getId(),
+                user.getId(),
                 user.getUsername(),
                 participant.isReady(),
                 participant.getCharacterDecal(),
