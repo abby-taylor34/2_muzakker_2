@@ -331,6 +331,11 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
             LobbyWebSocketManager.disconnectWebSocket();
             finish();
         }, 500);
+        Intent intent = new Intent(this, LobbyWaitingRoomActivity.class);
+        intent.putExtra("user", currentUser);
+        intent.putExtra("lobbyInfo", lobbyInfo);
+        startActivity(intent);
+        finish();
     }
 
     // ==================== WEBSOCKET LISTENER METHODS ====================

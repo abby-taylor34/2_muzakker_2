@@ -256,7 +256,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
 
         LobbyWebSocketManager.disconnectWebSocket();
         Intent intent = new Intent(CreateLobbyActivity.this, MainActivity.class);
-        intent.putExtra("UserInfoToEdit", user);
+        intent.putExtra("UserInfoToStart", user);
         startActivity(intent);
         finish();
     }
