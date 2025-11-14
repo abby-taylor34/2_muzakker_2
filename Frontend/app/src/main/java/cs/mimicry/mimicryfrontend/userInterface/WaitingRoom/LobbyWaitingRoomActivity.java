@@ -66,6 +66,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
         Intent intent = getIntent();
         currentUser = intent.getParcelableExtra("user");
+        System.out.println(currentUser.getId());
         lobbyInfo = intent.getParcelableExtra("lobbyInfo");
 
         if (currentUser == null || lobbyInfo == null) {
@@ -181,7 +182,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                 null,
                 response -> {
                     try {
-                        Log.d(TAG, "Received participants response: " + response.toString());
+                        Log.d(TAG, "HTTP: Received participants response: " + response.toString());
 
                         JSONArray participantsArray = response.getJSONArray("participants");
                         playersList.clear();
@@ -191,24 +192,24 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
                             Participant player = new Participant();
                             player.participantId = participantJson.getLong("participantId");
-                            player.participantUserId = participantJson.getLong("userId");
+                            //player.participantUserId = participantJson.getLong("userId");
                             player.username = participantJson.getString("username");
                             player.ready = participantJson.getBoolean("ready");
                             player.isOwner = participantJson.getBoolean("isOwner");
                             player.characterDecal = participantJson.optString("characterDecal", null);
 
                             playersList.add(player);
-                            Log.d(TAG, "Added player: " + player.username +
+                            Log.d(TAG, "HTTP: Added player: " + player.username +
                                     " (Participant ID: " + player.participantId +
                                     ", User ID: " + player.participantUserId + ")");
 
                             // Store our own participant ID and ready state
-                            if (player.participantUserId.equals((long)currentUser.getId())) {
-                                myParticipantId = player.participantId;
-                                isReady = player.ready;
-                                updateReadyButtonState();
-                                Log.d(TAG, "Found my participant record - ID: " + myParticipantId);
-                            }
+//                            if (player.participantUserId.equals((long)currentUser.getId())) {
+//                                myParticipantId = player.participantId;
+//                                isReady = player.ready;
+//                                updateReadyButtonState();
+//                                Log.d(TAG, "Found my participant record - ID: " + myParticipantId);
+//                            }
                         }
 
                         playersAdapter.notifyDataSetChanged();
