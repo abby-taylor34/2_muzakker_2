@@ -368,11 +368,11 @@ public class NotificationsServer {
                     //message is kept as it
                     break;
                 case CLEAR_NOTIFICATIONS:
-                    //no message needed
+                    return;
                 case CLEAR_SINGLE_NOTIFICATION:
-                    //no message needed
+                    return;
                 default:
-                    notification.setMessage("You have a new notification!");
+                    return;
             }
 
             /*
