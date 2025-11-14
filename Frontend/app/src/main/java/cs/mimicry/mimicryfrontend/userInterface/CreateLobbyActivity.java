@@ -233,7 +233,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
 
         shouldNavigateToWaitingRoom = true;
 
-        Log.d(TAG, "Navigating to waiting room");
+        Log.d(TAG, "Navigating to waiting room - flags set");
         Intent intent = new Intent(this, LobbyWaitingRoomActivity.class);
         intent.putExtra("user", user);
         intent.putExtra("lobbyInfo", currentLobby);
@@ -377,16 +377,21 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        // Only disconnect if we're actually finishing and not navigating to waiting room
-        if (isFinishing() && !shouldNavigateToWaitingRoom) {
-            Log.d(TAG, "Activity finishing, disconnecting WebSocket");
 
-            // If we joined a lobby but are leaving before entering waiting room
-            if (hasJoinedLobby && currentLobby != null) {
-                LobbyWebSocketManager.getInstance().sendLeaveLobby((long) user.getId());
-            }
+        Log.d(TAG, "isFinishing: " + isFinishing());
+        Log.d(TAG, "currentLobby: " + (currentLobby != null ? "exists" : "null"));
 
-            //LobbyWebSocketManager.getInstance().setWebSocketListener(null);
+        // If we successfully created a lobby, we're navigating forward
+        // Don't disconnect the WebSocket
+        if (currentLobby != null) {
+            Log.d(TAG, "Lobby exists - keeping WebSocket alive for waiting room");
+            return;
+        }
+
+        // If no lobby was created and we're finishing, we're backing out
+        if (isFinishing()) {
+            Log.d(TAG, "No lobby created - disconnecting WebSocket");
+            LobbyWebSocketManager.getInstance().setWebSocketListener(null);
             LobbyWebSocketManager.disconnectWebSocket();
         }
     }

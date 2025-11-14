@@ -146,6 +146,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         try {
             URI serverUri = new URI(WS_URL);
             LobbyWebSocketManager.getInstance().connectWebSocket(serverUri);
+            joinLobbySession();
             Log.d(TAG, "Connecting to WebSocket...");
         } catch (URISyntaxException e) {
             Log.e(TAG, "Invalid WebSocket URL", e);
@@ -344,7 +345,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
             finish();
         }, 500);
         Intent intent = new Intent(this, MainActivity.class);
-        intent.putExtra("user", currentUser);
+        intent.putExtra("UserInfoToStart", currentUser);
         intent.putExtra("lobbyInfo", lobbyInfo);
         startActivity(intent);
         finish();
@@ -690,9 +691,9 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
     @Override
     protected void onDestroy() {
-        super.onDestroy();
 
         // Clean up listener if we're the current listener
+        super.onDestroy();
         if (LobbyWebSocketManager.getInstance() != null) {
             LobbyWebSocketManager.getInstance().setWebSocketListener(null);
         }
