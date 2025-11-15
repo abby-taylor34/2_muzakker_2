@@ -65,7 +65,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     private boolean isOwner = false; // if true, display the current logged in user's profile, else display
     // as friend profile (Hide delete account button, search bar, and friends list)
     private ImageButton back_btn;
-    private Button search, apply, notifications, delete_account, add_friend, remove_friend;
+    private Button search, apply, notifications, delete_account, add_friend, remove_friend, change_pfp;
     private EditText search_bar, username;
     private TextView last_online, monsters_killed, games_won, friends;
     private ImageView profile_picture;
@@ -147,7 +147,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                         String lastOnlineString = profileJson.getString("lastActive");
                         int totalKills = profileJson.getInt("totalKills");
                         int totalWins = profileJson.getInt("totalGamesWon");
-                        String profilePicURL = profileJson.optString("profilePicture", "");
+                        String pfpName = profileJson.optString("profilePicture", "");
 
                         // Get ownership/friendship flags
                         boolean isOwnerResponse = profileJson.getBoolean("owner");
@@ -162,7 +162,9 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                         monsters_killed.setText(getString(R.string.profile_monsters_killed) + totalKills);
                         games_won.setText(getString(R.string.profile_games_won) + totalWins);
 
-                        // logic for displaying the profile image. Will be a later implementation.
+                        // logic for displaying the profile image.
+                        int pfpId = getResources().getIdentifier(pfpName, "drawable", getPackageName());
+                        profile_picture.setImageResource(pfpId);
 
                         // after profile information has been updated, display the correct UI
                         setupButtonVisibility(isOwnerResponse, isFriendResponse);
@@ -195,8 +197,8 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                             JSONObject friendObj = response.getJSONObject(i);
                             String friendUsername = friendObj.getString("username");
                             int friendId = friendObj.getInt("userId");
-//                            String profilePic = friendObj.optString("profilePicture", ""); // commented out, we do not have a field for profile pictures yet
-                            friendsList.add(new ProfileFriend(friendUsername, friendId, null)); // passing in null for image, we do not have a field for profile pictures yet
+                            String pfpName = friendObj.optString("profilePicture", "");
+                            friendsList.add(new ProfileFriend(friendUsername, friendId, pfpName)); // passing in null for image, we do not have a field for profile pictures yet
                         } catch (JSONException e) {
                             throw new RuntimeException(e);
                         }
@@ -304,6 +306,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             search_bar.setVisibility(View.VISIBLE);
             search.setVisibility(View.VISIBLE);
             apply.setVisibility(View.VISIBLE);
+            change_pfp.setVisibility(View.VISIBLE);
 
             // Hide friend buttons
             add_friend.setVisibility(View.GONE);
@@ -315,6 +318,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             search_bar.setVisibility(View.GONE);
             search.setVisibility(View.GONE);
             apply.setVisibility(View.GONE);
+            change_pfp.setVisibility(View.GONE);
 
             // show non-owner buttons (add and remove friend buttons)
             if (isFriend) {
@@ -342,6 +346,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         add_friend = findViewById(R.id.profile_add_friend_btn);
         remove_friend = findViewById(R.id.profile_remove_friend_btn);
         search = findViewById(R.id.profile_search_btn);
+        change_pfp = findViewById(R.id.profile_change_pfp);
         username = findViewById(R.id.profile_username_edt);
         last_online = findViewById(R.id.profile_last_online);
         monsters_killed = findViewById(R.id.profile_monsters_killed);
@@ -430,6 +435,9 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             Intent intent = new Intent(ProfileActivity.this, NotificationsActivity.class);
             intent.putExtra("UserInfoToNotifications", owner_user);
             startActivity(intent);
+        });
+
+        change_pfp.setOnClickListener(v -> {
 
         });
     }
@@ -504,21 +512,3 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
 
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
