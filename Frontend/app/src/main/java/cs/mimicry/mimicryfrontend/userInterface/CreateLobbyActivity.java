@@ -265,8 +265,20 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             Log.d(TAG, "WebSocket connected successfully");
             isWebSocketConnected = true;
 
-            // Now that we're connected, join the lobby session
-            joinLobbySession();
+            if (currentLobby != null) {
+                // Send join action to register WebSocket session
+                // The REST API already added us to lobby_participants table,
+                // but we need to register our WebSocket session for real-time updates (as mentioned to Cole)
+                LobbyWebSocketManager.getInstance().sendJoinLobby(
+                        (long) user.getId(),
+                        currentLobby.getLobbyCode()
+                );
+                Log.d(TAG, "Sent join message to register WebSocket session - userId: " + user.getId() +
+                        ", lobbyCode: " + currentLobby.getLobbyCode());
+
+                Toast.makeText(this, "Joining lobby...", Toast.LENGTH_SHORT).show();
+                // Don't navigate yet - wait for join_success message
+            }
         });
     }
 
@@ -280,8 +292,10 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
 
                 switch (type) {
                     case "join_success":
-                        System.out.println("I'm recieving a message");
-                        handleJoinSuccess(json);
+                        // Now navigate after WebSocket registration is confirmed
+                        Log.d(TAG, "WebSocket session registered, navigating to waiting room");
+                        Toast.makeText(this, "Connected to lobby!", Toast.LENGTH_SHORT).show();
+                        navigateToWaitingRoom();
                         break;
                     case "lobby_state":
                         handleLobbyState(json);

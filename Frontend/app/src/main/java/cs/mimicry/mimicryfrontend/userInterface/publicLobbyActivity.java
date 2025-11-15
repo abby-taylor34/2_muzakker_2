@@ -402,10 +402,20 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
         runOnUiThread(() -> {
             Log.d(TAG, "WebSocket connected - Status: " + handshakedata.getHttpStatus());
 
-            // Navigate to waiting room immediately
-            // The REST API already handled joining the lobby
-            Toast.makeText(this, "Connected to lobby!", Toast.LENGTH_SHORT).show();
-            navigateToWaitingRoom();
+            if (joiningLobby != null) {
+                // Send join action to register WebSocket session
+                // The REST API already added us to lobby_participants table,
+                // but we need to register our WebSocket session for real-time updates
+                LobbyWebSocketManager.getInstance().sendJoinLobby(
+                        (long) user.getId(),
+                        joiningLobby.getLobbyCode()
+                );
+                Log.d(TAG, "Sent join message to register WebSocket session - userId: " + user.getId() +
+                        ", lobbyCode: " + joiningLobby.getLobbyCode());
+
+                Toast.makeText(this, "Joining lobby...", Toast.LENGTH_SHORT).show();
+                // Don't navigate yet - wait for join_success message
+            }
         });
     }
 
@@ -417,8 +427,13 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
                 JSONObject json = new JSONObject(message);
                 String type = json.optString("type", "");
 
-                // Handle any pre-navigation messages
                 switch (type) {
+                    case "join_success":
+                        // Now navigate after WebSocket registration is confirmed
+                        Log.d(TAG, "WebSocket session registered, navigating to waiting room");
+                        Toast.makeText(this, "Connected to lobby!", Toast.LENGTH_SHORT).show();
+                        navigateToWaitingRoom();
+                        break;
                     case "error":
                         handleWebSocketError(json);
                         break;

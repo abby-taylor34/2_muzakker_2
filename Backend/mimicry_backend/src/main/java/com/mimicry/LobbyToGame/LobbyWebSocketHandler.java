@@ -208,12 +208,27 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
             User user = userRepo.findById(userId)
                     .orElseThrow(() -> new RuntimeException("User not found"));
 
-            // Validate joinability
-            if (!lobby.canAddPlayer()) throw new RuntimeException("Lobby is full or not accepting players");
-            if (participantsRepo.existsByLobbyIdAndUserId(lobby.getId(), userId))
-                throw new RuntimeException("Already in this lobby");
+            // Check if user is already a participant in the database
+            if (participantsRepo.existsByLobbyIdAndUserId(lobby.getId(), userId)) {
+                // User already exists in database (e.g., lobby owner or rejoining player)
+                // Just register their WebSocket session without modifying the database
+                log.info("User {} already participant in lobby {}, registering WebSocket session only",
+                        userId, lobby.getId());
 
-            // Persist participant and update lobby metadata
+                sessionInfo.put(session.getId(), new LobbySessionInfo(lobby.getId(), userId));
+                lobbySessions.computeIfAbsent(lobby.getId(), k -> ConcurrentHashMap.newKeySet()).add(session);
+
+                sendToSession(session, Map.of("type", "join_success", "lobbyId", lobby.getId()));
+                broadcastLobbyState(lobby.getId());
+                return; // Exit early - don't run the database insertion logic below
+            }
+
+            // Validate joinability for NEW participants
+            if (!lobby.canAddPlayer()) {
+                throw new RuntimeException("Lobby is full or not accepting players");
+            }
+
+            // Persist NEW participant and update lobby metadata
             LobbyParticipants participant = new LobbyParticipants(lobby, user);
             lobby.addPlayer(participant);
             lobbiesRepo.save(lobby);
