@@ -442,6 +442,10 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         });
     }
 
+    private void updatePfp() {
+
+    }
+
     /**
      * sends delete request to delete owner user's account
      */
