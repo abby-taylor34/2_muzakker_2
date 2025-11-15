@@ -500,7 +500,8 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
      * @param selected the selected profile picture name
      */
     private void updatePfp(String selected) {
-        String url = base_url + "/player/" + owner_user.getId() + "/profile-pic?profilePicture=" +
+        Log.d("PFP_UPDATE", selected);
+        String url = base_url + "/profiles/player/" + owner_user.getId() + "/profile-pic?profilePicture=" +
                 selected;
 
         StringRequest request = new StringRequest(Request.Method.PUT, url,
@@ -521,7 +522,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
      * sends delete request to delete owner user's account
      */
     private void deleteUser() throws JSONException {
-        String url = getString(R.string.base_url) + "/user/" + owner_user.getId();
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/" + owner_user.getId();
 
         StringRequest deleteReq = new StringRequest(
                 Request.Method.DELETE, url,

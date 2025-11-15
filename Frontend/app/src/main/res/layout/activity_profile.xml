@@ -144,32 +144,44 @@
             android:orientation="vertical"
             android:gravity="center">
 
-            <EditText
-                android:id="@+id/profile_username_edt"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:hint="Username"
-                android:backgroundTint="#4a392b"
-                android:textColor="#997559"
-                android:fontFamily="serif"
-                android:textSize="16sp" />
+                android:layout_height="wrap_content">
 
-            <Button
-                android:id="@+id/profile_apply_btn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Apply"
-                android:visibility="gone"
-                android:backgroundTint="#4a392b"
-                android:textColor="#997559"/>
+                <EditText
+                    android:id="@+id/profile_username_edt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:hint="Username"
+                    android:layout_weight="1"
+                    android:backgroundTint="#4a392b"
+                    android:textColor="#997559"
+                    android:fontFamily="serif"
+                    android:textSize="16sp" />
+
+                <Button
+                    android:id="@+id/profile_apply_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="Apply"
+                    android:fontFamily="serif"
+                    android:visibility="gone"
+                    android:backgroundTint="#4a392b"
+                    android:textColor="#997559"/>
+
+            </LinearLayout>
+
+
+
+
 
             <TextView
                 android:id="@+id/profile_last_online"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="0dp"
                 android:gravity="center"
                 android:fontFamily="serif"
                 android:textColor="#997559"
@@ -193,7 +205,7 @@
                 android:id="@+id/profile_pfp"
                 android:layout_width="150dp"
                 android:layout_height="150dp"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="5dp"
                 android:contentDescription="Profile picture" />
 
             <Button
@@ -202,6 +214,7 @@
                 android:layout_height="wrap_content"
                 android:text="Change Picture"
                 android:fontFamily="serif"
+                android:textSize="12dp"
                 android:visibility="gone"
                 android:backgroundTint="#4a392b"
                 android:textColor="#997559"/>
