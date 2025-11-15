@@ -14,12 +14,13 @@ import java.util.List;
 import cs.mimicry.mimicryfrontend.R;
 
 /**
+ * @author Corbyn Huynh
  * Adapter class for the friendsList recycler view in ProfileActivity.
  */
 public class FriendsListAdapter extends RecyclerView.Adapter<FriendsListAdapter.ViewHolder> {
 
-    private List<ProfileFriend> friends;
-    private OnFriendClickListener listener;
+    private List<ProfileFriend> friends; // list of friends to display for adapter
+    private OnFriendClickListener listener; // listener for click interactions
 
     public interface OnFriendClickListener {
         void onFriendClick(ProfileFriend friend);

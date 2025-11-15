@@ -72,10 +72,14 @@ public class Notifications {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_notifications_id", referencedColumnName = "id")
     private UserNotifications userNotifications;
-
+    /**
+     * We are now storing the fromUserId and the toUserId. This is mainly empty until OnMessage functioning.
+     * These slots are nullable due to the server messaging as well as the broadcasting functions.
+     * For Friends functioning, these Id's come in handy for making sure the Friends process executes how it
+     * should since it requires Id's, not usernames.
+     */
     @Column(name = "from_user_id")
     private Long fromUserId;
-
     @Column(name = "to_user_id")
     private Long toUserId;
 
@@ -89,7 +93,9 @@ public class Notifications {
      *     "toUsername" : String username,
      *     "timestamp" : Date object (can be new or can be preset),
      *     "type" : NotificationsType type,
-     *     "read" : boolean read (always false unless if the user is online)
+     *     "read" : boolean read (always false unless if the user is online),
+     *     "fromId" : Long Id,
+     *     "toId" : Long Id
      * }
      *
      * @param message
@@ -104,7 +110,6 @@ public class Notifications {
         this.timestamp = timestamp;
         this.type = type;
         this.read = read;
-
         this.fromUserId = fromId;
         this.toUserId = toId;
     }
