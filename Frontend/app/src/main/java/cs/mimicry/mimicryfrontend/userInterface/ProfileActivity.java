@@ -4,9 +4,11 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.GridLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -60,6 +62,8 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     private String profile_username;
     private String ws_base_url;
     private User owner_user;
+    private final String[] pfpNames = {"pfp_default", "pfp_1", "pfp_2"};
+    private final int[] pfpIds = {R.drawable.pfp_default, R.drawable.pfp_1, R.drawable.pfp_2};
     private int profile_id = -1; // the id of the current profile the client is viewing
     private List<ProfileFriend> friendsList = new ArrayList<ProfileFriend>();
     private boolean isOwner = false; // if true, display the current logged in user's profile, else display
@@ -431,19 +435,86 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                     .show();
         });
 
+        // takes user to their notifications page
         notifications.setOnClickListener(v -> {
             Intent intent = new Intent(ProfileActivity.this, NotificationsActivity.class);
             intent.putExtra("UserInfoToNotifications", owner_user);
             startActivity(intent);
         });
 
+        // displays interface for user to change their profile picture
         change_pfp.setOnClickListener(v -> {
-
+            displayPfpSelection();
         });
     }
 
-    private void updatePfp() {
+    /**
+     * displays a grid of current selectable pfps for user to select
+     */
+    private void displayPfpSelection() {
+        // inflate the pfp grid to UI
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        LayoutInflater inflater = getLayoutInflater();
+        View dialogView = inflater.inflate(R.layout.select_pfp_grid, null);
 
+        GridLayout grid = dialogView.findViewById(R.id.profiles_pfp_grid);
+        builder.setView(dialogView);
+
+        AlertDialog dialog = builder.create();
+
+        // iterate through the current pfps and add them to the grid
+        for (int i = 0; i < pfpIds.length; i++) {
+            int pfpId = pfpIds[i];
+            String pfpName = pfpNames[i];
+
+            ImageView pfp = new ImageView(this);
+            pfp.setImageResource(pfpId);
+
+            GridLayout.LayoutParams params = new GridLayout.LayoutParams();
+            params.width = 250;
+            params.height = 250;
+            params.setMargins(16, 16, 16, 16);
+            pfp.setLayoutParams(params);
+
+            pfp.setScaleType(ImageView.ScaleType.CENTER_CROP);
+
+            pfp.setTag(pfpName);
+
+            // set click listener for selection
+            pfp.setOnClickListener(v -> {
+                String selectedPfp = (String) v.getTag();
+                profile_picture.setImageResource(pfpId);
+
+                // send PUT request to update pfp change
+                updatePfp(selectedPfp);
+                dialog.dismiss();
+            });
+            grid.addView(pfp);
+        }
+        dialog.show();
+
+    }
+
+    /**
+     * sends PUT request to backend to change pfps for profile
+     * @param selected the selected profile picture name
+     */
+    private void updatePfp(String selected) {
+        String url = base_url + "/player/" + owner_user.getId() + "/profile-pic?profilePicture=" +
+                selected;
+
+        StringRequest request = new StringRequest(Request.Method.PUT, url,
+                response -> {
+            Log.d("PFP_UPDATE", "Profile picture updated success.");
+                }, error -> {
+            Log.e("PFP_UPDATE", "Profile picture updated failure", error);
+        }) {
+            @Override
+            public byte[] getBody() {
+                return new byte[0];
+            }
+        };
+        VolleySingleton.getInstance(this).addToRequestQueue(request);
     }
 
     /**
