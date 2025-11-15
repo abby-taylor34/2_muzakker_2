@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -258,9 +259,14 @@ public class LobbiesController {
             this.maxPlayers = 4;
             this.status = lobby.getStatus();
             this.createdAt = lobby.getCreatedAt().toString();
-            this.participantIds = lobby.getParticipants().stream()
-                    .map(p -> p.getUser().getId()) // or p.getUser().getUsername()
-                    .collect(Collectors.toList()).reversed();
+            List<Long> ids = lobby.getParticipants().stream()
+                    .map(p -> p.getUser().getId())
+                    .collect(Collectors.toList());
+
+            Collections.reverse(ids);
+
+            this.participantIds = ids;
+
 
         }
     }
