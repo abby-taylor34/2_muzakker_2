@@ -58,7 +58,7 @@ public interface LobbyParticipantsRepository extends JpaRepository<LobbyParticip
      * @return An {@link Optional} containing the {@link LobbyParticipants} entry if found.
      */
     @Query("SELECT lp FROM LobbyParticipants lp JOIN FETCH lp.user WHERE lp.lobby.id = :lobbyId AND lp.user.id = :userId")
-    List<LobbyParticipants> findByLobbyIdAndUserId(Long lobbyId, Long userId);
+    Optional<LobbyParticipants> findByLobbyIdAndUserId(Long lobbyId, Long userId);
 
     /**
      * Checks whether a specific user is currently a member of a given lobby.
