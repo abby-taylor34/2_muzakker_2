@@ -54,7 +54,7 @@ public interface LobbyParticipantsRepository extends JpaRepository<LobbyParticip
      * @param userId The user’s unique ID.
      * @return An {@link Optional} containing the {@link LobbyParticipants} entry if found.
      */
-    Optional<LobbyParticipants> findByLobbyIdAndUserId(Long lobbyId, Long userId);
+    List<LobbyParticipants> findByLobbyIdAndUserId(Long lobbyId, Long userId);
 
     /**
      * Checks whether a specific user is currently a member of a given lobby.

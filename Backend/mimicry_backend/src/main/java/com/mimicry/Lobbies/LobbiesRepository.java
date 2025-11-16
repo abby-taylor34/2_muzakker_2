@@ -1,7 +1,10 @@
 package com.mimicry.Lobbies;
 
+import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -72,6 +75,11 @@ public interface LobbiesRepository extends JpaRepository<Lobbies, Long> {
      */
     @Query("SELECT COUNT(lp) FROM LobbyParticipants lp WHERE lp.lobby.id = :lobbyId")
     long countByLobbyId(Long lobbyId);
+
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM LobbyParticipants lp WHERE lp.lobby.id = :lobbyId AND lp.user.id = :userId")
+    void deleteByLobbyIdAndUserId(@Param("lobbyId") Long lobbyId, @Param("userId") Long userId);
 
     /**
      * [Optional Future Method] Determines whether a user is currently

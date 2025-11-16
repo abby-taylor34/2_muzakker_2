@@ -208,19 +208,13 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
             User user = userRepo.findById(userId)
                     .orElseThrow(() -> new RuntimeException("User not found"));
 
-            // Check if user is already a participant in the database
-            if (participantsRepo.existsByLobbyIdAndUserId(lobby.getId(), userId)) {
-                // User already exists in database (e.g., lobby owner or rejoining player)
-                // Just register their WebSocket session without modifying the database
-                log.info("User {} already participant in lobby {}, registering WebSocket session only",
-                        userId, lobby.getId());
-
-                sessionInfo.put(session.getId(), new LobbySessionInfo(lobby.getId(), userId));
-                lobbySessions.computeIfAbsent(lobby.getId(), k -> ConcurrentHashMap.newKeySet()).add(session);
-
-                sendToSession(session, Map.of("type", "join_success", "lobbyId", lobby.getId()));
-                broadcastLobbyState(lobby.getId());
-                return; // Exit early - don't run the database insertion logic below
+            // Cleans up any existing participant records for this user in this lobby**
+            // This handles the case where they disconnected without properly leaving
+            List<LobbyParticipants> existingParticipants = participantsRepo.findByLobbyIdAndUserId(lobby.getId(), userId);
+            if (!existingParticipants.isEmpty()) {
+                log.info("Found {} existing participant record(s) for user {} in lobby {}, cleaning up",
+                        existingParticipants.size(), userId, lobby.getId());
+                existingParticipants.forEach(participantsRepo::delete);
             }
 
             // Validate joinability for NEW participants
@@ -308,6 +302,28 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
         } catch (Exception e) {
             log.warn("handleLeave failed: {}", e.getMessage());
             sendError(session, e.getMessage(), userId);
+        }
+    }
+
+    /**
+     * Sends the leave after it has been handled.
+     * @param userId
+     */
+    public void sendLeaveLobby(Long userId) {
+        if (!isConnected()) {
+            Log.w(TAG, "Cannot send leave - not connected");
+            return;
+        }
+
+        try {
+            JSONObject leaveMessage = new JSONObject();
+            leaveMessage.put("action", "leave");
+            leaveMessage.put("userId", userId);
+
+            webSocket.send(leaveMessage.toString());
+            Log.d(TAG, "Sent leave message for user: " + userId);
+        } catch (JSONException e) {
+            Log.e(TAG, "Error creating leave message", e);
         }
     }
 
