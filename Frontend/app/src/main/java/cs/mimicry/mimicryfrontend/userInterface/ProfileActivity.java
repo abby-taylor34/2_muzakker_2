@@ -74,6 +74,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     private TextView last_online, monsters_killed, games_won, friends;
     private ImageView profile_picture;
     private RecyclerView friends_recycler_view;
+    private FriendsListAdapter adapter;
     private NotificationsWebSocketManager wsManager;
 
     // I need to implement logic to tell the application whether to display current client's profile
@@ -113,6 +114,8 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             getFriends(owner_user.getId());
             profile_id = owner_user.getId();
         }
+
+        setupFriendsRecyclerView();
 
         // setup websocket manager
         String ws_url = ws_base_url + owner_user.getUsername();
@@ -209,13 +212,39 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                             throw new RuntimeException(e);
                         }
                     }
-                    displayFriendsList(); // update RecyclerView friends list
+                    updateFriendsList(); // update RecyclerView friends list
 
 
                 }, error -> {
             Toast.makeText(this, "Error: " + error.toString(), Toast.LENGTH_SHORT).show();
         });
         VolleySingleton.getInstance(this).addToRequestQueue(req);
+    }
+
+    /**
+     * Notify adapter that friends list has changed
+     */
+    private void updateFriendsList() {
+        if (adapter != null) {
+            adapter.notifyDataSetChanged();
+        }
+    }
+
+    /**
+     * Initialize RecyclerView and adapter ONCE
+     */
+    private void setupFriendsRecyclerView() {
+        friends_recycler_view.setLayoutManager(new LinearLayoutManager(this));
+
+        adapter = new FriendsListAdapter(friendsList, friend -> {
+            if (!isOwner) return;
+            Intent intent = new Intent(ProfileActivity.this, ProfileActivity.class);
+            intent.putExtra("UserInfoToProfile", owner_user);
+            intent.putExtra("FriendId", friend.getFriendId());
+            startActivity(intent);
+        });
+
+        friends_recycler_view.setAdapter(adapter);
     }
 
     /**
@@ -250,6 +279,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
 
                         // get the profile and display using our requested id
                         getProfile(playerId, viewerId);
+                        getFriends(playerId);
                         // keep the id of the profile we are viewing for friend/remove friend functions
                         profile_id = playerId;
 
