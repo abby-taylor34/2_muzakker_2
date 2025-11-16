@@ -75,8 +75,8 @@ public class LobbiesManager {
      * @param userId  The ID of the leaving user.
      */
     public void leaveLobby(Long lobbyId, Long userId) {
-        List<LobbyParticipants> participants = participantsRepo.findByLobbyIdAndUserId(lobbyId, userId);
-        participants.forEach(participantsRepo::delete);
+        participantsRepo.findByLobbyIdAndUserId(lobbyId, userId)
+                .ifPresent(participant -> participantsRepo.delete(participant));
 
         long remaining = participantsRepo.countByLobbyId(lobbyId);
         if (remaining == 0) {
@@ -95,12 +95,11 @@ public class LobbiesManager {
      * @param ready   True if the player is ready; false otherwise.
      */
     public void setPlayerReady(Long lobbyId, Long userId, boolean ready) {
-        List<LobbyParticipants> participants = participantsRepo.findByLobbyIdAndUserId(lobbyId, userId);
-        if (!participants.isEmpty()) {
-            LobbyParticipants p = participants.get(0);
-            p.setReady(ready);
-            participantsRepo.save(p);
-        }
+        participantsRepo.findByLobbyIdAndUserId(lobbyId, userId)
+                .ifPresent(p -> {
+                    p.setReady(ready);
+                    participantsRepo.save(p);
+                });
     }
 
     /**
@@ -111,12 +110,11 @@ public class LobbiesManager {
      * @param character The identifier or decal name of the chosen character.
      */
     public void setPlayerCharacter(Long lobbyId, Long userId, String character) {
-        List<LobbyParticipants> participants = participantsRepo.findByLobbyIdAndUserId(lobbyId, userId);
-        if (!participants.isEmpty()) {
-            LobbyParticipants p = participants.get(0);
-            p.setCharacterDecal(character);
-            participantsRepo.save(p);
-        }
+        participantsRepo.findByLobbyIdAndUserId(lobbyId, userId)
+                .ifPresent(p -> {
+                    p.setCharacterDecal(character);
+                    participantsRepo.save(p);
+                });
     }
 
     /**
