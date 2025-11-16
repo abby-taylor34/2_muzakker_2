@@ -174,10 +174,10 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
      */
     private void connectToWebSocket() {
         try {
-            // Check if already connected
+            //Check if already connected
             if (LobbyWebSocketManager.getInstance().isConnected()) {
                 Log.d(TAG, "WebSocket already connected, sending join message");
-                // Already connected, just join the lobby session
+                //Already connected(?), just join the lobby session
                 joinLobbySession();
                 return;
             }
@@ -335,14 +335,14 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         Toast.makeText(this, "Error: " + errorMessage, Toast.LENGTH_LONG).show();
         Log.e(TAG, "Server error: " + errorMessage);
 
-        // If we get an error during join, don't navigate
+        //If we get an error during join, don't navigate
         shouldNavigateToWaitingRoom = false;
         hasJoinedLobby = false;
 
-        // Specific error handling
+        //Specific error handling
         if (errorMessage.contains("already in a lobby") ||
                 errorMessage.contains("Lobby is full")) {
-            // Disconnect and go back
+            //Disconnect and go back
             LobbyWebSocketManager.disconnectWebSocket();
             finish();
         }
