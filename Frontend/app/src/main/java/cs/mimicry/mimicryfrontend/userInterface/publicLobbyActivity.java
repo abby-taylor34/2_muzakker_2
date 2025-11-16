@@ -9,6 +9,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
@@ -80,10 +81,17 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
         // Set this activity as the WebSocket listener
         LobbyWebSocketManager.getInstance().setWebSocketListener(this);
 
+        // Handle back button press
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                navigateBack();
+            }
+        });
+
         initializeViews();
         loadPublicLobbies();
     }
-
     private void initializeViews() {
         lobbyListContainer = findViewById(R.id.linLay);
         goToPrivateLobby = findViewById(R.id.go_to_private_lobby_button);
@@ -388,7 +396,21 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
      * Navigate back to main activity
      */
     private void navigateBack() {
-        LobbyWebSocketManager.disconnectWebSocket();
+        if (isJoiningLobby && joiningLobby != null) {
+            LobbyWebSocketManager.getInstance().sendLeaveLobby((long) user.getId());
+
+            // Give the message time to send before disconnecting
+            new android.os.Handler().postDelayed(() -> {
+                LobbyWebSocketManager.disconnectWebSocket();
+                continueNavigateBack();
+            }, 200);
+        } else {
+            LobbyWebSocketManager.disconnectWebSocket();
+            continueNavigateBack();
+        }
+    }
+
+    private void continueNavigateBack() {
         Intent intent = new Intent(publicLobbyActivity.this, MainActivity.class);
         intent.putExtra("UserInfoToStart", user);
         startActivity(intent);

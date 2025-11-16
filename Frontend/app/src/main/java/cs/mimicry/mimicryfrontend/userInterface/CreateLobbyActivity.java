@@ -7,6 +7,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
@@ -66,6 +67,14 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
 
         // Set WebSocket listener BEFORE any WebSocket operations
         LobbyWebSocketManager.getInstance().setWebSocketListener(this);
+
+        // Handle back button press
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                navigateBack();
+            }
+        });
 
         initializeViews();
     }
@@ -245,12 +254,21 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
      * Navigate back to main activity
      */
     private void navigateBack() {
-        //If we created a lobby but are backing out, we should leave it
         if (currentLobby != null && hasJoinedLobby) {
             LobbyWebSocketManager.getInstance().sendLeaveLobby((long) user.getId());
-        }
 
-        LobbyWebSocketManager.disconnectWebSocket();
+            // Give the message time to send before disconnecting
+            new android.os.Handler().postDelayed(() -> {
+                LobbyWebSocketManager.disconnectWebSocket();
+                continueNavigateBack();
+            }, 200);
+        } else {
+            LobbyWebSocketManager.disconnectWebSocket();
+            continueNavigateBack();
+        }
+    }
+
+    private void continueNavigateBack() {
         Intent intent = new Intent(CreateLobbyActivity.this, MainActivity.class);
         intent.putExtra("UserInfoToStart", user);
         startActivity(intent);

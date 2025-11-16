@@ -8,6 +8,7 @@ import com.mimicry.LobbyParticipants.LobbyParticipants;
 import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
 import com.mimicry.User.User;
 import com.mimicry.User.UserRepository;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -306,28 +307,6 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
     }
 
     /**
-     * Sends the leave after it has been handled.
-     * @param userId
-     */
-    public void sendLeaveLobby(Long userId) {
-        if (!isConnected()) {
-            Log.w(TAG, "Cannot send leave - not connected");
-            return;
-        }
-
-        try {
-            JSONObject leaveMessage = new JSONObject();
-            leaveMessage.put("action", "leave");
-            leaveMessage.put("userId", userId);
-
-            webSocket.send(leaveMessage.toString());
-            Log.d(TAG, "Sent leave message for user: " + userId);
-        } catch (JSONException e) {
-            Log.e(TAG, "Error creating leave message", e);
-        }
-    }
-
-    /**
      * Toggle or set a player's ready state.
      *
      * <p><b>Expected request payload</b>:
@@ -363,8 +342,11 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
             }
             boolean ready = Boolean.parseBoolean(payload.get("ready").toString());
 
-            LobbyParticipants participant = participantsRepo.findByLobbyIdAndUserId(info.lobbyId(), userId)
-                    .orElseThrow(() -> new RuntimeException("Not in lobby"));
+            List<LobbyParticipants> participants = participantsRepo.findByLobbyIdAndUserId(info.lobbyId(), userId);
+            if (participants.isEmpty()) {
+                throw new RuntimeException("Not in lobby");
+            }
+            LobbyParticipants participant = participants.get(0);
 
             participant.setReady(ready);
             participantsRepo.save(participant);
@@ -416,7 +398,6 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
 
             lobbyToGameService.startGame(info.lobbyId());
             sendToSession(session, Map.of("type", "start_success"));
-            // LobbyToGameService will broadcast a game_starting event using its WebSocket service
 
         } catch (Exception e) {
             log.warn("handleStart failed: {}", e.getMessage());
@@ -451,8 +432,11 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
             }
             String character = (String) payload.get("character");
 
-            LobbyParticipants participant = participantsRepo.findByLobbyIdAndUserId(info.lobbyId(), userId)
-                    .orElseThrow(() -> new RuntimeException("Not in lobby"));
+            List<LobbyParticipants> participants = participantsRepo.findByLobbyIdAndUserId(info.lobbyId(), userId);
+            if (participants.isEmpty()) {
+                throw new RuntimeException("Not in lobby");
+            }
+            LobbyParticipants participant = participants.get(0);
 
             participant.setCharacterDecal(character);
             participantsRepo.save(participant);
@@ -497,6 +481,7 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
      *
      * @param lobbyId id of the lobby to broadcast
      */
+    @Transactional(readOnly = true)
     public void broadcastLobbyState(Long lobbyId) {
         try {
             Lobbies lobby = lobbiesRepo.findById(lobbyId).orElseThrow();

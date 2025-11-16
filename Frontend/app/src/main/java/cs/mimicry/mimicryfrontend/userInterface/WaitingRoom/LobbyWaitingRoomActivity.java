@@ -7,6 +7,7 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -69,6 +70,13 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
         //Set listener BEFORE any operations
         LobbyWebSocketManager.getInstance().setWebSocketListener(this);
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                leaveLobby();
+            }
+        });
 
         Intent intent = getIntent();
         currentUser = intent.getParcelableExtra("user");
@@ -339,16 +347,16 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
         Log.d(TAG, "Leave lobby request sent");
 
-        // Disconnect and finish after short delay to allow message to send
+        // Wait for message to be processed, THEN disconnect and navigate
         new android.os.Handler().postDelayed(() -> {
             LobbyWebSocketManager.disconnectWebSocket();
+
+            // Now navigate to main activity
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.putExtra("UserInfoToStart", currentUser);
+            startActivity(intent);
             finish();
         }, 500);
-        Intent intent = new Intent(this, MainActivity.class);
-        intent.putExtra("UserInfoToStart", currentUser);
-        intent.putExtra("lobbyInfo", lobbyInfo);
-        startActivity(intent);
-        finish();
     }
 
     // ==================== WEBSOCKET LISTENER METHODS ====================
