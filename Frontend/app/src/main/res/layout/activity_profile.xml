@@ -75,6 +75,7 @@
                     android:layout_marginEnd="8dp"
                     android:hint="Enter username"
                     android:fontFamily="serif"
+                    android:textColor="#997559"
                     android:textSize="14sp"
                     android:inputType="text"
                     android:visibility="gone" />

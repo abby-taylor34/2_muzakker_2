@@ -69,7 +69,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     private boolean isOwner = false; // if true, display the current logged in user's profile, else display
     // as friend profile (Hide delete account button, search bar, and friends list)
     private ImageButton back_btn;
-    private Button search, apply, notifications, delete_account, add_friend, remove_friend, change_pfp;
+    private Button search, notifications, delete_account, add_friend, remove_friend, change_pfp;
     private EditText search_bar, username;
     private TextView last_online, monsters_killed, games_won, friends;
     private ImageView profile_picture;
@@ -194,6 +194,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                 response -> {
                     // clear current friends list for new friends list
                     friendsList.clear();
+                    Log.d("FRIENDSLIST", response.toString());
 
                     // parse friends list information and update friendsList ArrayList
                     for (int i = 0; i < response.length(); i++) {
@@ -202,6 +203,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                             String friendUsername = friendObj.getString("username");
                             int friendId = friendObj.getInt("userId");
                             String pfpName = friendObj.optString("profilePicture", "");
+                            Log.d("PFP_FRIEND", pfpName);
                             friendsList.add(new ProfileFriend(friendUsername, friendId, pfpName)); // passing in null for image, we do not have a field for profile pictures yet
                         } catch (JSONException e) {
                             throw new RuntimeException(e);
@@ -309,7 +311,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             delete_account.setVisibility(View.VISIBLE);
             search_bar.setVisibility(View.VISIBLE);
             search.setVisibility(View.VISIBLE);
-            apply.setVisibility(View.VISIBLE);
+//            apply.setVisibility(View.VISIBLE);
             change_pfp.setVisibility(View.VISIBLE);
 
             // Hide friend buttons
@@ -321,7 +323,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             delete_account.setVisibility(View.GONE);
             search_bar.setVisibility(View.GONE);
             search.setVisibility(View.GONE);
-            apply.setVisibility(View.GONE);
+//            apply.setVisibility(View.GONE);
             change_pfp.setVisibility(View.GONE);
 
             // show non-owner buttons (add and remove friend buttons)
@@ -344,7 +346,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
          */
         back_btn = findViewById(R.id.profile_back_btn);
         search_bar = findViewById(R.id.profile_search_bar);
-        apply = findViewById(R.id.profile_apply_btn);
+//        apply = findViewById(R.id.profile_apply_btn);
         notifications = findViewById(R.id.profile_notifications_btn);
         delete_account = findViewById(R.id.profile_delete_account_btn);
         add_friend = findViewById(R.id.profile_add_friend_btn);

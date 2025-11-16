@@ -52,11 +52,12 @@ public class FriendsListAdapter extends RecyclerView.Adapter<FriendsListAdapter.
         int pfpId = context.getResources().getIdentifier(pfpName, "drawable", context.getPackageName());
 
         // if there is something wrong with the pfp id, then display default pfp as fallback
-        if (pfpId != 0) {
-            holder.pfp.setImageResource(pfpId);
-        } else {
-            holder.pfp.setImageResource(R.drawable.pfp_default);
-        }
+        holder.pfp.setImageResource(pfpId);
+//        if (pfpId != 0) {
+//            holder.pfp.setImageResource(pfpId);
+//        } else {
+//            holder.pfp.setImageResource(R.drawable.pfp_default);
+//        }
 
         holder.itemView.setOnClickListener(v -> listener.onFriendClick(friend));
     }
