@@ -211,12 +211,12 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
 
             // Cleans up any existing participant records for this user in this lobby**
             // This handles the case where they disconnected without properly leaving
-            List<LobbyParticipants> existingParticipants = participantsRepo.findByLobbyIdAndUserId(lobby.getId(), userId);
-            if (!existingParticipants.isEmpty()) {
-                log.info("Found {} existing participant record(s) for user {} in lobby {}, cleaning up",
-                        existingParticipants.size(), userId, lobby.getId());
-                existingParticipants.forEach(participantsRepo::delete);
-            }
+            participantsRepo.findByLobbyIdAndUserId(lobby.getId(), userId)
+                    .ifPresent(existing -> {
+                        log.info("Found existing participant record for user {} in lobby {}, cleaning up",
+                                userId, lobby.getId());
+                        participantsRepo.delete(existing);
+                    });
 
             // Validate joinability for NEW participants
             if (!lobby.canAddPlayer()) {
@@ -342,15 +342,15 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
             }
             boolean ready = Boolean.parseBoolean(payload.get("ready").toString());
 
-            List<LobbyParticipants> participants = participantsRepo.findByLobbyIdAndUserId(info.lobbyId(), userId);
-            if (participants.isEmpty()) {
-                throw new RuntimeException("Not in lobby");
-            }
-            LobbyParticipants participant = participants.get(0);
+            // Fetch the participant using Optional
+            LobbyParticipants participant = participantsRepo.findByLobbyIdAndUserId(info.lobbyId(), userId)
+                    .orElseThrow(() -> new RuntimeException("Not in lobby"));
 
+            // Update ready status and persist
             participant.setReady(ready);
             participantsRepo.save(participant);
 
+            // Notify the lobby
             broadcastToLobby(info.lobbyId(), Map.of(
                     "type", "player_ready",
                     "userId", userId,
@@ -364,6 +364,7 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
             sendError(session, e.getMessage(), userId);
         }
     }
+
 
     /**
      * Handle a lobby owner requesting to start the game.
@@ -432,15 +433,15 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
             }
             String character = (String) payload.get("character");
 
-            List<LobbyParticipants> participants = participantsRepo.findByLobbyIdAndUserId(info.lobbyId(), userId);
-            if (participants.isEmpty()) {
-                throw new RuntimeException("Not in lobby");
-            }
-            LobbyParticipants participant = participants.get(0);
+            // Fetch participant using Optional
+            LobbyParticipants participant = participantsRepo.findByLobbyIdAndUserId(info.lobbyId(), userId)
+                    .orElseThrow(() -> new RuntimeException("Not in lobby"));
 
+            // Update character selection and persist
             participant.setCharacterDecal(character);
             participantsRepo.save(participant);
 
+            // Broadcast change to lobby
             broadcastToLobby(info.lobbyId(), Map.of(
                     "type", "character_changed",
                     "userId", userId,
