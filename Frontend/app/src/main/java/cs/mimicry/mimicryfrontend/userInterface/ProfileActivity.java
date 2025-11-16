@@ -578,6 +578,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
      */
     private void sendFriendRequestNotification(String senderUsername, String receiverUsername) {
 
+
         // Construct Friend request Notification
         NotificationModel n = new NotificationModel();
         n.setMessage("");
@@ -596,6 +597,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         String jsonString = gson.toJson(n);
         // send the json string to the websocket
         wsManager.sendMessage(jsonString);
+        Log.d("FRIEND_REQUEST_SENT", "TRUE");
     }
 
     @Override
