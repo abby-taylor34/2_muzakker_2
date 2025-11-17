@@ -231,6 +231,8 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             return;
         }
 
+
+
         shouldNavigateToWaitingRoom = true;
 
         Log.d(TAG, "Navigating to waiting room - flags set");
@@ -280,7 +282,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
 
                 switch (type) {
                     case "join_success":
-                        System.out.println("I'm recieving a message");
+                        //System.out.println("I'm recieving a message");
                         handleJoinSuccess(json);
                         break;
                     case "lobby_state":

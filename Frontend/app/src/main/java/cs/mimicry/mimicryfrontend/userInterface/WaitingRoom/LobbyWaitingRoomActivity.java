@@ -72,7 +72,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
         Intent intent = getIntent();
         currentUser = intent.getParcelableExtra("user");
-        System.out.println(currentUser.getId());
+        //System.out.println(currentUser.getId());
         lobbyInfo = intent.getParcelableExtra("lobbyInfo");
 
         if (currentUser == null || lobbyInfo == null) {
@@ -164,13 +164,15 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
             return;
         }
 
-        Log.d(TAG, "Joining lobby session - userId: " + currentUser.getId() +
-                ", lobbyCode: " + lobbyInfo.getLobbyCode());
-
         LobbyWebSocketManager.getInstance().sendJoinLobby(
                 (long) currentUser.getId(),
                 lobbyInfo.getLobbyCode()
         );
+
+        System.out.println("Is this working?");
+
+        Log.d(TAG, "Joining lobby session - userId: " + currentUser.getId() +
+                ", lobbyCode: " + lobbyInfo.getLobbyCode());
 
         hasJoinedSession = true;
     }
@@ -214,7 +216,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
                             // Store our own participant ID and ready state
                             if (player.participantUserId.equals((long)currentUser.getId())) {
-                                myParticipantId = player.participantId;
+                                myParticipantId = player.participantUserId;
                                 isReady = player.ready;
                                 updateReadyButtonState();
                                 Log.d(TAG, "Found my participant record - ID: " + myParticipantId +
@@ -374,6 +376,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
                 switch (type) {
                     case "join_success":
+                        System.out.println("join success in switch " + json);
                         handleJoinSuccess(json);
                         break;
                     case "lobby_state":
