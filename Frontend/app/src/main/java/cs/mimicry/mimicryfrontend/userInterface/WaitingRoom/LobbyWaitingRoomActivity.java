@@ -433,9 +433,16 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
      */
     private void handleJoinSuccess(JSONObject json) throws JSONException {
         Long lobbyId = json.getLong("lobbyId");
-        Log.d(TAG, "Join success confirmed - lobbyId: " + lobbyId);
+        Long participantId = json.optLong("participantId", -1L); // Get participant ID if sent
+
+        Log.d(TAG, "Join success confirmed - lobbyId: " + lobbyId +
+                ", participantId: " + participantId);
 
         statusText.setText("Status: In Lobby");
+
+        if (participantId != -1L) {
+            myParticipantId = participantId;
+        }
 
         // Load participants now that we're confirmed in the session
         loadParticipantsFromBackend();
@@ -503,15 +510,15 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
      * Handle player ready status change
      */
     private void handlePlayerReady(JSONObject json) throws JSONException {
-        Long participantId = json.getLong("participantId");
+        Long userId = json.getLong("userId"); // Changed from participantId
         boolean ready = json.getBoolean("ready");
 
-        Log.d(TAG, "Player ready update - participantId: " + participantId + ", ready: " + ready);
+        Log.d(TAG, "Player ready update - userId: " + userId + ", ready: " + ready);
 
-        // Update by participant ID
+        // Update by user ID (not participant ID)
         boolean found = false;
         for (int i = 0; i < playersList.size(); i++) {
-            if (playersList.get(i).participantId.equals(participantId)) {
+            if (playersList.get(i).participantUserId.equals(userId)) {
                 playersList.get(i).ready = ready;
                 playersAdapter.notifyItemChanged(i);
                 found = true;
@@ -521,11 +528,11 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         }
 
         if (!found) {
-            Log.w(TAG, "Could not find player with participantId: " + participantId);
+            Log.w(TAG, "Could not find player with userId: " + userId);
         }
 
         // Update our own ready state if this is us
-        if (participantId.equals(myParticipantId)) {
+        if (userId.equals((long)currentUser.getId())) {
             isReady = ready;
             updateReadyButtonState();
         }
