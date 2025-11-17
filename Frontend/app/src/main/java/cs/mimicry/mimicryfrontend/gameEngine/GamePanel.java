@@ -29,6 +29,7 @@ import java.util.Random;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.Characters;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.GameCharacters;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.Player;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.otherPlayerCharacter;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.GameMap;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.MapManager;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
@@ -51,13 +52,21 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private Random rand = new Random();
     private TouchEvents touchEvents;
 
-    private float distance;
+    //private float distance; //Testing Variable
 
     //Testing map
     private MapManager mapManager;
 
     //PLAYER
     private Player player;
+
+    private otherPlayerCharacter[] otherPlayers;
+
+    private otherPlayerCharacter player2;
+
+    private otherPlayerCharacter player3;
+
+    private otherPlayerCharacter player4;
 
     private Coordinates[] spawnCoords;
 
@@ -87,6 +96,11 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         mapManager.setCameraValues(cameraX, cameraY);
 
         mapManager.setPlayerMapPosition(spawnCoords);
+
+        otherPlayers = new otherPlayerCharacter[4];
+
+        /* Other Players */
+        player2 = new otherPlayerCharacter(new PointF(spawnCoords[1].getCoordX(), spawnCoords[1].getCoordY()), GameCharacters.);
         /*
         System.out.println(spawnCoords[0].getCoordX() + " " + spawnCoords[0].getCoordY());
         System.out.println(spawnCoords[1].getCoordX() + " " + spawnCoords[1].getCoordY());
@@ -96,6 +110,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         //cameraX = spawnCoords[0].getCoordX(); //Sets the spawn point of the player?
         //cameraY = spawnCoords[0].getCoordY();
         //BIG NOTE, SINCE CANVAS HATES ME PLEASE MULTIPLY THINGS BY NEGATIVE ONE
+        /* if statements for receivable from the game information detailing which player goes where */
         playerCameraX = spawnCoords[0].getCoordX();
         playerCameraY = spawnCoords[0].getCoordY();
         cameraX = spawnCoords[0].getCoordX() * -1;

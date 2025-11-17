@@ -17,6 +17,8 @@ import cs.mimicry.mimicryfrontend.gameEngine.helpers.interfaces.BitmapMethods;
 
 public enum GameCharacters implements BitmapMethods {
     PLAYER(R.drawable.ninja_sprite_sheet);
+
+
     private Bitmap spriteSheet; //Default image object
 
     private Bitmap[][] sprites = new Bitmap[7][4];
