@@ -69,7 +69,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     private boolean isOwner = false; // if true, display the current logged in user's profile, else display
     // as friend profile (Hide delete account button, search bar, and friends list)
     private ImageButton back_btn;
-    private Button search, notifications, delete_account, add_friend, remove_friend, change_pfp;
+    private Button search, apply, notifications, delete_account, add_friend, remove_friend, change_pfp;
     private EditText search_bar, username;
     private TextView last_online, monsters_killed, games_won, friends;
     private ImageView profile_picture;
@@ -341,8 +341,11 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             delete_account.setVisibility(View.VISIBLE);
             search_bar.setVisibility(View.VISIBLE);
             search.setVisibility(View.VISIBLE);
-//            apply.setVisibility(View.VISIBLE);
+            apply.setVisibility(View.VISIBLE);
             change_pfp.setVisibility(View.VISIBLE);
+
+            // enable username editing for username EditText
+            username.setEnabled(true);
 
             // Hide friend buttons
             add_friend.setVisibility(View.GONE);
@@ -353,8 +356,11 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             delete_account.setVisibility(View.GONE);
             search_bar.setVisibility(View.GONE);
             search.setVisibility(View.GONE);
-//            apply.setVisibility(View.GONE);
+            apply.setVisibility(View.GONE);
             change_pfp.setVisibility(View.GONE);
+
+            // disable username editing for username EditText
+            username.setEnabled(false);
 
             // show non-owner buttons (add and remove friend buttons)
             if (isFriend) {
@@ -376,7 +382,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
          */
         back_btn = findViewById(R.id.profile_back_btn);
         search_bar = findViewById(R.id.profile_search_bar);
-//        apply = findViewById(R.id.profile_apply_btn);
+        apply = findViewById(R.id.profile_apply_btn);
         notifications = findViewById(R.id.profile_notifications_btn);
         delete_account = findViewById(R.id.profile_delete_account_btn);
         add_friend = findViewById(R.id.profile_add_friend_btn);
@@ -478,6 +484,63 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         change_pfp.setOnClickListener(v -> {
             displayPfpSelection();
         });
+
+        // when apply is clicked,
+        apply.setOnClickListener(v -> {
+            String newUsername = username.getText().toString().trim();
+            if (newUsername.isEmpty() || newUsername.equals(owner_user.getUsername())) {
+                Toast.makeText(this,
+                                "Username cannot be empty or is the same.", Toast.LENGTH_SHORT)
+                        .show();
+                username.setText(owner_user.getUsername());
+            } else {
+                new AlertDialog.Builder(this)
+                        .setTitle("Change username to " + newUsername + "?")
+                        .setMessage("Confirm your username change.")
+                        .setPositiveButton("Confirm", (dialogue, which) -> {
+                            updateUsername(newUsername);
+                        })
+                        .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
+                        .setIcon(android.R.drawable.ic_dialog_alert)
+                        .show();
+            }
+        });
+    }
+
+    /**
+     * sends http PUT request to change a user's username.
+     * @param newUsername the new username for the user
+     */
+    private void updateUsername(String newUsername) {
+        String url = base_url + "/user/" + owner_user.getId();
+
+        JSONObject jsonBody = new JSONObject();
+        try {
+            jsonBody.put("username", newUsername);
+            jsonBody.put("email", owner_user.getEmail());
+            jsonBody.put("password", owner_user.getPassword());
+        } catch (JSONException e) {
+            e.printStackTrace();
+            return;
+        }
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.PUT,
+                url,
+                jsonBody,
+                response -> {
+                    Toast.makeText(this, "Username changed: " + newUsername, Toast.LENGTH_SHORT)
+                                    .show();
+                    Log.d("UPDATE_USER", "Response: " + response);
+                },
+                error -> {
+                    Toast.makeText(this, "Username change fail." , Toast.LENGTH_SHORT)
+                            .show();
+                    Log.e("UPDATE_USER", "Error: " + error.toString());
+                }
+        );
+
+        VolleySingleton.getInstance(this).addToRequestQueue(request);
     }
 
     /**
@@ -597,7 +660,6 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         String jsonString = gson.toJson(n);
         // send the json string to the websocket
         wsManager.sendMessage(jsonString);
-        Log.d("FRIEND_REQUEST_SENT", "TRUE");
     }
 
     @Override
