@@ -401,6 +401,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                         handleOwnerChanged(json);
                         break;
                     case "start_success":
+
                     case "game_starting":
                         handleGameStart();
                         break;

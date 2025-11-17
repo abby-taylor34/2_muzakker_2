@@ -277,6 +277,8 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
 
             Volley.newRequestQueue(this).add(request);
 
+            navigateToWaitingRoom();
+
         } catch (JSONException e) {
             Log.e(TAG, "Error parsing lobby info", e);
             Toast.makeText(this, "Error joining lobby", Toast.LENGTH_SHORT).show();
@@ -294,6 +296,27 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
 
                 // Now connect to WebSocket for real-time updates
                 connectToWebSocket();
+
+                if (joiningLobby == null) {
+                    Log.e(TAG, "Cannot join session: currentLobby is null");
+                    return;
+                }
+
+//                if (hasJoinedLobby) {
+//                    Log.d(TAG, "Already joined lobby session, skipping");
+//                    return;
+//                }
+
+                Log.d(TAG, "Joining lobby session - userId: " + user.getId() +
+                        ", lobbyCode: " + joiningLobby.getLobbyCode());
+
+                LobbyWebSocketManager.getInstance().sendJoinLobby(
+                        (long) user.getId(),
+                        joiningLobby.getLobbyCode()
+                );
+                System.out.println("hello I am working");
+
+                //hasJoinedLobby = true;
 
             } catch (Exception e) {
                 Log.e(TAG, "Error processing join success", e);
@@ -419,6 +442,10 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
 
                 // Handle any pre-navigation messages
                 switch (type) {
+                    case "join_success":
+                        //System.out.println("I'm recieving a message");
+                        handleJoinSuccess(json);
+                        break;
                     case "error":
                         handleWebSocketError(json);
                         break;
