@@ -498,7 +498,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
      * Handle player ready status change
      */
     private void handlePlayerReady(JSONObject json) throws JSONException {
-        Long participantId = json.getLong("participantId");
+        Long participantId = json.getLong("userId");
         boolean ready = json.getBoolean("ready");
 
         Log.d(TAG, "Player ready update - participantId: " + participantId + ", ready: " + ready);
@@ -506,7 +506,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         // Update by participant ID
         boolean found = false;
         for (int i = 0; i < playersList.size(); i++) {
-            if (playersList.get(i).participantId.equals(participantId)) {
+            if (playersList.get(i).participantUserId.equals(participantId)) {
                 playersList.get(i).ready = ready;
                 playersAdapter.notifyItemChanged(i);
                 found = true;
