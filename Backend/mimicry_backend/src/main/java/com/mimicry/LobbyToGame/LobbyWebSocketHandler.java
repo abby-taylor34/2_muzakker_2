@@ -209,25 +209,23 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
             User user = userRepo.findById(userId)
                     .orElseThrow(() -> new RuntimeException("User not found"));
 
-            // Check if participant already exists
+            // Check optional participant
             Optional<LobbyParticipants> existingOpt =
                     participantsRepo.findByLobbyIdAndUserId(lobby.getId(), userId);
 
-            LobbyParticipants participant;
             if (existingOpt.isEmpty()) {
                 // Only add if they don't exist yet
                 if (!lobby.canAddPlayer()) {
                     throw new RuntimeException("Lobby is full or not accepting players");
                 }
 
-                participant = new LobbyParticipants(lobby, user);
-                participantsRepo.save(participant); // Save the participant first
+                LobbyParticipants participant = new LobbyParticipants(lobby, user);
                 lobby.addPlayer(participant);
                 lobbiesRepo.save(lobby);
 
                 log.info("Added new participant: user {} to lobby {}", userId, lobby.getId());
             } else {
-                participant = existingOpt.get();
+                // They already exist (e.g., lobby owner)
                 log.info("User {} already participant in lobby {}, registering WebSocket only",
                         userId, lobby.getId());
             }
@@ -236,29 +234,14 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
             sessionInfo.put(session.getId(), new LobbySessionInfo(lobby.getId(), userId));
             lobbySessions.computeIfAbsent(lobby.getId(), k -> ConcurrentHashMap.newKeySet()).add(session);
 
-            // Notify joining client
-            sendToSession(session, Map.of(
-                    "type", "join_success",
-                    "lobbyId", lobby.getId(),
-                    "participantId", participant.getId() // Send the actual participant ID
-            ));
-
-            // Broadcast to ALL players that someone joined
-            broadcastToLobby(lobby.getId(), Map.of(
-                    "type", "player_joined",
-                    "userId", userId,
-                    "username", user.getUsername(),
-                    "participantId", participant.getId()
-            ));
-
-            // Broadcast updated lobby state to everyone
+            // Notify client + broadcast
+            sendToSession(session, Map.of("type", "join_success", "lobbyId", lobby.getId()));
             broadcastLobbyState(lobby.getId());
 
         } catch (Exception e) {
             log.warn("handleJoin failed: {}", e.getMessage());
             sendError(session, e.getMessage(), userId);
         }
-    }
     }
 
     /**
@@ -361,7 +344,7 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
             }
             boolean ready = Boolean.parseBoolean(payload.get("ready").toString());
 
-            // Fetch the participant using userId
+            // Fetch the participant using Optional
             LobbyParticipants participant = participantsRepo.findByLobbyIdAndUserId(info.lobbyId(), userId)
                     .orElseThrow(() -> new RuntimeException("Not in lobby"));
 
@@ -369,10 +352,10 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
             participant.setReady(ready);
             participantsRepo.save(participant);
 
-            // Notify the lobby with userId (not participantId)
+            // Notify the lobby
             broadcastToLobby(info.lobbyId(), Map.of(
                     "type", "player_ready",
-                    "userId", userId,  // Use userId here
+                    "userId", userId,
                     "ready", ready
             ));
 
@@ -383,6 +366,7 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
             sendError(session, e.getMessage(), userId);
         }
     }
+
 
     /**
      * Handle a lobby owner requesting to start the game.
