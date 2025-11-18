@@ -85,7 +85,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
         Intent intent = getIntent();
         currentUser = intent.getParcelableExtra("user");
-        //System.out.println(currentUser.getId());
+        System.out.println(currentUser.getId());
         lobbyInfo = intent.getParcelableExtra("lobbyInfo");
 
 
@@ -240,6 +240,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                             player.participantId = participantJson.getLong("participantId");
                             //myParticipantId = player.participantId;
                             player.participantUserId = participantJson.getLong("userId");
+                            System.out.println(player.participantUserId);
                             player.username = participantJson.getString("username");
                             player.ready = participantJson.getBoolean("ready");
                             player.isOwner = participantJson.getBoolean("isOwner");
