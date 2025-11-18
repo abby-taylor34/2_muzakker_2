@@ -353,7 +353,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         finish();
     }
 
-    // ==================== WEBSOCKET LISTENER METHODS ====================
+    // WEBSOCKET LISTENING METHODS
 
     @Override
     public void onWebSocketOpen(ServerHandshake handshakedata) {
@@ -376,7 +376,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
                 switch (type) {
                     case "join_success":
-                        System.out.println("join success in switch " + json);
+                        //System.out.println("join success in switch " + json);
                         handleJoinSuccess(json);
                         break;
                     case "lobby_state":

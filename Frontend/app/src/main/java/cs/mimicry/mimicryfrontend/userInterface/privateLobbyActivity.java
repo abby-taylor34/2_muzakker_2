@@ -26,12 +26,17 @@ import com.android.volley.toolbox.Volley;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
 import cs.mimicry.mimicryfrontend.R;
+import cs.mimicry.mimicryfrontend.backendInfo.LobbyInfo;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
+import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocketManager;
+import cs.mimicry.mimicryfrontend.userInterface.WaitingRoom.LobbyWaitingRoomActivity;
 
 public class privateLobbyActivity extends AppCompatActivity {
 
@@ -42,6 +47,15 @@ public class privateLobbyActivity extends AppCompatActivity {
     private Button privateLobbyBackButton;
 
     private User user;
+
+    private static final String TAG = "PublicLobbyActivity";
+    private static final String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080";
+    private static final String WS_URL = "ws://coms-3090-035.class.las.iastate.edu:8080/ws/lobby";
+    private static final String LOBBIES_URL = BASE_URL + "/lobbies";
+    private static final String JOIN_URL = BASE_URL + "/api/lobby-participants/join";
+
+    private LobbyInfo joiningLobby;
+    private boolean isJoiningLobby = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -82,12 +96,14 @@ public class privateLobbyActivity extends AppCompatActivity {
     void joinPrivateLobby() throws JSONException {
         String lobbyCodeString = privateLobbyEditText.getText().toString().trim();
         int lobbyCode = Integer.parseInt(lobbyCodeString);
-        String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies/join/" + lobbyCode;
-        StringRequest putRequest = new StringRequest(
+        System.out.println(lobbyCode);
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/lobbies/code/" + lobbyCode;
+        JsonObjectRequest putRequest = new JsonObjectRequest(
                 Request.Method.GET,
-                url,
+                url, null,
                 response -> {
                     Log.d("Volley", "Success");
+                    joinLobby(response);
                 },
                 error -> {
                     Log.e("Volley", "Error: " + error.getMessage());
@@ -123,4 +139,171 @@ public class privateLobbyActivity extends AppCompatActivity {
         };
         Volley.newRequestQueue(this).add(putRequest);
     }
+
+    /**
+     * Handle successful join response from REST API
+     */
+    private void handleJoinSuccess(JSONObject response) {
+        runOnUiThread(() -> {
+            try {
+                Log.d(TAG, "Successfully joined lobby via REST API: " + response.toString());
+
+                // Now connect to WebSocket for real-time updates
+                connectToWebSocket();
+
+                if (joiningLobby == null) {
+                    Log.e(TAG, "Cannot join session: currentLobby is null");
+                    return;
+                }
+
+//                if (hasJoinedLobby) {
+//                    Log.d(TAG, "Already joined lobby session, skipping");
+//                    return;
+//                }
+
+                Log.d(TAG, "Joining lobby session - userId: " + user.getId() +
+                        ", lobbyCode: " + joiningLobby.getLobbyCode());
+
+                LobbyWebSocketManager.getInstance().sendJoinLobby(
+                        (long) user.getId(),
+                        joiningLobby.getLobbyCode()
+                );
+                System.out.println("hello I am working");
+
+                //hasJoinedLobby = true;
+
+            } catch (Exception e) {
+                Log.e(TAG, "Error processing join success", e);
+                Toast.makeText(this, "Error connecting to lobby", Toast.LENGTH_SHORT).show();
+                isJoiningLobby = false;
+            }
+        });
+    }
+
+    /**
+     * Join a lobby using the REST API, then connect to WebSocket
+     */
+    private void joinLobby(JSONObject lobbyJson) {
+        if (isJoiningLobby) {
+            Log.d(TAG, "Already joining a lobby, ignoring duplicate request");
+            return;
+        }
+
+        try {
+            isJoiningLobby = true;
+
+            // Parse lobby information
+            int lobbyCode = lobbyJson.getInt("lobbyCode");
+            Long lobbyId = lobbyJson.getLong("id");
+
+            Log.d(TAG, "Attempting to join lobby - Code: " + lobbyCode + ", ID: " + lobbyId);
+
+            // Create LobbyInfo object for later use
+            joiningLobby = new LobbyInfo();
+            joiningLobby.setLobbyCode(lobbyCode);
+            joiningLobby.setId(lobbyId);
+            joiningLobby.setName(lobbyJson.optString("name", "Lobby " + lobbyCode));
+            joiningLobby.setPrivate(true);
+            joiningLobby.setCurrentPlayers(lobbyJson.optInt("playerCount", 0));
+            joiningLobby.setMaxPlayers(lobbyJson.optInt("maxPlayers", 4));
+            joiningLobby.setOwnerId(lobbyJson.getLong("ownerId"));
+            joiningLobby.setStatus(lobbyJson.optString("status", "WAITING"));
+
+            // Build URL with query parameters
+            String url = JOIN_URL + "?lobbyCode=" + lobbyCode + "&userId=" + user.getId();
+
+            Log.d(TAG, "Sending join request to: " + url);
+            Toast.makeText(this, "Joining lobby...", Toast.LENGTH_SHORT).show();
+
+            // Send POST request to join lobby
+            JsonObjectRequest request = new JsonObjectRequest(
+                    Request.Method.POST,
+                    url,
+                    null,
+                    response -> handleJoinSuccess(response),
+                    error -> handleJoinError(error)
+            );
+
+            Volley.newRequestQueue(this).add(request);
+
+            navigateToWaitingRoom();
+
+        } catch (JSONException e) {
+            Log.e(TAG, "Error parsing lobby info", e);
+            Toast.makeText(this, "Error joining lobby", Toast.LENGTH_SHORT).show();
+            isJoiningLobby = false;
+        }
+    }
+
+    /**
+     * Handle error joining lobby
+     */
+    private void handleJoinError(VolleyError error) {
+        runOnUiThread(() -> {
+            isJoiningLobby = false;
+
+            String message = "Failed to join lobby";
+            if (error.networkResponse != null) {
+                int statusCode = error.networkResponse.statusCode;
+                String responseBody = new String(error.networkResponse.data);
+
+                Log.e(TAG, "Join error - Status: " + statusCode + ", Body: " + responseBody);
+
+                if (statusCode == 400) {
+                    if (responseBody.contains("full")) {
+                        message = "Lobby is full";
+                    } else if (responseBody.contains("not found")) {
+                        message = "Lobby not found";
+                    }
+                }
+            }
+
+            Log.e(TAG, message, error);
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+        });
+    }
+    /**
+     * Connect to WebSocket for real-time lobby updates
+     */
+    private void connectToWebSocket() {
+        try {
+            // Check if already connected
+            if (LobbyWebSocketManager.getInstance().isConnected()) {
+                Log.d(TAG, "WebSocket already connected, navigating to waiting room");
+                navigateToWaitingRoom();
+                return;
+            }
+
+            URI serverUri = new URI(WS_URL);
+            LobbyWebSocketManager.getInstance().connectWebSocket(serverUri);
+
+            Log.d(TAG, "Connecting to WebSocket: " + WS_URL);
+            Toast.makeText(this, "Connecting to lobby...", Toast.LENGTH_SHORT).show();
+
+        } catch (URISyntaxException e) {
+            Log.e(TAG, "Invalid WebSocket URI", e);
+            Toast.makeText(this, "Connection error", Toast.LENGTH_SHORT).show();
+            isJoiningLobby = false;
+        }
+    }
+
+    /**
+     * Navigate to the lobby waiting room
+     */
+    private void navigateToWaitingRoom() {
+        if (joiningLobby == null) {
+            Log.e(TAG, "Cannot navigate: joiningLobby is null");
+            isJoiningLobby = false;
+            return;
+        }
+
+        Log.d(TAG, "Navigating to waiting room for lobby: " + joiningLobby.getLobbyCode());
+
+        Intent intent = new Intent(privateLobbyActivity.this, LobbyWaitingRoomActivity.class);
+        intent.putExtra("user", user);
+        intent.putExtra("lobbyInfo", joiningLobby);
+        startActivity(intent);
+        finish(); // Finish this activity so user can't go back
+    }
 }
+
