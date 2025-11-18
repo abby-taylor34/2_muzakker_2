@@ -51,7 +51,7 @@ public class LobbyToGameService {
         List<LobbyParticipants> lobbyPlayers = participantsRepo.findByLobbyId(lobbyId);
 
         // Must have at least 2 players
-        if (lobbyPlayers.size() < 2) {
+        if (lobbyPlayers.isEmpty()) {
             log.info("Lobby {} doesn't have enough players ({} found)", lobbyId, lobbyPlayers.size());
             return;
         }
@@ -101,10 +101,10 @@ public class LobbyToGameService {
             throw new IllegalStateException("No participants found for lobby " + lobbyId);
         }
 
-        // Ensure minimum 2 players
-        if (lobbyPlayers.size() < 2) {
-            throw new IllegalStateException("Not enough players to start the game. Found: " + lobbyPlayers.size());
-        }
+//        // Ensure minimum 2 players
+//        if (lobbyPlayers.size() < 2) {
+//            throw new IllegalStateException("Not enough players to start the game. Found: " + lobbyPlayers.size());
+//        }
 
         // Create and start the game
         Game game = new Game(lobby);
