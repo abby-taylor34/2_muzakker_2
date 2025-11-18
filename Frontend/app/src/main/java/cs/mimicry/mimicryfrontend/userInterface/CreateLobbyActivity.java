@@ -1,5 +1,6 @@
 package cs.mimicry.mimicryfrontend.userInterface;
 
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -7,19 +8,24 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
+
 import androidx.appcompat.app.AppCompatActivity;
+
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 
+
 import org.java_websocket.handshake.ServerHandshake;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+
 import java.net.URI;
 import java.net.URISyntaxException;
+
 
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.LobbyInfo;
@@ -29,20 +35,25 @@ import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocke
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebsocketListener;
 import cs.mimicry.mimicryfrontend.userInterface.WaitingRoom.LobbyWaitingRoomActivity;
 
+
 public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebsocketListener {
+
 
     private static final String TAG = "CreateLobbyActivity";
     private static final String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080";
     private static final String WS_URL = "ws://coms-3090-035.class.las.iastate.edu:8080/ws/lobby";
-   // private static final String BASE_URL = "http://localhost:8080";
+    // private static final String BASE_URL = "http://localhost:8080";
     //private static final String WS_URL = "ws://10.0.2.2:8080";
+
 
     private EditText lobbyNameInput;
     private Button createPublicLobby;
     private Button createPrivateLobby;
     private Button createLobbyBackButton;
 
+
     private Button deleteLobby;
+
 
     private User user;
     private LobbyInfo currentLobby;
@@ -50,13 +61,16 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     private boolean shouldNavigateToWaitingRoom = false;
     private boolean hasJoinedLobby = false;
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_create_lobby);
 
+
         Intent userIntent = getIntent();
         user = (User) userIntent.getParcelableExtra("startPageToCreateLobby");
+
 
         if (user == null) {
             Toast.makeText(this, "Error: User information missing", Toast.LENGTH_SHORT).show();
@@ -64,11 +78,14 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             return;
         }
 
+
         // Set WebSocket listener BEFORE any WebSocket operations
         LobbyWebSocketManager.getInstance().setWebSocketListener(this);
 
+
         initializeViews();
     }
+
 
     private void initializeViews() {
         lobbyNameInput = findViewById(R.id.lobby_name_input);
@@ -78,11 +95,14 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         deleteLobby = findViewById(R.id.create_lobby_delete_button);
 
 
+
+
         createPrivateLobby.setOnClickListener(v -> createLobby(true));
         createPublicLobby.setOnClickListener(v -> createLobby(false));
         deleteLobby.setOnClickListener(v -> {deleteLobby();});
         createLobbyBackButton.setOnClickListener(v -> navigateBack());
     }
+
 
     /**
      * Create a lobby (public or private) with optional custom name
@@ -91,16 +111,20 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     private void createLobby(boolean isPrivate) {
         String lobbyName = lobbyNameInput.getText().toString().trim();
 
+
         // Use username as default if no custom name provided
         if (lobbyName.isEmpty()) {
             lobbyName = user.getUsername() + "'s Lobby";
         }
 
+
         String endpoint = isPrivate ? "/lobbies/private" : "/lobbies/public";
         String url = BASE_URL + endpoint + "?ownerId=" + user.getId() + "&name=" + lobbyName;
         System.out.println(url);
 
+
         Log.d(TAG, "Creating lobby: " + url);
+
 
         JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.POST,
@@ -113,6 +137,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                         int statusCode = error.networkResponse.statusCode;
                         String responseBody = new String(error.networkResponse.data);
 
+
                         if (statusCode == 400 && responseBody.contains("already owns a lobby")) {
                             message = "You already own a lobby. Please delete it first.";
                         } else {
@@ -124,8 +149,10 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                 }
         );
 
+
         Volley.newRequestQueue(this).add(request);
     }
+
 
     /**
      * Handle successful lobby creation response from backend
@@ -138,6 +165,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             currentLobby.setOwnerId((long)user.getId());
             currentLobby.setPrivate(isPrivate);
 
+
             // Handle lobby name - backend returns it as "name" field
             String lobbyName = response.optString("name", null);
             if (lobbyName == null || lobbyName.isEmpty()) {
@@ -145,27 +173,35 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             }
             currentLobby.setName(lobbyName);
 
+
             // Set player counts
             currentLobby.setMaxPlayers(response.optInt("maxPlayers", 4));
             currentLobby.setCurrentPlayers(response.optInt("playerCount", 1));
+
 
             // Set status
             String status = response.optString("status", "WAITING");
             currentLobby.setStatus(status);
 
+
             Log.d(TAG, "Lobby created successfully - ID: " + currentLobby.getId() +
                     ", Code: " + currentLobby.getLobbyCode() +
                     ", Name: " + currentLobby.getName());
 
+
             // Important: Backend automatically creates participant record when lobby is created
             // Now connect to WebSocket and join the session
             connectToWebSocket();
+
 
         } catch (JSONException e) {
             Log.e(TAG, "Error parsing lobby response", e);
             Toast.makeText(this, "Error parsing server response", Toast.LENGTH_SHORT).show();
         }
     }
+
+
+
 
 
 
@@ -182,16 +218,20 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                 return;
             }
 
+
             URI serverUri = new URI(WS_URL);
             LobbyWebSocketManager.getInstance().connectWebSocket(serverUri);
 
+
             Toast.makeText(this, "Connecting to lobby...", Toast.LENGTH_SHORT).show();
+
 
         } catch (URISyntaxException e) {
             Log.e(TAG, "Invalid WebSocket URL", e);
             Toast.makeText(this, "Connection error", Toast.LENGTH_SHORT).show();
         }
     }
+
 
     /**
      * Join the lobby WebSocket session
@@ -203,13 +243,16 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             return;
         }
 
+
         if (hasJoinedLobby) {
             Log.d(TAG, "Already joined lobby session, skipping");
             return;
         }
 
+
         Log.d(TAG, "Joining lobby session - userId: " + user.getId() +
                 ", lobbyCode: " + currentLobby.getLobbyCode());
+
 
         LobbyWebSocketManager.getInstance().sendJoinLobby(
                 (long) user.getId(),
@@ -217,10 +260,13 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         );
         System.out.println("hello I am working");
 
+
         hasJoinedLobby = true;
+
 
         navigateToWaitingRoom();
     }
+
 
     /**
      * Navigate to waiting room
@@ -233,7 +279,11 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
 
 
 
+
+
+
         shouldNavigateToWaitingRoom = true;
+
 
         Log.d(TAG, "Navigating to waiting room - flags set");
         Intent intent = new Intent(this, LobbyWaitingRoomActivity.class);
@@ -242,6 +292,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         startActivity(intent);
         finish();
     }
+
 
     /**
      * Navigate back to main activity
@@ -252,6 +303,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             LobbyWebSocketManager.getInstance().sendLeaveLobby((long) user.getId());
         }
 
+
         LobbyWebSocketManager.disconnectWebSocket();
         Intent intent = new Intent(CreateLobbyActivity.this, MainActivity.class);
         intent.putExtra("UserInfoToStart", user);
@@ -259,7 +311,9 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         finish();
     }
 
+
     //WEBSOCKET LISTENER METHODS UNDER HERE ALSO DELETE MAPPING UNTIL I CHANGE WHERE IT IS LOLOL
+
 
     @Override
     public void onWebSocketOpen(ServerHandshake handshakedata) {
@@ -267,10 +321,12 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             Log.d(TAG, "WebSocket connected successfully");
             isWebSocketConnected = true;
 
+
             // Now that we're connected, join the lobby session
             joinLobbySession();
         });
     }
+
 
     @Override
     public void onWebSocketMessage(String message) {
@@ -279,6 +335,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                 Log.d(TAG, "Received WebSocket message: " + message);
                 JSONObject json = new JSONObject(message);
                 String type = json.getString("type");
+
 
                 switch (type) {
                     case "join_success":
@@ -300,6 +357,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         });
     }
 
+
     /**
      * Handle successful join confirmation from backend
      * This means our WebSocket session is now associated with the lobby
@@ -308,11 +366,14 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         Long lobbyId = json.getLong("lobbyId");
         Log.d(TAG, "Successfully joined lobby session - lobbyId: " + lobbyId);
 
+
         Toast.makeText(this, "Connected to lobby!", Toast.LENGTH_SHORT).show();
+
 
         // Now we can safely navigate to the waiting room
         navigateToWaitingRoom();
     }
+
 
     /**
      * Handle lobby state updates from backend
@@ -325,9 +386,11 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             currentLobby.setStatus(json.optString("status", "WAITING"));
         }
 
+
         Log.d(TAG, "Lobby state updated - Players: " +
                 currentLobby.getCurrentPlayers() + "/" + currentLobby.getMaxPlayers());
     }
+
 
     /**
      * Handle error messages from backend
@@ -337,9 +400,11 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         Toast.makeText(this, "Error: " + errorMessage, Toast.LENGTH_LONG).show();
         Log.e(TAG, "Server error: " + errorMessage);
 
+
         //If we get an error during join, don't navigate
         shouldNavigateToWaitingRoom = false;
         hasJoinedLobby = false;
+
 
         //Specific error handling
         if (errorMessage.contains("already in a lobby") ||
@@ -350,12 +415,14 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         }
     }
 
+
     @Override
     public void onWebSocketClose(int code, String reason, boolean remote) {
         runOnUiThread(() -> {
             isWebSocketConnected = false;
             String closedBy = remote ? "server" : "local";
             Log.d(TAG, "WebSocket closed by " + closedBy + " - Code: " + code + ", Reason: " + reason);
+
 
             // Only show toast if we weren't expecting the close
             if (remote && !isFinishing() && !shouldNavigateToWaitingRoom) {
@@ -364,6 +431,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         });
     }
 
+
     @Override
     public void onWebSocketError(Exception ex) {
         runOnUiThread(() -> {
@@ -371,17 +439,21 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             Log.e(TAG, "WebSocket error", ex);
             Toast.makeText(this, "Connection error: " + ex.getMessage(), Toast.LENGTH_LONG).show();
 
+
             // Reset join flag on error
             hasJoinedLobby = false;
         });
     }
 
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
 
+
         Log.d(TAG, "isFinishing: " + isFinishing());
         Log.d(TAG, "currentLobby: " + (currentLobby != null ? "exists" : "null"));
+
 
         // If we successfully created a lobby, we're navigating forward
         // Don't disconnect the WebSocket
@@ -389,6 +461,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             Log.d(TAG, "Lobby exists - keeping WebSocket alive for waiting room");
             return;
         }
+
 
         // If no lobby was created and we're finishing, we're backing out
         if (isFinishing()) {
@@ -398,8 +471,10 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         }
     }
 
+
     private void deleteLobby() {
         String url = BASE_URL + "/lobbies/owner/" + user.getId();
+
 
         JsonObjectRequest deleteReq = new JsonObjectRequest(
                 Request.Method.DELETE,
@@ -413,6 +488,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                     Log.e(TAG, "Lobby deletion error: " + error.toString());
                 }
         );
+
 
         VolleySingleton.getInstance(this).addToRequestQueue(deleteReq);
     }
