@@ -253,6 +253,9 @@ public class LobbiesController {
             this.maxPlayers = 4;
             this.status = lobby.getStatus();
             this.createdAt = lobby.getCreatedAt().toString();
+            /*
+            Fixed to fit into Java Verion 17
+             */
             List<Long> ids = lobby.getParticipants().stream()
                     .map(p -> p.getUser().getId())
                     .collect(Collectors.toList());
