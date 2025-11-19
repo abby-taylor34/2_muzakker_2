@@ -1,6 +1,8 @@
 package com.mimicry.LobbyParticipants;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.mimicry.Lobbies.Lobbies;
 import com.mimicry.User.User;
 import jakarta.persistence.*;
@@ -27,6 +29,7 @@ import java.time.LocalDateTime;
  * Author: Abby Taylor
  * Date: 10/03/2025
  */
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Entity
 @Table(name = "lobby_participants")
 @Data
@@ -41,6 +44,7 @@ public class LobbyParticipants {
     /** The lobby that this participant belongs to. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "lobby_id", nullable = false)
+    @JsonIgnore
     private Lobbies lobby;
 
     /** The user (player) associated with this record. */

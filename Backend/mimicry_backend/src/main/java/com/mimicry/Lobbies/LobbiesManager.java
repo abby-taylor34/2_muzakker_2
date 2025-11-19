@@ -135,7 +135,11 @@ public class LobbiesManager {
 
         List<LobbyParticipants> players = participantsRepo.findByLobbyId(lobbyId);
 
-        if (players.size() < 2) {
+//        if (players.size() < 2) {
+//            throw new RuntimeException("Need at least 2 players to start");
+//        }
+
+        if (players.isEmpty()) {
             throw new RuntimeException("Need at least 2 players to start");
         }
 
@@ -151,7 +155,7 @@ public class LobbiesManager {
         if (lobbySession != null) {
             lobbySession.broadcastToAll(Map.of(
                     "type", "game_starting",
-                    "gameId", lobbyId,
+                    "gameId", game.getGameId(),
                     "connectTo", "/ws/game"
             ));
         }
@@ -200,7 +204,8 @@ public class LobbiesManager {
      */
     public boolean canStartGame(Long lobbyId) {
         List<LobbyParticipants> players = participantsRepo.findByLobbyId(lobbyId);
-        return players.size() >= 2 && players.size() <= 4;
+//        return players.size() >= 2 && players.size() <= 4;
+        return !players.isEmpty() && players.size() <= 4;
     }
 
     /**

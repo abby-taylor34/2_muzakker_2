@@ -6,7 +6,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -23,6 +25,52 @@ import java.util.Map;
 public class GameController {
 
     private final GameRepository gameRepo;
+
+    /**
+     * Retrieves a list of all games stored in the database.
+     *
+     * Example request:
+     * GET /api/games
+     *
+     * @return a {@link ResponseEntity} containing a list of all {@link Game} entities.
+     *         Returns HTTP 200 with an empty list if no games exist.
+     */
+    @GetMapping
+    public ResponseEntity<List<GameResponse>> getAllGames() {
+        List<GameResponse> responses = gameRepo.findAll()
+                .stream()
+                .map(GameResponse::fromEntity)
+                .toList();
+
+        return ResponseEntity.ok(responses);
+    }
+
+    /**
+     * Retrieves all games that match a given status value.
+     *
+     * Example request:
+     * GET /api/games/status/ACTIVE
+     * GET /api/games/status/WAITING
+     * GET /api/games/status/ENDED
+     *
+     * @param status the desired game status (e.g., "ACTIVE", "INACTIVE", "WAITING")
+     * @return a {@link ResponseEntity} containing all games with that status.
+     */
+    @GetMapping("/status/{status}")
+    public ResponseEntity<?> getGamesByStatus(@PathVariable String status) {
+        try {
+            Game.GameStatus enumStatus = Game.GameStatus.valueOf(status.toUpperCase());
+
+            List<GameResponse> responses = gameRepo.findByStatus(enumStatus)
+                    .stream()
+                    .map(GameResponse::fromEntity)
+                    .toList();
+
+            return ResponseEntity.ok(responses);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body("Invalid status: " + status);
+        }
+    }
 
     /**
      * Retrieves the current state of an active game session.
@@ -43,6 +91,7 @@ public class GameController {
         return gameRepo.findById(gameId)
                 .map(game -> {
                     Map<String, Object> response = new HashMap<>();
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
                     // Compute live duration if game is active
                     Long duration = null;
@@ -58,8 +107,14 @@ public class GameController {
                     response.put("lobbyId",
                             game.getLobbyId() != null ? game.getLobbyId().getId() : null);
                     response.put("status", game.getStatus());
-                    response.put("startTime", game.getStartTime());
-                    response.put("endTime", game.getEndTime());
+                    response.put("startTime",
+                            game.getStartTime() != null
+                                    ? game.getStartTime().format(formatter)
+                                    : null);
+                    response.put("endTime",
+                            game.getEndTime() != null
+                                    ? game.getEndTime().format(formatter)
+                                    : null);
                     response.put("durationSeconds", duration);
                     response.put("stateData", game.getGameState());
                     return ResponseEntity.ok(response);

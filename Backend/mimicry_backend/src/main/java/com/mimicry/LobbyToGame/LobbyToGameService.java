@@ -10,13 +10,9 @@ import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import static com.mimicry.Lobbies.Lobbies.LobbyStatus.IN_GAME;
 
@@ -38,10 +34,8 @@ public class LobbyToGameService {
     private final LobbiesRepository lobbiesRepo;
     private final LobbyParticipantsRepository participantsRepo;
     private final GameRepository gameRepo;
-    private LobbyWebSocketHandler lobbyWebSocketHandler;
-    private final Map<Long, Lobbies> activeLobbies;
-    private GameSessionService sessionService;
     private final GameParticipantsRepository gameParticipantsRepo;
+    private final GameSessionService sessionService;
 
     /**
      * Checks if all players in the given lobby are ready and if there are
@@ -57,7 +51,7 @@ public class LobbyToGameService {
         List<LobbyParticipants> lobbyPlayers = participantsRepo.findByLobbyId(lobbyId);
 
         // Must have at least 2 players
-        if (lobbyPlayers.size() < 2) {
+        if (lobbyPlayers.isEmpty()) {
             log.info("Lobby {} doesn't have enough players ({} found)", lobbyId, lobbyPlayers.size());
             return;
         }
@@ -107,10 +101,10 @@ public class LobbyToGameService {
             throw new IllegalStateException("No participants found for lobby " + lobbyId);
         }
 
-        // Ensure minimum 2 players
-        if (lobbyPlayers.size() < 2) {
-            throw new IllegalStateException("Not enough players to start the game. Found: " + lobbyPlayers.size());
-        }
+//        // Ensure minimum 2 players
+//        if (lobbyPlayers.size() < 2) {
+//            throw new IllegalStateException("Not enough players to start the game. Found: " + lobbyPlayers.size());
+//        }
 
         // Create and start the game
         Game game = new Game(lobby);
@@ -130,6 +124,12 @@ public class LobbyToGameService {
         // Update lobby status
         lobby.setStatus(IN_GAME);
         lobbiesRepo.save(lobby);
+
+        // CREATE THE GAME SESSION
+        GameSession gameSession = GameManager.createGame(game, lobbyPlayers, sessionService);
+
+        // START THE GAME SESSION
+        gameSession.startGame();
 
         log.info("Game {} created from lobby {} with {} players.",
                 game.getGameId(), lobby.getId(), lobbyPlayers.size());
