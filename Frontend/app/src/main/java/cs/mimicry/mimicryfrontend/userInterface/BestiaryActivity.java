@@ -14,6 +14,7 @@ import cs.mimicry.mimicryfrontend.backendInfo.BestiaryBeastEntry;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 
+import android.util.Log;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -58,7 +59,7 @@ public class BestiaryActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_bestiary);
 
-        BASE_URL = getString(R.string.base_url) + "/beastiary";
+        BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080/beastiary";
 
         // Getting user information from MainActivity
         Intent userIntent = getIntent();
@@ -84,6 +85,7 @@ public class BestiaryActivity extends AppCompatActivity {
         killCount = findViewById(R.id.bestiary_book_beast_killcount);
         description = findViewById(R.id.bestiary_book_beast_description);
 
+        Log.d("BESTIARY_ID", "ID = " + id);
         // Populating userBestiary with player's bestiary from backend
         populateBestiary();
 
@@ -112,7 +114,7 @@ public class BestiaryActivity extends AppCompatActivity {
             public void onClick(View v) {
                 Intent userIntent = getIntent();
                 User user = (User) userIntent.getParcelableExtra("UserInfoToBestiary");
-                Intent intent = new Intent(BestiaryActivity.this, BestiaryActivity.class);
+                Intent intent = new Intent(BestiaryActivity.this, MainActivity.class);
                 intent.putExtra("UserInfoToStart", user);
                 startActivity(intent);
 
@@ -216,7 +218,7 @@ public class BestiaryActivity extends AppCompatActivity {
             beastName.setText("Name: " + userBestiary.get(page).getName());
             itemName.setText("Item: " + userBestiary.get(page).getItem());
             description.setText(userBestiary.get(page).getDescription());
-            killCount.setText(R.string.kill_count + String.valueOf(userBestiary.get(page).getKillCount())); // test for String.valueOf concatenation warning
+            killCount.setText("Kill count: " + userBestiary.get(page).getKillCount()); // test for String.valueOf concatenation warning
             if (userBestiary.get(page).getDiscovered()) {
                 this.discovered.setText(R.string.isDiscovered);
             } else {

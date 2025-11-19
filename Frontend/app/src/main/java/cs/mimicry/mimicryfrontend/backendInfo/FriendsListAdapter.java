@@ -1,5 +1,6 @@
 package cs.mimicry.mimicryfrontend.backendInfo;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,12 +15,13 @@ import java.util.List;
 import cs.mimicry.mimicryfrontend.R;
 
 /**
+ * @author Corbyn Huynh
  * Adapter class for the friendsList recycler view in ProfileActivity.
  */
 public class FriendsListAdapter extends RecyclerView.Adapter<FriendsListAdapter.ViewHolder> {
 
-    private List<ProfileFriend> friends;
-    private OnFriendClickListener listener;
+    private List<ProfileFriend> friends; // list of friends to display for adapter
+    private OnFriendClickListener listener; // listener for click interactions
 
     public interface OnFriendClickListener {
         void onFriendClick(ProfileFriend friend);
@@ -40,8 +42,22 @@ public class FriendsListAdapter extends RecyclerView.Adapter<FriendsListAdapter.
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        // display the name and profile picture for each friend in the friends list
         ProfileFriend friend = friends.get(position);
         holder.username.setText(friend.getUsername());
+
+        // display the profile picture
+        String pfpName = friend.getPfpURL();
+        Context context = holder.itemView.getContext();
+        int pfpId = context.getResources().getIdentifier(pfpName, "drawable", context.getPackageName());
+
+        // if there is something wrong with the pfp id, then display default pfp as fallback
+        holder.pfp.setImageResource(pfpId);
+//        if (pfpId != 0) {
+//            holder.pfp.setImageResource(pfpId);
+//        } else {
+//            holder.pfp.setImageResource(R.drawable.pfp_default);
+//        }
 
         holder.itemView.setOnClickListener(v -> listener.onFriendClick(friend));
     }

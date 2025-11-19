@@ -64,6 +64,7 @@ public class Profile {
     public String getProfilePicture() { return profilePicture; }
     public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
 
+
     // ---------------- Helper Methods ----------------
     public int getMembershipDurationInDays() {
         long diff = (new Date().getTime() - joinDate.getTime());

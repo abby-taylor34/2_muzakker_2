@@ -1,6 +1,5 @@
 package cs.mimicry.mimicryfrontend.backendInfo;
 
-import android.app.AlertDialog;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,10 +13,14 @@ import java.util.List;
 
 import cs.mimicry.mimicryfrontend.R;
 
+/**
+ * @author Corbyn Huynh
+ * Adapter for Notifications recycler in NotificationsActivity
+ */
 public class NotificationsAdapter extends RecyclerView.Adapter<NotificationsAdapter.NotificationsViewHolder> {
 
-    private List<NotificationModel> notifications = new ArrayList<>();
-    private OnNotificationActionListener actionListener;
+    private List<NotificationModel> notifications; // list of notifications for display
+    private OnNotificationActionListener actionListener; // listener for interactions with notifs
 
     public NotificationsAdapter(List<NotificationModel> notifications) {
         this.notifications = notifications;
@@ -26,18 +29,14 @@ public class NotificationsAdapter extends RecyclerView.Adapter<NotificationsAdap
     public void setOnNotificationActionListener(OnNotificationActionListener listener) {
         this.actionListener = listener;
     }
-    // add notification to the recycler view, adds a notification to the top of the list (index 0)
+
+    /**
+     * adds notification to the adapter
+     * @param n notification to be added
+     */
     public void addNotification(NotificationModel n) {
         notifications.add(0, n);
         notifyItemInserted(0);
-    }
-    // remove a notification from the recycler view at position n
-    public void removeNotification(NotificationModel n) {
-        int position = notifications.indexOf(n);
-        if (position!= -1) {
-            notifications.remove(position);
-            notifyItemRemoved(position);
-        }
     }
 
     @NonNull
@@ -50,6 +49,8 @@ public class NotificationsAdapter extends RecyclerView.Adapter<NotificationsAdap
 
     @Override
     public void onBindViewHolder(@NonNull NotificationsAdapter.NotificationsViewHolder holder, int position) {
+
+        // sets text for notification object in the recycler view
         NotificationModel currentNotification = notifications.get(position);
         holder.notification_message.setText(currentNotification.getMessage());
         holder.notification_timestamp.setText(currentNotification.getTimestamp());
@@ -59,6 +60,14 @@ public class NotificationsAdapter extends RecyclerView.Adapter<NotificationsAdap
             if (actionListener != null) {
                 actionListener.onNotificationClicked(currentNotification);
             }
+        });
+
+        // set long click listener
+        holder.itemView.setOnLongClickListener(v -> {
+            if (actionListener != null) {
+                actionListener.onNotificationLongPressed(currentNotification);
+            }
+            return true;
         });
 
     }

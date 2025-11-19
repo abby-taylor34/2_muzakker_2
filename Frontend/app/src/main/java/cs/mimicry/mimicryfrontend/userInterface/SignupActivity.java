@@ -99,7 +99,7 @@ public class SignupActivity extends AppCompatActivity {
 
         StringRequest request = new StringRequest(Request.Method.POST, url,
                 response -> {
-                Toast.makeText(getApplicationContext(), "Success: " + response, Toast.LENGTH_SHORT).show();
+                Toast.makeText(getApplicationContext(), "User created!", Toast.LENGTH_SHORT).show();
                 Intent intent = new Intent(SignupActivity.this, LoginActivity.class);
                 startActivity(intent);
                 },
