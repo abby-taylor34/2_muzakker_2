@@ -100,7 +100,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         otherPlayers = new otherPlayerCharacter[4];
 
         /* Other Players */
-        player2 = new otherPlayerCharacter(new PointF(spawnCoords[1].getCoordX(), spawnCoords[1].getCoordY()), GameCharacters.);
+        player2 = new otherPlayerCharacter(new PointF(spawnCoords[1].getCoordX() * -1, spawnCoords[1].getCoordY() * -1), GameCharacters.OTHER_PLAYER);
         /*
         System.out.println(spawnCoords[0].getCoordX() + " " + spawnCoords[0].getCoordY());
         System.out.println(spawnCoords[1].getCoordX() + " " + spawnCoords[1].getCoordY());
@@ -113,6 +113,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         /* if statements for receivable from the game information detailing which player goes where */
         playerCameraX = spawnCoords[0].getCoordX();
         playerCameraY = spawnCoords[0].getCoordY();
+        System.out.println(spawnCoords[1].getCoordX());
+        System.out.println(spawnCoords[1].getCoordY());
         cameraX = spawnCoords[0].getCoordX() * -1;
         cameraY = spawnCoords[0].getCoordY() * -1;
         System.out.println(cameraX);
@@ -132,6 +134,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         //c.drawColor(Color.BLACK);
 
         drawPlayer(c);
+
+        drawCharacter(c, player2);
 
         touchEvents.draw(c);
 
@@ -156,6 +160,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
                 c.getAnimationIndex(), c.getFaceDir()),
                 c.getHitbox().left + cameraX, c.getHitbox().top + cameraY,
                 null);
+
+        //System.out.println(c.getHitbox().left + ", " + c.getHitbox().right);
     }
 
     public void update(double delta){
@@ -164,7 +170,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         //Can add the same thing for any characters
         mapManager.setCameraValues(cameraX, cameraY);
         //mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);
-        System.out.println(playerCameraX);
+        //System.out.println(playerCameraX);
     }
 
     /**

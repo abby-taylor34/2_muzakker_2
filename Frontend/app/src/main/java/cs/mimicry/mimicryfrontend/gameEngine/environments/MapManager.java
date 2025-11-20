@@ -60,7 +60,7 @@ public class MapManager {
 
     public void setPlayerCameraValues(float playerCameraX, float playerCameraY){
         this.playerCameraX = playerCameraX;
-        this.playerCameraY = this.playerCameraY;
+        this.playerCameraY = playerCameraY;
     }
 
     public boolean canMoveHere(float x, float y){

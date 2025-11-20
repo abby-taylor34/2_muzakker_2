@@ -16,7 +16,8 @@ import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.interfaces.BitmapMethods;
 
 public enum GameCharacters implements BitmapMethods {
-    PLAYER(R.drawable.ninja_sprite_sheet);
+    PLAYER(R.drawable.ninja_sprite_sheet),
+    OTHER_PLAYER(R.drawable.walk);
 
 
     private Bitmap spriteSheet; //Default image object
