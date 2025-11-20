@@ -50,7 +50,6 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
 
     private ImageButton notifications_back_btn; // back btn to profile
     private Button clear_notifications_btn; // clear notifications btn
-    private TextView notifications_txt; // textview for notification title text
     private RecyclerView notifications_list; // recycler view that holds notifications
     private User user; // current user object
     private String base_url; // http url
@@ -59,6 +58,18 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
     private NotificationsAdapter adapter; // adapter for recycler view
     private Gson gson; // gson
 
+     /**
+      * Sets up UI for NotificationsActivity.
+      * - Grabs logged-in user object to perform actions and receive information
+      * - Initializes UI elements and listeners
+      * - Receives notifications that have been sent since ProfileActivity's activation, along
+      *     with notifications that are being sent in real-time to the user, which are then
+      *     displayed in UI
+      * @param savedInstanceState If the activity is being re-initialized after
+      *     previously being shut down then this Bundle contains the data it most
+      *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+      *
+      */
     protected void onCreate(Bundle savedInstanceState) {
 
         super.onCreate(savedInstanceState);
@@ -80,6 +91,8 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         // get instance of the notification websocket manager here
         ws_manager = NotificationsWebSocketManager.getInstance();
         ws_manager.setWebSocketListener(NotificationsActivity.this);
+
+        // instantiate a Gson object for notification sending
         gson = new Gson();
 
         // receive notification json strings that were sent from Notifications web socket
@@ -98,7 +111,6 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
     private void initializeViews() {
         notifications_back_btn = findViewById(R.id.notifications_back_btn);
         clear_notifications_btn = findViewById(R.id.notifications_clear_btn);
-        notifications_txt = findViewById(R.id.notifications_notifications_txt);
         notifications_list = findViewById(R.id.notifications_recycler_view);
     }
 
@@ -133,6 +145,7 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
                 return;
             }
         }
+
         // send notification with sender username and id with type CLEAR_NOTIFICATIONS
         NotificationModel newNotification = new NotificationModel();
 
