@@ -15,17 +15,27 @@ import cs.mimicry.mimicryfrontend.R;
 
 /**
  * @author Corbyn Huynh
- * Adapter for Notifications recycler in NotificationsActivity
+ * Adapter for Notifications recycler in NotificationsActivity. Uses actionListener interface to
+ * handle different types of click interactions for a Notification entry.
  */
 public class NotificationsAdapter extends RecyclerView.Adapter<NotificationsAdapter.NotificationsViewHolder> {
 
     private List<NotificationModel> notifications; // list of notifications for display
     private OnNotificationActionListener actionListener; // listener for interactions with notifs
 
+    /**
+     * Constructor for NotificationsAdapter. Takes in a list of NotificationModel type objects
+     * for display.
+     * @param notifications list of notifications to be displayed
+     */
     public NotificationsAdapter(List<NotificationModel> notifications) {
         this.notifications = notifications;
     }
 
+    /**
+     * Sets an action listener for the adapter
+     * @param listener the actionListener for this adapter
+     */
     public void setOnNotificationActionListener(OnNotificationActionListener listener) {
         this.actionListener = listener;
     }
@@ -78,8 +88,8 @@ public class NotificationsAdapter extends RecyclerView.Adapter<NotificationsAdap
     }
 
     static class NotificationsViewHolder extends RecyclerView.ViewHolder {
-        TextView notification_message;
-        TextView notification_timestamp;
+        TextView notification_message; // the textview for the notification's message
+        TextView notification_timestamp; // the timestamp for the notification
         public NotificationsViewHolder(@NonNull View itemView) {
             super(itemView);
             notification_message = itemView.findViewById(R.id.notifications_message);

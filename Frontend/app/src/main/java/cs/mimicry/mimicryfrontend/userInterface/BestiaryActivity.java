@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import cs.mimicry.mimicryfrontend.R;
-import cs.mimicry.mimicryfrontend.backendInfo.BestiaryBeastEntry;
+import cs.mimicry.mimicryfrontend.backendInfo.BestiaryBeastModel;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 
@@ -38,7 +38,7 @@ import org.json.JSONObject;
 public class BestiaryActivity extends AppCompatActivity {
     private String BASE_URL;
     private User user; // the user who is accessing their bestiary
-    private List<BestiaryBeastEntry> userBestiary = new ArrayList<>(); // list of user's beast information
+    private List<BestiaryBeastModel> userBestiary = new ArrayList<>(); // list of user's beast information
     private int index = -1; // "page" of the bestiary we are looking at; -1 = cover page
     private int id; // the user's id for information access
     private ImageView bestiaryBook; // the image view holder for the bestiary book textures
@@ -148,7 +148,7 @@ public class BestiaryActivity extends AppCompatActivity {
                     for (int i = 0; i < response.length(); i++) {
                         try {
                             JSONObject obj = response.getJSONObject(i);
-                            BestiaryBeastEntry beastEntry = new BestiaryBeastEntry(
+                            BestiaryBeastModel beastEntry = new BestiaryBeastModel(
                                 obj.getLong("id"),
                                 obj.getString("name"),
                                 obj.getString("description"),

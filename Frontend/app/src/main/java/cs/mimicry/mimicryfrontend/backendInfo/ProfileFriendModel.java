@@ -5,12 +5,12 @@ package cs.mimicry.mimicryfrontend.backendInfo;
  * This class is used for the friends list in ProfileActivity. Creates a friend entry for the friends list
  * for user display.
  */
-public class ProfileFriend {
+public class ProfileFriendModel {
     private String username; // user's friend username
     private int friendId; // user's friend player ID
     private String pfpURL; // user's friend profile picture URL (?) I'm not sure how we will be doing the images yet.
 
-    public ProfileFriend(String username, int id, String pfpURL) {
+    public ProfileFriendModel(String username, int id, String pfpURL) {
         this.username = username;
         this.friendId = id;
         this.pfpURL = pfpURL;

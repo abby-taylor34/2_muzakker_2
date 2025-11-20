@@ -4,7 +4,7 @@ package cs.mimicry.mimicryfrontend.backendInfo;
  * @author Corbyn Huynh
  * This class is mainly used for BestiaryActivity. Represents a particular user's bestiary entry.
  */
-public class BestiaryBeastEntry {
+public class BestiaryBeastModel {
 
     final private long beastId; // id of beast
     final private String name; // name of beast
@@ -26,7 +26,7 @@ public class BestiaryBeastEntry {
      * @param discovered
      * @param killCount
      */
-    public BestiaryBeastEntry(long id, String name, String description, String item, String beastImgPath, String itemImgPath, boolean discovered, int killCount) {
+    public BestiaryBeastModel(long id, String name, String description, String item, String beastImgPath, String itemImgPath, boolean discovered, int killCount) {
         this.beastId = id;
         this.name = name;
         this.description = description;

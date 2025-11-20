@@ -36,7 +36,7 @@ import cs.mimicry.mimicryfrontend.backendInfo.FriendsListAdapter;
 import cs.mimicry.mimicryfrontend.backendInfo.NotificationModel;
 import cs.mimicry.mimicryfrontend.backendInfo.NotificationsWebSocketListener;
 import cs.mimicry.mimicryfrontend.backendInfo.NotificationsWebSocketManager;
-import cs.mimicry.mimicryfrontend.backendInfo.ProfileFriend;
+import cs.mimicry.mimicryfrontend.backendInfo.ProfileFriendModel;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 
@@ -65,7 +65,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     private final String[] pfpNames = {"pfp_default", "pfp_1", "pfp_2"};
     private final int[] pfpIds = {R.drawable.pfp_default, R.drawable.pfp_1, R.drawable.pfp_2};
     private int profile_id = -1; // the id of the current profile the client is viewing
-    private List<ProfileFriend> friendsList = new ArrayList<ProfileFriend>();
+    private List<ProfileFriendModel> friendsList = new ArrayList<ProfileFriendModel>();
     private boolean isOwner = false; // if true, display the current logged in user's profile, else display
     // as friend profile (Hide delete account button, search bar, and friends list)
     private ImageButton back_btn;
@@ -207,7 +207,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                             int friendId = friendObj.getInt("userId");
                             String pfpName = friendObj.optString("profilePicture", "");
                             Log.d("PFP_FRIEND", pfpName);
-                            friendsList.add(new ProfileFriend(friendUsername, friendId, pfpName)); // passing in null for image, we do not have a field for profile pictures yet
+                            friendsList.add(new ProfileFriendModel(friendUsername, friendId, pfpName)); // passing in null for image, we do not have a field for profile pictures yet
                         } catch (JSONException e) {
                             throw new RuntimeException(e);
                         }
