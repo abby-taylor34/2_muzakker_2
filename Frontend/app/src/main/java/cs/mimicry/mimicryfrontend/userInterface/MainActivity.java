@@ -12,12 +12,17 @@ import android.widget.Button;
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 
+/**
+ * @author Corbyn Huynh and Cole Flickinger
+ * MainActivity is the main hub of UI for the user to access different activities. Allows the user
+ * to travel to activities: Create A Lobby, Join A Lobby, Bestiary, and Profile
+ */
 public class MainActivity extends AppCompatActivity {
 
     private Button start_button;
     private Button bestiary_button;
 
-    private Button my_account_button;
+    private Button profile_button;
     private Button create_lobby_button;
 
     @Override
@@ -27,16 +32,18 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         Intent userIntent = getIntent();
         User user = (User) userIntent.getParcelableExtra("UserInfoToStart");
-        //setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
 
+        /* Initialize UI elements */
         start_button = findViewById(R.id.start_button_main);
 
         bestiary_button = findViewById(R.id.bestiary_button);
 
-        my_account_button = findViewById(R.id.my_account_btn);
+        profile_button = findViewById(R.id.my_account_btn);
 
         create_lobby_button = findViewById(R.id.create_lobby_button);
 
+        /* Click listeners */
+        // Button to join a lobby
         start_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -46,17 +53,18 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        my_account_button.setOnClickListener(new View.OnClickListener() {
+        // Button to profile
+        profile_button.setOnClickListener(new View.OnClickListener() {
 
             @Override
             public void onClick(View v) {
-                //start_button.setText(user.getUsername()); //For testing
                 Intent intent = new Intent(MainActivity.this, ProfileActivity.class);
-                intent.putExtra("UserInfoToProfile", user); //Here we get the user info so that we don't have
-                startActivity(intent);                         //to continuously call get functions for user info
+                intent.putExtra("UserInfoToProfile", user);
+                startActivity(intent);
             }
         });
 
+        // Button to bestiary
         bestiary_button.setOnClickListener(new View.OnClickListener() {
 
             @Override
@@ -69,6 +77,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        // Button to create a lobby
         create_lobby_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
