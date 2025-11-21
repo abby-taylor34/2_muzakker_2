@@ -37,9 +37,6 @@
         <activity android:name=".userInterface.ProfileActivity"
             android:exported="false"/>
         <activity
-            android:name=".userInterface.MyAccountActivity"
-            android:exported="false" />
-        <activity
             android:name=".gameEngine.GameActivity"
             android:exported="false" />
         <activity
