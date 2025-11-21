@@ -21,8 +21,15 @@ public class LobbyWebSocketManager {
     private LobbyWebSocketClient webSocketClient;
     private LobbyWebsocketListener listener;
 
+    /**
+     * Lobby Websocket
+     */
     private LobbyWebSocketManager() {}
 
+    /**
+     * Synchronized lobbyWebSocketManager which creates a new instance
+     * @return
+     */
     public static synchronized LobbyWebSocketManager getInstance() {
         if (instance == null) {
             instance = new LobbyWebSocketManager();
@@ -154,7 +161,7 @@ public class LobbyWebSocketManager {
         try {
             JSONObject json = new JSONObject();
             json.put("action", "start");
-            json.put("userId", userId);  // ← CORRECT! Backend validates ownership
+            json.put("userId", userId);  // CORRECT! Backend validates ownership
 
             String message = json.toString();
             webSocketClient.send(message);
@@ -175,7 +182,7 @@ public class LobbyWebSocketManager {
 
         try {
             JSONObject json = new JSONObject();
-            json.put("action", "character");  // ← Fixed action name
+            json.put("action", "character");  // Fixed action name
             json.put("userId", userId);
             json.put("character", character);
 

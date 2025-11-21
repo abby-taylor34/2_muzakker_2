@@ -35,7 +35,9 @@ import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocke
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebsocketListener;
 import cs.mimicry.mimicryfrontend.userInterface.WaitingRoom.LobbyWaitingRoomActivity;
 
-
+/**
+ * This is the creation and joining of the lobbies websocket as well as the creation and joining of a lobby via HTTP Request
+ */
 public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebsocketListener {
 
 
@@ -62,6 +64,14 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     private boolean hasJoinedLobby = false;
 
 
+    /**
+     * Gathers the parcelable from the previous activity and sets the websocket listener.
+     *
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     *
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -87,6 +97,9 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     }
 
 
+    /**
+     * Helper function which initializes the views and on click listeners
+     */
     private void initializeViews() {
         lobbyNameInput = findViewById(R.id.lobby_name_input);
         createPrivateLobby = findViewById(R.id.create_private_button);
@@ -200,11 +213,6 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         }
     }
 
-
-
-
-
-
     /**
      * Establish WebSocket connection for real-time lobby updates
      */
@@ -277,13 +285,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
             return;
         }
 
-
-
-
-
-
         shouldNavigateToWaitingRoom = true;
-
 
         Log.d(TAG, "Navigating to waiting room - flags set");
         Intent intent = new Intent(this, LobbyWaitingRoomActivity.class);
@@ -315,6 +317,10 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     //WEBSOCKET LISTENER METHODS UNDER HERE ALSO DELETE MAPPING UNTIL I CHANGE WHERE IT IS LOLOL
 
 
+    /**
+     * Calls the joinLobby session message upon websocket connection in order to ensure they're joining the lobby they created.
+     * @param handshakedata Information about the server handshake.
+     */
     @Override
     public void onWebSocketOpen(ServerHandshake handshakedata) {
         runOnUiThread(() -> {
@@ -328,6 +334,10 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     }
 
 
+    /**
+     * Switch statement to call towards whatever websocket message was received from the backend
+     * @param message The received WebSocket message.
+     */
     @Override
     public void onWebSocketMessage(String message) {
         runOnUiThread(() -> {
@@ -416,6 +426,13 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     }
 
 
+    /**
+     * Makes sure that the websocket is closed with tagging features as well as setting of boolean logic
+     *
+     * @param code   The status code indicating the reason for closure.
+     * @param reason A human-readable explanation for the closure.
+     * @param remote Indicates whether the closure was initiated by the remote endpoint.
+     */
     @Override
     public void onWebSocketClose(int code, String reason, boolean remote) {
         runOnUiThread(() -> {
@@ -431,7 +448,11 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         });
     }
 
-
+    /**
+     * Basic error reporting
+     *
+     * @param ex The exception that describes the error.
+     */
     @Override
     public void onWebSocketError(Exception ex) {
         runOnUiThread(() -> {
@@ -446,6 +467,9 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     }
 
 
+    /**
+     * Sets all affiliated objects like lobbyInfo to null before setting the listener to null and disconnecting websocket
+     */
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -472,6 +496,9 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     }
 
 
+    /**
+     * Deletes the lobby via an HTTP JSON Object call.
+     */
     private void deleteLobby() {
         String url = BASE_URL + "/lobbies/owner/" + user.getId();
 
