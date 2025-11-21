@@ -89,6 +89,7 @@ public class SignupActivity extends AppCompatActivity {
         }
 
         String url = "http://coms-3090-035.class.las.iastate.edu:8080/user";
+        //String url = "http://localhost:8080/user";
         JSONObject jsonBody = new JSONObject(); // create JSONObject for POST request
 
         // adding key value pairs to jsonBody (email, username, password)
@@ -98,7 +99,7 @@ public class SignupActivity extends AppCompatActivity {
 
         StringRequest request = new StringRequest(Request.Method.POST, url,
                 response -> {
-                Toast.makeText(getApplicationContext(), "Success: " + response, Toast.LENGTH_SHORT).show();
+                Toast.makeText(getApplicationContext(), "User created!", Toast.LENGTH_SHORT).show();
                 Intent intent = new Intent(SignupActivity.this, LoginActivity.class);
                 startActivity(intent);
                 },

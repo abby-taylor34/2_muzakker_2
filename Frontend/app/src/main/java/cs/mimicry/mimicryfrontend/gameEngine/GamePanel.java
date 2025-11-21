@@ -77,7 +77,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
      * Here we run the actual game engine and initialize our variables
      * @param context
      */
-    public GamePanel(Context context, Long gameId){
+    public GamePanel(Context context, Long gameId) {
         super(context);
         surfaceHolder = getHolder();
         surfaceHolder.addCallback(this); //this is the surfaceholder that we already implemented. We do it this way so it's less messy
@@ -91,82 +91,12 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         player = new Player();
 
-        // Initialize network players map
-        networkPlayers = new HashMap<>();
-
-        // Initialize network handlers
-        Long userId = (long) user.getId();//
-
-        sendPlayerInfo = new SendPlayerInfo(webSocketClient, userId, gameId);
-
-        receivePlayersInfo = new ReceivePlayersInfo(userId, new ReceivePlayersInfo.PlayerUpdateCallback() {
-            @Override
-            public void onPlayerPositionUpdate(Long playerId, float x, float y, int direction) {
-                updateNetworkPlayer(playerId, x, y, direction);
-            }
-
-            @Override
-            public void onPlayerJoined(Long playerId, String characterDecal) {
-                addNetworkPlayer(playerId, characterDecal);
-            }
-
-            @Override
-            public void onPlayerLeft(Long playerId) {
-                removeNetworkPlayer(playerId);
-            }
-        });
-
-        WebSocketManager wsManager = WebSocketManager.getInstance();
-        if (wsManager != null) {
-            wsManager.addListener(receivePlayersInfo);
-            wsManager.addListener(sendPlayerInfo); // Also register send handler for callbacks
+        /**
+         * Renders the game on a canvas
+         */
         }
 
-        coordinates = new Coordinates();
-    }
-
-    private void addNetworkPlayer(Long userId, String characterDecal) {
-        if (networkPlayers.containsKey(userId)) {
-            return; // Already exists
-        }
-
-        // Map character decal to GameCharacters enum
-        GameCharacters charType = GameCharacters.PLAYERTWO;
-
-        // Get spawn position from map manager or use default
-        PointF spawnPos = mapManager.getPlayer2PositionValues(); //I may want to make this dynamic
-
-        otherPlayerCharacter newPlayer = new otherPlayerCharacter(spawnPos, charType, userId);
-        networkPlayers.put(userId, newPlayer);
-
-        System.out.println("Added network player: " + userId + " with character: " + characterDecal);
-    }
-
-    /**
-     * Update existing network player position
-     */
-    private void updateNetworkPlayer(Long userId, float x, float y, int direction) {
-        otherPlayerCharacter player = networkPlayers.get(userId);
-        if (player != null) {
-            player.updateFromNetwork(x, y, direction);
-        } else {
-            // Player doesn't exist yet, might have missed the JOIN message
-            System.out.println("Received update for unknown player: " + userId);
-        }
-    }
-
-    /**
-     * Remove network player
-     */
-    private void removeNetworkPlayer(Long userId) {
-        networkPlayers.remove(userId);
-        System.out.println("Removed network player: " + userId);
-    }
-
-    /**
-     * Renders the game on a canvas
-     */
-    public void render(){
+    public void render () {
         Canvas c = surfaceHolder.lockCanvas();
         c.drawColor(Color.BLACK); //This is a temporary fix I think
 
@@ -177,58 +107,36 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         drawPlayer(c);
 
-        drawAllNetworkPlayers(c);
-
         touchEvents.draw(c);
 
         surfaceHolder.unlockCanvasAndPost(c); //Saying take this canvas and draw it
     }
 
-    private void drawPlayer(Canvas c) {
-        c.drawBitmap(player.getGameCharType().getSprite(
-                player.getAnimationIndex(), player.getFaceDir()) , //Recieving the direction the player is facing
-                player.getHitbox().left, player.getHitbox().top, //Setting the hitbox
-                null); //the paint which is null
-    }
-
-    /**
-     * For further implementation, we use polymorphism(big word!) so we can render whatever character, npc or monster from this
-     * @param canvas
-     * @param c
-     */
-    private void drawCharacter(Canvas canvas, Characters c){
-        canvas.drawBitmap(c.getGameCharType().getSprite(
-                c.getAnimationIndex(), c.getFaceDir()),
-                c.getHitbox().left + cameraX, c.getHitbox().top + cameraY,
-                null);
-    }
-
-    private void drawOtherPlayer(Canvas canvas, Characters c){
-        canvas.drawBitmap(c.getGameCharType().getSprite(
-                        c.getAnimationIndex(), c.getFaceDir()),
-                c.getHitbox().left + playerCameraX, c.getHitbox().top + playerCameraY,
-                null);
-        //System.out.println("hello I'm drawing");
-    }
-
-    /**
-     * Draw all network players
-     */
-    private void drawAllNetworkPlayers(Canvas canvas) {
-        for (otherPlayerCharacter networkPlayer : networkPlayers.values()) {
-            drawOtherPlayer(canvas, networkPlayer);
+        private void drawPlayer (Canvas c){
+            c.drawBitmap(player.getGameCharType().getSprite(
+                            player.getAnimationIndex(), player.getFaceDir()), //Recieving the direction the player is facing
+                    player.getHitbox().left, player.getHitbox().top, //Setting the hitbox
+                    null); //the paint which is null
         }
-    }
+
+        /**
+         * For further implementation, we use polymorphism(big word!) so we can render whatever character, npc or monster from this
+         * @param canvas
+         * @param c
+         */
+        private void drawCharacter (Canvas canvas, Characters c){
+            canvas.drawBitmap(c.getGameCharType().getSprite(
+                            c.getAnimationIndex(), c.getFaceDir()),
+                    c.getHitbox().left + cameraX, c.getHitbox().top + cameraY,
+                    null);
+        }
+
 
     public void update(double delta){
 
         updatePlayerMove(delta);
         player.update(delta, movePlayer);
         //Can add the same thing for any characters
-
-        for (otherPlayerCharacter networkPlayer : networkPlayers.values()) {
-            networkPlayer.update(delta);
-        }
 
         mapManager.setCameraValues(cameraX, cameraY);
         mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);
@@ -292,8 +200,6 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         playerCameraY += ySpeed * baseSpeed * -1; //The coords
         cameraY += ySpeed * baseSpeed * -1; //For tracking the top left part of the screen
         //System.out.println(cameraX + ", " + cameraY);
-
-        sendPlayerInfo.receivedSendableInfo(playerCameraX, playerCameraY, player.getFaceDir());
 
     }
 

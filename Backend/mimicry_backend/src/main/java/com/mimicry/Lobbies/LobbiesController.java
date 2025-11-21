@@ -189,24 +189,18 @@ public class LobbiesController {
     }
 
     /**
-     * Deletes a lobby by its ID if the requesting user is the lobby’s owner.
+     * Deletes the lobby owned by a specific user.
      *
      * Example request:
-     * DELETE /lobbies/{lobbyId}?ownerId={ownerId}
+     * DELETE /lobbies/owner/{ownerId}
      *
-     * @param lobbyId the ID of the lobby to delete
-     * @param ownerId the ID of the user requesting deletion
+     * @param ownerId the ID of the user who owns the lobby
      * @return a {@link ResponseEntity} with the result message
      */
-    @DeleteMapping("/{lobbyId}")
-    public ResponseEntity<String> deleteLobby(@PathVariable Long lobbyId,
-                                              @RequestParam Long ownerId) {
-        Lobbies lobby = lobbiesRepository.findById(lobbyId)
-                .orElseThrow(() -> new RuntimeException("Lobby not found"));
-
-        if (!lobby.getOwnerId().equals(ownerId)) {
-            return ResponseEntity.badRequest().body("Not authorized to delete this lobby");
-        }
+    @DeleteMapping("/owner/{ownerId}")
+    public ResponseEntity<String> deleteLobbyByOwner(@PathVariable Long ownerId) {
+        Lobbies lobby = lobbiesRepository.findByOwnerId(ownerId)
+                .orElseThrow(() -> new RuntimeException("Lobby not found for this owner"));
 
         if (lobby.getStatus() == Lobbies.LobbyStatus.IN_GAME) {
             return ResponseEntity.badRequest().body("Cannot delete lobby - game in progress");
@@ -259,6 +253,9 @@ public class LobbiesController {
             this.maxPlayers = 4;
             this.status = lobby.getStatus();
             this.createdAt = lobby.getCreatedAt().toString();
+            /*
+            Fixed to fit into Java Verion 17
+             */
             List<Long> ids = lobby.getParticipants().stream()
                     .map(p -> p.getUser().getId())
                     .collect(Collectors.toList());

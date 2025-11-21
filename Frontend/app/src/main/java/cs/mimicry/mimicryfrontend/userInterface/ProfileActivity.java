@@ -4,9 +4,11 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.GridLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -60,16 +62,19 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     private String profile_username;
     private String ws_base_url;
     private User owner_user;
+    private final String[] pfpNames = {"pfp_default", "pfp_1", "pfp_2"};
+    private final int[] pfpIds = {R.drawable.pfp_default, R.drawable.pfp_1, R.drawable.pfp_2};
     private int profile_id = -1; // the id of the current profile the client is viewing
     private List<ProfileFriend> friendsList = new ArrayList<ProfileFriend>();
     private boolean isOwner = false; // if true, display the current logged in user's profile, else display
     // as friend profile (Hide delete account button, search bar, and friends list)
     private ImageButton back_btn;
-    private Button search, apply, notifications, delete_account, add_friend, remove_friend;
+    private Button search, apply, notifications, delete_account, add_friend, remove_friend, change_pfp;
     private EditText search_bar, username;
     private TextView last_online, monsters_killed, games_won, friends;
     private ImageView profile_picture;
     private RecyclerView friends_recycler_view;
+    private FriendsListAdapter adapter;
     private NotificationsWebSocketManager wsManager;
 
     // I need to implement logic to tell the application whether to display current client's profile
@@ -110,6 +115,8 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             profile_id = owner_user.getId();
         }
 
+        setupFriendsRecyclerView();
+
         // setup websocket manager
         String ws_url = ws_base_url + owner_user.getUsername();
         NotificationsWebSocketManager.getInstance().connectWebSocket(ws_url);
@@ -147,7 +154,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                         String lastOnlineString = profileJson.getString("lastActive");
                         int totalKills = profileJson.getInt("totalKills");
                         int totalWins = profileJson.getInt("totalGamesWon");
-                        String profilePicURL = profileJson.optString("profilePicture", "");
+                        String pfpName = profileJson.optString("profilePicture", "");
 
                         // Get ownership/friendship flags
                         boolean isOwnerResponse = profileJson.getBoolean("owner");
@@ -162,7 +169,9 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                         monsters_killed.setText(getString(R.string.profile_monsters_killed) + totalKills);
                         games_won.setText(getString(R.string.profile_games_won) + totalWins);
 
-                        // logic for displaying the profile image. Will be a later implementation.
+                        // logic for displaying the profile image.
+                        int pfpId = getResources().getIdentifier(pfpName, "drawable", getPackageName());
+                        profile_picture.setImageResource(pfpId);
 
                         // after profile information has been updated, display the correct UI
                         setupButtonVisibility(isOwnerResponse, isFriendResponse);
@@ -188,6 +197,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                 response -> {
                     // clear current friends list for new friends list
                     friendsList.clear();
+                    Log.d("FRIENDSLIST", response.toString());
 
                     // parse friends list information and update friendsList ArrayList
                     for (int i = 0; i < response.length(); i++) {
@@ -195,19 +205,46 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                             JSONObject friendObj = response.getJSONObject(i);
                             String friendUsername = friendObj.getString("username");
                             int friendId = friendObj.getInt("userId");
-//                            String profilePic = friendObj.optString("profilePicture", ""); // commented out, we do not have a field for profile pictures yet
-                            friendsList.add(new ProfileFriend(friendUsername, friendId, null)); // passing in null for image, we do not have a field for profile pictures yet
+                            String pfpName = friendObj.optString("profilePicture", "");
+                            Log.d("PFP_FRIEND", pfpName);
+                            friendsList.add(new ProfileFriend(friendUsername, friendId, pfpName)); // passing in null for image, we do not have a field for profile pictures yet
                         } catch (JSONException e) {
                             throw new RuntimeException(e);
                         }
                     }
-                    displayFriendsList(); // update RecyclerView friends list
+                    updateFriendsList(); // update RecyclerView friends list
 
 
                 }, error -> {
             Toast.makeText(this, "Error: " + error.toString(), Toast.LENGTH_SHORT).show();
         });
         VolleySingleton.getInstance(this).addToRequestQueue(req);
+    }
+
+    /**
+     * Notify adapter that friends list has changed
+     */
+    private void updateFriendsList() {
+        if (adapter != null) {
+            adapter.notifyDataSetChanged();
+        }
+    }
+
+    /**
+     * Initialize RecyclerView and adapter ONCE
+     */
+    private void setupFriendsRecyclerView() {
+        friends_recycler_view.setLayoutManager(new LinearLayoutManager(this));
+
+        adapter = new FriendsListAdapter(friendsList, friend -> {
+            if (!isOwner) return;
+            Intent intent = new Intent(ProfileActivity.this, ProfileActivity.class);
+            intent.putExtra("UserInfoToProfile", owner_user);
+            intent.putExtra("FriendId", friend.getFriendId());
+            startActivity(intent);
+        });
+
+        friends_recycler_view.setAdapter(adapter);
     }
 
     /**
@@ -242,6 +279,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
 
                         // get the profile and display using our requested id
                         getProfile(playerId, viewerId);
+                        getFriends(playerId);
                         // keep the id of the profile we are viewing for friend/remove friend functions
                         profile_id = playerId;
 
@@ -304,6 +342,10 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             search_bar.setVisibility(View.VISIBLE);
             search.setVisibility(View.VISIBLE);
             apply.setVisibility(View.VISIBLE);
+            change_pfp.setVisibility(View.VISIBLE);
+
+            // enable username editing for username EditText
+            username.setEnabled(true);
 
             // Hide friend buttons
             add_friend.setVisibility(View.GONE);
@@ -315,6 +357,10 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             search_bar.setVisibility(View.GONE);
             search.setVisibility(View.GONE);
             apply.setVisibility(View.GONE);
+            change_pfp.setVisibility(View.GONE);
+
+            // disable username editing for username EditText
+            username.setEnabled(false);
 
             // show non-owner buttons (add and remove friend buttons)
             if (isFriend) {
@@ -342,6 +388,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         add_friend = findViewById(R.id.profile_add_friend_btn);
         remove_friend = findViewById(R.id.profile_remove_friend_btn);
         search = findViewById(R.id.profile_search_btn);
+        change_pfp = findViewById(R.id.profile_change_pfp);
         username = findViewById(R.id.profile_username_edt);
         last_online = findViewById(R.id.profile_last_online);
         monsters_killed = findViewById(R.id.profile_monsters_killed);
@@ -426,19 +473,151 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                     .show();
         });
 
+        // takes user to their notifications page
         notifications.setOnClickListener(v -> {
             Intent intent = new Intent(ProfileActivity.this, NotificationsActivity.class);
             intent.putExtra("UserInfoToNotifications", owner_user);
             startActivity(intent);
-
         });
+
+        // displays interface for user to change their profile picture
+        change_pfp.setOnClickListener(v -> {
+            displayPfpSelection();
+        });
+
+        // when apply is clicked,
+        apply.setOnClickListener(v -> {
+            String newUsername = username.getText().toString().trim();
+            if (newUsername.isEmpty() || newUsername.equals(owner_user.getUsername())) {
+                Toast.makeText(this,
+                                "Username cannot be empty or is the same.", Toast.LENGTH_SHORT)
+                        .show();
+                username.setText(owner_user.getUsername());
+            } else {
+                new AlertDialog.Builder(this)
+                        .setTitle("Change username to " + newUsername + "?")
+                        .setMessage("Confirm your username change.")
+                        .setPositiveButton("Confirm", (dialogue, which) -> {
+                            updateUsername(newUsername);
+                        })
+                        .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
+                        .setIcon(android.R.drawable.ic_dialog_alert)
+                        .show();
+            }
+        });
+    }
+
+    /**
+     * sends http PUT request to change a user's username.
+     * @param newUsername the new username for the user
+     */
+    private void updateUsername(String newUsername) {
+        String url = base_url + "/user/" + owner_user.getId();
+
+        JSONObject jsonBody = new JSONObject();
+        try {
+            jsonBody.put("username", newUsername);
+            jsonBody.put("email", owner_user.getEmail());
+            jsonBody.put("password", owner_user.getPassword());
+        } catch (JSONException e) {
+            e.printStackTrace();
+            return;
+        }
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.PUT,
+                url,
+                jsonBody,
+                response -> {
+                    Toast.makeText(this, "Username changed: " + newUsername, Toast.LENGTH_SHORT)
+                                    .show();
+                    Log.d("UPDATE_USER", "Response: " + response);
+                },
+                error -> {
+                    Toast.makeText(this, "Username change fail." , Toast.LENGTH_SHORT)
+                            .show();
+                    Log.e("UPDATE_USER", "Error: " + error.toString());
+                }
+        );
+
+        VolleySingleton.getInstance(this).addToRequestQueue(request);
+    }
+
+    /**
+     * displays a grid of current selectable pfps for user to select
+     */
+    private void displayPfpSelection() {
+        // inflate the pfp grid to UI
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        LayoutInflater inflater = getLayoutInflater();
+        View dialogView = inflater.inflate(R.layout.select_pfp_grid, null);
+
+        GridLayout grid = dialogView.findViewById(R.id.profiles_pfp_grid);
+        builder.setView(dialogView);
+
+        AlertDialog dialog = builder.create();
+
+        // iterate through the current pfps and add them to the grid
+        for (int i = 0; i < pfpIds.length; i++) {
+            int pfpId = pfpIds[i];
+            String pfpName = pfpNames[i];
+
+            ImageView pfp = new ImageView(this);
+            pfp.setImageResource(pfpId);
+
+            GridLayout.LayoutParams params = new GridLayout.LayoutParams();
+            params.width = 250;
+            params.height = 250;
+            params.setMargins(16, 16, 16, 16);
+            pfp.setLayoutParams(params);
+
+            pfp.setScaleType(ImageView.ScaleType.CENTER_CROP);
+
+            pfp.setTag(pfpName);
+
+            // set click listener for selection
+            pfp.setOnClickListener(v -> {
+                String selectedPfp = (String) v.getTag();
+                profile_picture.setImageResource(pfpId);
+
+                // send PUT request to update pfp change
+                updatePfp(selectedPfp);
+                dialog.dismiss();
+            });
+            grid.addView(pfp);
+        }
+        dialog.show();
+
+    }
+
+    /**
+     * sends PUT request to backend to change pfps for profile
+     * @param selected the selected profile picture name
+     */
+    private void updatePfp(String selected) {
+        Log.d("PFP_UPDATE", selected);
+        String url = base_url + "/profiles/player/" + owner_user.getId() + "/profile-pic?profilePicture=" +
+                selected;
+
+        StringRequest request = new StringRequest(Request.Method.PUT, url,
+                response -> {
+            Log.d("PFP_UPDATE", "Profile picture updated success.");
+                }, error -> {
+            Log.e("PFP_UPDATE", "Profile picture updated failure", error);
+        }) {
+            @Override
+            public byte[] getBody() {
+                return new byte[0];
+            }
+        };
+        VolleySingleton.getInstance(this).addToRequestQueue(request);
     }
 
     /**
      * sends delete request to delete owner user's account
      */
     private void deleteUser() throws JSONException {
-        String url = getString(R.string.base_url) + "/user/" + owner_user.getId();
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/" + owner_user.getId();
 
         StringRequest deleteReq = new StringRequest(
                 Request.Method.DELETE, url,
@@ -461,6 +640,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
      * @param receiverUsername username of the receiver
      */
     private void sendFriendRequestNotification(String senderUsername, String receiverUsername) {
+
 
         // Construct Friend request Notification
         NotificationModel n = new NotificationModel();
@@ -504,21 +684,3 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
 
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

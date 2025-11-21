@@ -41,6 +41,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(MainActivity.this, publicLobbyActivity.class);
+                intent.putExtra("StartPageToPublicJoin", user);
                 startActivity(intent);
             }
         });

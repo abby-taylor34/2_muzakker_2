@@ -18,7 +18,7 @@ public class GameLoop implements Runnable{
 
             long nowDelta = System.nanoTime();
             long timeSinceLastDelta = nowDelta - lastDelta;
-            double delta = timeSinceLastDelta / nanosec;
+            double delta = (double)timeSinceLastDelta / nanosec;
             gamePanel.update(delta);
             gamePanel.render();
 
