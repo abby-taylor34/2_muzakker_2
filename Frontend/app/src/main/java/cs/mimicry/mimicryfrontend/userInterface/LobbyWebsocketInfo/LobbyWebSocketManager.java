@@ -161,7 +161,7 @@ public class LobbyWebSocketManager {
         try {
             JSONObject json = new JSONObject();
             json.put("action", "start");
-            json.put("userId", userId);  // ← CORRECT! Backend validates ownership
+            json.put("userId", userId);  // CORRECT! Backend validates ownership
 
             String message = json.toString();
             webSocketClient.send(message);
@@ -182,7 +182,7 @@ public class LobbyWebSocketManager {
 
         try {
             JSONObject json = new JSONObject();
-            json.put("action", "character");  // ← Fixed action name
+            json.put("action", "character");  // Fixed action name
             json.put("userId", userId);
             json.put("character", character);
 

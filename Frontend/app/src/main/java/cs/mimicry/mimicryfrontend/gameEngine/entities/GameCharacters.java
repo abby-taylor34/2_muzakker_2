@@ -1,7 +1,7 @@
 package cs.mimicry.mimicryfrontend.gameEngine.entities;
 
 /**
- * @Author: Cole Flickinger
+ * @author: Cole Flickinger
  * Date last Edited: 15/10/2025
  * This is for rendering of the characters from the spritesheet in the drawable
  * I'm using bitmaps here because that's what the tutorial I used tells me to do

@@ -2,7 +2,7 @@ package cs.mimicry.mimicryfrontend.gameEngine.inputs;
 
 
 /**
- * @Author: Cole Flickinger
+ * @author: Cole Flickinger
  * Date last edited: 10/15/2025
  * This is the class for touch events. Represents the calculations for the joystick mostly
  */

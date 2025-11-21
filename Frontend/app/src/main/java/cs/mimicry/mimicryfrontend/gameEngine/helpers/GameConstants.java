@@ -3,7 +3,7 @@ package cs.mimicry.mimicryfrontend.gameEngine.helpers;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.Player;
 
 /**
- * @Author: Cole Flickinger
+ * @author: Cole Flickinger
  * Date last Edited: 10/15/2025
  */
 public final class GameConstants {

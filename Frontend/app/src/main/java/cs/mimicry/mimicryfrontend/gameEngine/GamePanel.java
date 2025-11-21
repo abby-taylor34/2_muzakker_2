@@ -1,7 +1,7 @@
 package cs.mimicry.mimicryfrontend.gameEngine;
 
 /**
- * @Author: Cole Flickinger
+ * @author: Cole Flickinger
  * Date last editted: 10/25/2025
  * This is the class that acts as the manager for everything.
  * Used to draw and update the game on a canvas/surfaceView

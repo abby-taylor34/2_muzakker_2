@@ -1,6 +1,6 @@
 package cs.mimicry.mimicryfrontend.gameEngine.environments;
 /**
- * @Author: Cole Flickinger
+ * @author: Cole Flickinger
  * Date last edited: 15/10/2025
  * This is for the rendering of the tilesets for the game found in the drawable tab.
  */
