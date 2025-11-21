@@ -13,11 +13,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Singleton WebSocketManager instance used for managing WebSocket connections
- * in the Android application.
- *
- * This instance ensures that there is only one WebSocketManager throughout
- * the application's lifecycle, allowing for centralized WebSocket handling.
+ * @author Corbyn Huynh
+ * // Slightly modified by Corbyn Huynh //
+ * Singleton websocket manager specifically for notifications. This manager adds any incoming
+ * notification to its receivedNotifications list, while the Notifications websocket is open
+ * in either ProfileActivity or NotificationsActivity.
  */
 public class NotificationsWebSocketManager {
 
@@ -68,7 +68,7 @@ public class NotificationsWebSocketManager {
 
     /**
      * returns the list of received notifications when the websocket was opened
-     * @return x
+     * @return receivedNotifications list
      */
     public synchronized List<NotificationModel> getReceivedNotifications() {
         return new ArrayList<>(receivedNotifications);

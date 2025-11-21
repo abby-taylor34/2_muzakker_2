@@ -36,7 +36,7 @@ import cs.mimicry.mimicryfrontend.backendInfo.FriendsListAdapter;
 import cs.mimicry.mimicryfrontend.backendInfo.NotificationModel;
 import cs.mimicry.mimicryfrontend.backendInfo.NotificationsWebSocketListener;
 import cs.mimicry.mimicryfrontend.backendInfo.NotificationsWebSocketManager;
-import cs.mimicry.mimicryfrontend.backendInfo.ProfileFriend;
+import cs.mimicry.mimicryfrontend.backendInfo.ProfileFriendModel;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
 
@@ -60,12 +60,12 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
 
     private String base_url;
     private String profile_username;
-    private String ws_base_url;
-    private User owner_user;
-    private final String[] pfpNames = {"pfp_default", "pfp_1", "pfp_2"};
-    private final int[] pfpIds = {R.drawable.pfp_default, R.drawable.pfp_1, R.drawable.pfp_2};
+    private String ws_base_url; //
+    private User owner_user; // user object of the logged in user
+    private final String[] pfpNames = {"pfp_default", "pfp_1", "pfp_2"}; // pfp names from drawables
+    private final int[] pfpIds = {R.drawable.pfp_default, R.drawable.pfp_1, R.drawable.pfp_2}; // pfp drawable ids
     private int profile_id = -1; // the id of the current profile the client is viewing
-    private List<ProfileFriend> friendsList = new ArrayList<ProfileFriend>();
+    private List<ProfileFriendModel> friendsList = new ArrayList<ProfileFriendModel>();
     private boolean isOwner = false; // if true, display the current logged in user's profile, else display
     // as friend profile (Hide delete account button, search bar, and friends list)
     private ImageButton back_btn;
@@ -76,9 +76,6 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     private RecyclerView friends_recycler_view;
     private FriendsListAdapter adapter;
     private NotificationsWebSocketManager wsManager;
-
-    // I need to implement logic to tell the application whether to display current client's profile
-    // or friends profile
 
     protected void onCreate(Bundle savedInstanceState){
 
@@ -115,6 +112,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             profile_id = owner_user.getId();
         }
 
+        // set up friendslist Recycler View
         setupFriendsRecyclerView();
 
         // setup websocket manager
@@ -207,7 +205,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                             int friendId = friendObj.getInt("userId");
                             String pfpName = friendObj.optString("profilePicture", "");
                             Log.d("PFP_FRIEND", pfpName);
-                            friendsList.add(new ProfileFriend(friendUsername, friendId, pfpName)); // passing in null for image, we do not have a field for profile pictures yet
+                            friendsList.add(new ProfileFriendModel(friendUsername, friendId, pfpName)); // passing in null for image, we do not have a field for profile pictures yet
                         } catch (JSONException e) {
                             throw new RuntimeException(e);
                         }
@@ -231,7 +229,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     }
 
     /**
-     * Initialize RecyclerView and adapter ONCE
+     * Initialize RecyclerView and adapter
      */
     private void setupFriendsRecyclerView() {
         friends_recycler_view.setLayoutManager(new LinearLayoutManager(this));
@@ -248,25 +246,8 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     }
 
     /**
-     * Calls to the recycler view and its adapter to show the profile's friends list.
-     */
-    private void displayFriendsList() {
-        if (friends_recycler_view.getLayoutManager() == null) {
-            friends_recycler_view.setLayoutManager(new LinearLayoutManager(this));
-        }
-        FriendsListAdapter adapter= new FriendsListAdapter(friendsList, friend -> {
-            if (!isOwner) return; // logged-in user can only click on profiles in their own friends list.
-            Intent intent = new Intent(ProfileActivity.this, ProfileActivity.class);
-            intent.putExtra("UserInfoToProfile", owner_user); // viewer
-            intent.putExtra("FriendId", friend.getFriendId());
-            startActivity(intent);
-        });
-        friends_recycler_view.setAdapter(adapter);
-    }
-
-    /**
      * Used to search for profiles, and then loads the profile for information and display.
-     * @param username
+     * @param username the username to be searched and fetched for profile
      */
     private void searchProfile(String username) {
         // grab id via username
@@ -297,8 +278,8 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     /**
      * Method is called when add friend is clicked, takes the logged in user's id and the
      * friend receiver's id to create friend request.
-     * @param senderId
-     * @param receiverId
+     * @param senderId id of the sender
+     * @param receiverId id of the receiver
      */
     private void addFriend(int senderId, int receiverId) {
         // this url sends a friend request from senderId to receiverId
@@ -315,8 +296,8 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     /**
      *  Method is called when remove friend is clicked, takes sender id and receiver id and creates
      *  DELETE request to remove receiverId from userId's friendlist.
-     * @param senderId
-     * @param receiverId
+     * @param senderId id of the sender
+     * @param receiverId id of the receiver
      */
     private void removeFriend(int senderId, int receiverId) { // shows failed to remove friend because there is no response body, but does work.
         String url = base_url + "/friendship/" + senderId + "/unfriend/" + receiverId;
@@ -331,8 +312,8 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
 
     /**
      * Configures visibility for owner buttons vs non-owner buttons
-     * @param isOwner
-     * @param isFriend
+     * @param isOwner true if we want to show owner buttons, false otherwise
+     * @param isFriend true if profile is a friend, false if not
      */
     private void setupButtonVisibility(boolean isOwner, boolean isFriend) {
         if (isOwner) {
@@ -402,10 +383,8 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
      * Sets up click listeners for the UI
      */
     private void setupClickListeners() {
-        // send user back to the main screen if they are looking at their own profile
-        // or send user back to their profile if they are looking at another profile
+
         back_btn.setOnClickListener(v -> {
-            Log.d("BUTTON_CLICK", "Back button clicked!");
             if (isOwner) { // user is looking at their own profile, send back to main screen
                 Intent intent = new Intent(ProfileActivity.this, MainActivity.class);
                 intent.putExtra("UserInfoToStart", owner_user);
@@ -544,7 +523,8 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     }
 
     /**
-     * displays a grid of current selectable pfps for user to select
+     * displays a grid of current selectable pfps for user to select, along with a click listener
+     * for profile picture changing.
      */
     private void displayPfpSelection() {
         // inflate the pfp grid to UI

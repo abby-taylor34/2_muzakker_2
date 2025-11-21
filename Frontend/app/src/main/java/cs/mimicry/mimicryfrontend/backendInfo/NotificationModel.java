@@ -42,17 +42,12 @@ public class NotificationModel {
     public int getToId() { return toId; }
     public void setToId(int id) { this.toId = id; }
     public String getTimestamp() { return timestamp; }
-    public void setTimestamp(String timestamp) {
-        this.timestamp = timestamp;
-    }
+    public void setTimestamp(String timestamp) { this.timestamp = timestamp; }
     public String getType() {
         return type;
     }
     public void setType(String type) {
         this.type = type;
-    }
-    public boolean isRead() {
-        return read;
     }
     public void setRead(boolean seen) {
         this.read = seen;

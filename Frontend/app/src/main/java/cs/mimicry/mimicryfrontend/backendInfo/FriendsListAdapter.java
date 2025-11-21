@@ -16,18 +16,19 @@ import cs.mimicry.mimicryfrontend.R;
 
 /**
  * @author Corbyn Huynh
- * Adapter class for the friendsList recycler view in ProfileActivity.
+ * Adapter class for the friendsList recycler view in ProfileActivity. Allows for display of
+ * user's friends, showing each respective profile picture and username.
  */
 public class FriendsListAdapter extends RecyclerView.Adapter<FriendsListAdapter.ViewHolder> {
 
-    private List<ProfileFriend> friends; // list of friends to display for adapter
+    private List<ProfileFriendModel> friends; // list of friends to display for adapter
     private OnFriendClickListener listener; // listener for click interactions
 
     public interface OnFriendClickListener {
-        void onFriendClick(ProfileFriend friend);
+        void onFriendClick(ProfileFriendModel friend);
     }
 
-    public FriendsListAdapter(List<ProfileFriend> friends, OnFriendClickListener listener) {
+    public FriendsListAdapter(List<ProfileFriendModel> friends, OnFriendClickListener listener) {
         this.friends = friends;
         this.listener = listener;
     }
@@ -43,7 +44,7 @@ public class FriendsListAdapter extends RecyclerView.Adapter<FriendsListAdapter.
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         // display the name and profile picture for each friend in the friends list
-        ProfileFriend friend = friends.get(position);
+        ProfileFriendModel friend = friends.get(position);
         holder.username.setText(friend.getUsername());
 
         // display the profile picture
