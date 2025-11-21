@@ -29,11 +29,17 @@ public final class GameConstants {
 
     }
 
+    /**
+     * Determines how fast the animations change and the number of animations in a row in the spritesheet per change
+     */
     public static final class Animation{
         public static final int SPEED = 10; //6 animations per second from 60 / animationSpeed
         public static final int AMOUNT = 4; //This is for how many different character sprites there are per animation in the spritesheet
     }
 
+    /**
+     * Future implementation for the game character ID's, will need to be omit to it's own class eventually
+     */
     public static class CurrentPlayer{
         public static int currentPlayerID = 0;
     }

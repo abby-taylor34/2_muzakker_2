@@ -15,6 +15,9 @@ import cs.mimicry.mimicryfrontend.gameEngine.GameActivity;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.interfaces.BitmapMethods;
 
+/**
+ * Enum that contains the sprite info for non-tiles
+ */
 public enum GameCharacters implements BitmapMethods {
     PLAYER(R.drawable.monkey_sprite_sheet),
     PLAYERTWO(R.drawable.caveman_sprite_sheet);

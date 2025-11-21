@@ -60,6 +60,13 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
     private LobbyInfo joiningLobby;
     private boolean isJoiningLobby = false;
 
+    /**
+     *
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     *
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -84,6 +91,9 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
         loadPublicLobbies();
     }
 
+    /**
+     * This method initializes the view since the onCreate method was getting quite large
+     */
     private void initializeViews() {
         lobbyListContainer = findViewById(R.id.linLay);
         goToPrivateLobby = findViewById(R.id.go_to_private_lobby_button);
@@ -418,8 +428,12 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
         finish();
     }
 
-    // ==================== WEBSOCKET LISTENER METHODS ====================
+    // WEBSOCKET LISTENERS
 
+    /**
+     *
+     * @param handshakedata Information about the server handshake.
+     */
     @Override
     public void onWebSocketOpen(ServerHandshake handshakedata) {
         runOnUiThread(() -> {
@@ -432,6 +446,10 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
         });
     }
 
+    /**
+     * Utilizes a switch statement to go to each message in the publicLobbyActivity
+     * @param message The received WebSocket message.
+     */
     @Override
     public void onWebSocketMessage(String message) {
         runOnUiThread(() -> {
@@ -470,6 +488,12 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
         LobbyWebSocketManager.disconnectWebSocket();
     }
 
+    /**
+     *
+     * @param code   The status code indicating the reason for closure.
+     * @param reason A human-readable explanation for the closure.
+     * @param remote Indicates whether the closure was initiated by the remote endpoint.
+     */
     @Override
     public void onWebSocketClose(int code, String reason, boolean remote) {
         runOnUiThread(() -> {
@@ -484,6 +508,10 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
         });
     }
 
+    /**
+     *
+     * @param ex The exception that describes the error.
+     */
     @Override
     public void onWebSocketError(Exception ex) {
         runOnUiThread(() -> {
@@ -498,6 +526,9 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
         });
     }
 
+    /**
+     * checks to see if the websocket is resumed
+     */
     @Override
     protected void onResume() {
         super.onResume();
@@ -507,6 +538,9 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
         loadPublicLobbies();
     }
 
+    /**
+     * Destroys the websocket listener
+     */
     @Override
     protected void onDestroy() {
         super.onDestroy();

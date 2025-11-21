@@ -2,6 +2,9 @@ package cs.mimicry.mimicryfrontend.gameEngine.entities;
 
 import android.graphics.PointF;
 
+/**
+ * Class for the other players in the game
+ */
 public class otherPlayerCharacter extends Characters {
 
     private float targetX;
@@ -9,6 +12,12 @@ public class otherPlayerCharacter extends Characters {
     private int targetDirection;
     private Long userId;
 
+    /**
+     * gathers userID information
+     * @param pos
+     * @param gameCharTypes
+     * @param userId
+     */
     public otherPlayerCharacter(PointF pos, GameCharacters gameCharTypes, Long userId) {
         super(pos, gameCharTypes);
         this.userId = userId;
@@ -41,6 +50,10 @@ public class otherPlayerCharacter extends Characters {
         }
     }
 
+    /**
+     * updates the players accordingly
+     * @param delta
+     */
     public void update(double delta) {
         // Interpolate towards target position for smooth movement
         smoothMove(delta);
@@ -70,11 +83,19 @@ public class otherPlayerCharacter extends Characters {
         }
     }
 
+    /**
+     * Will become new reciever of the other players movement
+     * @param delta
+     */
     private void updateMove(double delta) {
         // Additional movement logic if needed
         // The network position updates are handled in smoothMove()
     }
 
+    /**
+     * Getter for the userID
+     * @return
+     */
     public Long getUserId() {
         return userId;
     }

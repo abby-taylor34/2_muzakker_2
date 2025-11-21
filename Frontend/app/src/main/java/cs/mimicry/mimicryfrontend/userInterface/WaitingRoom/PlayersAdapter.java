@@ -12,16 +12,31 @@ import java.util.List;
 
 import cs.mimicry.mimicryfrontend.R;
 
+/**
+ * Class for the recyclerview methods
+ */
 public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerViewHolder> {
 
     private List<LobbyWaitingRoomActivity.Participant> players;
     private long currentUserId;
 
+    /**
+     * object that contains a list of all of the participants and user id's
+     * @param players
+     * @param currentUserId
+     */
     public PlayersAdapter(List<LobbyWaitingRoomActivity.Participant> players, long currentUserId) {
         this.players = players;
         this.currentUserId = currentUserId;
     }
 
+    /**
+     * Shows all users
+     * @param parent   The ViewGroup into which the new View will be added after it is bound to
+     *                 an adapter position.
+     * @param viewType The view type of the new View.
+     * @return
+     */
     @NonNull
     @Override
     public PlayerViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -30,6 +45,13 @@ public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerVi
         return new PlayerViewHolder(view);
     }
 
+    /**
+     * Shows which player is you and which is the Owner
+     *
+     * @param holder   The ViewHolder which should be updated to represent the contents of the
+     *                 item at the given position in the data set.
+     * @param position The position of the item within the adapter's data set.
+     */
     @Override
     public void onBindViewHolder(@NonNull PlayerViewHolder holder, int position) {
         LobbyWaitingRoomActivity.Participant player = players.get(position);
@@ -78,16 +100,27 @@ public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerVi
         }
     }
 
+    /**
+     * Gtes the number of players in the recycler view
+     * @return
+     */
     @Override
     public int getItemCount() {
         return players.size();
     }
 
+    /**
+     * Another class for the holding of the recycler view
+     */
     static class PlayerViewHolder extends RecyclerView.ViewHolder {
         TextView usernameText;
         TextView readyStatusText;
         TextView characterText;
 
+        /**
+         * Initializes the player in the lobbie's info
+         * @param itemView
+         */
         public PlayerViewHolder(@NonNull View itemView) {
             super(itemView);
             usernameText = itemView.findViewById(R.id.player_username_text);

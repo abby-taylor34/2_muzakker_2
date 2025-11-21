@@ -5,6 +5,9 @@ import android.util.Log;
 
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 
+/**
+ *
+ */
 public abstract class Characters extends Entity{
     protected int animationTick;
     protected int animationIndex;

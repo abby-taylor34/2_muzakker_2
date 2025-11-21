@@ -12,6 +12,9 @@ import android.widget.Button;
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 
+/**
+ * Activity of the main screen where the game is coming from
+ */
 public class MainActivity extends AppCompatActivity {
 
     private Button start_button;
@@ -20,6 +23,13 @@ public class MainActivity extends AppCompatActivity {
     private Button my_account_button;
     private Button create_lobby_button;
 
+    /**
+     *
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     *
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -38,6 +48,10 @@ public class MainActivity extends AppCompatActivity {
         create_lobby_button = findViewById(R.id.create_lobby_button);
 
         start_button.setOnClickListener(new View.OnClickListener() {
+            /**
+             * Sends the info over to publicLobbyActivity
+             * @param v The view that was clicked.
+             */
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(MainActivity.this, publicLobbyActivity.class);
@@ -48,6 +62,10 @@ public class MainActivity extends AppCompatActivity {
 
         my_account_button.setOnClickListener(new View.OnClickListener() {
 
+            /**
+             * Sets the view over to ProfileActivity
+             * @param v The view that was clicked.
+             */
             @Override
             public void onClick(View v) {
                 //start_button.setText(user.getUsername()); //For testing
@@ -59,6 +77,10 @@ public class MainActivity extends AppCompatActivity {
 
         bestiary_button.setOnClickListener(new View.OnClickListener() {
 
+            /**
+             * Sets profile over to Bestiary
+             * @param v The view that was clicked.
+             */
             @Override
             public void onClick(View v) {
                 Intent userIntent = getIntent();
@@ -70,6 +92,10 @@ public class MainActivity extends AppCompatActivity {
         });
 
         create_lobby_button.setOnClickListener(new View.OnClickListener() {
+            /**
+             * Sets the view over to CreateLobbyActivity
+             * @param v The view that was clicked.
+             */
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(MainActivity.this, CreateLobbyActivity.class);

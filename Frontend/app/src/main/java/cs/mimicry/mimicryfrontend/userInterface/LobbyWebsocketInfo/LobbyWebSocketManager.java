@@ -21,8 +21,15 @@ public class LobbyWebSocketManager {
     private LobbyWebSocketClient webSocketClient;
     private LobbyWebsocketListener listener;
 
+    /**
+     * Lobby Websocket
+     */
     private LobbyWebSocketManager() {}
 
+    /**
+     * Synchronized lobbyWebSocketManager which creates a new instance
+     * @return
+     */
     public static synchronized LobbyWebSocketManager getInstance() {
         if (instance == null) {
             instance = new LobbyWebSocketManager();
