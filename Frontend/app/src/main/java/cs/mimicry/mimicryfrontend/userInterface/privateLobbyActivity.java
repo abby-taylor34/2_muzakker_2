@@ -57,6 +57,13 @@ public class privateLobbyActivity extends AppCompatActivity {
     private LobbyInfo joiningLobby;
     private boolean isJoiningLobby = false;
 
+    /**
+     *
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     *
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -73,6 +80,10 @@ public class privateLobbyActivity extends AppCompatActivity {
         privateLobbyBackButton = findViewById(R.id.private_lobby_back_button);
 
         privateLobbyJoinButton.setOnClickListener(new View.OnClickListener() {
+            /**
+             * goes to joinPrivateLobby method
+             * @param v The view that was clicked.
+             */
             @Override
             public void onClick(View v) {
                 try {
@@ -84,6 +95,10 @@ public class privateLobbyActivity extends AppCompatActivity {
         });
 
         privateLobbyBackButton.setOnClickListener(new View.OnClickListener() {
+            /**
+             * Goes to back to the public lobby activity
+             * @param v The view that was clicked.
+             */
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(privateLobbyActivity.this, publicLobbyActivity.class);
@@ -93,6 +108,10 @@ public class privateLobbyActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * HTTP method for joining the private lobby
+     * @throws JSONException
+     */
     void joinPrivateLobby() throws JSONException {
         String lobbyCodeString = privateLobbyEditText.getText().toString().trim();
         int lobbyCode = Integer.parseInt(lobbyCodeString);
@@ -109,12 +128,20 @@ public class privateLobbyActivity extends AppCompatActivity {
                     Log.e("Volley", "Error: " + error.getMessage());
                 }
         ) {
+            /**
+             * Gets the type of the request body
+             * @return
+             */
             @Override
             public String getBodyContentType() {
                 // This tells Volley the type of your request body
                 return "application/json; charset=utf-8";
             }
 
+            /**
+             * Recieves the data and parses it as bytes
+             * @return
+             */
             @Override
             public byte[] getBody() {
                 try {
@@ -130,6 +157,11 @@ public class privateLobbyActivity extends AppCompatActivity {
                 }
             }
 
+            /**
+             * gets the map of the string from the bytes into the JSON headers
+             * @return
+             * @throws AuthFailureError
+             */
             @Override
             public Map<String, String> getHeaders() throws AuthFailureError {
                 Map<String, String> headers = new HashMap<>();

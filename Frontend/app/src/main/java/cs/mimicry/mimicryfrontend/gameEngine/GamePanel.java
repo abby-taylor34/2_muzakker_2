@@ -1,7 +1,7 @@
 package cs.mimicry.mimicryfrontend.gameEngine;
 
 /**
- * @Author: Cole Flickinger
+ * @author: Cole Flickinger
  * Date last editted: 10/25/2025
  * This is the class that acts as the manager for everything.
  * Used to draw and update the game on a canvas/surfaceView
@@ -112,12 +112,17 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         surfaceHolder.unlockCanvasAndPost(c); //Saying take this canvas and draw it
     }
 
-        private void drawPlayer (Canvas c){
-            c.drawBitmap(player.getGameCharType().getSprite(
-                            player.getAnimationIndex(), player.getFaceDir()), //Recieving the direction the player is facing
-                    player.getHitbox().left, player.getHitbox().top, //Setting the hitbox
-                    null); //the paint which is null
-        }
+    /**
+     * draws the player based on their bitmap at the time,
+     * SEE BITMAPMETHODS
+     * @param c
+     */
+    private void drawPlayer (Canvas c){
+        c.drawBitmap(player.getGameCharType().getSprite(
+                        player.getAnimationIndex(), player.getFaceDir()), //Recieving the direction the player is facing
+                player.getHitbox().left, player.getHitbox().top, //Setting the hitbox
+                null); //the paint which is null
+    }
 
         /**
          * For further implementation, we use polymorphism(big word!) so we can render whatever character, npc or monster from this
@@ -131,7 +136,10 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
                     null);
         }
 
-
+    /**
+     * Updates all necessary objects, players, and map camera
+     * @param delta
+     */
     public void update(double delta){
 
         updatePlayerMove(delta);
@@ -215,16 +223,31 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
     }
 
+    /**
+     * See TouchEvents class
+     * @param holder The SurfaceHolder whose surface has changed.
+     * @param format The new {@link PixelFormat} of the surface.
+     * @param width The new width of the surface.
+     * @param height The new height of the surface.
+     */
     @Override
     public void surfaceChanged(@NonNull SurfaceHolder holder, int format, int width, int height) {
 
     }
 
+    /**
+     * See TouchEventsClass
+     * @param holder The SurfaceHolder whose surface is being created.
+     */
     @Override
     public void surfaceCreated(@NonNull SurfaceHolder holder) {
         gameLoop.startGameLoop();
     }
 
+    /**
+     * See TouchEventsClass
+     * @param holder The SurfaceHolder whose surface is being destroyed.
+     */
     @Override
     public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
 

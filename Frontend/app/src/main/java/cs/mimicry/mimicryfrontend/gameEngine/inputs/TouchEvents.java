@@ -2,7 +2,7 @@ package cs.mimicry.mimicryfrontend.gameEngine.inputs;
 
 
 /**
- * @Author: Cole Flickinger
+ * @author: Cole Flickinger
  * Date last edited: 10/15/2025
  * This is the class for touch events. Represents the calculations for the joystick mostly
  */
@@ -17,7 +17,9 @@ import android.view.MotionEvent;
 
 import cs.mimicry.mimicryfrontend.gameEngine.GamePanel;
 
-
+/**
+ * Class for the on touch events of the game
+ */
 public class TouchEvents {
 
 
@@ -51,18 +53,11 @@ public class TouchEvents {
      */
     public void draw(Canvas c){
         c.drawCircle(xCenter, yCenter, radius, circlePaint);
-
-
         if(touchDown){
             c.drawLine(xCenter, yCenter, touchX, touchY, yellowPaint);
             c.drawLine(xCenter, yCenter, touchX, yCenter, yellowPaint);
             c.drawLine(touchX, touchY, touchX, yCenter, yellowPaint);
         }
-
-
-
-
-
 
     }
 
@@ -77,13 +72,9 @@ public class TouchEvents {
             case MotionEvent.ACTION_DOWN:
                 float x = event.getX(); //Gets the mouse's click coordinates
                 float y = event.getY();
-
-
                 float a = Math.abs(x - xCenter); //Remember Pythagorean theorem lol
                 float b = Math.abs(y - yCenter);
                 float c = (float)Math.hypot(a,b);
-
-
                 if(c <= radius){ //Only activates if the joystick is pressed outside of the circles radius
                     touchDown = true;
                     touchX = x;
@@ -91,33 +82,19 @@ public class TouchEvents {
                 }
                 break;
             case MotionEvent.ACTION_MOVE:
-
-
                 if(touchDown){ //This part gets the where the mouse clicks and sends that information to the gamePanel
                     touchX = event.getX();
                     touchY = event.getY();
-
-
                     float xDiff = touchX - xCenter;
                     float yDiff = touchY - yCenter;
-
-
                     gamePanel.setPlayerMoveTrue(new PointF(xDiff, yDiff));
                 }
                 break;
-
-
             case MotionEvent.ACTION_UP: //If we aren't clicking/touching the screen anymore, we don't want to more
                 touchDown = false;
                 gamePanel.setPlayerMoveFalse();
-
-
                 break;
-
-
         }
         return true;
-
-
     }
 }

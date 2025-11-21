@@ -13,18 +13,23 @@ import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 
 /**
- * @author Corbyn Huynh and Cole Flickinger
- * MainActivity is the main hub of UI for the user to access different activities. Allows the user
- * to travel to activities: Create A Lobby, Join A Lobby, Bestiary, and Profile
+ * Activity of the main screen where the game is coming from
  */
 public class MainActivity extends AppCompatActivity {
 
     private Button start_button;
     private Button bestiary_button;
 
-    private Button profile_button;
+    private Button my_account_button;
     private Button create_lobby_button;
 
+    /**
+     *
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     *
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -32,19 +37,21 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         Intent userIntent = getIntent();
         User user = (User) userIntent.getParcelableExtra("UserInfoToStart");
+        //setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
 
-        /* Initialize UI elements */
         start_button = findViewById(R.id.start_button_main);
 
         bestiary_button = findViewById(R.id.bestiary_button);
 
-        profile_button = findViewById(R.id.my_account_btn);
+        my_account_button = findViewById(R.id.my_account_btn);
 
         create_lobby_button = findViewById(R.id.create_lobby_button);
 
-        /* Click listeners */
-        // Button to join a lobby
         start_button.setOnClickListener(new View.OnClickListener() {
+            /**
+             * Sends the info over to publicLobbyActivity
+             * @param v The view that was clicked.
+             */
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(MainActivity.this, publicLobbyActivity.class);
@@ -53,20 +60,27 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // Button to profile
-        profile_button.setOnClickListener(new View.OnClickListener() {
+        my_account_button.setOnClickListener(new View.OnClickListener() {
 
+            /**
+             * Sets the view over to ProfileActivity
+             * @param v The view that was clicked.
+             */
             @Override
             public void onClick(View v) {
+                //start_button.setText(user.getUsername()); //For testing
                 Intent intent = new Intent(MainActivity.this, ProfileActivity.class);
-                intent.putExtra("UserInfoToProfile", user);
-                startActivity(intent);
+                intent.putExtra("UserInfoToProfile", user); //Here we get the user info so that we don't have
+                startActivity(intent);                         //to continuously call get functions for user info
             }
         });
 
-        // Button to bestiary
         bestiary_button.setOnClickListener(new View.OnClickListener() {
 
+            /**
+             * Sets profile over to Bestiary
+             * @param v The view that was clicked.
+             */
             @Override
             public void onClick(View v) {
                 Intent userIntent = getIntent();
@@ -77,8 +91,11 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // Button to create a lobby
         create_lobby_button.setOnClickListener(new View.OnClickListener() {
+            /**
+             * Sets the view over to CreateLobbyActivity
+             * @param v The view that was clicked.
+             */
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(MainActivity.this, CreateLobbyActivity.class);

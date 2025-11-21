@@ -24,6 +24,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 
+/**
+ * For the logging in and retreival of user data via the database
+ */
 public class LoginActivity extends AppCompatActivity {
 
     public User userInfo;
@@ -34,6 +37,13 @@ public class LoginActivity extends AppCompatActivity {
     private boolean loggedIn;
     private TextView testText;
 
+    /**
+     *
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     *
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
             super.onCreate(savedInstanceState);
@@ -47,6 +57,10 @@ public class LoginActivity extends AppCompatActivity {
             testText = findViewById(R.id.testText);
 
             loginButton.setOnClickListener(new View.OnClickListener() {
+                /**
+                 * Calls to the loginUser method in order to get the HTTP call for the user
+                 * @param v The view that was clicked.
+                 */
                 @Override
                 public void onClick(View v) {
                     try {
@@ -58,6 +72,10 @@ public class LoginActivity extends AppCompatActivity {
             });
 
             signupButton.setOnClickListener(new View.OnClickListener() {
+                /**
+                 * Sets the view to SignUpActivity
+                 * @param v The view that was clicked.
+                 */
                     @Override
                     public void onClick(View v) {
                         Intent intent = new Intent(LoginActivity.this, SignupActivity.class);
@@ -65,6 +83,11 @@ public class LoginActivity extends AppCompatActivity {
                     }
             });
     }
+
+    /**
+     * Gets the user info via a HTTP Request  and passes those into a parcelable known as User
+     * @throws JSONException
+     */
     void loginUser() throws JSONException {
         //String email = .getText().toString().trim();
         String username = usernameEditText.getText().toString().trim();

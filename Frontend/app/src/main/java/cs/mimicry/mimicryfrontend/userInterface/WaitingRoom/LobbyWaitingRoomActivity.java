@@ -39,9 +39,11 @@ import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocke
 import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebsocketListener;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
-
+/**
+ * Class which contains the websocket logic and receiving info for the joining and readying up in lobbies as well
+ * as HTTP functions to ensure things are smooth and caught by the database.
+ */
 public class LobbyWaitingRoomActivity extends AppCompatActivity implements LobbyWebsocketListener {
-
 
     private static final String TAG = "LobbyWaitingRoom";
     private static final String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080";
@@ -50,7 +52,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     //private static final String WS_URL = "ws://10.0.2.2:8080";
 
 
-    // UI Components
+    //UI
     private TextView lobbyNameText;
     private TextView lobbyCodeText;
     private TextView playerCountText;
@@ -61,7 +63,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     private Button leaveLobbyButton;
 
 
-    // Data
+    //Data
     private User currentUser;
     private LobbyInfo lobbyInfo;
     private List<Participant> playersList = new ArrayList<>();
@@ -73,6 +75,14 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     private boolean isLeaving = false;
 
 
+    /**
+     * initialization of the view from start of view, collects parcelables and such
+     *
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     *
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -118,6 +128,9 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     }
 
 
+    /**
+     * Helper method to initialize views from xml file
+     */
     private void initializeViews() {
         lobbyNameText = findViewById(R.id.lobby_name_text);
         lobbyCodeText = findViewById(R.id.lobby_code_text);
@@ -143,6 +156,9 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     }
 
 
+    /**
+     * Helper method that calls to helper class that is able to set up and update the recycler view
+     */
     private void setupRecyclerView() {
         playersAdapter = new PlayersAdapter(playersList, currentUser.getId());
         playersRecyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -150,6 +166,9 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     }
 
 
+    /**
+     * Call from the websocket that updates the player count in the lobby object
+     */
     private void updateLobbyInfo() {
         lobbyNameText.setText(lobbyInfo.getName());
         lobbyCodeText.setText("Lobby Code: " + lobbyInfo.getLobbyCode());
@@ -157,6 +176,9 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     }
 
 
+    /**
+     * Updates the player count in the lobby
+     */
     private void updatePlayerCount() {
         int current = playersList.size() > 0 ? playersList.size() : lobbyInfo.getCurrentPlayers();
         int max = lobbyInfo.getMaxPlayers();
@@ -332,6 +354,9 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     }
 
 
+    /**
+     * Sets the ready button to match whatever state the lobby participants are in
+     */
     private void updateReadyButtonState() {
         readyButton.setText(isReady ? "Not Ready" : "Ready");
         readyButton.setBackgroundColor(getResources().getColor(
@@ -340,6 +365,9 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     }
 
 
+    /**
+     * Used to initialize the lobbyToGame service as described but not yet implemented in the backend
+     */
     private void startGame() {
         if (!isOwner) {
             Toast.makeText(this, "Only the owner can start the game", Toast.LENGTH_SHORT).show();
@@ -420,6 +448,10 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     // WEBSOCKET LISTENING METHODS
 
 
+    /**
+     * Opens websocket
+     * @param handshakedata Information about the server handshake.
+     */
     @Override
     public void onWebSocketOpen(ServerHandshake handshakedata) {
         runOnUiThread(() -> {
@@ -433,6 +465,10 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     }
 
 
+    /**
+     * switch statement that listens to the websocket and calls to specified functions based on what is happening.
+     * @param message The received WebSocket message.
+     */
     @Override
     public void onWebSocketMessage(String message) {
         runOnUiThread(() -> {
@@ -776,6 +812,13 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     }
 
 
+    /**
+     * Closes the websocket and renders the lobby status text as diconnected
+     *
+     * @param code   The status code indicating the reason for closure.
+     * @param reason A human-readable explanation for the closure.
+     * @param remote Indicates whether the closure was initiated by the remote endpoint.
+     */
     @Override
     public void onWebSocketClose(int code, String reason, boolean remote) {
         runOnUiThread(() -> {
@@ -794,6 +837,10 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     }
 
 
+    /**
+     * Describes whatever error is received from the websocket
+     * @param ex The exception that describes the error.
+     */
     @Override
     public void onWebSocketError(Exception ex) {
         runOnUiThread(() -> {
@@ -808,6 +855,9 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     }
 
 
+    /**
+     * Destroys websocket connection
+     */
     @Override
     protected void onDestroy() {
 
@@ -827,8 +877,9 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
      * Inner class representing a participant in the lobby
      */
     public static class Participant {
-        public Long participantId;       // The participant record ID
-        public Long participantUserId;   // The actual user ID
+        public Long participantId;       //The participant record ID
+        public Long participantUserId;   //The actual user ID
+
         public String username;
         public boolean ready;
         public String characterDecal;

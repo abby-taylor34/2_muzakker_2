@@ -31,6 +31,9 @@ import static com.mimicry.Lobbies.Lobbies.LobbyStatus.IN_GAME;
 @RequiredArgsConstructor
 public class LobbyToGameService {
 
+    /**
+     * Repository imports for the service functionality.
+     */
     private final LobbiesRepository lobbiesRepo;
     private final LobbyParticipantsRepository participantsRepo;
     private final GameRepository gameRepo;
