@@ -1,8 +1,13 @@
-package cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo;
+package cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications;
 
 import org.java_websocket.handshake.ServerHandshake;
 
-public interface LobbyWebsocketListener {
+/**
+ * Interface defining methods for handling WebSocket events.
+ * Implement this interface to listen for WebSocket connection,
+ * message, closure, and error events.
+ */
+public interface NotificationsWebSocketListener {
 
     /**
      * Called when the WebSocket connection is successfully opened.
@@ -17,7 +22,6 @@ public interface LobbyWebsocketListener {
      * @param message The received WebSocket message.
      */
     void onWebSocketMessage(String message);
-
 
     /**
      * Called when the WebSocket connection is closed.

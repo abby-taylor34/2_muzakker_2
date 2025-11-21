@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend.userInterface.WaitingRoom;
+package cs.mimicry.mimicryfrontend.userInterface.Lobbies.WaitingRoom;
 
 
 import android.content.Intent;
@@ -32,11 +32,11 @@ import java.util.List;
 
 
 import cs.mimicry.mimicryfrontend.R;
-import cs.mimicry.mimicryfrontend.backendInfo.LobbyInfo;
-import cs.mimicry.mimicryfrontend.backendInfo.User;
+import cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo.LobbyInfo;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
 import cs.mimicry.mimicryfrontend.gameEngine.GameActivity;
-import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocketManager;
-import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebsocketListener;
+import cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo.LobbyWebSocketManager;
+import cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo.LobbyWebsocketListener;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
 /**
@@ -64,7 +64,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
 
     //Data
-    private User currentUser;
+    private UserModel currentUserModel;
     private LobbyInfo lobbyInfo;
     private List<Participant> playersList = new ArrayList<>();
     private PlayersAdapter playersAdapter;
@@ -94,19 +94,19 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
 
         Intent intent = getIntent();
-        currentUser = intent.getParcelableExtra("user");
-        System.out.println(currentUser.getId());
+        currentUserModel = intent.getParcelableExtra("user");
+        System.out.println(currentUserModel.getId());
         lobbyInfo = intent.getParcelableExtra("lobbyInfo");
 
 
-        if (currentUser == null || lobbyInfo == null) {
+        if (currentUserModel == null || lobbyInfo == null) {
             Toast.makeText(this, "Error loading lobby", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
 
 
-        isOwner = lobbyInfo.getOwnerId().equals((long)currentUser.getId());
+        isOwner = lobbyInfo.getOwnerId().equals((long) currentUserModel.getId());
 
 
         initializeViews();
@@ -160,7 +160,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
      * Helper method that calls to helper class that is able to set up and update the recycler view
      */
     private void setupRecyclerView() {
-        playersAdapter = new PlayersAdapter(playersList, currentUser.getId());
+        playersAdapter = new PlayersAdapter(playersList, currentUserModel.getId());
         playersRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         playersRecyclerView.setAdapter(playersAdapter);
     }
@@ -214,7 +214,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
 
         LobbyWebSocketManager.getInstance().sendJoinLobby(
-                (long) currentUser.getId(),
+                (long) currentUserModel.getId(),
                 lobbyInfo.getLobbyCode()
         );
 
@@ -222,7 +222,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         System.out.println("Is this working?");
 
 
-        Log.d(TAG, "Joining lobby session - userId: " + currentUser.getId() +
+        Log.d(TAG, "Joining lobby session - userId: " + currentUserModel.getId() +
                 ", lobbyCode: " + lobbyInfo.getLobbyCode());
 
 
@@ -276,7 +276,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
 
                             // Store our own participant ID and ready state
-                            if (player.participantUserId.equals((long)currentUser.getId())) {
+                            if (player.participantUserId.equals((long) currentUserModel.getId())) {
                                 myParticipantId = player.participantUserId;
                                 isReady = player.ready;
                                 updateReadyButtonState();
@@ -328,10 +328,10 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
         // Send via WebSocket with USER ID, not participant ID
         LobbyWebSocketManager.getInstance().sendReadyStatus(
-                (long) currentUser.getId(),  //Need to use the userID
+                (long) currentUserModel.getId(),  //Need to use the userID
                 newReadyState
         );
-        System.out.println("UserID = " + (long)currentUser.getId());
+        System.out.println("UserID = " + (long) currentUserModel.getId());
 
 
         // Optimistically update local state
@@ -342,7 +342,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         // Update local player list
         for (Participant player : playersList) {
             if (player.participantUserId != null &&
-                    player.participantUserId.equals((long)currentUser.getId())) {
+                    player.participantUserId.equals((long) currentUserModel.getId())) {
                 player.ready = isReady;
                 playersAdapter.notifyDataSetChanged();
                 break;
@@ -398,7 +398,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
 
         // Send start game message via WebSocket
-        LobbyWebSocketManager.getInstance().sendStartGame((long)currentUser.getId());
+        LobbyWebSocketManager.getInstance().sendStartGame((long) currentUserModel.getId());
 
 
         statusText.setText("Status: Starting game...");
@@ -423,7 +423,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
 
         // Send WebSocket leave message - backend handles database cleanup
-        LobbyWebSocketManager.getInstance().sendLeaveLobby((long)currentUser.getId());
+        LobbyWebSocketManager.getInstance().sendLeaveLobby((long) currentUserModel.getId());
 
 
         Toast.makeText(this, "Leaving lobby...", Toast.LENGTH_SHORT).show();
@@ -438,7 +438,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
             finish();
         }, 500);
         Intent intent = new Intent(this, MainActivity.class);
-        intent.putExtra("UserInfoToStart", currentUser);
+        intent.putExtra("UserInfoToStart", currentUserModel);
         intent.putExtra("lobbyInfo", lobbyInfo);
         startActivity(intent);
         finish();
@@ -736,7 +736,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
 
         lobbyInfo.setOwnerId(newOwnerId);
-        isOwner = newOwnerId.equals((long)currentUser.getId());
+        isOwner = newOwnerId.equals((long) currentUserModel.getId());
 
 
         // Update owner status in players list by userId
@@ -766,7 +766,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
         // Navigate to game activity
         Intent gameIntent = new Intent(this, GameActivity.class);
-        gameIntent.putExtra("user", currentUser);
+        gameIntent.putExtra("user", currentUserModel);
         gameIntent.putExtra("lobbyInfo", lobbyInfo);
         startActivity(gameIntent);
         finish();

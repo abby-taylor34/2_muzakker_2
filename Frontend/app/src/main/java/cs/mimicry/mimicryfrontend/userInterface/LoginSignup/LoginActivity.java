@@ -1,8 +1,7 @@
-package cs.mimicry.mimicryfrontend.userInterface;
+package cs.mimicry.mimicryfrontend.userInterface.LoginSignup;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.Parcelable;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
@@ -22,14 +21,15 @@ import org.json.JSONObject;
 import androidx.appcompat.app.AppCompatActivity;
 
 import cs.mimicry.mimicryfrontend.R;
-import cs.mimicry.mimicryfrontend.backendInfo.User;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
+import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
 /**
  * For the logging in and retreival of user data via the database
  */
 public class LoginActivity extends AppCompatActivity {
 
-    public User userInfo;
+    public UserModel userModelInfo;
     private EditText usernameEditText;  // define username edittext variable
     private EditText passwordEditText;  // define password edittext variable
     private Button loginButton;         // define login button variable
@@ -118,9 +118,9 @@ public class LoginActivity extends AppCompatActivity {
                             boolean is_admin = response.optBoolean("is_admin");
                             if(checkUser.equals(username)){
                                 if(checkPass.equals(password)){
-                                    userInfo = new User(id, username, email, password, times_user_changes, is_admin, "");
+                                    userModelInfo = new UserModel(id, username, email, password, times_user_changes, is_admin, "");
                                     Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-                                    intent.putExtra("UserInfoToStart", userInfo);
+                                    intent.putExtra("UserInfoToStart", userModelInfo);
                                     startActivity(intent);
                                 } else {
                                     testText.setText("Error, password incorrect");

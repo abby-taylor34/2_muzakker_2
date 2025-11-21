@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend.backendInfo;
+package cs.mimicry.mimicryfrontend.userInterface;
 
 import android.content.Context;
 import android.graphics.Bitmap;

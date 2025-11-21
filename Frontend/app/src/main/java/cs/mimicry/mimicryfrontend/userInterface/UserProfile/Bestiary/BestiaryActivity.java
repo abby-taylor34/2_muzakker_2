@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend.userInterface;
+package cs.mimicry.mimicryfrontend.userInterface.UserProfile.Bestiary;
 
 import android.app.AlertDialog;
 import android.content.Intent;
@@ -10,9 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import cs.mimicry.mimicryfrontend.R;
-import cs.mimicry.mimicryfrontend.backendInfo.BestiaryBeastModel;
-import cs.mimicry.mimicryfrontend.backendInfo.User;
-import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
+import cs.mimicry.mimicryfrontend.userInterface.VolleySingleton;
+import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
 import android.util.Log;
 import android.view.View;
@@ -37,7 +37,7 @@ import org.json.JSONObject;
  */
 public class BestiaryActivity extends AppCompatActivity {
     private String BASE_URL;
-    private User user; // the user who is accessing their bestiary
+    private UserModel userModel; // the user who is accessing their bestiary
     private List<BestiaryBeastModel> userBestiary = new ArrayList<>(); // list of user's beast information
     private int index = -1; // "page" of the bestiary we are looking at; -1 = cover page
     private int id; // the user's id for information access
@@ -64,9 +64,9 @@ public class BestiaryActivity extends AppCompatActivity {
         // Getting user information from MainActivity
         Intent userIntent = getIntent();
         if (userIntent != null) {
-            user = (User) userIntent.getParcelableExtra("UserInfoToBestiary");
-            assert user != null;
-            id = user.getId();
+            userModel = (UserModel) userIntent.getParcelableExtra("UserInfoToBestiary");
+            assert userModel != null;
+            id = userModel.getId();
         }
 
         /*
@@ -113,9 +113,9 @@ public class BestiaryActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 Intent userIntent = getIntent();
-                User user = (User) userIntent.getParcelableExtra("UserInfoToBestiary");
+                UserModel userModel = (UserModel) userIntent.getParcelableExtra("UserInfoToBestiary");
                 Intent intent = new Intent(BestiaryActivity.this, MainActivity.class);
-                intent.putExtra("UserInfoToStart", user);
+                intent.putExtra("UserInfoToStart", userModel);
                 startActivity(intent);
 
             }

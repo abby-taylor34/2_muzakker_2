@@ -1,10 +1,9 @@
-package cs.mimicry.mimicryfrontend.backendInfo;
+package cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications;
 
 import android.util.Log;
 
 import com.google.gson.Gson;
 
-import org.java_websocket.WebSocketListener;
 import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.handshake.ServerHandshake;
 

@@ -7,9 +7,6 @@ package cs.mimicry.mimicryfrontend.gameEngine;
  * Used to draw and update the game on a canvas/surfaceView
  */
 
-import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.user;
-import static cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketManager.webSocketClient;
-
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -21,12 +18,10 @@ import android.view.SurfaceView;
 
 import androidx.annotation.NonNull;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
 import cs.mimicry.mimicryfrontend.gameEngine.entities.Characters;
-import cs.mimicry.mimicryfrontend.gameEngine.entities.GameCharacters;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.Player;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.otherPlayerCharacter;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.MapManager;
@@ -35,7 +30,6 @@ import cs.mimicry.mimicryfrontend.gameEngine.inputs.Coordinates;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.TouchEvents;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.ReceivePlayersInfo;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.SendPlayerInfo;
-import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketManager;
 
 public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private Paint redPaint = new Paint();

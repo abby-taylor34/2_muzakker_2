@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend.userInterface;
+package cs.mimicry.mimicryfrontend.userInterface.Lobbies;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -12,7 +12,6 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
-import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
@@ -27,11 +26,12 @@ import java.net.URI;
 import java.net.URISyntaxException;
 
 import cs.mimicry.mimicryfrontend.R;
-import cs.mimicry.mimicryfrontend.backendInfo.LobbyInfo;
-import cs.mimicry.mimicryfrontend.backendInfo.User;
-import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocketManager;
-import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebsocketListener;
-import cs.mimicry.mimicryfrontend.userInterface.WaitingRoom.LobbyWaitingRoomActivity;
+import cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo.LobbyInfo;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
+import cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo.LobbyWebSocketManager;
+import cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo.LobbyWebsocketListener;
+import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
+import cs.mimicry.mimicryfrontend.userInterface.Lobbies.WaitingRoom.LobbyWaitingRoomActivity;
 
 /**
  * Activity for browsing and joining public lobbies.
@@ -56,7 +56,7 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
     private Button publicLobbyBackButton;
     private TextView emptyStateText;
 
-    private User user;
+    private UserModel userModel;
     private LobbyInfo joiningLobby;
     private boolean isJoiningLobby = false;
 
@@ -74,15 +74,15 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
 
         // Get user from intent
         Intent userIntent = getIntent();
-        user = (User) userIntent.getParcelableExtra("StartPageToPublicJoin");
+        userModel = (UserModel) userIntent.getParcelableExtra("StartPageToPublicJoin");
 
-        if (user == null) {
+        if (userModel == null) {
             Toast.makeText(this, "Error: User information missing", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
 
-        Log.d(TAG, "User: " + user.getUsername() + " (ID: " + user.getId() + ")");
+        Log.d(TAG, "User: " + userModel.getUsername() + " (ID: " + userModel.getId() + ")");
 
         // Set this activity as the WebSocket listener
         LobbyWebSocketManager.getInstance().setWebSocketListener(this);
@@ -271,7 +271,7 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
             joiningLobby.setStatus(lobbyJson.optString("status", "WAITING"));
 
             // Build URL with query parameters
-            String url = JOIN_URL + "?lobbyCode=" + lobbyCode + "&userId=" + user.getId();
+            String url = JOIN_URL + "?lobbyCode=" + lobbyCode + "&userId=" + userModel.getId();
 
             Log.d(TAG, "Sending join request to: " + url);
             Toast.makeText(this, "Joining lobby...", Toast.LENGTH_SHORT).show();
@@ -317,11 +317,11 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
 //                    return;
 //                }
 
-                Log.d(TAG, "Joining lobby session - userId: " + user.getId() +
+                Log.d(TAG, "Joining lobby session - userId: " + userModel.getId() +
                         ", lobbyCode: " + joiningLobby.getLobbyCode());
 
                 LobbyWebSocketManager.getInstance().sendJoinLobby(
-                        (long) user.getId(),
+                        (long) userModel.getId(),
                         joiningLobby.getLobbyCode()
                 );
                 System.out.println("hello I am working");
@@ -402,7 +402,7 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
         Log.d(TAG, "Navigating to waiting room for lobby: " + joiningLobby.getLobbyCode());
 
         Intent intent = new Intent(publicLobbyActivity.this, LobbyWaitingRoomActivity.class);
-        intent.putExtra("user", user);
+        intent.putExtra("user", userModel);
         intent.putExtra("lobbyInfo", joiningLobby);
         startActivity(intent);
         finish(); // Finish this activity so user can't go back
@@ -413,7 +413,7 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
      */
     private void navigateToPrivateLobby() {
         Intent intent = new Intent(publicLobbyActivity.this, privateLobbyActivity.class);
-        intent.putExtra("UserInfoToEdit", user);
+        intent.putExtra("UserInfoToEdit", userModel);
         startActivity(intent);
     }
 
@@ -423,7 +423,7 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
     private void navigateBack() {
         LobbyWebSocketManager.disconnectWebSocket();
         Intent intent = new Intent(publicLobbyActivity.this, MainActivity.class);
-        intent.putExtra("UserInfoToStart", user);
+        intent.putExtra("UserInfoToStart", userModel);
         startActivity(intent);
         finish();
     }

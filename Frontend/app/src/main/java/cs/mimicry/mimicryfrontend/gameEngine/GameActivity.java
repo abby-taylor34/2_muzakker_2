@@ -8,11 +8,7 @@ import android.view.KeyEvent;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import org.java_websocket.handshake.ServerHandshake;
-
-import cs.mimicry.mimicryfrontend.backendInfo.User;
-import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
-import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketListener;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
@@ -25,7 +21,7 @@ public class GameActivity extends AppCompatActivity{
     public static int GAME_WIDTH;
     public static int GAME_HEIGHT;
 
-    public static User user;
+    public static UserModel userModel;
 
     private WebSocketManager webSocketManager;
     private Long gameId;

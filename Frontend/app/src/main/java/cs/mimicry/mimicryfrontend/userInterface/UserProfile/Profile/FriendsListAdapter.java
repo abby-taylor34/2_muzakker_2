@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend.backendInfo;
+package cs.mimicry.mimicryfrontend.userInterface.UserProfile.Profile;
 
 import android.content.Context;
 import android.view.LayoutInflater;
