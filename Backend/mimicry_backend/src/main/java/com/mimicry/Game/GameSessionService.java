@@ -13,6 +13,16 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Service class responsible for managing active game sessions,
+ * including recording player actions, updating participant statistics,
+ * and finalizing games when they conclude.
+ *
+ * This service interacts with {@link Game}, {@link com.mimicry.GameParticipants.GameParticipants},
+ * and {@link Lobbies} to ensure all game data is consistently persisted.
+ *
+ * AUTHOR: ANNA HLUSAK
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -23,7 +33,12 @@ public class GameSessionService {
     private final UserRepository userRepo;
 
     /**
-     * Records that a player killed a monster.
+     * Records that a player has killed a monster during a game.
+     * Updates the participant's monster kill count and awards XP.
+     *
+     * @param gameId   the ID of the game the player is in
+     * @param userId   the ID of the player performing the action
+     * @param xpGained the amount of XP earned for the kill
      */
     public void recordMonsterKill(Long gameId, Long userId, int xpGained) {
         gameParticipantsRepo.findByGameGameIdAndUserId(gameId, userId)
@@ -35,7 +50,12 @@ public class GameSessionService {
     }
 
     /**
-     * Records that a player opened a chest
+     * Records that a player has opened a chest during a game.
+     *
+     * @param gameId     the ID of the game the player is in
+     * @param userId     the ID of the player opening the chest
+     * @param isMainChest whether the chest is the main chest of the game
+     * @param xpGained    the amount of XP awarded for opening the chest
      */
     public void recordChestOpen(Long gameId, Long userId, boolean isMainChest, int xpGained) {
         gameParticipantsRepo.findByGameGameIdAndUserId(gameId, userId)
@@ -47,7 +67,18 @@ public class GameSessionService {
     }
 
     /**
-     * Finalizes game and updates all participant records
+     * Finalizes a game session by:
+     *   Setting the winning player and closing the game
+     *   Saving the final XP, placement, and survival time for each participant
+     *   Marking the associated lobby as completed
+     *
+     * This method is transactional to ensure all game-ending operations
+     * are committed atomically.
+     *
+     * @param gameId        the ID of the game to finalize
+     * @param rankedPlayers ordered list of players ranked by final performance (winner first)
+     * @param totalTicks    total number of ticks the game lasted (10 ticks = 1 second)
+     * @throws RuntimeException if the game cannot be found
      */
     @Transactional
     public void finalizeGame(Long gameId, List<GameSession.Player> rankedPlayers, int totalTicks) {
