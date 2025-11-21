@@ -8,6 +8,7 @@ import cs.mimicry.mimicryfrontend.gameEngine.entities.GameCharacters;
 public class otherPlayerCharacter extends Characters {
     public otherPlayerCharacter(PointF pos, GameCharacters gameCharTypes){
         super(pos, gameCharTypes);
+        System.out.println(pos.x + ", " + pos.y);
     }
 
     public void update(double delta){ //Same idea as the players delta speed

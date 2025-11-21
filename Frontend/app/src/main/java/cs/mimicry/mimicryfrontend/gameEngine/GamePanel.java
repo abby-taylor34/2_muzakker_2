@@ -101,6 +101,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         /* Other Players */
         player2 = new otherPlayerCharacter(new PointF(spawnCoords[1].getCoordX() * -1, spawnCoords[1].getCoordY() * -1), GameCharacters.OTHER_PLAYER);
+
         /*
         System.out.println(spawnCoords[0].getCoordX() + " " + spawnCoords[0].getCoordY());
         System.out.println(spawnCoords[1].getCoordX() + " " + spawnCoords[1].getCoordY());
@@ -138,7 +139,6 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         drawCharacter(c, player2);
 
         touchEvents.draw(c);
-
 
         surfaceHolder.unlockCanvasAndPost(c); //Saying take this canvas and draw it
     }
