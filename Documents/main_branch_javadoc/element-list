@@ -1,0 +1,17 @@
+cs.mimicry.mimicryfrontend.gameEngine
+cs.mimicry.mimicryfrontend.gameEngine.entities
+cs.mimicry.mimicryfrontend.gameEngine.entities.monsters
+cs.mimicry.mimicryfrontend.gameEngine.environments
+cs.mimicry.mimicryfrontend.gameEngine.helpers
+cs.mimicry.mimicryfrontend.gameEngine.helpers.interfaces
+cs.mimicry.mimicryfrontend.gameEngine.inputs
+cs.mimicry.mimicryfrontend.gameEngine.multiplayer
+cs.mimicry.mimicryfrontend.userInterface
+cs.mimicry.mimicryfrontend.userInterface.Lobbies
+cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo
+cs.mimicry.mimicryfrontend.userInterface.Lobbies.WaitingRoom
+cs.mimicry.mimicryfrontend.userInterface.LoginSignup
+cs.mimicry.mimicryfrontend.userInterface.UserProfile
+cs.mimicry.mimicryfrontend.userInterface.UserProfile.Bestiary
+cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications
+cs.mimicry.mimicryfrontend.userInterface.UserProfile.Profile
