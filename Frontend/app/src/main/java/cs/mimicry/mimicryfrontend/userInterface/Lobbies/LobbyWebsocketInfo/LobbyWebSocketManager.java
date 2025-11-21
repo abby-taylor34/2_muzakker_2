@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo;
+package cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo;
 
 import android.util.Log;
 

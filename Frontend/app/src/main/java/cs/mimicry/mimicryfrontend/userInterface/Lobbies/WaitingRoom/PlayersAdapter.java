@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend.userInterface.WaitingRoom;
+package cs.mimicry.mimicryfrontend.userInterface.Lobbies.WaitingRoom;
 
 import android.view.LayoutInflater;
 import android.view.View;

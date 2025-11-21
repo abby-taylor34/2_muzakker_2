@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend.userInterface;
+package cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications;
 
 import android.app.AlertDialog;
 import android.content.Intent;
@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.util.Log;
 import android.widget.Button;
 import android.widget.ImageButton;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -16,22 +15,15 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.google.gson.Gson;
-import com.google.gson.JsonSyntaxException;
 
 import org.java_websocket.handshake.ServerHandshake;
-import org.json.JSONException;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import cs.mimicry.mimicryfrontend.R;
-import cs.mimicry.mimicryfrontend.backendInfo.NotificationModel;
-import cs.mimicry.mimicryfrontend.backendInfo.NotificationsAdapter;
-import cs.mimicry.mimicryfrontend.backendInfo.NotificationsWebSocketListener;
-import cs.mimicry.mimicryfrontend.backendInfo.NotificationsWebSocketManager;
-import cs.mimicry.mimicryfrontend.backendInfo.OnNotificationActionListener;
-import cs.mimicry.mimicryfrontend.backendInfo.User;
-import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Profile.ProfileActivity;
+import cs.mimicry.mimicryfrontend.userInterface.VolleySingleton;
 
 /**
  * @author Corbyn Huynh
@@ -51,7 +43,7 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
     private ImageButton notifications_back_btn; // back btn to profile
     private Button clear_notifications_btn; // clear notifications btn
     private RecyclerView notifications_list; // recycler view that holds notifications
-    private User user; // current user object
+    private UserModel userModel; // current user object
     private String base_url; // http url
     private List<NotificationModel> notificationModels; // current list of notifications for adapter
     private NotificationsWebSocketManager ws_manager; // notification websocket manager
@@ -80,8 +72,8 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         // grab user object from ProfileActivity
         Intent userIntent = getIntent();
         if (userIntent != null) {
-            user = (User) userIntent.getParcelableExtra("UserInfoToNotifications");
-            assert user != null;
+            userModel = (UserModel) userIntent.getParcelableExtra("UserInfoToNotifications");
+            assert userModel != null;
         }
 
         // initialize UI elements
@@ -122,7 +114,7 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         // send user back to Profile page, and pass user object back
         notifications_back_btn.setOnClickListener(v -> {
             Intent intent = new Intent(NotificationsActivity.this, ProfileActivity.class);
-            intent.putExtra("UserInfoToProfile", user);
+            intent.putExtra("UserInfoToProfile", userModel);
             startActivity(intent);
         });
 
@@ -151,9 +143,9 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
 
         // construct the NotificationModel object to be sent over websocket
         newNotification.setMessage("");
-        newNotification.setFromUsername(user.getUsername());
+        newNotification.setFromUsername(userModel.getUsername());
         newNotification.setToUsername("");
-        newNotification.setFromId(user.getId());
+        newNotification.setFromId(userModel.getId());
         newNotification.setToId(0);
         newNotification.setType("CLEAR_NOTIFICATIONS");
         newNotification.setTimestamp("");

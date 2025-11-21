@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend.userInterface;
+package cs.mimicry.mimicryfrontend.userInterface.Lobbies;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -6,21 +6,15 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
-import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 
 import org.json.JSONException;
@@ -33,10 +27,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 import cs.mimicry.mimicryfrontend.R;
-import cs.mimicry.mimicryfrontend.backendInfo.LobbyInfo;
-import cs.mimicry.mimicryfrontend.backendInfo.User;
-import cs.mimicry.mimicryfrontend.userInterface.LobbyWebsocketInfo.LobbyWebSocketManager;
-import cs.mimicry.mimicryfrontend.userInterface.WaitingRoom.LobbyWaitingRoomActivity;
+import cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo.LobbyInfo;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
+import cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo.LobbyWebSocketManager;
+import cs.mimicry.mimicryfrontend.userInterface.Lobbies.WaitingRoom.LobbyWaitingRoomActivity;
 
 public class privateLobbyActivity extends AppCompatActivity {
 
@@ -46,7 +40,7 @@ public class privateLobbyActivity extends AppCompatActivity {
 
     private Button privateLobbyBackButton;
 
-    private User user;
+    private UserModel userModel;
 
     private static final String TAG = "PublicLobbyActivity";
     private static final String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080";
@@ -71,7 +65,7 @@ public class privateLobbyActivity extends AppCompatActivity {
         setContentView(R.layout.activity_private_lobby);
 
         Intent userIntent = getIntent();
-        user = (User) userIntent.getParcelableExtra("UserInfoToStart");
+        userModel = (UserModel) userIntent.getParcelableExtra("UserInfoToStart");
 
         privateLobbyJoinButton = findViewById(R.id.join_private_button);
 
@@ -102,7 +96,7 @@ public class privateLobbyActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(privateLobbyActivity.this, publicLobbyActivity.class);
-                intent.putExtra("UserInfoToEdit", user);
+                intent.putExtra("UserInfoToEdit", userModel);
                 startActivity(intent);
             }
         });
@@ -146,7 +140,7 @@ public class privateLobbyActivity extends AppCompatActivity {
             public byte[] getBody() {
                 try {
                     JSONObject jsonBody = new JSONObject();
-                    jsonBody.put("email", user.getEmail());
+                    jsonBody.put("email", userModel.getEmail());
                     jsonBody.put("password", "123");
 
                     // Convert JSON to bytes
@@ -193,11 +187,11 @@ public class privateLobbyActivity extends AppCompatActivity {
 //                    return;
 //                }
 
-                Log.d(TAG, "Joining lobby session - userId: " + user.getId() +
+                Log.d(TAG, "Joining lobby session - userId: " + userModel.getId() +
                         ", lobbyCode: " + joiningLobby.getLobbyCode());
 
                 LobbyWebSocketManager.getInstance().sendJoinLobby(
-                        (long) user.getId(),
+                        (long) userModel.getId(),
                         joiningLobby.getLobbyCode()
                 );
                 System.out.println("hello I am working");
@@ -242,7 +236,7 @@ public class privateLobbyActivity extends AppCompatActivity {
             joiningLobby.setStatus(lobbyJson.optString("status", "WAITING"));
 
             // Build URL with query parameters
-            String url = JOIN_URL + "?lobbyCode=" + lobbyCode + "&userId=" + user.getId();
+            String url = JOIN_URL + "?lobbyCode=" + lobbyCode + "&userId=" + userModel.getId();
 
             Log.d(TAG, "Sending join request to: " + url);
             Toast.makeText(this, "Joining lobby...", Toast.LENGTH_SHORT).show();
@@ -332,7 +326,7 @@ public class privateLobbyActivity extends AppCompatActivity {
         Log.d(TAG, "Navigating to waiting room for lobby: " + joiningLobby.getLobbyCode());
 
         Intent intent = new Intent(privateLobbyActivity.this, LobbyWaitingRoomActivity.class);
-        intent.putExtra("user", user);
+        intent.putExtra("user", userModel);
         intent.putExtra("lobbyInfo", joiningLobby);
         startActivity(intent);
         finish(); // Finish this activity so user can't go back

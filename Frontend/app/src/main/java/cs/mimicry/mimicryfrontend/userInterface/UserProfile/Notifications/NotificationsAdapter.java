@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend.backendInfo;
+package cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,7 +8,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import cs.mimicry.mimicryfrontend.R;

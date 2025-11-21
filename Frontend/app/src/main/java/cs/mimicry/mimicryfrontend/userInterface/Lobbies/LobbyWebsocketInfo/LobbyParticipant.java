@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend.backendInfo;
+package cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo;
 
 import android.os.Parcel;
 import android.os.Parcelable;

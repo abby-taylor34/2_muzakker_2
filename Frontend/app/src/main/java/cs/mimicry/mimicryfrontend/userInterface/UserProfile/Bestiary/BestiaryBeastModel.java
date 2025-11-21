@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend.backendInfo;
+package cs.mimicry.mimicryfrontend.userInterface.UserProfile.Bestiary;
 
 /**
  * @author Corbyn Huynh

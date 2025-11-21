@@ -10,7 +10,11 @@ import android.view.View;
 import android.widget.Button;
 
 import cs.mimicry.mimicryfrontend.R;
-import cs.mimicry.mimicryfrontend.backendInfo.User;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
+import cs.mimicry.mimicryfrontend.userInterface.Lobbies.CreateLobbyActivity;
+import cs.mimicry.mimicryfrontend.userInterface.Lobbies.publicLobbyActivity;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Bestiary.BestiaryActivity;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Profile.ProfileActivity;
 
 /**
  * Activity of the main screen where the game is coming from
@@ -36,7 +40,7 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
         Intent userIntent = getIntent();
-        User user = (User) userIntent.getParcelableExtra("UserInfoToStart");
+        UserModel userModel = (UserModel) userIntent.getParcelableExtra("UserInfoToStart");
         //setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
 
         start_button = findViewById(R.id.start_button_main);
@@ -55,7 +59,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(MainActivity.this, publicLobbyActivity.class);
-                intent.putExtra("StartPageToPublicJoin", user);
+                intent.putExtra("StartPageToPublicJoin", userModel);
                 startActivity(intent);
             }
         });
@@ -70,7 +74,7 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View v) {
                 //start_button.setText(user.getUsername()); //For testing
                 Intent intent = new Intent(MainActivity.this, ProfileActivity.class);
-                intent.putExtra("UserInfoToProfile", user); //Here we get the user info so that we don't have
+                intent.putExtra("UserInfoToProfile", userModel); //Here we get the user info so that we don't have
                 startActivity(intent);                         //to continuously call get functions for user info
             }
         });
@@ -84,9 +88,9 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 Intent userIntent = getIntent();
-                User user = (User) userIntent.getParcelableExtra("UserInfoToStart");
+                UserModel userModel = (UserModel) userIntent.getParcelableExtra("UserInfoToStart");
                 Intent intent = new Intent(MainActivity.this, BestiaryActivity.class);
-                intent.putExtra("UserInfoToBestiary", user);
+                intent.putExtra("UserInfoToBestiary", userModel);
                 startActivity(intent);
             }
         });
@@ -99,7 +103,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(MainActivity.this, CreateLobbyActivity.class);
-                intent.putExtra("startPageToCreateLobby", user);
+                intent.putExtra("startPageToCreateLobby", userModel);
                 startActivity(intent);
             }
         });

@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend.userInterface;
+package cs.mimicry.mimicryfrontend.userInterface.UserProfile.Profile;
 
 import android.app.AlertDialog;
 import android.content.Intent;
@@ -32,13 +32,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import cs.mimicry.mimicryfrontend.R;
-import cs.mimicry.mimicryfrontend.backendInfo.FriendsListAdapter;
-import cs.mimicry.mimicryfrontend.backendInfo.NotificationModel;
-import cs.mimicry.mimicryfrontend.backendInfo.NotificationsWebSocketListener;
-import cs.mimicry.mimicryfrontend.backendInfo.NotificationsWebSocketManager;
-import cs.mimicry.mimicryfrontend.backendInfo.ProfileFriendModel;
-import cs.mimicry.mimicryfrontend.backendInfo.User;
-import cs.mimicry.mimicryfrontend.backendInfo.VolleySingleton;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications.NotificationModel;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications.NotificationsActivity;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications.NotificationsWebSocketListener;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications.NotificationsWebSocketManager;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
+import cs.mimicry.mimicryfrontend.userInterface.VolleySingleton;
+import cs.mimicry.mimicryfrontend.userInterface.LoginSignup.LoginActivity;
+import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
 /**
  * @author Corbyn Huynh
@@ -61,7 +62,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     private String base_url;
     private String profile_username;
     private String ws_base_url; //
-    private User owner_user; // user object of the logged in user
+    private UserModel owner_userModel; // user object of the logged in user
     private final String[] pfpNames = {"pfp_default", "pfp_1", "pfp_2"}; // pfp names from drawables
     private final int[] pfpIds = {R.drawable.pfp_default, R.drawable.pfp_1, R.drawable.pfp_2}; // pfp drawable ids
     private int profile_id = -1; // the id of the current profile the client is viewing
@@ -90,8 +91,8 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
 
         Intent userIntent = getIntent();
         if (userIntent != null) {
-            owner_user = (User) userIntent.getParcelableExtra("UserInfoToProfile");
-            assert owner_user != null;
+            owner_userModel = (UserModel) userIntent.getParcelableExtra("UserInfoToProfile");
+            assert owner_userModel != null;
         }
 
         // Initialize ALL UI elements
@@ -103,20 +104,20 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         // Load profile data (async)
         int friendId = userIntent.getIntExtra("FriendId", -1);
         if (friendId != -1) {
-            getProfile(friendId, owner_user.getId());
+            getProfile(friendId, owner_userModel.getId());
             getFriends(friendId);
             profile_id = friendId;
         } else {
-            getProfile(owner_user.getId(), owner_user.getId());
-            getFriends(owner_user.getId());
-            profile_id = owner_user.getId();
+            getProfile(owner_userModel.getId(), owner_userModel.getId());
+            getFriends(owner_userModel.getId());
+            profile_id = owner_userModel.getId();
         }
 
         // set up friendslist Recycler View
         setupFriendsRecyclerView();
 
         // setup websocket manager
-        String ws_url = ws_base_url + owner_user.getUsername();
+        String ws_url = ws_base_url + owner_userModel.getUsername();
         NotificationsWebSocketManager.getInstance().connectWebSocket(ws_url);
         NotificationsWebSocketManager.getInstance().setWebSocketListener(ProfileActivity.this);
 
@@ -237,7 +238,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         adapter = new FriendsListAdapter(friendsList, friend -> {
             if (!isOwner) return;
             Intent intent = new Intent(ProfileActivity.this, ProfileActivity.class);
-            intent.putExtra("UserInfoToProfile", owner_user);
+            intent.putExtra("UserInfoToProfile", owner_userModel);
             intent.putExtra("FriendId", friend.getFriendId());
             startActivity(intent);
         });
@@ -256,7 +257,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                 response -> {
                     try {
                         int playerId = response.getInt("id");  // get id of searched user
-                        int viewerId = owner_user.getId(); // get id of current client's user
+                        int viewerId = owner_userModel.getId(); // get id of current client's user
 
                         // get the profile and display using our requested id
                         getProfile(playerId, viewerId);
@@ -286,7 +287,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         String url = base_url + "/friendship/" + senderId + "/request/" + receiverId;
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, null,
                 response -> {Toast.makeText(this, "Friend request sent!", Toast.LENGTH_SHORT).show();
-            sendFriendRequestNotification(owner_user.getUsername(), profile_username);}
+            sendFriendRequestNotification(owner_userModel.getUsername(), profile_username);}
                 ,
                 error -> Toast.makeText(this, "Friend request failed", Toast.LENGTH_SHORT).show());
 
@@ -387,12 +388,12 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         back_btn.setOnClickListener(v -> {
             if (isOwner) { // user is looking at their own profile, send back to main screen
                 Intent intent = new Intent(ProfileActivity.this, MainActivity.class);
-                intent.putExtra("UserInfoToStart", owner_user);
+                intent.putExtra("UserInfoToStart", owner_userModel);
                 startActivity(intent);
             } else { // user is looking at another profile, display their own account
-                getProfile(owner_user.getId(), owner_user.getId());
-                getFriends(owner_user.getId());
-                profile_id = owner_user.getId();
+                getProfile(owner_userModel.getId(), owner_userModel.getId());
+                getFriends(owner_userModel.getId());
+                profile_id = owner_userModel.getId();
             }
         });
 
@@ -412,7 +413,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                     .setTitle("Add friend")
                     .setMessage("Send friend request to this user. Confirm?")
                     .setPositiveButton("Send friend request", (dialogue, which) -> {
-                        addFriend(owner_user.getId(), profile_id);
+                        addFriend(owner_userModel.getId(), profile_id);
                     })
                     .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
                     .setIcon(android.R.drawable.ic_dialog_alert)
@@ -427,7 +428,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                     .setTitle("Remove friend")
                     .setMessage("Remove this friend from your friends list. Confirm?")
                     .setPositiveButton("Remove friend", (dialogue, which) -> {
-                        removeFriend(owner_user.getId(), profile_id);
+                        removeFriend(owner_userModel.getId(), profile_id);
                     })
                     .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
                     .setIcon(android.R.drawable.ic_dialog_alert)
@@ -455,7 +456,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         // takes user to their notifications page
         notifications.setOnClickListener(v -> {
             Intent intent = new Intent(ProfileActivity.this, NotificationsActivity.class);
-            intent.putExtra("UserInfoToNotifications", owner_user);
+            intent.putExtra("UserInfoToNotifications", owner_userModel);
             startActivity(intent);
         });
 
@@ -467,11 +468,11 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         // when apply is clicked,
         apply.setOnClickListener(v -> {
             String newUsername = username.getText().toString().trim();
-            if (newUsername.isEmpty() || newUsername.equals(owner_user.getUsername())) {
+            if (newUsername.isEmpty() || newUsername.equals(owner_userModel.getUsername())) {
                 Toast.makeText(this,
                                 "Username cannot be empty or is the same.", Toast.LENGTH_SHORT)
                         .show();
-                username.setText(owner_user.getUsername());
+                username.setText(owner_userModel.getUsername());
             } else {
                 new AlertDialog.Builder(this)
                         .setTitle("Change username to " + newUsername + "?")
@@ -491,13 +492,13 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
      * @param newUsername the new username for the user
      */
     private void updateUsername(String newUsername) {
-        String url = base_url + "/user/" + owner_user.getId();
+        String url = base_url + "/user/" + owner_userModel.getId();
 
         JSONObject jsonBody = new JSONObject();
         try {
             jsonBody.put("username", newUsername);
-            jsonBody.put("email", owner_user.getEmail());
-            jsonBody.put("password", owner_user.getPassword());
+            jsonBody.put("email", owner_userModel.getEmail());
+            jsonBody.put("password", owner_userModel.getPassword());
         } catch (JSONException e) {
             e.printStackTrace();
             return;
@@ -576,7 +577,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
      */
     private void updatePfp(String selected) {
         Log.d("PFP_UPDATE", selected);
-        String url = base_url + "/profiles/player/" + owner_user.getId() + "/profile-pic?profilePicture=" +
+        String url = base_url + "/profiles/player/" + owner_userModel.getId() + "/profile-pic?profilePicture=" +
                 selected;
 
         StringRequest request = new StringRequest(Request.Method.PUT, url,
@@ -597,7 +598,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
      * sends delete request to delete owner user's account
      */
     private void deleteUser() throws JSONException {
-        String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/" + owner_user.getId();
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/" + owner_userModel.getId();
 
         StringRequest deleteReq = new StringRequest(
                 Request.Method.DELETE, url,
@@ -629,7 +630,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         n.setToUsername(receiverUsername);
 
         // new to and from id fields
-        n.setFromId(owner_user.getId());
+        n.setFromId(owner_userModel.getId());
         n.setToId(profile_id);
         n.setType("FRIEND_REQUEST");
         n.setTimestamp("");

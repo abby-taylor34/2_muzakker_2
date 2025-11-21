@@ -17,33 +17,33 @@
         android:usesCleartextTraffic="true"
         >
         <activity
-            android:name=".userInterface.NotificationsActivity"
+            android:name=".userInterface.UserProfile.Notifications.NotificationsActivity"
             android:exported="false" />
         <activity
-            android:name=".userInterface.WaitingRoom.LobbyWaitingRoomActivity"
+            android:name=".userInterface.Lobbies.WaitingRoom.LobbyWaitingRoomActivity"
             android:exported="false" />
         <activity
-            android:name=".userInterface.CreateLobbyActivity"
+            android:name=".userInterface.Lobbies.CreateLobbyActivity"
             android:exported="false" />
         <activity
-            android:name=".userInterface.privateLobbyActivity"
+            android:name=".userInterface.Lobbies.privateLobbyActivity"
             android:exported="false" />
         <activity
-            android:name=".userInterface.BestiaryActivity"
+            android:name=".userInterface.UserProfile.Bestiary.BestiaryActivity"
             android:exported="false" />
         <activity
-            android:name=".userInterface.publicLobbyActivity"
+            android:name=".userInterface.Lobbies.publicLobbyActivity"
             android:exported="false" />
-        <activity android:name=".userInterface.ProfileActivity"
+        <activity android:name=".userInterface.UserProfile.Profile.ProfileActivity"
             android:exported="false"/>
         <activity
             android:name=".gameEngine.GameActivity"
             android:exported="false" />
         <activity
-            android:name=".userInterface.SignupActivity"
+            android:name=".userInterface.LoginSignup.SignupActivity"
             android:exported="false" />
         <activity
-            android:name=".userInterface.LoginActivity"
+            android:name=".userInterface.LoginSignup.LoginActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

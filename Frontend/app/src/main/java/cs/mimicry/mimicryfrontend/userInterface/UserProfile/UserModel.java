@@ -1,4 +1,4 @@
-package cs.mimicry.mimicryfrontend.backendInfo;
+package cs.mimicry.mimicryfrontend.userInterface.UserProfile;
 
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -6,7 +6,7 @@ import android.os.Parcelable;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-public class User extends AppCompatActivity implements Parcelable {
+public class UserModel extends AppCompatActivity implements Parcelable {
 
     private String username;
     private String password;
@@ -16,7 +16,7 @@ public class User extends AppCompatActivity implements Parcelable {
     private boolean is_admin;
     private String webSocketURL;
 
-    public User(int id, String username, String email, String password, int times_user_changed, boolean is_admin, String webSocketURL){
+    public UserModel(int id, String username, String email, String password, int times_user_changed, boolean is_admin, String webSocketURL){
         this.id = id;
         this.username = username;
         this.email = email;
@@ -26,7 +26,7 @@ public class User extends AppCompatActivity implements Parcelable {
         this.webSocketURL = webSocketURL;
     }
 
-    protected User(Parcel in) {
+    protected UserModel(Parcel in) {
         username = in.readString();
         password = in.readString();
         email = in.readString();
@@ -36,15 +36,15 @@ public class User extends AppCompatActivity implements Parcelable {
         webSocketURL = in.readString();
     }
 
-    public static final Creator<User> CREATOR = new Creator<User>() {
+    public static final Creator<UserModel> CREATOR = new Creator<UserModel>() {
         @Override
-        public User createFromParcel(Parcel in) {
-            return new User(in);
+        public UserModel createFromParcel(Parcel in) {
+            return new UserModel(in);
         }
 
         @Override
-        public User[] newArray(int size) {
-            return new User[size];
+        public UserModel[] newArray(int size) {
+            return new UserModel[size];
         }
     };
 
