@@ -6,9 +6,13 @@ import cs.mimicry.mimicryfrontend.gameEngine.entities.Characters;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.GameCharacters;
 
 public class otherPlayerCharacter extends Characters {
+    public float posX;
+    public float posY;
     public otherPlayerCharacter(PointF pos, GameCharacters gameCharTypes){
         super(pos, gameCharTypes);
-        System.out.println(pos.x + ", " + pos.y);
+        //System.out.println(pos.x + ", " + pos.y);
+        this.posX = pos.x;
+        this.posY = pos.y;
     }
 
     public void update(double delta){ //Same idea as the players delta speed
@@ -21,6 +25,14 @@ public class otherPlayerCharacter extends Characters {
         /*
         Current ideas is to have the skeleton object have it's own distinct faceDir
          */
+    }
+
+    public float getPosX(){
+        return posX;
+    }
+
+    public float getPosY(){
+        return posY;
     }
 
 }
