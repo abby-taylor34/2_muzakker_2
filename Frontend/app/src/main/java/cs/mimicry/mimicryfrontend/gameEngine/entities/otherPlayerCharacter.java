@@ -9,7 +9,7 @@ public class otherPlayerCharacter extends Characters {
     public float posX;
     public float posY;
     public otherPlayerCharacter(PointF pos, GameCharacters gameCharTypes){
-        super(pos, gameCharTypes);
+        super(pos, GameCharacters.OTHER_PLAYER);
         //System.out.println(pos.x + ", " + pos.y);
         this.posX = pos.x;
         this.posY = pos.y;
