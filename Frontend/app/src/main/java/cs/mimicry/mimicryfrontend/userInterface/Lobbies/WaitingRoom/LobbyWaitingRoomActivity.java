@@ -391,10 +391,10 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         }
 
 
-        if (playersList.size() < 2) {
-            Toast.makeText(this, "Need at least 2 players to start", Toast.LENGTH_SHORT).show();
-            return;
-        }
+//        if (playersList.size() < 2) {
+//            Toast.makeText(this, "Need at least 2 players to start", Toast.LENGTH_SHORT).show();
+//            return;
+//        }
 
 
         // Send start game message via WebSocket
@@ -505,7 +505,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                         handleOwnerChanged(json);
                         break;
                     case "start_success":
-
+                        System.out.println("start success?");
 
                     case "game_starting":
                         handleGameStart();
