@@ -44,9 +44,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private SurfaceHolder surfaceHolder; //Allows us to acess the surfaceHolder from other methods besides surfaceCreated
 
     private float playerX = GAME_WIDTH / 2, playerY = GAME_HEIGHT / 2;
-    private float cameraX;
-    private float cameraY;
-    //private float playerCameraX, playerCameraY;
+    private float cameraX = 0;
+    private float cameraY = 0;
+    private float playerCameraX, playerCameraY;
     protected boolean movePlayer;
     private PointF lastTouchDiff;
     private Random rand = new Random();
@@ -100,7 +100,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         otherPlayers = new otherPlayerCharacter[4];
 
         /* Other Players */
-        player2 = new otherPlayerCharacter(new PointF(0, 0), GameCharacters.OTHER_PLAYER);
+        //player2 = new otherPlayerCharacter(new PointF(spawnCoords[1].getCoordX(), spawnCoords[1].getCoordY()), GameCharacters.OTHER_PLAYER);
+        player2 = new otherPlayerCharacter(new PointF(spawnCoords[1].getCoordX() * -1, spawnCoords[1].getCoordY() * -1), GameCharacters.OTHER_PLAYER);
         //System.out.println(player2.getPosX());
         //System.out.println(player2.getPosY());
         /*
@@ -115,10 +116,12 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         /* if statements for receivable from the game information detailing which player goes where */
         //System.out.println(spawnCoords[1].getCoordX());
         //System.out.println(spawnCoords[1].getCoordY());
-        cameraX = spawnCoords[1].getCoordX() * -1;
-        cameraY = spawnCoords[1].getCoordY() * -1;
-        System.out.println("Initializatiom: " + cameraX);
-        System.out.println("Initializatiom: " + cameraY);
+        playerCameraX = spawnCoords[1].getCoordX() * -1;
+        playerCameraY = spawnCoords[1].getCoordY() * -1;
+        System.out.println("Initializatiom: " + playerCameraX);
+        System.out.println("Initializatiom: " + playerCameraY);
+        System.out.println("Player2 created: " + (player2 != null));
+        System.out.println("Player2 type: " + player2.getGameCharType());
     }
 
     /**
@@ -137,7 +140,12 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         //float player2posX = player2.getPosX() + cameraX;
         //float player2posY = player2.getPosY() + cameraY;
-        drawCharacter(c, player2, player2.getPosX(), player2.getPosY());
+        //drawCharacter(c, player2,  cameraX + (GAME_WIDTH/2),  cameraY + (GAME_HEIGHT/2));
+        //drawCharacter(c, player2, GAME_WIDTH/2, GAME_HEIGHT/2);
+
+        float adjustedCameraX = playerCameraX + 50;
+        float adjustedCameraY = playerCameraY + 50;
+        drawCharacter(c, player2, adjustedCameraX, adjustedCameraY);
 
         touchEvents.draw(c);
 
@@ -149,6 +157,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
                 player.getAnimationIndex(), player.getFaceDir()) , //Recieving the direction the player is facing
                 player.getHitbox().left, player.getHitbox().top, //Setting the hitbox
                 null); //the paint which is null
+
+        //System.out.println("Player hitbox: " + player.getHitbox().left + ", " + player.getHitbox().top);
+        //System.out.println("Player character: "  + playerCameraX);
 
         //System.out.println("Player1: " + player.getHitbox().left);
         //System.out.println("Player1: " + player.getHitbox().right);
@@ -162,13 +173,14 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private void drawCharacter(Canvas canvas, Characters c, float posX, float posY){
         canvas.drawBitmap(c.getGameCharType().getSprite(
                 c.getAnimationIndex(), c.getFaceDir()),
-                posX, posY,
+                playerCameraX + c.getHitbox().left, playerCameraY + c.getHitbox().right,
                 null);
+        //System.out.println("second character " + playerCameraY);
 
-        float P2posX = spawnCoords[0].getCoordX() * -1 + cameraX;
-        float P2posY = spawnCoords[0].getCoordY() * -1 + cameraY;
-        System.out.println("Player2Y: " + P2posX);
-        System.out.println("Player2X: " + P2posY);
+        //float P2posX = spawnCoords[0].getCoordX() * -1 + cameraX;
+        //float P2posY = spawnCoords[0].getCoordY() * -1 + cameraY;
+        //System.out.println("Player2Y: " + P2posX);
+        //System.out.println("Player2X: " + P2posY);
         //System.out.println(c.getGameCharType().toString());
         //System.out.println(posX);
         //System.out.println(posY);
@@ -178,7 +190,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         updatePlayerMove(delta);
         player.update(delta, movePlayer);
         //Can add the same thing for any characters
+        //System.out.println(playerCameraX);
         mapManager.setCameraValues(cameraX, cameraY);
+        mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);
         //mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);
         //System.out.println(playerCameraX);
     }
@@ -248,8 +262,10 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         //float yPosToCheck = playerY + cameraY * -1 + deltaY * -1 + pHeight;
 
        // if (HelpMethods.canWalkHere(xPosToCheck, yPosToCheck, mapManager.getCurrentMap())){
-            cameraX += deltaX;
-            cameraY += deltaY;
+            playerCameraX += deltaX;
+            playerCameraY += deltaY;
+            //System.out.println(playerCameraY);
+            //System.out.println(cameraY);
             //System.out.println(playerCameraX);
             //System.out.println(cameraX); //-22888.973
             //System.out.println(cameraY); //-23712.6

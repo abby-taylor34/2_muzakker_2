@@ -54,13 +54,13 @@ public class MapManager {
      * @param cameraY
      */
     public void setCameraValues(float cameraX, float cameraY){
-        this.cameraX = cameraX + (GAME_WIDTH/2);
-        this.cameraY = cameraY + (GAME_HEIGHT/2);
+        this.cameraX = cameraX;
+        this.cameraY = cameraY;
     }
 
     public void setPlayerCameraValues(float playerCameraX, float playerCameraY){
-        this.playerCameraX = playerCameraX;
-        this.playerCameraY = playerCameraY;
+        this.playerCameraX = playerCameraX + cameraX;
+        this.playerCameraY = playerCameraY + cameraY + GAME_HEIGHT/2;
     }
 
     public boolean canMoveHere(float x, float y){
@@ -114,8 +114,8 @@ public class MapManager {
                 }
 
                 if (sprite != null && !sprite.isRecycled()) {
-                    c.drawBitmap(sprite, i * GameConstants.Sprite.MAP_SIZE + cameraX,
-                            j * GameConstants.Sprite.MAP_SIZE + cameraY, null);
+                    c.drawBitmap(sprite, i * GameConstants.Sprite.MAP_SIZE + playerCameraX,
+                            j * GameConstants.Sprite.MAP_SIZE + playerCameraY, null);
                 } else {
                     Log.e("MapManager", "Sprite missing or recycled for ID: " + spriteId);
                 }
@@ -189,12 +189,12 @@ public class MapManager {
         //System.out.println("world map height " + getWorldMapSize().y);
         //System.out.println(GAME_HEIGHT + " , " + GAME_WIDTH);
         //float padding = GameConstants.Sprite.CHARACTER_DEFAULT_SIZE * 2;
-        spawnCoords[0]  = new Coordinates(getWorldMapSize().x - GAME_WIDTH , getWorldMapSize().y - GAME_HEIGHT); //Should set player1 position in the bottom right(?)
+        spawnCoords[0]  = new Coordinates(getWorldMapSize().x - (GAME_WIDTH/2) , getWorldMapSize().y - (GAME_HEIGHT/2)); //Should set player1 position in the bottom right(?)
         //System.out.println(spawnCoords[0].getCoordX());
-        spawnCoords[1] = new Coordinates(GAME_WIDTH, getWorldMapSize().y - GAME_HEIGHT ); //Should set player2 in the bottom left
+        spawnCoords[1] = new Coordinates((GAME_WIDTH/2), getWorldMapSize().y -  GAME_HEIGHT); //Should set player2 in the bottom left
         //System.out.println(spawnCoords[1].getCoordX());
         //System.out.println(spawnCoords[1].getCoordY());
-        spawnCoords[2] = new Coordinates(GAME_WIDTH,  GAME_HEIGHT); //Should set player3 position in the top left
+        spawnCoords[2] = new Coordinates(GAME_WIDTH/2,  GAME_HEIGHT/2); //Should set player3 position in the top left
         spawnCoords[3] = new Coordinates(getWorldMapSize().x - GAME_WIDTH,  GAME_HEIGHT); //Should set player4 position in the top right
         return spawnCoords;
     }
