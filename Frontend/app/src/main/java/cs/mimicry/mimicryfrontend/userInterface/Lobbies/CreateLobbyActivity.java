@@ -107,9 +107,6 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         createLobbyBackButton = findViewById(R.id.create_lobby_back_button);
         deleteLobby = findViewById(R.id.create_lobby_delete_button);
 
-
-
-
         createPrivateLobby.setOnClickListener(v -> createLobby(true));
         createPublicLobby.setOnClickListener(v -> createLobby(false));
         deleteLobby.setOnClickListener(v -> {deleteLobby();});
