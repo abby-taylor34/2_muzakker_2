@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 
 
@@ -500,9 +501,9 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         String url = BASE_URL + "/lobbies/owner/" + userModel.getId();
 
 
-        JsonObjectRequest deleteReq = new JsonObjectRequest(
+        StringRequest deleteReq = new StringRequest(
                 Request.Method.DELETE,
-                url, null,
+                url,
                 response -> {
                     Toast.makeText(this, "Successfully deleted lobby: " + response, Toast.LENGTH_SHORT).show();
                     Log.d(TAG, "Lobby deleted successfully");
