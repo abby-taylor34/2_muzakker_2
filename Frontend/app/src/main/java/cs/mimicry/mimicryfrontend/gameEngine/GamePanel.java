@@ -120,6 +120,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         playerCameraY = spawnCoords[1].getCoordY() * -1;
         System.out.println("Initializatiom: " + playerCameraX);
         System.out.println("Initializatiom: " + playerCameraY);
+        System.out.println("Player2: " + player2.getPosX());
+        System.out.println("Player2: " + player2.getPosY());
         System.out.println("Player2 created: " + (player2 != null));
         System.out.println("Player2 type: " + player2.getGameCharType());
     }
@@ -143,9 +145,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         //drawCharacter(c, player2,  cameraX + (GAME_WIDTH/2),  cameraY + (GAME_HEIGHT/2));
         //drawCharacter(c, player2, GAME_WIDTH/2, GAME_HEIGHT/2);
 
-        float adjustedCameraX = playerCameraX + 50;
-        float adjustedCameraY = playerCameraY + 50;
-        drawCharacter(c, player2, adjustedCameraX, adjustedCameraY);
+        //float adjustedCameraX = playerCameraX + 50;
+        //float adjustedCameraY = playerCameraY + 50;
+        drawCharacter(c, player2, player2.getPosX(), player2.getPosY());
 
         touchEvents.draw(c);
 
@@ -172,8 +174,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
      */
     private void drawCharacter(Canvas canvas, Characters c, float posX, float posY){
         canvas.drawBitmap(c.getGameCharType().getSprite(
-                c.getAnimationIndex(), c.getFaceDir()),
-                playerCameraX + c.getHitbox().left, playerCameraY + c.getHitbox().right,
+                c.getAnimationIndex(), c.getFaceDir()), player2.getPosX(), player2.getPosY(),
+                /*player2.getPosX() + c.getHitbox().left, player2.getPosY() + c.getHitbox().right, */
                 null);
         //System.out.println("second character " + playerCameraY);
 
@@ -184,6 +186,10 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         //System.out.println(c.getGameCharType().toString());
         //System.out.println(posX);
         //System.out.println(posY);
+        float p2posX = player2.getPosX() + c.getHitbox().left;
+        float p2posY = player2.getPosY() + c.getHitbox().right;
+        System.out.println("Player2 x: " + p2posX);
+        System.out.println("Player2 y: " + p2posY);
     }
 
     public void update(double delta){
