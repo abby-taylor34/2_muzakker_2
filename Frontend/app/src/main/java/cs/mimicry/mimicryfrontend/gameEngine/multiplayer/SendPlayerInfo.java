@@ -1,14 +1,10 @@
 package cs.mimicry.mimicryfrontend.gameEngine.multiplayer;
 
-import android.content.Context;
 import android.graphics.PointF;
 
 import org.java_websocket.handshake.ServerHandshake;
 
-import cs.mimicry.mimicryfrontend.gameEngine.GamePanel;
-import cs.mimicry.mimicryfrontend.gameEngine.entities.Player;
-
-public class SendPlayerInfo implements WebSocketListener{
+public class SendPlayerInfo implements MultiplayerWebSocketListener {
 
     private float x;
     private float y;

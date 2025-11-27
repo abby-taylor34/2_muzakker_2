@@ -10,15 +10,11 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
-import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 
 import org.java_websocket.handshake.ServerHandshake;
@@ -29,10 +25,9 @@ import org.json.JSONObject;
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.backendInfo.User;
 import cs.mimicry.mimicryfrontend.gameEngine.GameActivity;
-import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketListener;
-import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketManager;
+import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.MultiplayerWebSocketListener;
 
-public class publicLobbyActivity extends AppCompatActivity implements WebSocketListener {
+public class publicLobbyActivity extends AppCompatActivity implements MultiplayerWebSocketListener {
 
     private Button go_to_private_lobby;
     private TextView testText;

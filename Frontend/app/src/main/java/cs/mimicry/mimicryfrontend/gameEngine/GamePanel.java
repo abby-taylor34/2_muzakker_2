@@ -101,36 +101,29 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         otherPlayers = new otherPlayerCharacter[4];
 
         /* Other Players */
-        //player2 = new otherPlayerCharacter(new PointF(spawnCoords[1].getCoordX(), spawnCoords[1].getCoordY()), GameCharacters.OTHER_PLAYER);
+        //Player in the bottom left
         player2 = new otherPlayerCharacter(new PointF(
                 spawnCoords[1].getCoordX(),
-                spawnCoords[1].getCoordY()), GameCharacters.OTHER_PLAYER);
-        //player3 = new otherPlayerCharacter(new PointF(otherPlayerPositionX,otherPlayerPositionY), GameCharacters.OTHER_PLAYER);
+                spawnCoords[1].getCoordY()),
+                GameCharacters.OTHER_PLAYER);
 
-        mapManager.setOtherPlayerPositionValues(otherPlayerPositionX,otherPlayerPositionY);
-        //player2 = new otherPlayerCharacter(new PointF(spawnCoords[1].getCoordX() * -1, 500), GameCharacters.OTHER_PLAYER);
-        //System.out.println(player2.getPosX());
-        //System.out.println(player2.getPosY());
-        /*
-        System.out.println(spawnCoords[0].getCoordX() + " " + spawnCoords[0].getCoordY());
-        System.out.println(spawnCoords[1].getCoordX() + " " + spawnCoords[1].getCoordY());
-        System.out.println(spawnCoords[2].getCoordX() + " " + spawnCoords[2].getCoordY());
-        System.out.println(spawnCoords[3].getCoordX() + " " + spawnCoords[3].getCoordY());
-        */
-        //cameraX = spawnCoords[0].getCoordX(); //Sets the spawn point of the player?
-        //cameraY = spawnCoords[0].getCoordY();
-        //BIG NOTE, SINCE CANVAS HATES ME PLEASE MULTIPLY THINGS BY NEGATIVE ONE
-        /* if statements for receivable from the game information detailing which player goes where */
-        //System.out.println(spawnCoords[1].getCoordX());
-        //System.out.println(spawnCoords[1].getCoordY());
+        //Player in the top left
+        player3 = new otherPlayerCharacter(new PointF(
+                spawnCoords[2].getCoordX(),
+                spawnCoords[2].getCoordY()),
+                GameCharacters.OTHER_PLAYER);
+
+        //Player in the top right
+        player4 = new otherPlayerCharacter(new PointF(
+                spawnCoords[3].getCoordX(),
+                spawnCoords[3].getCoordY()),
+                GameCharacters.OTHER_PLAYER);
+
+        //mapManager.setOtherPlayerPositionValues(otherPlayerPositionX,otherPlayerPositionY);
+
+        //Player in the bottom right
         playerCameraX = spawnCoords[0].getCoordX() * -1;
         playerCameraY = spawnCoords[0].getCoordY() * -1;
-        System.out.println("Initializatiom: " + playerCameraX);
-        System.out.println("Initializatiom: " + playerCameraY);
-        //System.out.println("Player2: " + player2.getPosX());
-        //System.out.println("Player2: " + player2.getPosY());
-        //System.out.println("Player2 created: " + (player2 != null));
-        //System.out.println("Player2 type: " + player2.getGameCharType());
     }
 
     /**

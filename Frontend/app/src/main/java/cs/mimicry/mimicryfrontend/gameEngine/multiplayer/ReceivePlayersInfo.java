@@ -4,7 +4,7 @@ import org.java_websocket.handshake.ServerHandshake;
 
 import cs.mimicry.mimicryfrontend.gameEngine.entities.otherPlayerCharacter;
 
-public class ReceivePlayersInfo implements WebSocketListener{
+public class ReceivePlayersInfo implements MultiplayerWebSocketListener {
     /*
     Store the player position and direction facing as an object
      */

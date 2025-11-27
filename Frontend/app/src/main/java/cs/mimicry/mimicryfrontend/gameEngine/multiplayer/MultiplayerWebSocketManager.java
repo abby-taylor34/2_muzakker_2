@@ -7,14 +7,14 @@ import org.java_websocket.handshake.ServerHandshake;
 
 import java.net.URI;
 
-public class WebSocketManager {
+public class MultiplayerWebSocketManager {
 
 
-    private static WebSocketManager instance;
+    private static MultiplayerWebSocketManager instance;
     private MyWebSocketClient webSocketClient;
-    private WebSocketListener webSocketListener;
+    private MultiplayerWebSocketListener webSocketListener;
 
-    private WebSocketManager() {}
+    private MultiplayerWebSocketManager() {}
 
     /**
      * Retrieves a synchronized instance of the WebSocketManager, ensuring that
@@ -23,9 +23,9 @@ public class WebSocketManager {
      *
      * @return A synchronized instance of WebSocketManager.
      */
-    public static synchronized WebSocketManager getInstance() {
+    public static synchronized MultiplayerWebSocketManager getInstance() {
         if (instance == null) {
-            instance = new WebSocketManager();
+            instance = new MultiplayerWebSocketManager();
         }
         return instance;
     }
@@ -36,7 +36,7 @@ public class WebSocketManager {
      *
      * @param listener The WebSocketListener to be set for this WebSocketManager.
      */
-    public void setMultiplayerWebSocketListener(WebSocketListener listener) {
+    public void setMultiplayerWebSocketListener(MultiplayerWebSocketListener listener) {
         this.webSocketListener = listener;
     }
 
