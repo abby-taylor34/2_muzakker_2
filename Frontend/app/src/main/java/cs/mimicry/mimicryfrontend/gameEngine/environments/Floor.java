@@ -2,7 +2,7 @@ package cs.mimicry.mimicryfrontend.gameEngine.environments;
 
 
 /**
- * @Author: Cole Flickinger
+ * @author: Cole Flickinger
  * Date last edited: 10/22/2025
  */
 

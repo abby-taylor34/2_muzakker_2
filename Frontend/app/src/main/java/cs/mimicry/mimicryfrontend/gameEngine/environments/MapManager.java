@@ -1,7 +1,7 @@
 package cs.mimicry.mimicryfrontend.gameEngine.environments;
 
 /**
- * @Author: Cole Flickinger
+ * @author: Cole Flickinger
  * Date last Editted: 10/22/2025
  */
 
@@ -14,6 +14,9 @@ import android.util.Log;
 
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 
+/**
+ * Map manager class which takes care of the rendering of the map's json object and parses in onto the map.
+ */
 public class MapManager {
 
     private GameMap currentMap;
@@ -41,27 +44,50 @@ public class MapManager {
         this.cameraY = cameraY + (GAME_HEIGHT / 2);
     }
 
+    /**
+     * getter for the player's map positions
+     * @param playerCameraX
+     * @param playerCameraY
+     */
     public void setPlayerCameraValues(float playerCameraX, float playerCameraY){
         this.playerCameraX = playerCameraX;
         this.playerCameraY = playerCameraY;
     }
 
+    /**
+     * setter for the other players map postions,
+     * looking to make dynamic soon tho
+     * @param player2PositionX
+     * @param player2PositionY
+     */
     public void setPlayer2PositionValues(float player2PositionX, float player2PositionY){
         this.player2PositionX = player2PositionX + GAME_WIDTH + 200;
         this.player2PositionY = player2PositionY + GAME_HEIGHT + 200;
         //System.out.println(player2PositionX + ", " + player2PositionY);
     }
 
+    /**
+     * I think this was from a previous idea
+     * @return
+     */
     public PointF getPlayer2PositionValues(){
         setPlayer2PositionValues(player2PositionX, player2PositionY);
         PointF pos = new PointF(player2PositionX, player2PositionY);
         return pos;
     }
 
+    /**
+     * Getter for the cameraX
+     * @return
+     */
     public float getCameraX() {
         return cameraX;
     }
 
+    /**
+     * Getter for the cameraY
+     * @return
+     */
     public float getCameraY() {
         return cameraY;
     }

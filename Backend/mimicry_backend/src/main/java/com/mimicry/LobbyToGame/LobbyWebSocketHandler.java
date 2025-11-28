@@ -526,7 +526,7 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
     private void checkAllReady(Long lobbyId) {
         long ready = participantsRepo.countReadyPlayers(lobbyId);
         long total = participantsRepo.countByLobbyId(lobbyId);
-        if (ready == total && total >= 2) {
+        if (ready == total && total >= 1) {
             broadcastToLobby(lobbyId, Map.of("type", "all_players_ready"));
         }
     }

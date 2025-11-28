@@ -164,9 +164,15 @@ public class Lobbies {
      * Requires that the lobby status is waiting, that you have
      * between 2 to 4 players.
      */
+//    public boolean canStartGame() {
+//        return status == LobbyStatus.WAITING &&
+//                playerCount >= 2 &&
+//                playerCount <= maxPlayers;
+//    }
+
     public boolean canStartGame() {
         return status == LobbyStatus.WAITING &&
-                playerCount >= 2 &&
+                playerCount >= 1 &&
                 playerCount <= maxPlayers;
     }
 

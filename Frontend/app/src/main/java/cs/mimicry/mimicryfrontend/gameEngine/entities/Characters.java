@@ -5,6 +5,9 @@ import android.util.Log;
 
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 
+/**
+ * This is the further abstract class from entities which contains the animation index and animation tick.
+ */
 public abstract class Characters extends Entity{
     protected int animationTick;
     protected int animationIndex;
@@ -31,27 +34,50 @@ public abstract class Characters extends Entity{
         }
     }
 
+    /**
+     * Getter for the animation tick
+     * @return
+     */
     public int getAnimationTick() {
         return animationTick;
     }
 
+    /**
+     * Gets the animation index
+     * @return
+     */
     public int getAnimationIndex() {
         return animationIndex;
     }
 
+    /**
+     * Resets the animation
+     */
     public void resetAnimation() {
         animationTick = 0;
         animationIndex = 0;
     }
 
+    /**
+     * Getter of the face dir
+     * @return
+     */
     public int getFaceDir() {
         return faceDir;
     }
 
+    /**
+     * Setter of the faceDir
+     * @param faceDir
+     */
     public void setFaceDir(int faceDir){
         this.faceDir = faceDir;
     }
 
+    /**
+     * Getter of the gameCharType
+     * @return
+     */
     public GameCharacters getGameCharType() {
         return gameCharType;
     }

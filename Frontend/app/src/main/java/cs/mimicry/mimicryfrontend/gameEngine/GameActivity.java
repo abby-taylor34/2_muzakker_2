@@ -8,27 +8,35 @@ import android.view.KeyEvent;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import org.java_websocket.handshake.ServerHandshake;
-
-import cs.mimicry.mimicryfrontend.backendInfo.User;
-import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
-import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketListener;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
+/**
+ * This is the activity that holds the game info
+ */
 public class GameActivity extends AppCompatActivity{
     private static Context gameContext;
 
     public static int GAME_WIDTH;
     public static int GAME_HEIGHT;
 
-    public static User user;
+    public static UserModel userModel;
 
     private WebSocketManager webSocketManager;
     private Long gameId;
     private int lobbyCode;
 
 
+    /**
+     * Creates and initializes things like the websocket listener and the gameContext.
+     * Allows us to also retain screen size
+     *
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     *
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
@@ -52,6 +60,14 @@ public class GameActivity extends AppCompatActivity{
 
     }
 
+    /**
+     * Quits the game, never used lol
+     *
+     * @param keyCode The value in event.getKeyCode().
+     * @param event Description of the key event.
+     *
+     * @return
+     */
     public boolean onKeyUp(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_Q) { //Press Q to quit
             Intent intent = new Intent(GameActivity.this, MainActivity.class);
@@ -61,6 +77,10 @@ public class GameActivity extends AppCompatActivity{
         return onKeyUp(keyCode, event);
     }
 
+    /**
+     * gets us the contxt variable for the game
+     * @return
+     */
     public static Context getGameContext(){
         return gameContext;
     }

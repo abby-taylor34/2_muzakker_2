@@ -13,20 +13,46 @@ import jakarta.persistence.*;
 @Table(name = "monster")
 public class Monster {
 
+    /**
+     * Primary key for the monster.
+     * Value is generated automatically by the database.
+     */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /**
+     * Unique name of the monster.
+     * Cannot be null and must be unique in the database.
+     */
     @Column(nullable = false, unique = true)
     private String name;
 
+    /**
+     * Description of the monster.
+     * Stored as TEXT to allow long entries.
+     */
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    /**
+     * Item dropped or associated with the monster.
+     */
     private String item;
+
+    /**
+     * Path or resource key for the monster's image.
+     */
     private String beastImgPath;
+
+    /**
+     * Path or resource key for the item's image.
+     */
     private String itemImgPath;
 
+    /**
+     * Default constructor required by JPA.
+     */
     public Monster() { }
 
     /**

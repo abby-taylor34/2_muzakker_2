@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    tools:context=".userInterface.publicLobbyActivity">
+    tools:context=".userInterface.Lobbies.publicLobbyActivity">
 
     <Button
         android:id="@+id/go_to_private_lobby_button"
