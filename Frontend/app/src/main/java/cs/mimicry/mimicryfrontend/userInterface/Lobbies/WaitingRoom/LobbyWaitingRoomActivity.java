@@ -8,7 +8,11 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+<<<<<<< HEAD:Frontend/app/src/main/java/cs/mimicry/mimicryfrontend/userInterface/WaitingRoom/LobbyWaitingRoomActivity.java
+import androidx.activity.OnBackPressedCallback;
+=======
 
+>>>>>>> origin/main:Frontend/app/src/main/java/cs/mimicry/mimicryfrontend/userInterface/Lobbies/WaitingRoom/LobbyWaitingRoomActivity.java
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -92,6 +96,15 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         //Set listener BEFORE any operations
         LobbyWebSocketManager.getInstance().setWebSocketListener(this);
 
+<<<<<<< HEAD:Frontend/app/src/main/java/cs/mimicry/mimicryfrontend/userInterface/WaitingRoom/LobbyWaitingRoomActivity.java
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                leaveLobby();
+            }
+        });
+=======
+>>>>>>> origin/main:Frontend/app/src/main/java/cs/mimicry/mimicryfrontend/userInterface/Lobbies/WaitingRoom/LobbyWaitingRoomActivity.java
 
         Intent intent = getIntent();
         currentUserModel = intent.getParcelableExtra("user");
@@ -431,17 +444,29 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
         Log.d(TAG, "Leave lobby request sent");
 
+<<<<<<< HEAD:Frontend/app/src/main/java/cs/mimicry/mimicryfrontend/userInterface/WaitingRoom/LobbyWaitingRoomActivity.java
+        // Wait for message to be processed, THEN disconnect and navigate
+=======
 
         // Disconnect and finish after short delay to allow message to send
+>>>>>>> origin/main:Frontend/app/src/main/java/cs/mimicry/mimicryfrontend/userInterface/Lobbies/WaitingRoom/LobbyWaitingRoomActivity.java
         new android.os.Handler().postDelayed(() -> {
             LobbyWebSocketManager.disconnectWebSocket();
+
+            // Now navigate to main activity
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.putExtra("UserInfoToStart", currentUser);
+            startActivity(intent);
             finish();
         }, 500);
+<<<<<<< HEAD:Frontend/app/src/main/java/cs/mimicry/mimicryfrontend/userInterface/WaitingRoom/LobbyWaitingRoomActivity.java
+=======
         Intent intent = new Intent(this, MainActivity.class);
         intent.putExtra("UserInfoToStart", currentUserModel);
         intent.putExtra("lobbyInfo", lobbyInfo);
         startActivity(intent);
         finish();
+>>>>>>> origin/main:Frontend/app/src/main/java/cs/mimicry/mimicryfrontend/userInterface/Lobbies/WaitingRoom/LobbyWaitingRoomActivity.java
     }
 
 
@@ -535,11 +560,20 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
      */
     private void handleJoinSuccess(JSONObject json) throws JSONException {
         Long lobbyId = json.getLong("lobbyId");
-        Log.d(TAG, "Join success confirmed - lobbyId: " + lobbyId);
+        Long participantId = json.optLong("participantId", -1L); // Get participant ID if sent
+
+        Log.d(TAG, "Join success confirmed - lobbyId: " + lobbyId +
+                ", participantId: " + participantId);
 
 
         statusText.setText("Status: In Lobby");
 
+<<<<<<< HEAD:Frontend/app/src/main/java/cs/mimicry/mimicryfrontend/userInterface/WaitingRoom/LobbyWaitingRoomActivity.java
+        if (participantId != -1L) {
+            myParticipantId = participantId;
+        }
+=======
+>>>>>>> origin/main:Frontend/app/src/main/java/cs/mimicry/mimicryfrontend/userInterface/Lobbies/WaitingRoom/LobbyWaitingRoomActivity.java
 
         // Load participants now that we're confirmed in the session
         loadParticipantsFromBackend();
@@ -619,6 +653,17 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
      * Handle player ready status change
      */
     private void handlePlayerReady(JSONObject json) throws JSONException {
+<<<<<<< HEAD:Frontend/app/src/main/java/cs/mimicry/mimicryfrontend/userInterface/WaitingRoom/LobbyWaitingRoomActivity.java
+        Long userId = json.getLong("userId"); // Changed from participantId
+        boolean ready = json.getBoolean("ready");
+
+        Log.d(TAG, "Player ready update - userId: " + userId + ", ready: " + ready);
+
+        // Update by user ID (not participant ID)
+        boolean found = false;
+        for (int i = 0; i < playersList.size(); i++) {
+            if (playersList.get(i).participantUserId.equals(userId)) {
+=======
         Long participantId = json.getLong("userId");
         boolean ready = json.getBoolean("ready");
 
@@ -630,6 +675,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         boolean found = false;
         for (int i = 0; i < playersList.size(); i++) {
             if (playersList.get(i).participantUserId.equals(participantId)) {
+>>>>>>> origin/main:Frontend/app/src/main/java/cs/mimicry/mimicryfrontend/userInterface/Lobbies/WaitingRoom/LobbyWaitingRoomActivity.java
                 playersList.get(i).ready = ready;
                 playersAdapter.notifyItemChanged(i);
                 found = true;
@@ -640,12 +686,12 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
 
         if (!found) {
-            Log.w(TAG, "Could not find player with participantId: " + participantId);
+            Log.w(TAG, "Could not find player with userId: " + userId);
         }
 
 
         // Update our own ready state if this is us
-        if (participantId.equals(myParticipantId)) {
+        if (userId.equals((long)currentUser.getId())) {
             isReady = ready;
             updateReadyButtonState();
         }

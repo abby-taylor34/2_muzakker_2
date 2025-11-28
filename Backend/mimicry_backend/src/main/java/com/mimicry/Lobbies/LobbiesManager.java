@@ -76,9 +76,8 @@ public class LobbiesManager {
      */
     public void leaveLobby(Long lobbyId, Long userId) {
         participantsRepo.findByLobbyIdAndUserId(lobbyId, userId)
-                .ifPresent(participantsRepo::delete);
+                .ifPresent(participant -> participantsRepo.delete(participant));
 
-        // If empty, remove the lobby entirely
         long remaining = participantsRepo.countByLobbyId(lobbyId);
         if (remaining == 0) {
             activeLobbies.remove(lobbyId);
