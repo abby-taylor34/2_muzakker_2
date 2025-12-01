@@ -1,8 +1,6 @@
 package com.mimicry.LobbyParticipants;
 
-import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -47,8 +45,7 @@ public interface LobbyParticipantsRepository extends JpaRepository<LobbyParticip
      * @param lobbyId The lobby's unique identifier.
      * @return A list of {@link LobbyParticipants} currently in the lobby.
      */
-    @Query("SELECT lp FROM LobbyParticipants lp JOIN FETCH lp.user WHERE lp.lobby.id = :lobbyId")
-    List<LobbyParticipants> findByLobbyId(@Param("lobbyId") Long lobbyId);
+    List<LobbyParticipants> findByLobbyId(Long lobbyId);
 
     /**
      * Finds a specific participant in a lobby by their lobby ID and user ID.
@@ -57,7 +54,6 @@ public interface LobbyParticipantsRepository extends JpaRepository<LobbyParticip
      * @param userId The user’s unique ID.
      * @return An {@link Optional} containing the {@link LobbyParticipants} entry if found.
      */
-    @Query("SELECT lp FROM LobbyParticipants lp JOIN FETCH lp.user WHERE lp.lobby.id = :lobbyId AND lp.user.id = :userId")
     Optional<LobbyParticipants> findByLobbyIdAndUserId(Long lobbyId, Long userId);
 
     /**
@@ -83,8 +79,6 @@ public interface LobbyParticipantsRepository extends JpaRepository<LobbyParticip
      * @param lobbyId The lobby’s unique ID.
      * @param userId The user’s unique ID.
      */
-    @Modifying
-    @Transactional
     void deleteByLobbyIdAndUserId(Long lobbyId, Long userId);
 
     /**

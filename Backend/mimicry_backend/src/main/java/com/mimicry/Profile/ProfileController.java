@@ -102,7 +102,5 @@ public class ProfileController {
         profileRepository.save(profile);
 
         return ResponseEntity.ok().build();
-
     }
 }
-
