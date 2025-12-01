@@ -398,6 +398,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
 
         // Send start game message via WebSocket
+        System.out.println("Joining Game");
         LobbyWebSocketManager.getInstance().sendStartGame((long) currentUserModel.getId());
 
 
