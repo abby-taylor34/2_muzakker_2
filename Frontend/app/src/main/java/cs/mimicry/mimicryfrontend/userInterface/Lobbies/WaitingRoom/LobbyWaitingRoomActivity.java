@@ -148,7 +148,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
 
         // Owner controls
-        startGameButton.setEnabled(false); // Enable when all ready
+        //startGameButton.setEnabled(false); // Enable when all ready
         startGameButton.setVisibility(isOwner ? Button.VISIBLE : Button.GONE);
 
 
@@ -369,6 +369,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
      * Used to initialize the lobbyToGame service as described but not yet implemented in the backend
      */
     private void startGame() {
+        System.out.println("I'm working");
         if (!isOwner) {
             Toast.makeText(this, "Only the owner can start the game", Toast.LENGTH_SHORT).show();
             return;
@@ -380,6 +381,8 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         for (Participant player : playersList) {
             if (!player.ready) {
                 allReady = false;
+                Log.d(TAG, "Not all players are ready!");
+                Toast.makeText(this, "Not all players are ready!", Toast.LENGTH_SHORT);
                 break;
             }
         }
@@ -387,7 +390,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
         if (!allReady) {
             Toast.makeText(this, "Not all players are ready", Toast.LENGTH_SHORT).show();
-            return;
+            //return;
         }
 
 
