@@ -46,6 +46,8 @@ dependencies {
     androidTestImplementation(libs.espresso.core)
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.mockito:mockito-core:5.19.0")
+    androidTestImplementation("org.mockito:mockito-android:5.12.0")
     androidTestImplementation("com.android.support.test:rules:1.0.2")
     androidTestImplementation("com.android.support.test:runner:1.0.2")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
