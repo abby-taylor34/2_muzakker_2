@@ -17,6 +17,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            isDebuggable = true
+            enableAndroidTestCoverage = true
+        }
+
         release {
             isMinifyEnabled = false
             proguardFiles(
