@@ -290,7 +290,8 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
                         playersAdapter.notifyDataSetChanged();
                         updatePlayerCount();
-                        checkIfAllPlayersReady();
+
+                        //checkIfAllPlayersReady(); //NEED TO UNCOMMENT LATER IN PRODUCTION
 
 
                         Log.d(TAG, "Loaded " + playersList.size() + " participants");
@@ -615,7 +616,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
         if (removed) {
             updatePlayerCount();
-            checkIfAllPlayersReady();
+            //checkIfAllPlayersReady();
             Toast.makeText(this, username + " left the lobby", Toast.LENGTH_SHORT).show();
         }
     }
@@ -657,7 +658,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         }
 
 
-        checkIfAllPlayersReady();
+        //checkIfAllPlayersReady();
     }
 
 
@@ -754,7 +755,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
         // Update UI for owner controls
         startGameButton.setVisibility(isOwner ? Button.VISIBLE : Button.GONE);
-        checkIfAllPlayersReady(); // Re-evaluate start button enabled state
+        //checkIfAllPlayersReady(); // Re-evaluate start button enabled state
 
 
         Toast.makeText(this, newOwnerName + " is now the lobby owner",
