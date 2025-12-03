@@ -4,9 +4,11 @@ import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
 import static androidx.test.espresso.action.ViewActions.typeText;
+import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.intent.Intents.intended;
 import static androidx.test.espresso.intent.matcher.IntentMatchers.hasComponent;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
+import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
 import android.support.test.internal.runner.junit4.AndroidJUnit4ClassRunner;
 
@@ -119,8 +121,40 @@ public class CorbynSystemTest {
         // wait for network GET request to complete
         Thread.sleep(1000);
 
+        // flip the page to the stone golem
         onView(withId(R.id.flip_left)).perform(click());
 
+        // check for beast name stone golem
+        onView(withId(R.id.bestiary_book_beast_name))
+                .check(matches(withText("Stone Golem")));
+    }
 
+    @Test
+    public void profileInformationRetrievedSuccess() throws InterruptedException {
+        // enter user peter's login information
+        onView(withId(R.id.login_username_edt)).perform(
+                typeText("peter"), closeSoftKeyboard()
+        );
+        onView(withId(R.id.login_password_edt)).perform(
+                typeText("123"), closeSoftKeyboard()
+        );
+
+        // login with peter user
+        onView(withId(R.id.login_login_btn)).perform(click());
+
+        // allow time for network request
+        Thread.sleep(1000);
+
+        // test should now be in MainActivity now
+        intended(hasComponent(MainActivity.class.getName()));
+
+        // go to profile
+        onView(withId(R.id.my_account_btn)).perform(click());
+
+        Thread.sleep(1000);
+
+        // check for correct UI display of peter's username
+        onView(withId(R.id.profile_username_edt))
+                .check(matches(withText("peter")));
     }
 }
