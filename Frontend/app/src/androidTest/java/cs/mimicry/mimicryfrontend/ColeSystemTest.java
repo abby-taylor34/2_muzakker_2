@@ -14,8 +14,6 @@ import cs.mimicry.mimicryfrontend.userInterface.LoginSignup.LoginActivity;
 
 public class ColeSystemTest {
 
-
-
     @Test
     public void loginFailure() throws InterruptedException{
 
