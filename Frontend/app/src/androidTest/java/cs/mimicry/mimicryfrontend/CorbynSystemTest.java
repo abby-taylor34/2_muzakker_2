@@ -10,11 +10,12 @@ import static androidx.test.espresso.intent.matcher.IntentMatchers.hasComponent;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
-import android.support.test.internal.runner.junit4.AndroidJUnit4ClassRunner;
+
 
 import androidx.test.espresso.intent.Intents;
 
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.LargeTest;
 
 import org.junit.After;
@@ -28,7 +29,7 @@ import cs.mimicry.mimicryfrontend.userInterface.LoginSignup.SignupActivity;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Bestiary.BestiaryActivity;
 
-@RunWith(AndroidJUnit4ClassRunner.class)
+@RunWith(AndroidJUnit4.class)
 @LargeTest
 public class CorbynSystemTest {
 
@@ -43,16 +44,13 @@ public class CorbynSystemTest {
     public void teardown() { Intents.release(); }
 
     @Test
-    public void signupSuccessToLoginActivity() throws InterruptedException {
+    public void signupFailureEmptyFields() throws InterruptedException {
 
         onView(withId(R.id.login_signup_btn)).perform(click()); // navigate to signup
 
-        // enter signup information
-        onView(withId(R.id.signup_email_edt)).perform(
-                typeText("x1@email.com"), closeSoftKeyboard()
-        );
+        // enter signup information (only username and password, email empty)
         onView(withId(R.id.signup_username_edt)).perform(
-                typeText("x1"), closeSoftKeyboard()
+                typeText("x4"), closeSoftKeyboard()
         );
         onView(withId(R.id.signup_password_edt)).perform(
                 typeText("123"), closeSoftKeyboard()
@@ -64,12 +62,12 @@ public class CorbynSystemTest {
         // wait for network request to complete
         Thread.sleep(1000);
 
-        // check if the this test is now in loginActivity, assuming a successful login
-        intended(hasComponent(LoginActivity.class.getName()));
+        // Test should remain in signupActivity, as email field was left empty
+        intended(hasComponent(SignupActivity.class.getName()));
     }
 
     @Test
-    public void signupFailure() throws InterruptedException {
+    public void signupFailureUserExists() throws InterruptedException {
         onView(withId(R.id.login_signup_btn)).perform(click()); // navigate to signup
 
         // enter signup information of an existing user in our database
@@ -119,14 +117,14 @@ public class CorbynSystemTest {
         intended(hasComponent(BestiaryActivity.class.getName()));
 
         // wait for network GET request to complete
-        Thread.sleep(1000);
+        Thread.sleep(2000);
 
         // flip the page to the stone golem
-        onView(withId(R.id.flip_left)).perform(click());
+        onView(withId(R.id.flip_right)).perform(click());
 
         // check for beast name stone golem
         onView(withId(R.id.bestiary_book_beast_name))
-                .check(matches(withText("Stone Golem")));
+                .check(matches(withText("Name: Stonehedge Golem")));
     }
 
     @Test
