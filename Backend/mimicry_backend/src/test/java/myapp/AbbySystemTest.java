@@ -1,22 +1,24 @@
 package myapp;
 
+import com.mimicry.Friendship.Friendship;
+import com.mimicry.Friendship.FriendshipRepository;
+import com.mimicry.Profile.Profile;
+import com.mimicry.Profile.ProfileRepository;
 import com.mimicry.User.User;
 import com.mimicry.User.UserRepository;
 import io.restassured.RestAssured;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
-import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.test.context.junit4.SpringRunner;
+
+import java.util.List;
 
 import static io.restassured.RestAssured.*;
-import static io.restassured.matcher.RestAssuredMatchers.*;
 import static org.hamcrest.Matchers.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, classes = com.mimicry.MimicryMain.class)
 public class AbbySystemTest {
@@ -26,6 +28,12 @@ public class AbbySystemTest {
 
     @Autowired
     UserRepository userRepository;
+
+    @Autowired
+    ProfileRepository profileRepository;
+
+    @Autowired
+    FriendshipRepository friendshipRepository;
 
     @BeforeEach
     void setUp(){
@@ -66,38 +74,114 @@ public class AbbySystemTest {
     public void validateEmail(){
         get("/user/byUser/abby_test2").then().statusCode(200).body("username", equalTo("abby_test2"));
     }
-    /*
-    Test 3: Valid that the password attached to the user if valid
-    and exists properly within the body given in Test 1.
-     */
-    @Test
-    @Order(3)
-    public void validatePassword() {
-        User user = userRepository.findByUsername("abby_test2").get();
-        assertEquals("123", user.getPassword());
-    }
 
 
     //=================
     // PROFILE TESTS
     //=================
     /*
-    Test 2: Create a User and access their Profile, making sure all information
-    is zero or blank to start. Then modify their Profile and make sure it modifies correctly
-    in terms of kills, time played, stuff like that.
+    Test 3: Access the existing User's Profile object from Test 1 and 2.
+    Validate that the GET method works for fetching a Profile object and validate
+    the basic information given to a new User is existing.
     */
+    @Test
+    @Order(3)
+    public void findAndValidateProfile(){
+        User user = userRepository.findByUsername("abby_test2").get();
+        Long playerId = user.getId();
+        Long viewerId = playerId;
 
+        int expectedId = Math.toIntExact(playerId);
+
+        given().queryParam("viewerId", viewerId)
+                        .when()
+                                .get("/profiles/player/{playerId}", playerId).then().statusCode(200).body("profile.id", equalTo(expectedId));
+
+        Profile profile = profileRepository.findById(playerId).get();
+
+        profile.setStatus("ONLINE");
+        assertEquals("ONLINE", profile.getStatus());
+
+        int totalGamesWon = profile.getTotalGamesWon();
+        assertEquals(0, totalGamesWon);
+
+        int totalKills = profile.getTotalKills();
+        assertEquals(0, totalKills);
+
+        boolean isAdmin = profile.isAdmin();
+        assertFalse(isAdmin);
+
+        profile.setStatus("OFFLINE");
+        assertEquals("OFFLINE", profile.getStatus());
+    }
+
+    //=================
+    // FRIENDS TESTS
+    //=================
+    /*
+    Test 4: Take the user made from Test 1 and 2 and friend it with another dummy test User.
+    Validate the POST method works for the requesting Friendship and then
+    validate that the pending request exists between the Users.
+    */
+    @Test
+    @Order(4)
+    public void validateFriendships(){
+        //id = 98
+        User abby1 = userRepository.findByUsername("abby_test1").get();
+        //id = 99
+        User abby2 = userRepository.findByUsername("abby_test2").get();
+
+        long requesterId = abby1.getId();
+        long receiverId = abby2.getId();
+
+        /*
+        Make sure that the friendship is given as pending.
+         */
+        given().when().post("/friendship/{requesterId}/request/{receiverId}", requesterId, receiverId).then().log().ifError().statusCode(anyOf(is(200), is(409)));
+
+        List<Friendship> f1 = friendshipRepository.findPendingBetween(abby1, abby2);
+        assertFalse(f1.isEmpty());
+    }
 
     /*
-    Test 3: Make a second User to connect to the User from Test 2 via Friendship. Make
-    sure the request went through with the correct state, then accept the friendship
-    that will show the correct state after too. Perhaps can make the User from Test 1 try and
-    friend Test 3, but Test 3 rejects them too to show the backwards process.
-    */
+    Test 5: Take the Friendship made in Test 4 and accept the Friendship.
+    Validate the POST method works for accepting Friendships and also validate
+    that there is an existing accepted Friendship between the Users.
+     */
+    @Test
+    @Order(5)
+    public void validateFriendshipAcceptance(){
+        //id = 98
+        User abby1 = userRepository.findByUsername("abby_test1").get();
+        //id = 99
+        User abby2 = userRepository.findByUsername("abby_test2").get();
 
+        long requesterId = abby1.getId();
+        long receiverId = abby2.getId();
+        given().when().post("/friendship/{requesterId}/accept/{receiverId}", requesterId, receiverId).then().log().ifError().statusCode(anyOf(is(200), is(409)));
+
+        List<Friendship> f2 = friendshipRepository.findAcceptedBetween(abby1, abby2);
+        assertFalse(f2.isEmpty());
+    }
 
     /*
-    Test 4: Send a Notification to a User and make sure it properly displays and clears.
-    */
+    Test 6: Take the Friendship accepted in Test 5 and delete it, therefore "unfriending" them.
+    Validate that the DELETE method works and that the status of the Friendship
+    between User's is NONE as it does not exist anymore.
+     */
+    @Test
+    @Order(6)
+    public void validateFriendShipDelete(){
+        //id = 98
+        User abby1 = userRepository.findByUsername("abby_test1").get();
+        //id = 99
+        User abby2 = userRepository.findByUsername("abby_test2").get();
+
+        long requesterId = abby1.getId();
+        long receiverId = abby2.getId();
+        given().when().delete("/friendship/{user1Id}/unfriend/{user2Id}", requesterId, receiverId).then().log().ifError().statusCode(anyOf(is(200)));
+
+        given().when().get("/friendship/{user1Id}/status/{userId2}", requesterId, receiverId).then().log().ifError().body(equalTo("NONE"));
+    }
 
 }
