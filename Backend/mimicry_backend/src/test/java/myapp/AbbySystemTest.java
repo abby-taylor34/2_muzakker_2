@@ -55,8 +55,8 @@ public class AbbySystemTest {
     public void whenRequestedPost_thenCreated() {
         String json = """
                 {
-                    "username": "abby_test2",
-                    "email": "abbytest2@email.com",
+                    "username": "abby_test3",
+                    "email": "abbytest3@email.com",
                     "password": "123"
                 }
                 """;
@@ -72,7 +72,7 @@ public class AbbySystemTest {
     @Test
     @Order(2)
     public void validateEmail(){
-        get("/user/byUser/abby_test2").then().statusCode(200).body("username", equalTo("abby_test2"));
+        get("/user/byUser/abby_test3").then().statusCode(200).body("email", equalTo("abbytest3@email.com"));
     }
 
 
@@ -87,7 +87,7 @@ public class AbbySystemTest {
     @Test
     @Order(3)
     public void findAndValidateProfile(){
-        User user = userRepository.findByUsername("abby_test2").get();
+        User user = userRepository.findByUsername("abby_test3").get();
         Long playerId = user.getId();
         Long viewerId = playerId;
 
@@ -129,17 +129,17 @@ public class AbbySystemTest {
         //id = 98
         User abby1 = userRepository.findByUsername("abby_test1").get();
         //id = 99
-        User abby2 = userRepository.findByUsername("abby_test2").get();
+        User abby3 = userRepository.findByUsername("abby_test3").get();
 
         long requesterId = abby1.getId();
-        long receiverId = abby2.getId();
+        long receiverId = abby3.getId();
 
         /*
         Make sure that the friendship is given as pending.
          */
         given().when().post("/friendship/{requesterId}/request/{receiverId}", requesterId, receiverId).then().log().ifError().statusCode(anyOf(is(200), is(409)));
 
-        List<Friendship> f1 = friendshipRepository.findPendingBetween(abby1, abby2);
+        List<Friendship> f1 = friendshipRepository.findPendingBetween(abby1, abby3);
         assertFalse(f1.isEmpty());
     }
 
@@ -154,13 +154,13 @@ public class AbbySystemTest {
         //id = 98
         User abby1 = userRepository.findByUsername("abby_test1").get();
         //id = 99
-        User abby2 = userRepository.findByUsername("abby_test2").get();
+        User abby3 = userRepository.findByUsername("abby_test3").get();
 
         long requesterId = abby1.getId();
-        long receiverId = abby2.getId();
+        long receiverId = abby3.getId();
         given().when().post("/friendship/{requesterId}/accept/{receiverId}", requesterId, receiverId).then().log().ifError().statusCode(anyOf(is(200), is(409)));
 
-        List<Friendship> f2 = friendshipRepository.findAcceptedBetween(abby1, abby2);
+        List<Friendship> f2 = friendshipRepository.findAcceptedBetween(abby1, abby3);
         assertFalse(f2.isEmpty());
     }
 
@@ -174,11 +174,11 @@ public class AbbySystemTest {
     public void validateFriendShipDelete(){
         //id = 98
         User abby1 = userRepository.findByUsername("abby_test1").get();
-        //id = 99
-        User abby2 = userRepository.findByUsername("abby_test2").get();
+        //id = 100
+        User abby3 = userRepository.findByUsername("abby_test3").get();
 
         long requesterId = abby1.getId();
-        long receiverId = abby2.getId();
+        long receiverId = abby3.getId();
         given().when().delete("/friendship/{user1Id}/unfriend/{user2Id}", requesterId, receiverId).then().log().ifError().statusCode(anyOf(is(200)));
 
         given().when().get("/friendship/{user1Id}/status/{userId2}", requesterId, receiverId).then().log().ifError().body(equalTo("NONE"));
