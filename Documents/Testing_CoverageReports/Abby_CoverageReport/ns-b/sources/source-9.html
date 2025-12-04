@@ -1,0 +1,105 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > NotificationsRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Notifications</a>
+</div>
+
+<h1>Coverage Summary for Class: NotificationsRepository (com.mimicry.Notifications)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">NotificationsRepository</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Notifications;
+&nbsp;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;/**
+&nbsp; * @Author: Abby Taylor
+&nbsp; * @Date: 11/06/2025
+&nbsp; *
+&nbsp; * NotificationsRepository contains the link between the notifications_websocket DB and the formatting code.
+&nbsp; * This interface contains various helper functions to make sure we can populate, delete, and find the certain
+&nbsp; * Notifications objects we need within the WebSocket implementation.
+&nbsp; */
+&nbsp;public interface NotificationsRepository extends JpaRepository&lt;Notifications, Long&gt; {
+&nbsp;    /*
+&nbsp;    Find the list of Notifications by id. It is optional since if none is found, it will return null or
+&nbsp;    populate the JSON in which the id has for a Notifications object.
+&nbsp;     */
+&nbsp;    Optional&lt;Notifications&gt; findById(Long id);
+&nbsp;    /*
+&nbsp;    Delete a specific Notifications object via their specific and unique id. This is used in clearing a
+&nbsp;    singular Notifications object from a users personal notifications list.
+&nbsp;     */
+&nbsp;    void deleteById(Long id);
+&nbsp;    /*
+&nbsp;    Find the user&#39;s UserNotifications list and by which ones AREN&#39;T the specified type (we use Broadcast as the type,
+&nbsp;    so finding all private Notifications) and if they are unread.
+&nbsp;     */
+&nbsp;    List&lt;Notifications&gt; findByUserNotificationsAndTypeNotAndReadFalse(UserNotifications container, NotificationsType notificationsType);
+&nbsp;    /*
+&nbsp;    Finds all the unread notifications of a certain type in a specific user&#39;s notifications list. This is primarily used for
+&nbsp;    admin broadcasts.
+&nbsp;     */
+&nbsp;    List&lt;Notifications&gt; findByUserNotificationsAndTypeAndReadFalse(UserNotifications container, NotificationsType notificationsType);
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 02:01</div>
+</div>
+</body>
+</html>

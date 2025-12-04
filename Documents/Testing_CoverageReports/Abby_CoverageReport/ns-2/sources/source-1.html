@@ -1,0 +1,189 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > Beastiary</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Beastiary</a>
+</div>
+
+<h1>Coverage Summary for Class: Beastiary (com.mimicry.Beastiary)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Beastiary</td>
+<td class="coverageStat">
+  <span class="percent">
+    10%
+  </span>
+  <span class="absValue">
+    (1/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    14.3%
+  </span>
+  <span class="absValue">
+    (2/14)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">Beastiary$HibernateInstantiator</td>
+  </tr>
+  <tr>
+    <td class="name">Beastiary$HibernateProxy</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    10%
+  </span>
+  <span class="absValue">
+    (1/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    14.3%
+  </span>
+  <span class="absValue">
+    (2/14)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Beastiary;
+&nbsp;
+&nbsp;import com.mimicry.User.User;
+&nbsp;import com.mimicry.Monster.Monster;
+&nbsp;import jakarta.persistence.*;
+&nbsp;
+&nbsp;/**
+&nbsp; * Represents an entry in a player&#39;s Beastiary.
+&nbsp; * Each entry tracks a specific monster and how many times the player has defeated it.
+&nbsp; * Maps to the &quot;beastiary&quot; table in the database using JPA.
+&nbsp; *
+&nbsp; * AUTHOR: ANNA HLUSAK
+&nbsp; */
+&nbsp;@Entity
+&nbsp;@Table (name = &quot;beastiary&quot;)
+&nbsp;public class Beastiary {
+&nbsp;
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Reference the User entity to know which player owns this entry.
+&nbsp;     */
+&nbsp;    @ManyToOne
+&nbsp;    @JoinColumn(name = &quot;player_id&quot;, nullable = false)
+&nbsp;    private User player;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Reference the com.mimicry.Monster entity to know which monster this entry is for
+&nbsp;     */
+&nbsp;    @ManyToOne
+&nbsp;    @JoinColumn(name = &quot;monster_id&quot;, nullable = false)
+&nbsp;    private Monster monster;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Tracks the kill count for each respective beast.
+&nbsp;     */
+<b class="fc">&nbsp;    @Column(name = &quot;kill_count&quot;)</b>
+&nbsp;    private int killCount = 0;
+&nbsp;
+<b class="fc">&nbsp;    public Beastiary() {}</b>
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Creates a Beastiary entry for a given player and monster.
+&nbsp;     * Initializes the kill count to 0.
+&nbsp;     *
+&nbsp;     * @param player The player who owns this entry
+&nbsp;     * @param monster The monster being tracked
+&nbsp;     */
+<b class="nc">&nbsp;    public Beastiary(User player, Monster monster) {</b>
+<b class="nc">&nbsp;        this.player = player;</b>
+<b class="nc">&nbsp;        this.monster = monster;</b>
+<b class="nc">&nbsp;        this.killCount = 0;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Getters and Setters for all fields.
+&nbsp;     * Used by JPA and frameworks like Spring Boot for data binding.
+&nbsp;     */
+<b class="nc">&nbsp;    public Long getId() { return id; }</b>
+<b class="nc">&nbsp;    public User getPlayer() { return player; }</b>
+<b class="nc">&nbsp;    public void setPlayer(User player) { this.player = player; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public Monster getMonster() { return monster; }</b>
+<b class="nc">&nbsp;    public void setMonster(Monster monster) { this.monster = monster; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public int getKillCount() { return killCount; }</b>
+<b class="nc">&nbsp;    public void setKillCount(int killCount) { this.killCount = killCount; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public void incrementKillCount() { this.killCount += 1; }</b>
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 02:01</div>
+</div>
+</body>
+</html>
