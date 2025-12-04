@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GamePanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.gameEngine</a> &gt; <span class="el_source">GamePanel.java</span></div><h1>GamePanel.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.gameEngine;
+
+/**
+ * @author: Cole Flickinger
+ * Date last editted: 10/25/2025
+ * This is the class that acts as the manager for everything.
+ * Used to draw and update the game on a canvas/surfaceView
+ */
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.PointF;
+import android.view.MotionEvent;
+import android.view.SurfaceHolder;
+import android.view.SurfaceView;
+
+import androidx.annotation.NonNull;
+
+import java.util.Map;
+import java.util.Random;
+
+import cs.mimicry.mimicryfrontend.gameEngine.entities.Characters;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.Player;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.otherPlayerCharacter;
+import cs.mimicry.mimicryfrontend.gameEngine.environments.MapManager;
+import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
+import cs.mimicry.mimicryfrontend.gameEngine.inputs.Coordinates;
+import cs.mimicry.mimicryfrontend.gameEngine.inputs.TouchEvents;
+import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.ReceivePlayersInfo;
+import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.SendPlayerInfo;
+
+public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
+<span class="nc" id="L35">    private Paint redPaint = new Paint();</span>
+    private SurfaceHolder surfaceHolder; //Allows us to acess the surfaceHolder from other methods besides surfaceCreated
+    private float cameraX;
+    private float cameraY;
+    private float playerCameraX, playerCameraY;
+    private float player2PositionX, player2PositionY;
+    protected boolean movePlayer;
+    private PointF lastTouchDiff;
+<span class="nc" id="L43">    private Random rand = new Random();</span>
+    private TouchEvents touchEvents;
+
+    private float distance;
+
+    //Testing map
+    private MapManager mapManager;
+
+    //PLAYER
+    private Player player;
+    // Network players dynamically managed
+    private Map&lt;Long, otherPlayerCharacter&gt; networkPlayers;
+
+    // Network handlers
+    private SendPlayerInfo sendPlayerInfo;
+    private ReceivePlayersInfo receivePlayersInfo;
+    private Coordinates coordinates;
+
+    private GameLoop gameLoop;
+
+    // Game session info
+    private Long gameId; // You'll need to pass this in from your lobby
+
+    public GamePanel(Context context) {
+<span class="nc" id="L67">        this(context, 12345L); // Default gameId, replace with actual</span>
+<span class="nc" id="L68">    }</span>
+
+    /**
+     * Here we run the actual game engine and initialize our variables
+     * @param context
+     */
+    public GamePanel(Context context, Long gameId) {
+<span class="nc" id="L75">        super(context);</span>
+<span class="nc" id="L76">        surfaceHolder = getHolder();</span>
+<span class="nc" id="L77">        surfaceHolder.addCallback(this); //this is the surfaceholder that we already implemented. We do it this way so it's less messy</span>
+<span class="nc" id="L78">        touchEvents = new TouchEvents(this);</span>
+
+<span class="nc" id="L80">        redPaint.setColor(Color.RED);</span>
+
+<span class="nc" id="L82">        gameLoop = new GameLoop(this);</span>
+
+<span class="nc" id="L84">        mapManager = new MapManager();</span>
+
+<span class="nc" id="L86">        player = new Player();</span>
+
+        /**
+         * Renders the game on a canvas
+         */
+<span class="nc" id="L91">        }</span>
+
+    public void render () {
+<span class="nc" id="L94">        Canvas c = surfaceHolder.lockCanvas();</span>
+<span class="nc" id="L95">        c.drawColor(Color.BLACK); //This is a temporary fix I think</span>
+
+<span class="nc" id="L97">        mapManager.draw(c);</span>
+
+        //c.drawBitmap(GameCharacters.PLAYER.getSpriteSheet(), 500, 500, null);
+        //c.drawColor(Color.BLACK);
+
+<span class="nc" id="L102">        drawPlayer(c);</span>
+
+<span class="nc" id="L104">        touchEvents.draw(c);</span>
+
+<span class="nc" id="L106">        surfaceHolder.unlockCanvasAndPost(c); //Saying take this canvas and draw it</span>
+<span class="nc" id="L107">    }</span>
+
+    /**
+     * draws the player based on their bitmap at the time,
+     * SEE BITMAPMETHODS
+     * @param c
+     */
+    private void drawPlayer (Canvas c){
+<span class="nc" id="L115">        c.drawBitmap(player.getGameCharType().getSprite(</span>
+<span class="nc" id="L116">                        player.getAnimationIndex(), player.getFaceDir()), //Recieving the direction the player is facing</span>
+<span class="nc" id="L117">                player.getHitbox().left, player.getHitbox().top, //Setting the hitbox</span>
+                null); //the paint which is null
+<span class="nc" id="L119">    }</span>
+
+        /**
+         * For further implementation, we use polymorphism(big word!) so we can render whatever character, npc or monster from this
+         * @param canvas
+         * @param c
+         */
+        private void drawCharacter (Canvas canvas, Characters c){
+<span class="nc" id="L127">            canvas.drawBitmap(c.getGameCharType().getSprite(</span>
+<span class="nc" id="L128">                            c.getAnimationIndex(), c.getFaceDir()),</span>
+<span class="nc" id="L129">                    c.getHitbox().left + cameraX, c.getHitbox().top + cameraY,</span>
+                    null);
+<span class="nc" id="L131">        }</span>
+
+    /**
+     * Updates all necessary objects, players, and map camera
+     * @param delta
+     */
+    public void update(double delta){
+
+<span class="nc" id="L139">        updatePlayerMove(delta);</span>
+<span class="nc" id="L140">        player.update(delta, movePlayer);</span>
+        //Can add the same thing for any characters
+
+<span class="nc" id="L143">        mapManager.setCameraValues(cameraX, cameraY);</span>
+<span class="nc" id="L144">        mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);</span>
+        //mapManager.setPlayer2PositionValues(player2PositionX, player2PositionY);
+        //System.out.println(mapManager.getCameraX());
+
+<span class="nc" id="L148">    }</span>
+
+    /**
+     * Updates the player position from our delta.
+     * We mutliply by 300 as a sort of magic number, simply multiplies the amount moved by
+     * a bunch in order to get actual results.
+     * From this, we find the angle of movement from the ratio
+     * of the point we got from our TouchEvents touchEvent method.
+     * Inside of this, we check to see if the angle that we're moving
+     * at is greater or less than in certain directions in order to see
+     * what direction the character should be facing.
+     * @param delta
+     */
+    private void updatePlayerMove(double delta){
+<span class="nc bnc" id="L162" title="All 2 branches missed.">        if(!movePlayer){</span>
+<span class="nc" id="L163">            return;</span>
+        }
+<span class="nc" id="L165">        float baseSpeed = (float)delta * 300;</span>
+        //Change in Y / Change in X
+        //Now we put it into arctan
+
+<span class="nc" id="L169">        float ratio = Math.abs(lastTouchDiff.y) / Math.abs(lastTouchDiff.x);</span>
+<span class="nc" id="L170">        double angle = Math.atan(ratio); //Returns the angle in radians</span>
+
+<span class="nc" id="L172">        float xSpeed = (float)Math.cos(angle);</span>
+<span class="nc" id="L173">        float ySpeed = (float)Math.sin(angle);</span>
+
+<span class="nc bnc" id="L175" title="All 2 branches missed.">        if(xSpeed &gt; ySpeed){</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">            if(lastTouchDiff.x &gt; 0){</span>
+<span class="nc" id="L177">                player.setFaceDir( GameConstants.Face_dir.RIGHT );</span>
+            } else {
+<span class="nc" id="L179">                player.setFaceDir( GameConstants.Face_dir.LEFT );</span>
+            }
+        } else {
+<span class="nc bnc" id="L182" title="All 2 branches missed.">            if(lastTouchDiff.y &gt; 0){</span>
+<span class="nc" id="L183">                player.setFaceDir( GameConstants.Face_dir.DOWN);</span>
+            } else {
+<span class="nc" id="L185">                player.setFaceDir( GameConstants.Face_dir.UP);</span>
+            }
+        }
+
+<span class="nc bnc" id="L189" title="All 2 branches missed.">        if(lastTouchDiff.x &lt; 0){</span>
+<span class="nc" id="L190">            xSpeed *= -1;</span>
+        }
+<span class="nc bnc" id="L192" title="All 2 branches missed.">        if(lastTouchDiff.y &lt; 0) {</span>
+<span class="nc" id="L193">            ySpeed *= -1;</span>
+        }
+
+<span class="nc" id="L196">        distance += xSpeed;</span>
+
+<span class="nc" id="L198">        playerCameraX += xSpeed * baseSpeed * -1; //The coords</span>
+<span class="nc" id="L199">        cameraX += xSpeed * baseSpeed * -1; //For tracking the top left part of the screen</span>
+        //Log.d(&quot;cameraX&quot;, &quot;&quot; + cameraX);
+        //System.out.println(baseSpeed);
+<span class="nc" id="L202">        playerCameraY += ySpeed * baseSpeed * -1; //The coords</span>
+<span class="nc" id="L203">        cameraY += ySpeed * baseSpeed * -1; //For tracking the top left part of the screen</span>
+        //System.out.println(cameraX + &quot;, &quot; + cameraY);
+
+<span class="nc" id="L206">    }</span>
+
+
+    /**
+     * See TouchEvents class
+     * @param event The motion event.
+     * @return
+     */
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+<span class="nc" id="L216">        return touchEvents.touchEvent(event);</span>
+
+    }
+
+    /**
+     * See TouchEvents class
+     * @param holder The SurfaceHolder whose surface has changed.
+     * @param format The new {@link PixelFormat} of the surface.
+     * @param width The new width of the surface.
+     * @param height The new height of the surface.
+     */
+    @Override
+    public void surfaceChanged(@NonNull SurfaceHolder holder, int format, int width, int height) {
+
+<span class="nc" id="L230">    }</span>
+
+    /**
+     * See TouchEventsClass
+     * @param holder The SurfaceHolder whose surface is being created.
+     */
+    @Override
+    public void surfaceCreated(@NonNull SurfaceHolder holder) {
+<span class="nc" id="L238">        gameLoop.startGameLoop();</span>
+<span class="nc" id="L239">    }</span>
+
+    /**
+     * See TouchEventsClass
+     * @param holder The SurfaceHolder whose surface is being destroyed.
+     */
+    @Override
+    public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
+
+<span class="nc" id="L248">    }</span>
+
+    /**
+     * Gets the points where the user clicks/touches to use
+     * @param lastTouchDiff
+     */
+    public void setPlayerMoveTrue(PointF lastTouchDiff){
+<span class="nc" id="L255">        movePlayer = true;</span>
+<span class="nc" id="L256">        this.lastTouchDiff = lastTouchDiff;</span>
+<span class="nc" id="L257">    }</span>
+
+    /**
+     * Sets player movement on the gamePanel to false
+     */
+    public void setPlayerMoveFalse(){
+<span class="nc" id="L263">        movePlayer = false;</span>
+<span class="nc" id="L264">        player.resetAnimation();</span>
+<span class="nc" id="L265">    }</span>
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LobbyParticipant.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo</a> &gt; <span class="el_source">LobbyParticipant.java</span></div><h1>LobbyParticipant.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo;
+
+import android.os.Parcel;
+import android.os.Parcelable;
+
+/**
+ * Represents a participant (player) in a lobby
+ * This is different from LobbyInfo which represents the lobby itself
+ */
+public class LobbyParticipant implements Parcelable {
+    private Long participantId;
+    private Long userId;
+    private String username;
+    private Long lobbyId;
+    private String lobbyName;
+    private boolean isReady;
+    private String characterDecal;
+    private boolean isOwner;
+
+<span class="nc" id="L20">    public LobbyParticipant() {</span>
+<span class="nc" id="L21">    }</span>
+
+    public LobbyParticipant(Long participantId,
+                            Long userId,
+                            String username,
+                            Long lobbyId,
+                            String lobbyName,
+                            boolean isReady,
+                            String characterDecal,
+<span class="nc" id="L30">                            boolean isOwner) {</span>
+<span class="nc" id="L31">        this.participantId = participantId;</span>
+<span class="nc" id="L32">        this.userId = userId;</span>
+<span class="nc" id="L33">        this.username = username;</span>
+<span class="nc" id="L34">        this.lobbyId = lobbyId;</span>
+<span class="nc" id="L35">        this.lobbyName = lobbyName;</span>
+<span class="nc" id="L36">        this.isReady = isReady;</span>
+<span class="nc" id="L37">        this.characterDecal = characterDecal;</span>
+<span class="nc" id="L38">        this.isOwner = isOwner;</span>
+<span class="nc" id="L39">    }</span>
+
+    // Parcelable implementation
+<span class="nc" id="L42">    protected LobbyParticipant(Parcel in) {</span>
+<span class="nc bnc" id="L43" title="All 2 branches missed.">        if (in.readByte() == 0) {</span>
+<span class="nc" id="L44">            participantId = null;</span>
+        } else {
+<span class="nc" id="L46">            participantId = in.readLong();</span>
+        }
+<span class="nc bnc" id="L48" title="All 2 branches missed.">        if (in.readByte() == 0) {</span>
+<span class="nc" id="L49">            userId = null;</span>
+        } else {
+<span class="nc" id="L51">            userId = in.readLong();</span>
+        }
+<span class="nc" id="L53">        username = in.readString();</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">        if (in.readByte() == 0) {</span>
+<span class="nc" id="L55">            lobbyId = null;</span>
+        } else {
+<span class="nc" id="L57">            lobbyId = in.readLong();</span>
+        }
+<span class="nc" id="L59">        lobbyName = in.readString();</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        isReady = in.readByte() != 0;</span>
+<span class="nc" id="L61">        characterDecal = in.readString();</span>
+<span class="nc bnc" id="L62" title="All 2 branches missed.">        isOwner = in.readByte() != 0;</span>
+<span class="nc" id="L63">    }</span>
+
+<span class="nc" id="L65">    public static final Creator&lt;LobbyParticipant&gt; CREATOR = new Creator&lt;LobbyParticipant&gt;() {</span>
+        @Override
+        public LobbyParticipant createFromParcel(Parcel in) {
+<span class="nc" id="L68">            return new LobbyParticipant(in);</span>
+        }
+
+        @Override
+        public LobbyParticipant[] newArray(int size) {
+<span class="nc" id="L73">            return new LobbyParticipant[size];</span>
+        }
+    };
+
+    // Getters and setters
+    public Long getParticipantId() {
+<span class="nc" id="L79">        return participantId;</span>
+    }
+
+    public void setParticipantId(Long participantId) {
+<span class="nc" id="L83">        this.participantId = participantId;</span>
+<span class="nc" id="L84">    }</span>
+
+    public Long getUserId() {
+<span class="nc" id="L87">        return userId;</span>
+    }
+
+    public void setUserId(Long userId) {
+<span class="nc" id="L91">        this.userId = userId;</span>
+<span class="nc" id="L92">    }</span>
+
+    public String getUsername() {
+<span class="nc" id="L95">        return username;</span>
+    }
+
+    public void setUsername(String username) {
+<span class="nc" id="L99">        this.username = username;</span>
+<span class="nc" id="L100">    }</span>
+
+    public Long getLobbyId() {
+<span class="nc" id="L103">        return lobbyId;</span>
+    }
+
+    public void setLobbyId(Long lobbyId) {
+<span class="nc" id="L107">        this.lobbyId = lobbyId;</span>
+<span class="nc" id="L108">    }</span>
+
+    public String getLobbyName() {
+<span class="nc" id="L111">        return lobbyName;</span>
+    }
+
+    public void setLobbyName(String lobbyName) {
+<span class="nc" id="L115">        this.lobbyName = lobbyName;</span>
+<span class="nc" id="L116">    }</span>
+
+    public boolean isReady() {
+<span class="nc" id="L119">        return isReady;</span>
+    }
+
+    public void setReady(boolean ready) {
+<span class="nc" id="L123">        isReady = ready;</span>
+<span class="nc" id="L124">    }</span>
+
+    public String getCharacterDecal() {
+<span class="nc" id="L127">        return characterDecal;</span>
+    }
+
+    public void setCharacterDecal(String characterDecal) {
+<span class="nc" id="L131">        this.characterDecal = characterDecal;</span>
+<span class="nc" id="L132">    }</span>
+
+    public boolean isOwner() {
+<span class="nc" id="L135">        return isOwner;</span>
+    }
+
+    public void setOwner(boolean owner) {
+<span class="nc" id="L139">        isOwner = owner;</span>
+<span class="nc" id="L140">    }</span>
+
+    @Override
+    public int describeContents() {
+<span class="nc" id="L144">        return 0;</span>
+    }
+
+    @Override
+    public void writeToParcel(Parcel dest, int flags) {
+<span class="nc bnc" id="L149" title="All 2 branches missed.">        if (participantId == null) {</span>
+<span class="nc" id="L150">            dest.writeByte((byte) 0);</span>
+        } else {
+<span class="nc" id="L152">            dest.writeByte((byte) 1);</span>
+<span class="nc" id="L153">            dest.writeLong(participantId);</span>
+        }
+<span class="nc bnc" id="L155" title="All 2 branches missed.">        if (userId == null) {</span>
+<span class="nc" id="L156">            dest.writeByte((byte) 0);</span>
+        } else {
+<span class="nc" id="L158">            dest.writeByte((byte) 1);</span>
+<span class="nc" id="L159">            dest.writeLong(userId);</span>
+        }
+<span class="nc" id="L161">        dest.writeString(username);</span>
+<span class="nc bnc" id="L162" title="All 2 branches missed.">        if (lobbyId == null) {</span>
+<span class="nc" id="L163">            dest.writeByte((byte) 0);</span>
+        } else {
+<span class="nc" id="L165">            dest.writeByte((byte) 1);</span>
+<span class="nc" id="L166">            dest.writeLong(lobbyId);</span>
+        }
+<span class="nc" id="L168">        dest.writeString(lobbyName);</span>
+<span class="nc bnc" id="L169" title="All 2 branches missed.">        dest.writeByte((byte) (isReady ? 1 : 0));</span>
+<span class="nc" id="L170">        dest.writeString(characterDecal);</span>
+<span class="nc bnc" id="L171" title="All 2 branches missed.">        dest.writeByte((byte) (isOwner ? 1 : 0));</span>
+<span class="nc" id="L172">    }</span>
+
+    @Override
+    public String toString() {
+<span class="nc" id="L176">        return &quot;LobbyParticipant{&quot; +</span>
+                &quot;participantId=&quot; + participantId +
+                &quot;, userId=&quot; + userId +
+                &quot;, username='&quot; + username + '\'' +
+                &quot;, lobbyId=&quot; + lobbyId +
+                &quot;, isReady=&quot; + isReady +
+                &quot;, characterDecal='&quot; + characterDecal + '\'' +
+                &quot;, isOwner=&quot; + isOwner +
+                '}';
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

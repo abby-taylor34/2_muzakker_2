@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TouchEvents.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.gameEngine.inputs</a> &gt; <span class="el_source">TouchEvents.java</span></div><h1>TouchEvents.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.gameEngine.inputs;
+
+
+/**
+ * @author: Cole Flickinger
+ * Date last edited: 10/15/2025
+ * This is the class for touch events. Represents the calculations for the joystick mostly
+ */
+
+
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.PointF;
+import android.view.MotionEvent;
+
+
+import cs.mimicry.mimicryfrontend.gameEngine.GamePanel;
+
+/**
+ * Class for the on touch events of the game
+ */
+public class TouchEvents {
+
+
+    private GamePanel gamePanel;
+<span class="nc" id="L27">    private float xCenter = 250, yCenter = 700, radius = 100;</span>
+    private Paint circlePaint, yellowPaint;
+
+
+    private float touchX, touchY;
+    private boolean touchDown;
+
+
+    /**
+     * Constructor for the touch events
+     @param gamePanel
+     */
+<span class="nc" id="L39">    public TouchEvents(GamePanel gamePanel){</span>
+<span class="nc" id="L40">        this.gamePanel = gamePanel;</span>
+<span class="nc" id="L41">        circlePaint = new Paint();</span>
+<span class="nc" id="L42">        circlePaint.setStyle(Paint.Style.STROKE); //Lets us have a border instead of filled in</span>
+<span class="nc" id="L43">        circlePaint.setStrokeWidth(5);</span>
+<span class="nc" id="L44">        circlePaint.setColor(Color.RED);</span>
+<span class="nc" id="L45">        yellowPaint = new Paint();</span>
+<span class="nc" id="L46">        yellowPaint.setColor(Color.YELLOW);</span>
+<span class="nc" id="L47">    }</span>
+
+
+    /**
+     * Draws the circle and line every update
+     * @param c
+     */
+    public void draw(Canvas c){
+<span class="nc" id="L55">        c.drawCircle(xCenter, yCenter, radius, circlePaint);</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">        if(touchDown){</span>
+<span class="nc" id="L57">            c.drawLine(xCenter, yCenter, touchX, touchY, yellowPaint);</span>
+<span class="nc" id="L58">            c.drawLine(xCenter, yCenter, touchX, yCenter, yellowPaint);</span>
+<span class="nc" id="L59">            c.drawLine(touchX, touchY, touchX, yCenter, yellowPaint);</span>
+        }
+
+<span class="nc" id="L62">    }</span>
+
+
+    /**
+     * Function that tracks the direction that the mouse from the center of the joystick
+     * @param event
+     * @return
+     */
+    public boolean touchEvent(MotionEvent event){
+<span class="nc bnc" id="L71" title="All 4 branches missed.">        switch (event.getAction()){</span>
+            case MotionEvent.ACTION_DOWN:
+<span class="nc" id="L73">                float x = event.getX(); //Gets the mouse's click coordinates</span>
+<span class="nc" id="L74">                float y = event.getY();</span>
+<span class="nc" id="L75">                float a = Math.abs(x - xCenter); //Remember Pythagorean theorem lol</span>
+<span class="nc" id="L76">                float b = Math.abs(y - yCenter);</span>
+<span class="nc" id="L77">                float c = (float)Math.hypot(a,b);</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">                if(c &lt;= radius){ //Only activates if the joystick is pressed outside of the circles radius</span>
+<span class="nc" id="L79">                    touchDown = true;</span>
+<span class="nc" id="L80">                    touchX = x;</span>
+<span class="nc" id="L81">                    touchY = y;</span>
+                }
+                break;
+            case MotionEvent.ACTION_MOVE:
+<span class="nc bnc" id="L85" title="All 2 branches missed.">                if(touchDown){ //This part gets the where the mouse clicks and sends that information to the gamePanel</span>
+<span class="nc" id="L86">                    touchX = event.getX();</span>
+<span class="nc" id="L87">                    touchY = event.getY();</span>
+<span class="nc" id="L88">                    float xDiff = touchX - xCenter;</span>
+<span class="nc" id="L89">                    float yDiff = touchY - yCenter;</span>
+<span class="nc" id="L90">                    gamePanel.setPlayerMoveTrue(new PointF(xDiff, yDiff));</span>
+<span class="nc" id="L91">                }</span>
+                break;
+            case MotionEvent.ACTION_UP: //If we aren't clicking/touching the screen anymore, we don't want to more
+<span class="nc" id="L94">                touchDown = false;</span>
+<span class="nc" id="L95">                gamePanel.setPlayerMoveFalse();</span>
+                break;
+        }
+<span class="nc" id="L98">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

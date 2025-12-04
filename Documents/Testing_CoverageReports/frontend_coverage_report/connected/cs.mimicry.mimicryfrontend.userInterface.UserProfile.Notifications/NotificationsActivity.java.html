@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>NotificationsActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications</a> &gt; <span class="el_source">NotificationsActivity.java</span></div><h1>NotificationsActivity.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications;
+
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.os.Bundle;
+import android.util.Log;
+import android.widget.Button;
+import android.widget.ImageButton;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.google.gson.Gson;
+
+import org.java_websocket.handshake.ServerHandshake;
+
+import java.util.List;
+
+import cs.mimicry.mimicryfrontend.R;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Profile.ProfileActivity;
+import cs.mimicry.mimicryfrontend.userInterface.VolleySingleton;
+
+/**
+ * @author Corbyn Huynh
+ * This class displays all past and incoming notifications to the logged in user in a list.
+ * User can receive:
+ *      - Friend requests, friend request rejects, friend request accepts
+ *      - Server broadcasts
+ *      - Admin broadcasts
+ * User can accept/reject friend requests by clicking on friend requests.
+ * User can delete singular notifications by long clicking on any notification,
+ * except for friend requests.
+ * User can also clear all read notifications.
+ */
+<span class="nc" id="L40">public class NotificationsActivity extends AppCompatActivity implements NotificationsWebSocketListener, OnNotificationActionListener</span>
+ {
+
+    private ImageButton notifications_back_btn; // back btn to profile
+    private Button clear_notifications_btn; // clear notifications btn
+    private RecyclerView notifications_list; // recycler view that holds notifications
+    private UserModel userModel; // current user object
+    private String base_url; // http url
+    private List&lt;NotificationModel&gt; notificationModels; // current list of notifications for adapter
+    private NotificationsWebSocketManager ws_manager; // notification websocket manager
+    private NotificationsAdapter adapter; // adapter for recycler view
+    private Gson gson; // gson
+
+     /**
+      * Sets up UI for NotificationsActivity.
+      * - Grabs logged-in user object to perform actions and receive information
+      * - Initializes UI elements and listeners
+      * - Receives notifications that have been sent since ProfileActivity's activation, along
+      *     with notifications that are being sent in real-time to the user, which are then
+      *     displayed in UI
+      * @param savedInstanceState If the activity is being re-initialized after
+      *     previously being shut down then this Bundle contains the data it most
+      *     recently supplied in {@link #onSaveInstanceState}.  &lt;b&gt;&lt;i&gt;Note: Otherwise it is null.&lt;/i&gt;&lt;/b&gt;
+      *
+      */
+    protected void onCreate(Bundle savedInstanceState) {
+
+<span class="nc" id="L67">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L68">        setContentView(R.layout.activity_notifications);</span>
+
+<span class="nc" id="L70">        base_url = &quot;http://coms-3090-035.class.las.iastate.edu:8080&quot;;</span>
+
+        // grab user object from ProfileActivity
+<span class="nc" id="L73">        Intent userIntent = getIntent();</span>
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        if (userIntent != null) {</span>
+<span class="nc" id="L75">            userModel = (UserModel) userIntent.getParcelableExtra(&quot;UserInfoToNotifications&quot;);</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">            assert userModel != null;</span>
+        }
+
+        // initialize UI elements
+<span class="nc" id="L80">        initializeViews();</span>
+<span class="nc" id="L81">        setOnClickListeners();</span>
+
+        // get instance of the notification websocket manager here
+<span class="nc" id="L84">        ws_manager = NotificationsWebSocketManager.getInstance();</span>
+<span class="nc" id="L85">        ws_manager.setWebSocketListener(NotificationsActivity.this);</span>
+
+        // instantiate a Gson object for notification sending
+<span class="nc" id="L88">        gson = new Gson();</span>
+
+        // receive notification json strings that were sent from Notifications web socket
+<span class="nc" id="L91">        notificationModels = ws_manager.getReceivedNotifications();</span>
+
+        // set up adapter for notification recycler view, and notification click listeners
+<span class="nc" id="L94">        adapter = new NotificationsAdapter(notificationModels);</span>
+<span class="nc" id="L95">        notifications_list.setLayoutManager(new LinearLayoutManager(this));</span>
+<span class="nc" id="L96">        notifications_list.setAdapter(adapter);</span>
+<span class="nc" id="L97">        adapter.setOnNotificationActionListener(this);</span>
+<span class="nc" id="L98">    }</span>
+
+     /**
+      * Method to initialize UI elements all at once
+      */
+    private void initializeViews() {
+<span class="nc" id="L104">        notifications_back_btn = findViewById(R.id.notifications_back_btn);</span>
+<span class="nc" id="L105">        clear_notifications_btn = findViewById(R.id.notifications_clear_btn);</span>
+<span class="nc" id="L106">        notifications_list = findViewById(R.id.notifications_recycler_view);</span>
+<span class="nc" id="L107">    }</span>
+
+     /**
+      * Sets up the main NotificationActivity click listeners
+      */
+    private void setOnClickListeners() {
+
+        // send user back to Profile page, and pass user object back
+<span class="nc" id="L115">        notifications_back_btn.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L116">            Intent intent = new Intent(NotificationsActivity.this, ProfileActivity.class);</span>
+<span class="nc" id="L117">            intent.putExtra(&quot;UserInfoToProfile&quot;, userModel);</span>
+<span class="nc" id="L118">            startActivity(intent);</span>
+<span class="nc" id="L119">        });</span>
+
+        // clear user notifications from UI and database
+<span class="nc" id="L122">        clear_notifications_btn.setOnClickListener(v -&gt; {</span>
+            // still left to be implemented
+<span class="nc" id="L124">            clearNotifications();</span>
+<span class="nc" id="L125">        });</span>
+<span class="nc" id="L126">    }</span>
+
+     /**
+      * sends a notification with type CLEAR_NOTIFICATIONS to clear user's notifications,
+      * and updates UI
+      */
+    private void clearNotifications() {
+<span class="nc bnc" id="L133" title="All 2 branches missed.">        for (NotificationModel n : notificationModels) {</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">            if (n.getType().equals(&quot;FRIEND_REQUEST&quot;)) {</span>
+<span class="nc" id="L135">                Toast.makeText(this, &quot;You cannot clear your notifications at this time.&quot;,</span>
+<span class="nc" id="L136">                        Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L137">                return;</span>
+            }
+<span class="nc" id="L139">        }</span>
+
+        // send notification with sender username and id with type CLEAR_NOTIFICATIONS
+<span class="nc" id="L142">        NotificationModel newNotification = new NotificationModel();</span>
+
+        // construct the NotificationModel object to be sent over websocket
+<span class="nc" id="L145">        newNotification.setMessage(&quot;&quot;);</span>
+<span class="nc" id="L146">        newNotification.setFromUsername(userModel.getUsername());</span>
+<span class="nc" id="L147">        newNotification.setToUsername(&quot;&quot;);</span>
+<span class="nc" id="L148">        newNotification.setFromId(userModel.getId());</span>
+<span class="nc" id="L149">        newNotification.setToId(0);</span>
+<span class="nc" id="L150">        newNotification.setType(&quot;CLEAR_NOTIFICATIONS&quot;);</span>
+<span class="nc" id="L151">        newNotification.setTimestamp(&quot;&quot;);</span>
+<span class="nc" id="L152">        newNotification.setRead(false);</span>
+
+        // construct gson
+<span class="nc" id="L155">        Gson gson = new Gson();</span>
+<span class="nc" id="L156">        String jsonString = gson.toJson(newNotification);</span>
+
+        // send the json string to the websocket, and update UI
+<span class="nc" id="L159">        ws_manager.sendMessage(jsonString);</span>
+<span class="nc" id="L160">        notificationModels.clear();</span>
+<span class="nc" id="L161">        ws_manager.receivedNotifications.clear();</span>
+<span class="nc" id="L162">        adapter.notifyDataSetChanged();</span>
+
+<span class="nc" id="L164">    }</span>
+
+    @Override
+    public void onWebSocketOpen(ServerHandshake handshakedata) {
+
+<span class="nc" id="L169">    }</span>
+
+    @Override
+    public void onWebSocketMessage(String message) {
+<span class="nc" id="L173">        Log.d(&quot;NotificationReceived&quot;, message);</span>
+<span class="nc" id="L174">        Gson gson = new Gson();</span>
+        // convert incoming notifications into NotificationModel object, then add to recyclerView
+<span class="nc" id="L176">        NotificationModel notification = gson.fromJson(message, NotificationModel.class);</span>
+<span class="nc" id="L177">        runOnUiThread(() -&gt; adapter.addNotification(notification));</span>
+<span class="nc" id="L178">    }</span>
+
+    @Override
+    public void onWebSocketClose(int code, String reason, boolean remote) {
+
+<span class="nc" id="L183">    }</span>
+
+    @Override
+    public void onWebSocketError(Exception ex) {
+
+<span class="nc" id="L188">    }</span>
+
+     /**
+      * Click listener for friend request notifications
+      * @param notification the notification that was clicked
+      */
+     @Override
+     public void onNotificationClicked(NotificationModel notification) {
+         // check if notification type is a FRIEND_REQUEST
+<span class="nc bnc" id="L197" title="All 2 branches missed.">         if (notification.getType().equals(&quot;FRIEND_REQUEST&quot;)) {</span>
+<span class="nc" id="L198">             Log.d(&quot;Friend Request clicked&quot;, &quot;TRUE&quot;);</span>
+             // show alert dialog
+<span class="nc" id="L200">             showFriendRequestDialog(notification);</span>
+         }
+         // else, do nothing.
+<span class="nc" id="L203">     }</span>
+
+     @Override
+     public void onNotificationLongPressed(NotificationModel notification) {
+        // logic for clear singular notification
+<span class="nc bnc" id="L208" title="All 2 branches missed.">         if (!notification.getType().equals(&quot;FRIEND_REQUEST&quot;)) {</span>
+<span class="nc" id="L209">            showClearSingleNotificationDialog(notification);</span>
+         }
+<span class="nc" id="L211">     }</span>
+
+     private void showClearSingleNotificationDialog(NotificationModel notification) {
+<span class="nc" id="L214">         AlertDialog.Builder builder = new AlertDialog.Builder(this);</span>
+<span class="nc" id="L215">         builder.setTitle(&quot;Clear this notification?&quot;);</span>
+<span class="nc" id="L216">         builder.setMessage(&quot;Confirm.&quot;);</span>
+<span class="nc" id="L217">         builder.setPositiveButton(&quot;Delete&quot;, (dialog, which) -&gt; {</span>
+<span class="nc" id="L218">             clearSingleNotification(notification);</span>
+
+<span class="nc" id="L220">         });</span>
+<span class="nc" id="L221">         builder.setNegativeButton(&quot;Cancel&quot;, (dialog, which) -&gt; dialog.dismiss());</span>
+<span class="nc" id="L222">         builder.show();</span>
+<span class="nc" id="L223">     }</span>
+
+     /**
+      * Shows an alert dialog to accept or reject a friend request from notification's sender
+      * @param notification friend request notification
+      */
+     private void showFriendRequestDialog(NotificationModel notification) {
+<span class="nc" id="L230">        AlertDialog.Builder builder = new AlertDialog.Builder(this);</span>
+<span class="nc" id="L231">        builder.setTitle(&quot;Friend request&quot;);</span>
+<span class="nc" id="L232">        builder.setMessage(&quot;Accept friend request from &quot; + notification.getFromUsername());</span>
+<span class="nc" id="L233">        builder.setPositiveButton(&quot;Accept&quot;, (dialog, which) -&gt; {</span>
+            // send accepted response notification to sender
+<span class="nc" id="L235">            createFriendshipResponseNotification(notification, true);</span>
+<span class="nc" id="L236">            removeNotificationFromUI(notification);</span>
+<span class="nc" id="L237">            clearSingleNotification(notification);</span>
+<span class="nc" id="L238">        });</span>
+<span class="nc" id="L239">        builder.setNegativeButton(&quot;Reject&quot;, (dialog, which) -&gt; {</span>
+            // send rejected response notification to sender
+<span class="nc" id="L241">            createFriendshipResponseNotification(notification, false);</span>
+<span class="nc" id="L242">            removeNotificationFromUI(notification);</span>
+<span class="nc" id="L243">            clearSingleNotification(notification);</span>
+<span class="nc" id="L244">        });</span>
+<span class="nc" id="L245">        builder.show();</span>
+<span class="nc" id="L246">     }</span>
+
+     /**
+      * Creates a friend request response notification from the current user to the request's
+      * sender.
+      * @param notification the original friend request notification object
+      * @param accepted true if current user accepted, false if user accepted.
+      */
+     private void createFriendshipResponseNotification(NotificationModel notification, boolean accepted) {
+         // build the notification to be sent
+<span class="nc" id="L256">         NotificationModel newNotification = new NotificationModel();</span>
+<span class="nc" id="L257">         newNotification.setMessage(&quot;&quot;);</span>
+<span class="nc" id="L258">         newNotification.setFromUsername(notification.getToUsername());</span>
+<span class="nc" id="L259">         newNotification.setToUsername(notification.getFromUsername());</span>
+<span class="nc" id="L260">         newNotification.setFromId(notification.getToId());</span>
+<span class="nc" id="L261">         newNotification.setToId(notification.getFromId());</span>
+<span class="nc bnc" id="L262" title="All 2 branches missed.">         newNotification.setType(accepted ? &quot;FRIEND_ACCEPT&quot; : &quot;FRIEND_REJECT&quot;);</span>
+<span class="nc" id="L263">         newNotification.setTimestamp(&quot;&quot;);</span>
+<span class="nc" id="L264">         newNotification.setRead(false);</span>
+
+         // construct json string for the notification using Gson
+<span class="nc" id="L267">         String jsonString = gson.toJson(newNotification);</span>
+         // send the json notification string through NotificationsWebSocketManager instance
+<span class="nc" id="L269">         ws_manager.sendMessage(jsonString);</span>
+         // update friendship status
+<span class="nc" id="L271">         friendshipResponsePOST(notification.getFromId(), notification.getToId(), notification.getFromUsername(), accepted);</span>
+<span class="nc" id="L272">     }</span>
+
+     /**
+      * Sends a POST friendship accept/reject
+      * @param senderId id of the sender
+      * @param receiverId id of the receiver
+      * @param receiverUsername the username of the receiver
+      * @param accepted true if accepted, false if rejected
+      */
+     private void friendshipResponsePOST(int senderId, int receiverId, String receiverUsername, boolean accepted) {
+<span class="nc bnc" id="L282" title="All 2 branches missed.">        String acceptedOrRejected = accepted ? &quot;/accept/&quot; : &quot;/reject/&quot;;</span>
+<span class="nc bnc" id="L283" title="All 2 branches missed.">        String responseString = accepted ? &quot;accepted &quot; : &quot;rejected &quot;;</span>
+<span class="nc" id="L284">        String url = base_url + &quot;/friendship/&quot; + senderId + acceptedOrRejected + receiverId;</span>
+<span class="nc" id="L285">        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, null,</span>
+                response -&gt; {
+<span class="nc" id="L287">                    Toast.makeText(this, &quot;You &quot; + responseString + receiverUsername + &quot;'s friend request.&quot;,</span>
+<span class="nc" id="L288">                            Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L289">                }, error -&gt; {</span>
+<span class="nc" id="L290">                Toast.makeText(this, &quot;Error making friend request response.&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L291">        });</span>
+<span class="nc" id="L292">         VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+<span class="nc" id="L293">     }</span>
+
+     public void clearSingleNotification(NotificationModel n) {
+
+<span class="nc" id="L297">         NotificationModel clear = new NotificationModel();</span>
+<span class="nc" id="L298">         clear.setNotifId(n.getNotifId());</span>
+<span class="nc" id="L299">         clear.setToUsername(n.getToUsername());</span>
+<span class="nc" id="L300">         clear.setType(&quot;CLEAR_SINGLE_NOTIFICATION&quot;);</span>
+<span class="nc" id="L301">         String jsonString = gson.toJson(clear);</span>
+<span class="nc" id="L302">         ws_manager.sendMessage(jsonString);</span>
+<span class="nc" id="L303">         removeNotificationFromUI(n);</span>
+<span class="nc" id="L304">         Log.d(&quot;CLEAR_SINGLE_NOTIF&quot;, jsonString);</span>
+<span class="nc" id="L305">     }</span>
+
+     /**
+      * Removes singular notification from UI
+      * @param notification to be removed
+      */
+     private void removeNotificationFromUI(NotificationModel notification) {
+<span class="nc" id="L312">         ws_manager.receivedNotifications.remove(notification);</span>
+<span class="nc" id="L313">        int position = notificationModels.indexOf(notification);</span>
+<span class="nc bnc" id="L314" title="All 2 branches missed.">        if (position != -1) {</span>
+<span class="nc" id="L315">            notificationModels.remove(position);</span>
+<span class="nc" id="L316">            adapter.notifyItemRemoved(position);</span>
+        }
+<span class="nc" id="L318">     }</span>
+
+ }
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MapManager.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.gameEngine.environments</a> &gt; <span class="el_source">MapManager.java</span></div><h1>MapManager.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.gameEngine.environments;
+
+/**
+ * @author: Cole Flickinger
+ * Date last Editted: 10/22/2025
+ */
+
+import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_HEIGHT;
+import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_WIDTH;
+
+import android.graphics.Canvas;
+import android.graphics.PointF;
+import android.util.Log;
+
+import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
+
+/**
+ * Map manager class which takes care of the rendering of the map's json object and parses in onto the map.
+ */
+public class MapManager {
+
+    private GameMap currentMap;
+
+    private float cameraX, cameraY;
+
+    private float playerCameraX, playerCameraY;
+
+    private float player2PositionX, player2PositionY;
+
+    /**
+     * Constructor for the map manager
+     */
+<span class="nc" id="L33">    public MapManager(){</span>
+<span class="nc" id="L34">        initTestMap();</span>
+<span class="nc" id="L35">    }</span>
+
+    /**
+     * Setter for the camera values so we can render from the proper place
+     * @param cameraX
+     * @param cameraY
+     */
+    public void setCameraValues(float cameraX, float cameraY){
+<span class="nc" id="L43">        this.cameraX = cameraX + (GAME_WIDTH / 2);</span>
+<span class="nc" id="L44">        this.cameraY = cameraY + (GAME_HEIGHT / 2);</span>
+<span class="nc" id="L45">    }</span>
+
+    /**
+     * getter for the player's map positions
+     * @param playerCameraX
+     * @param playerCameraY
+     */
+    public void setPlayerCameraValues(float playerCameraX, float playerCameraY){
+<span class="nc" id="L53">        this.playerCameraX = playerCameraX;</span>
+<span class="nc" id="L54">        this.playerCameraY = playerCameraY;</span>
+<span class="nc" id="L55">    }</span>
+
+    /**
+     * setter for the other players map postions,
+     * looking to make dynamic soon tho
+     * @param player2PositionX
+     * @param player2PositionY
+     */
+    public void setPlayer2PositionValues(float player2PositionX, float player2PositionY){
+<span class="nc" id="L64">        this.player2PositionX = player2PositionX + GAME_WIDTH + 200;</span>
+<span class="nc" id="L65">        this.player2PositionY = player2PositionY + GAME_HEIGHT + 200;</span>
+        //System.out.println(player2PositionX + &quot;, &quot; + player2PositionY);
+<span class="nc" id="L67">    }</span>
+
+    /**
+     * I think this was from a previous idea
+     * @return
+     */
+    public PointF getPlayer2PositionValues(){
+<span class="nc" id="L74">        setPlayer2PositionValues(player2PositionX, player2PositionY);</span>
+<span class="nc" id="L75">        PointF pos = new PointF(player2PositionX, player2PositionY);</span>
+<span class="nc" id="L76">        return pos;</span>
+    }
+
+    /**
+     * Getter for the cameraX
+     * @return
+     */
+    public float getCameraX() {
+<span class="nc" id="L84">        return cameraX;</span>
+    }
+
+    /**
+     * Getter for the cameraY
+     * @return
+     */
+    public float getCameraY() {
+<span class="nc" id="L92">        return cameraY;</span>
+    }
+
+    /**
+     * Here we draw the map based off how we get the bitmaps from the Id's in spriteIDs and scale it accordingly
+     * @param c
+     */
+    public void draw(Canvas c){
+<span class="nc bnc" id="L100" title="All 2 branches missed.">        for(int j = 0; j &lt; currentMap.getArrayHeight(); j++){</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">            for(int i = 0; i &lt; currentMap.getArrayWidth(); i++){</span>
+                //Log.d(&quot;height&quot;, &quot;&quot; + currentMap.getArrayWidth());
+<span class="nc" id="L103">                c.drawBitmap(Floor.OUTSIDE.getSprites(currentMap.getSpriteId(j,i)), i * GameConstants.Sprite.SIZE + playerCameraX, j * GameConstants.Sprite.SIZE + playerCameraY, null);</span>
+            }
+        }
+<span class="nc" id="L106">    }</span>
+
+    /**
+     * Initializes the map via a 2D array, we will likely not be doing things this way in the actual game
+     */
+    private void initTestMap(){
+<span class="nc" id="L112">        int[][] spriteIds = {</span>
+                {454, 276, 275, 275, 190, 275, 275, 279, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 275, 169, 232, 238, 275, 275, 275, 276, 275, 275, 297, 110, 22, 89, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 275, 190, 276, 275, 275, 279, 275, 275, 275, 279, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 275, 190, 279, 275, 275, 169, 233, 275, 275, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 275, 190, 276, 277, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 88, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 275, 235, 232, 232, 232, 260, 279, 276, 279, 275, 297, 110, 22, 23, 89, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 275, 275, 275, 275, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 277, 275, 275, 279, 275, 257, 232, 232, 232, 238, 297, 110, 22, 88, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 275, 190, 279, 275, 275, 169, 233, 275, 275, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 275, 190, 276, 277, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 88, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 275, 235, 232, 232, 232, 260, 279, 276, 279, 275, 297, 110, 22, 23, 89, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 275, 275, 275, 275, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 277, 275, 275, 279, 275, 257, 232, 232, 232, 238, 297, 110, 22, 88, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 275, 190, 279, 275, 275, 169, 233, 275, 275, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 275, 190, 276, 277, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 88, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 275, 235, 232, 232, 232, 260, 279, 276, 279, 275, 297, 110, 22, 23, 89, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 275, 275, 275, 275, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 277, 275, 275, 279, 275, 257, 232, 232, 232, 238, 297, 110, 22, 88, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 275, 275, 275, 275, 275, 190, 279, 275, 275, 275, 297, 110, 22, 23, 23, 88, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 275, 275, 275, 275, 275, 190, 279, 279, 279, 279, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 169, 232, 232, 232, 232, 239, 232, 232, 232, 172, 297, 110, 22, 23, 89, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
+                {454, 190, 279, 275, 275, 275, 275, 275, 275, 275, 190, 297, 110, 44, 45, 45, 45, 46, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132}
+        };
+
+        //32 wide
+        //22 tall
+
+
+<span class="nc" id="L141">        currentMap = new GameMap(spriteIds);</span>
+
+<span class="nc" id="L143">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

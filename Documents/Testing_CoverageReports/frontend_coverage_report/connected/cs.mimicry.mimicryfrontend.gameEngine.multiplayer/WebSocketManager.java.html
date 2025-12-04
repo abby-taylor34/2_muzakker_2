@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WebSocketManager.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.gameEngine.multiplayer</a> &gt; <span class="el_source">WebSocketManager.java</span></div><h1>WebSocketManager.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.gameEngine.multiplayer;
+
+import org.java_websocket.client.WebSocketClient;
+import org.java_websocket.handshake.ServerHandshake;
+
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Manages WebSocket connections and distributes events to registered listeners.
+ * This class acts as a central hub for all WebSocket communication.
+ */
+public class WebSocketManager extends WebSocketClient {
+
+    private static WebSocketManager instance;
+    private List&lt;WebSocketListener&gt; listeners;
+
+    // Static reference for easy access (matches your GamePanel usage)
+    public static WebSocketClient webSocketClient;
+
+    private WebSocketManager(URI serverUri) {
+<span class="nc" id="L23">        super(serverUri);</span>
+<span class="nc" id="L24">        this.listeners = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L25">    }</span>
+
+    /**
+     * Initialize the WebSocket connection
+     * @param serverUrl The WebSocket server URL (e.g., &quot;ws://yourserver.com:8080/game&quot;)
+     * @return The WebSocketManager instance
+     */
+    public static WebSocketManager initialize(String serverUrl) {
+        try {
+<span class="nc" id="L34">            URI serverUri = new URI(serverUrl);</span>
+<span class="nc" id="L35">            instance = new WebSocketManager(serverUri);</span>
+<span class="nc" id="L36">            webSocketClient = instance; // Set static reference</span>
+            //System.out.println(serverUri);
+<span class="nc" id="L38">            instance.connect();</span>
+<span class="nc" id="L39">            return instance;</span>
+<span class="nc" id="L40">        } catch (Exception e) {</span>
+<span class="nc" id="L41">            System.err.println(&quot;Failed to initialize WebSocket: &quot; + e.getMessage());</span>
+<span class="nc" id="L42">            e.printStackTrace();</span>
+<span class="nc" id="L43">            return null;</span>
+        }
+    }
+
+    /**
+     * Get the singleton instance
+     */
+    public static WebSocketManager getInstance() {
+<span class="nc" id="L51">        return instance;</span>
+    }
+
+    /**
+     * Add a listener to receive WebSocket events
+     */
+    public void addListener(WebSocketListener listener) {
+<span class="nc bnc" id="L58" title="All 4 branches missed.">        if (listener != null &amp;&amp; !listeners.contains(listener)) {</span>
+<span class="nc" id="L59">            listeners.add(listener);</span>
+<span class="nc" id="L60">            System.out.println(&quot;Added WebSocket listener: &quot; + listener.getClass().getSimpleName());</span>
+        }
+<span class="nc" id="L62">    }</span>
+
+    /**
+     * Remove a listener
+     */
+    public void removeListener(WebSocketListener listener) {
+<span class="nc" id="L68">        listeners.remove(listener);</span>
+<span class="nc" id="L69">        System.out.println(&quot;Removed WebSocket listener: &quot; + listener.getClass().getSimpleName());</span>
+<span class="nc" id="L70">    }</span>
+
+    /**
+     * Clear all listeners
+     */
+    public void clearListeners() {
+<span class="nc" id="L76">        listeners.clear();</span>
+<span class="nc" id="L77">    }</span>
+
+    @Override
+    public void onOpen(ServerHandshake handshakedata) {
+<span class="nc" id="L81">        System.out.println(&quot;WebSocketManager: Connection opened&quot;);</span>
+
+        // Notify all listeners
+<span class="nc bnc" id="L84" title="All 2 branches missed.">        for (WebSocketListener listener : new ArrayList&lt;&gt;(listeners)) {</span>
+            try {
+<span class="nc" id="L86">                listener.onWebSocketOpen(handshakedata);</span>
+<span class="nc" id="L87">            } catch (Exception e) {</span>
+<span class="nc" id="L88">                System.err.println(&quot;Error notifying listener onOpen: &quot; + e.getMessage());</span>
+<span class="nc" id="L89">                e.printStackTrace();</span>
+<span class="nc" id="L90">            }</span>
+<span class="nc" id="L91">        }</span>
+<span class="nc" id="L92">    }</span>
+
+    @Override
+    public void onMessage(String message) {
+<span class="nc" id="L96">        System.out.println(&quot;WebSocketManager: Received message: &quot; + message);</span>
+
+        // Notify all listeners
+<span class="nc bnc" id="L99" title="All 2 branches missed.">        for (WebSocketListener listener : new ArrayList&lt;&gt;(listeners)) {</span>
+            try {
+<span class="nc" id="L101">                listener.onWebSocketMessage(message);</span>
+<span class="nc" id="L102">            } catch (Exception e) {</span>
+<span class="nc" id="L103">                System.err.println(&quot;Error notifying listener onMessage: &quot; + e.getMessage());</span>
+<span class="nc" id="L104">                e.printStackTrace();</span>
+<span class="nc" id="L105">            }</span>
+<span class="nc" id="L106">        }</span>
+<span class="nc" id="L107">    }</span>
+
+    @Override
+    public void onClose(int code, String reason, boolean remote) {
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        String closeReason = remote ? &quot;Remote&quot; : &quot;Local&quot;;</span>
+<span class="nc" id="L112">        System.out.println(&quot;WebSocketManager: Connection closed by &quot; + closeReason +</span>
+                &quot; - Code: &quot; + code + &quot;, Reason: &quot; + reason);
+
+        // Notify all listeners
+<span class="nc bnc" id="L116" title="All 2 branches missed.">        for (WebSocketListener listener : new ArrayList&lt;&gt;(listeners)) {</span>
+            try {
+<span class="nc" id="L118">                listener.onWebSocketClose(code, reason, remote);</span>
+<span class="nc" id="L119">            } catch (Exception e) {</span>
+<span class="nc" id="L120">                System.err.println(&quot;Error notifying listener onClose: &quot; + e.getMessage());</span>
+<span class="nc" id="L121">                e.printStackTrace();</span>
+<span class="nc" id="L122">            }</span>
+<span class="nc" id="L123">        }</span>
+<span class="nc" id="L124">    }</span>
+
+    @Override
+    public void onError(Exception ex) {
+<span class="nc" id="L128">        System.err.println(&quot;WebSocketManager: Error occurred - &quot; + ex.getMessage());</span>
+<span class="nc" id="L129">        ex.printStackTrace();</span>
+
+        // Notify all listeners
+<span class="nc bnc" id="L132" title="All 2 branches missed.">        for (WebSocketListener listener : new ArrayList&lt;&gt;(listeners)) {</span>
+            try {
+<span class="nc" id="L134">                listener.onWebSocketError(ex);</span>
+<span class="nc" id="L135">            } catch (Exception e) {</span>
+<span class="nc" id="L136">                System.err.println(&quot;Error notifying listener onError: &quot; + e.getMessage());</span>
+<span class="nc" id="L137">                e.printStackTrace();</span>
+<span class="nc" id="L138">            }</span>
+<span class="nc" id="L139">        }</span>
+<span class="nc" id="L140">    }</span>
+
+    /**
+     * Send a message to the server
+     * @param message The message to send
+     */
+    public void sendMessage(String message) {
+<span class="nc bnc" id="L147" title="All 2 branches missed.">        if (isOpen()) {</span>
+<span class="nc" id="L148">            send(message);</span>
+        } else {
+<span class="nc" id="L150">            System.err.println(&quot;Cannot send message - WebSocket is not connected&quot;);</span>
+        }
+<span class="nc" id="L152">    }</span>
+
+    /**
+     * Check if connection is open
+     */
+    public boolean isConnected() {
+<span class="nc" id="L158">        return isOpen();</span>
+    }
+
+    /**
+     * Disconnect and clean up
+     */
+    public void disconnect() {
+<span class="nc bnc" id="L165" title="All 2 branches missed.">        if (isOpen()) {</span>
+<span class="nc" id="L166">            close();</span>
+        }
+<span class="nc" id="L168">        clearListeners();</span>
+<span class="nc" id="L169">        instance = null;</span>
+<span class="nc" id="L170">        webSocketClient = null;</span>
+<span class="nc" id="L171">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

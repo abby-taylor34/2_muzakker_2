@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SendPlayerInfo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.gameEngine.multiplayer</a> &gt; <span class="el_source">SendPlayerInfo.java</span></div><h1>SendPlayerInfo.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.gameEngine.multiplayer;
+
+import android.graphics.PointF;
+
+import org.java_websocket.client.WebSocketClient;
+import org.java_websocket.handshake.ServerHandshake;
+import org.json.JSONObject;
+
+import cs.mimicry.mimicryfrontend.gameEngine.inputs.Coordinates;
+
+public class SendPlayerInfo implements WebSocketListener {
+
+    private float x;
+    private float y;
+    private Coordinates coordinates;
+    private WebSocketClient webSocketClient; // Reference to your WebSocket client
+
+    // Game session info
+    private Long userId;
+    private Long gameId;
+
+<span class="nc" id="L22">    public SendPlayerInfo(WebSocketClient webSocketClient, Long userId, Long gameId) {</span>
+<span class="nc" id="L23">        this.coordinates = new Coordinates();</span>
+<span class="nc" id="L24">        this.webSocketClient = webSocketClient;</span>
+<span class="nc" id="L25">        this.userId = userId;</span>
+<span class="nc" id="L26">        this.gameId = gameId;</span>
+<span class="nc" id="L27">    }</span>
+
+    /**
+     * Processes player position and sends movement update to backend
+     */
+    public PointF receivedSendableInfo(float cameraX, float cameraY, int faceDir) {
+<span class="nc" id="L33">        x = coordinates.getCoordX(cameraX);</span>
+<span class="nc" id="L34">        y = coordinates.getCoordY(cameraY);</span>
+
+        // Convert negative coordinates to positive if needed
+<span class="nc" id="L37">        float positiveX = Math.abs(x);</span>
+<span class="nc" id="L38">        float positiveY = Math.abs(y);</span>
+
+<span class="nc" id="L40">        System.out.println(&quot;Sending position: &quot; + positiveX + &quot;, &quot; + positiveY);</span>
+
+        // Send movement update via WebSocket
+<span class="nc" id="L43">        sendMovementUpdate(positiveX, positiveY, faceDir);</span>
+
+<span class="nc" id="L45">        PointF pos = new PointF(positiveX, positiveY);</span>
+<span class="nc" id="L46">        return pos;</span>
+    }
+
+    /**
+     * Creates and sends a MovementRequest to the backend
+     */
+    private void sendMovementUpdate(float x, float y, int direction) {
+        try {
+<span class="nc" id="L54">            JSONObject movementRequest = new JSONObject();</span>
+<span class="nc" id="L55">            movementRequest.put(&quot;userId&quot;, userId);</span>
+<span class="nc" id="L56">            movementRequest.put(&quot;gameId&quot;, gameId);</span>
+
+            // Create position object
+<span class="nc" id="L59">            JSONObject position = new JSONObject();</span>
+<span class="nc" id="L60">            position.put(&quot;x&quot;, x);</span>
+<span class="nc" id="L61">            position.put(&quot;y&quot;, y);</span>
+<span class="nc" id="L62">            movementRequest.put(&quot;position&quot;, position);</span>
+
+<span class="nc" id="L64">            movementRequest.put(&quot;direction&quot;, direction);</span>
+
+            // Send via WebSocket
+<span class="nc bnc" id="L67" title="All 4 branches missed.">            if (webSocketClient != null &amp;&amp; webSocketClient.isOpen()) {</span>
+<span class="nc" id="L68">                webSocketClient.send(movementRequest.toString());</span>
+            }
+<span class="nc" id="L70">        } catch (Exception e) {</span>
+<span class="nc" id="L71">            System.err.println(&quot;Error sending movement update: &quot; + e.getMessage());</span>
+<span class="nc" id="L72">            e.printStackTrace();</span>
+<span class="nc" id="L73">        }</span>
+<span class="nc" id="L74">    }</span>
+
+    @Override
+    public void onWebSocketOpen(ServerHandshake handshakedata) {
+<span class="nc" id="L78">        System.out.println(&quot;WebSocket connection opened&quot;);</span>
+<span class="nc" id="L79">    }</span>
+
+    @Override
+    public void onWebSocketMessage(String message) {
+<span class="nc" id="L83">        System.out.println(&quot;Received message: &quot; + message);</span>
+        // Handle incoming messages from server (e.g., other players' positions)
+<span class="nc" id="L85">    }</span>
+
+    @Override
+    public void onWebSocketClose(int code, String reason, boolean remote) {
+<span class="nc" id="L89">        System.out.println(&quot;WebSocket closed: &quot; + reason);</span>
+<span class="nc" id="L90">    }</span>
+
+    @Override
+    public void onWebSocketError(Exception ex) {
+<span class="nc" id="L94">        System.err.println(&quot;WebSocket error: &quot; + ex.getMessage());</span>
+<span class="nc" id="L95">        ex.printStackTrace();</span>
+<span class="nc" id="L96">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>
