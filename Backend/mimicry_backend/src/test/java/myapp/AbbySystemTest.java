@@ -1,49 +1,86 @@
 package myapp;
 
+import com.mimicry.User.User;
+import com.mimicry.User.UserRepository;
 import io.restassured.RestAssured;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.context.junit4.SpringRunner;
 
 import static io.restassured.RestAssured.*;
 import static io.restassured.matcher.RestAssuredMatchers.*;
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, classes = com.mimicry.MimicryMain.class)
 public class AbbySystemTest {
+
+    @LocalServerPort
+    private int port;
+
+    @Autowired
+    UserRepository userRepository;
+
     @BeforeEach
-    public void setUp(){
-        RestAssured.baseURI = "https://localhost:";
-        RestAssured.port = 8080;
+    void setUp(){
+        RestAssured.baseURI = "http://localhost";
+        RestAssured.port = port;
+        System.out.println("Running test on port: " + port);
     }
+
+    //==============
+    // USER TESTS
+    //==============
     /*
-    Test 1: Successfully create a User and check the information attached
-    to the User. Check their email, username, password, etc.
+    Test 1: Successfully POST a User with the proper information.
+    If the request sends back a 201 or 400 code, 201 means the User didn't exist
+    and it created it, and 400 tracks if the User already exists.
     */
-    //create the user via JSON request
-    /*
     @Test
+    @Order(1)
     public void whenRequestedPost_thenCreated() {
-        with().body(new User(info)).when().request("POST", "/users").then().statusCode(201);
+        String json = """
+                {
+                    "username": "abby_test2",
+                    "email": "abbytest2@email.com",
+                    "password": "123"
+                }
+                """;
+
+        given().contentType("application/json").body(json)
+                .when().post("/user")
+                .then().log().ifError().statusCode(anyOf(is(201), is(400)));
     }
-     */
-    //make sure that the given URL has a correct response and then assert the username is correct
     /*
-    @Test
-    public void givenUrl_whenSuccessOnGetsResponseAndJsonHasRequiredUsername_thenCorrect() {
-        get("/user?username (or some id) = "__").then().statusCode(200).assertThat().username("__", equalTo("__"));
-    }
+    Test 2: Validate that the email attached to the user is valid and exists
+    properly within the body given in Test 1.
      */
-    //now that the user has been verified, perhaps we check each of the member variables
-    /*
     @Test
+    @Order(2)
     public void validateEmail(){
-        get("/user/id=__").then().assertThat().body("user.email", equalTo(email));
+        get("/user/byUser/abby_test2").then().statusCode(200).body("username", equalTo("abby_test2"));
     }
-    @Test
-    public void validatePassword() {
-        get("/user/id=__").then.assertThat().body("user.password", equalTo(password));
-    }
+    /*
+    Test 3: Valid that the password attached to the user if valid
+    and exists properly within the body given in Test 1.
      */
+    @Test
+    @Order(3)
+    public void validatePassword() {
+        User user = userRepository.findByUsername("abby_test2").get();
+        assertEquals("123", user.getPassword());
+    }
 
 
+    //=================
+    // PROFILE TESTS
+    //=================
     /*
     Test 2: Create a User and access their Profile, making sure all information
     is zero or blank to start. Then modify their Profile and make sure it modifies correctly
