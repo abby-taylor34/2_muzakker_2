@@ -1,5 +1,6 @@
 package cs.mimicry.mimicryfrontend.userInterface;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -10,6 +11,7 @@ import android.view.View;
 import android.widget.Button;
 
 import cs.mimicry.mimicryfrontend.R;
+import cs.mimicry.mimicryfrontend.userInterface.LoginSignup.LoginActivity;
 import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
 import cs.mimicry.mimicryfrontend.userInterface.Lobbies.CreateLobbyActivity;
 import cs.mimicry.mimicryfrontend.userInterface.Lobbies.publicLobbyActivity;
@@ -26,6 +28,8 @@ public class MainActivity extends AppCompatActivity {
 
     private Button my_account_button;
     private Button create_lobby_button;
+
+    private Button logout_button;
 
     /**
      *
@@ -50,6 +54,8 @@ public class MainActivity extends AppCompatActivity {
         my_account_button = findViewById(R.id.my_account_btn);
 
         create_lobby_button = findViewById(R.id.create_lobby_button);
+
+        logout_button = findViewById(R.id.logout_button);
 
         start_button.setOnClickListener(new View.OnClickListener() {
             /**
@@ -106,6 +112,20 @@ public class MainActivity extends AppCompatActivity {
                 intent.putExtra("startPageToCreateLobby", userModel);
                 startActivity(intent);
             }
+        });
+
+        // button to send user back to login screen
+        logout_button.setOnClickListener(v -> {
+            new AlertDialog.Builder(this)
+                    .setTitle("Logout?")
+                    .setMessage("Return to login.")
+                    .setPositiveButton("Logout", (dialog, which) -> {
+                        Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+                        startActivity(intent);
+                    })
+                    .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
+                    .show();
+
         });
 
     }
