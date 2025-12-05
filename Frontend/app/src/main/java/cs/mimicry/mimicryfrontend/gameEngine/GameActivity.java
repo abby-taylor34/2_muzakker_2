@@ -43,6 +43,10 @@ public class GameActivity extends AppCompatActivity{
 
         super.onCreate(savedInstanceState);
 
+        setContentView(new GamePanel(this));
+
+        GameWebSocketManager.getInstance().setGameWebSocketListener(this);
+
         gameContext = this;
 
         DisplayMetrics dm = new DisplayMetrics();
@@ -55,9 +59,6 @@ public class GameActivity extends AppCompatActivity{
         //Establish WebSocket connection and set listener
         //So we have to set the direct listener to a certain activity
         //WebSocketManager.getInstance().connectMultiplayerWebSocket(webSocketURL);
-        GameWebSocketManager.getInstance().setGameWebSocketListener(this);
-
-        setContentView(new GamePanel(this));
 
     }
 
