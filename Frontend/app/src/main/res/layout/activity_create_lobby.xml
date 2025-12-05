@@ -20,12 +20,46 @@
         android:textColor="@color/white"
         android:textSize="30dp"/>
 
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="60dp"
+        android:layout_gravity="center">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:background="#736a6a"
+            android:padding="10dp"
+            android:text="Optional Lobby Name: "
+            android:fontFamily="serif"
+            android:textColor="@color/white"
+            android:layout_gravity="center"/>
+
+        <EditText
+            android:id="@+id/lobby_name_input"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:padding="10dp"
+            android:hint="Enter lobby name..."
+            android:textColorHint="#968a8a"
+            android:fontFamily="serif"
+            android:layout_gravity="center"
+            android:textColor="@color/white"
+            android:background="#736a6a"
+
+            android:maxLines="1"
+            android:inputType="text" />
+
+    </LinearLayout>
+
+
+
 
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_marginTop="30dp"
+        android:layout_marginTop="10dp"
         android:layout_marginBottom="20dp"
         android:orientation="horizontal">
 
@@ -63,22 +97,6 @@
         android:backgroundTint="#736a6a"
         android:text="Delete Lobby">
     </Button>
-
-    <EditText
-        android:id="@+id/lobby_name_input"
-        android:layout_width="wrap_content"
-        android:layout_height="40dp"
-        android:layout_marginTop="10dp"
-        android:layout_gravity="center"
-        android:padding="10dp"
-        android:hint="Lobby Name (optional)"
-        android:textColorHint="#968a8a"
-        android:fontFamily="serif"
-        android:textColor="@color/white"
-        android:background="#736a6a"
-        android:layout_marginBottom="20dp"
-        android:maxLines="1"
-        android:inputType="text" />
 
     <Button
         android:id="@+id/create_lobby_back_button"
