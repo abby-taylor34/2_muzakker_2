@@ -203,6 +203,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         cameraY += ySpeed * baseSpeed * -1; //For tracking the top left part of the screen
         //System.out.println(cameraX + ", " + cameraY);
 
+        //Here we send the players information
+        sendPlayerInfo.sendableInfo(playerCameraX, playerCameraY, player.getFaceDir());
+
     }
 
 

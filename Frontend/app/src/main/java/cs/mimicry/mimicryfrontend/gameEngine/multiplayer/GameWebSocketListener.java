@@ -1,6 +1,7 @@
 package cs.mimicry.mimicryfrontend.gameEngine.multiplayer;
 
 import org.java_websocket.handshake.ServerHandshake;
+import org.json.JSONException;
 
 /**
  * Interface defining methods for handling WebSocket events.
@@ -21,7 +22,7 @@ public interface GameWebSocketListener {
      *
      * @param message The received WebSocket message.
      */
-    void onWebSocketMessage(String message);
+    void onWebSocketMessage(String message) throws JSONException;
 
 
     /**

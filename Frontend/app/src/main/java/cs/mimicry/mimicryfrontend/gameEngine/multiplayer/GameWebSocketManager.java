@@ -79,24 +79,26 @@ public class GameWebSocketManager {
     }
 
     /**
-     * Send join lobby message
-     * Backend expects: {"action": "join", "userId": 123, "lobbyCode": 456789}
+     * Creates and sends a MovementRequest to the backend
      */
-    public void sendPlayerMove(float playerPosX, float playerPosY, int animationIndex) {
-        if (!isConnected()) {
-            Log.e(TAG, "Cannot send join - WebSocket not connected");
-            return;
-        }
-
+    public void sendMovementUpdate(float x, float y, int direction) {
         try {
-            JSONObject json = new JSONObject();
-            json.put("action", "join");
+            JSONObject movementRequest = new JSONObject();
+            movementRequest.put("direction", direction);
 
-            String message = json.toString();
+            // Create position object
+            JSONObject position = new JSONObject();
+            position.put("x", x);
+            position.put("y", y);
+            movementRequest.put("position", position);
+
+
+            // Send via WebSocket
+            String message = movementRequest.toString();
             webSocketClient.send(message);
-            Log.d(TAG, "Sent join request: " + message);
-        } catch (JSONException e) {
-            Log.e(TAG, "Error creating join message", e);
+        } catch (Exception e) {
+            System.err.println("Error sending movement update: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 

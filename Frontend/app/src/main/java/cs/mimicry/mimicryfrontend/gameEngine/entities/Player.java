@@ -15,7 +15,6 @@ import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.SendPlayerInfo;
 public class Player extends Characters {
     //We will send the info of the player's pos from the update method inside of here
     public Player(){ //add a playerID to send over, can be from the user parcelable
-
         //the PointF is where it's rendered on the screen, for the position, we likely need a new parameter for where on the gamemap we are.
         //here we gain the player's position and choose the character type
         super(new PointF(GAME_WIDTH/2, GAME_HEIGHT/2), GameCharacters.PLAYER);
