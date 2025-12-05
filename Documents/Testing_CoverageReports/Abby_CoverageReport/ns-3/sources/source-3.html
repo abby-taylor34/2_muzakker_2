@@ -1,0 +1,248 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > FriendshipController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Friendship</a>
+</div>
+
+<h1>Coverage Summary for Class: FriendshipController (com.mimicry.Friendship)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">FriendshipController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    66.7%
+  </span>
+  <span class="absValue">
+    (6/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    57.1%
+  </span>
+  <span class="absValue">
+    (8/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    54.3%
+  </span>
+  <span class="absValue">
+    (19/35)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Friendship;
+&nbsp;
+&nbsp;import com.mimicry.User.User;
+&nbsp;import com.mimicry.User.UserRepository;
+&nbsp;import com.mimicry.Profile.ProfileRepository;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;/**
+&nbsp; * Controller for handling friend requests and relationships.
+&nbsp; * Now uses manual requesterId / receiverId in all endpoints.
+&nbsp; */
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/friendship&quot;)
+<b class="fc">&nbsp;public class FriendshipController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private FriendshipService friendshipService;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ProfileRepository profileRepository;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Send a friend request from requesterId to receiverId.
+&nbsp;     * POST /friendship/{requesterId}/request/{receiverId}
+&nbsp;     */
+&nbsp;    @PostMapping(&quot;/{requesterId}/request/{receiverId}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; sendRequest(@PathVariable Long requesterId, @PathVariable Long receiverId) {
+&nbsp;        try {
+<b class="fc">&nbsp;            Friendship created = friendshipService.sendRequest(requesterId, receiverId);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(toDTO(created, requesterId));</b>
+&nbsp;        } catch (IllegalArgumentException e) {
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(e.getMessage());</b>
+&nbsp;        } catch (IllegalStateException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(409).body(e.getMessage());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Accept a pending friend request.
+&nbsp;     * POST /friendship/{requesterId}/accept/{receiverId}
+&nbsp;     */
+&nbsp;    @PostMapping(&quot;/{requesterId}/accept/{receiverId}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; acceptRequest(@PathVariable Long requesterId, @PathVariable Long receiverId) {
+<b class="fc">&nbsp;        Optional&lt;Friendship&gt; pending = friendshipService.findPendingBetween(requesterId, receiverId);</b>
+<b class="pc">&nbsp;        if (pending.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;No pending request from that user.&quot;);</b>
+&nbsp;        }
+<b class="fc">&nbsp;        Friendship accepted = friendshipService.acceptRequest(pending.get().getId(), receiverId);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(toDTO(accepted, receiverId));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Reject a pending friend request.
+&nbsp;     * POST /friendship/{requesterId}/reject/{receiverId}
+&nbsp;     */
+&nbsp;    @PostMapping(&quot;/{requesterId}/reject/{receiverId}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; rejectRequest(@PathVariable Long requesterId, @PathVariable Long receiverId) {
+<b class="nc">&nbsp;        Optional&lt;Friendship&gt; pending = friendshipService.findPendingBetween(requesterId, receiverId);</b>
+<b class="nc">&nbsp;        if (pending.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;No pending request from that user.&quot;);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        friendshipService.rejectRequest(pending.get().getId(), receiverId);</b>
+<b class="nc">&nbsp;        return ResponseEntity.ok().build();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Unfriend an existing friendship.
+&nbsp;     * DELETE /friendship/{user1Id}/unfriend/{user2Id}
+&nbsp;     */
+&nbsp;    @DeleteMapping(&quot;/{user1Id}/unfriend/{user2Id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; unfriend(@PathVariable Long user1Id, @PathVariable Long user2Id) {
+<b class="fc">&nbsp;        Optional&lt;Friendship&gt; accepted = friendshipService.findAcceptedBetween(user1Id, user2Id);</b>
+<b class="pc">&nbsp;        if (accepted.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;You are not friends.&quot;);</b>
+&nbsp;        }
+<b class="fc">&nbsp;        friendshipService.deleteFriendship(accepted.get().getId());</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok().build();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Check relationship status between two users.
+&nbsp;     * GET /friendship/{user1Id}/status/{user2Id}
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/{user1Id}/status/{user2Id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; relationshipStatus(@PathVariable Long user1Id, @PathVariable Long user2Id) {
+<b class="fc">&nbsp;        Optional&lt;Friendship&gt; accepted = friendshipService.findAcceptedBetween(user1Id, user2Id);</b>
+<b class="pc">&nbsp;        if (accepted.isPresent()) return ResponseEntity.ok(toDTO(accepted.get(), user1Id));</b>
+&nbsp;
+<b class="fc">&nbsp;        Optional&lt;Friendship&gt; pending = friendshipService.findPendingBetween(user1Id, user2Id);</b>
+<b class="pc">&nbsp;        if (pending.isPresent()) return ResponseEntity.ok(toDTO(pending.get(), user1Id));</b>
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.ok(&quot;NONE&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get all accepted friends for a given user.
+&nbsp;     * GET /friendship/player/{userId}
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/player/{userId}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getAcceptedFriends(@PathVariable Long userId) {
+&nbsp;        try {
+<b class="nc">&nbsp;            List&lt;FriendDTO&gt; list = friendshipService.getAcceptedFriends(userId);</b>
+<b class="nc">&nbsp;            List&lt;FriendshipResponseDTO&gt; transformed = list.stream()</b>
+<b class="nc">&nbsp;                    .map(fd -&gt; new FriendshipResponseDTO(fd.getFriendshipId(), fd.getUserId(),</b>
+<b class="nc">&nbsp;                            fd.getUsername(), &quot;ACCEPTED&quot;, null, null))</b>
+<b class="nc">&nbsp;                    .collect(Collectors.toList());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(transformed);</b>
+&nbsp;        } catch (IllegalArgumentException e) {
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(e.getMessage());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Helper: convert Friendship -&gt; FriendshipResponseDTO.
+&nbsp;     * @param f Friendship entity
+&nbsp;     * @param actorId the &quot;current actor&quot; id for determining the other user
+&nbsp;     */
+&nbsp;    private FriendshipResponseDTO toDTO(Friendship f, Long actorId) {
+<b class="fc">&nbsp;        Long otherUserId = f.getRequester().getId().equals(actorId) ? f.getReceiver().getId() : f.getRequester().getId();</b>
+<b class="fc">&nbsp;        String otherUsername = f.getRequester().getId().equals(actorId) ? f.getReceiver().getUsername() : f.getRequester().getUsername();</b>
+<b class="fc">&nbsp;        return new FriendshipResponseDTO(f.getId(), otherUserId, otherUsername, f.getStatus().name(), f.getCreatedAt(), f.getUpdatedAt());</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 02:01</div>
+</div>
+</body>
+</html>

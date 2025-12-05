@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="10" height="2" tilewidth="64" tileheight="64" infinite="0" nextlayerid="2" nextobjectid="1">
+ <tileset firstgid="1" source="../sabertooth_test_v1.tsx"/>
+ <layer id="1" name="tileset" width="10" height="2">
+  <data encoding="csv">
+9,1,6,11,5,12,13,8,20,14,
+10,16,19,17,3,2,4,15,18,7
+</data>
+ </layer>
+</map>

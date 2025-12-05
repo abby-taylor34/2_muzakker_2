@@ -1,0 +1,278 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > GameManager</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Game</a>
+</div>
+
+<h1>Coverage Summary for Class: GameManager (com.mimicry.Game)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">GameManager</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    20%
+  </span>
+  <span class="absValue">
+    (2/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    19.4%
+  </span>
+  <span class="absValue">
+    (7/36)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Game;
+&nbsp;
+&nbsp;import com.mimicry.GameParticipants.GameParticipants;
+&nbsp;import com.mimicry.LobbyParticipants.LobbyParticipants;
+&nbsp;import com.mimicry.LobbyToGame.GameWebSocketHandler;
+&nbsp;import lombok.extern.slf4j.Slf4j;
+&nbsp;import org.springframework.scheduling.annotation.Scheduled;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Map;
+&nbsp;import java.util.concurrent.ConcurrentHashMap;
+&nbsp;
+&nbsp;/**
+&nbsp; * Manages the lifecycle, state, and updates of all active {@link GameSession} instances.
+&nbsp; *
+&nbsp; * The {@code GameManager} acts as a centralized service that handles:
+&nbsp; *     Creation and registration of new game sessions
+&nbsp; *     Periodic game ticks for active sessions
+&nbsp; *     Broadcasting updates to connected clients via WebSocket
+&nbsp; *     Safe removal of completed or inactive games
+&nbsp; *
+&nbsp; * All active game sessions are stored in a thread-safe
+&nbsp; * {@link ConcurrentHashMap}, keyed by their game IDs.
+&nbsp; */
+<b class="fc">&nbsp;@Slf4j</b>
+&nbsp;@Service
+&nbsp;public class GameManager {
+&nbsp;
+&nbsp;    /** Stores all currently active game sessions, mapped by their game ID. */
+<b class="fc">&nbsp;    private static final Map&lt;Long, GameSession&gt; activeGames = new ConcurrentHashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;    /** Stores recently ended game sessions for post-game queries. */
+<b class="fc">&nbsp;    private static final Map&lt;Long, GameSession&gt; endedGames = new ConcurrentHashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;    /** WebSocket handler for broadcasting messages to connected game clients. */
+&nbsp;    private static GameWebSocketHandler wsHandler;
+&nbsp;
+&nbsp;    /** Repository for persisting and retrieving {@link Game} entities. */
+&nbsp;    private final GameRepository gameRepository;
+&nbsp;
+&nbsp;    private final GameSessionService sessionService;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Constructs a {@code GameManager} and initializes WebSocket and repository dependencies.
+&nbsp;     *
+&nbsp;     * @param wsHandler the handler responsible for managing game WebSocket connections
+&nbsp;     * @param gameRepository the repository for saving and retrieving {@link Game} data
+&nbsp;     */
+&nbsp;    public GameManager(GameWebSocketHandler wsHandler, GameRepository gameRepository,
+<b class="fc">&nbsp;                       GameSessionService sessionService) {</b>
+<b class="fc">&nbsp;        GameManager.wsHandler = wsHandler;</b>
+<b class="fc">&nbsp;        this.gameRepository = gameRepository;</b>
+<b class="fc">&nbsp;        this.sessionService = sessionService;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Creates and registers a new {@link GameSession} for the specified {@link Game}.
+&nbsp;     *
+&nbsp;     * @param game the game entity representing this session
+&nbsp;     * @param players the list of participants in the lobby
+&nbsp;     * @return the newly created {@link GameSession}
+&nbsp;     */
+&nbsp;    public static GameSession createGame(Game game, List&lt;LobbyParticipants&gt; players, GameSessionService sessionService) {
+<b class="nc">&nbsp;        GameSession gameSession = new GameSession(game, players, sessionService);</b>
+<b class="nc">&nbsp;        activeGames.put(game.getGameId(), gameSession);</b>
+<b class="nc">&nbsp;        log.info(&quot;Created game session for game ID: {}&quot;, game.getGameId());</b>
+<b class="nc">&nbsp;        return gameSession;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Retrieves an active {@link GameSession} by its game ID.
+&nbsp;     *
+&nbsp;     * @param gameId the unique ID of the game to retrieve
+&nbsp;     * @return the {@link GameSession} if active, or {@code null} if not found
+&nbsp;     */
+&nbsp;    public static GameSession getGame(Long gameId) {
+<b class="nc">&nbsp;        GameSession game = activeGames.get(gameId);</b>
+<b class="nc">&nbsp;        if (game == null) {</b>
+<b class="nc">&nbsp;            game = endedGames.get(gameId);  // ← Check ended games too</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return game;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Removes a game session from the active sessions map.
+&nbsp;     *
+&nbsp;     * @param gameId the ID of the game to remove
+&nbsp;     */
+&nbsp;    public static void removeGame(Long gameId) {
+<b class="nc">&nbsp;        archiveGame(gameId);</b>
+<b class="nc">&nbsp;        log.info(&quot;Removed active game session for game ID: {}&quot;, gameId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Broadcasts a message to all connected clients in a specific game session.
+&nbsp;     *
+&nbsp;     * This is typically used to send updates such as player actions,
+&nbsp;     * score changes, or game state updates via WebSocket.
+&nbsp;     *
+&nbsp;     * @param gameId the ID of the game to broadcast to
+&nbsp;     * @param message a map containing the message payload
+&nbsp;     */
+&nbsp;    public static void broadcastToGame(Long gameId, Map&lt;String, Object&gt; message) {
+<b class="nc">&nbsp;        if (wsHandler != null) {</b>
+<b class="nc">&nbsp;            wsHandler.broadcastToGame(gameId, message);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Archives an ended game session and removes it from active games.
+&nbsp;     * Keeps it in memory for a short time for post-game queries.
+&nbsp;     */
+&nbsp;    public static void archiveGame(Long gameId) {
+<b class="nc">&nbsp;        GameSession game = activeGames.remove(gameId);</b>
+<b class="nc">&nbsp;        if (game != null) {</b>
+<b class="nc">&nbsp;            endedGames.put(gameId, game);</b>
+<b class="nc">&nbsp;            log.info(&quot;Archived game session for game ID: {}&quot;, gameId);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Periodic cleanup of old ended games (older than 10 minutes).
+&nbsp;     */
+&nbsp;    @Scheduled(fixedRate = 300000) // Every 5 minutes
+&nbsp;    public void cleanupOldGames() {
+<b class="nc">&nbsp;        long tenMinutesAgo = System.currentTimeMillis() - (10 * 60 * 1000);</b>
+&nbsp;
+<b class="nc">&nbsp;        int removed = 0;</b>
+<b class="nc">&nbsp;        for (Map.Entry&lt;Long, GameSession&gt; entry : endedGames.entrySet()) {</b>
+<b class="nc">&nbsp;            GameSession game = entry.getValue();</b>
+&nbsp;            // Remove if ended more than 10 minutes ago
+<b class="nc">&nbsp;            if (game.getPhase() == GameSession.GamePhase.ENDED) {</b>
+&nbsp;                // Simple approach: just remove all ended games during cleanup
+<b class="nc">&nbsp;                endedGames.remove(entry.getKey());</b>
+<b class="nc">&nbsp;                removed++;</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (removed &gt; 0) {</b>
+<b class="nc">&nbsp;            log.info(&quot;Cleaned up {} old game sessions. Active: {}, Ended: {}&quot;,</b>
+<b class="nc">&nbsp;                    removed, activeGames.size(), endedGames.size());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Periodic tick handler that updates all active games at a fixed rate.
+&nbsp;     *
+&nbsp;     * This method is executed automatically by Spring&#39;s scheduler every
+&nbsp;     * 100 milliseconds (10 times per second). Each tick advances the
+&nbsp;     * internal state of all active game sessions currently in the
+&nbsp;     * {@link GameSession.GamePhase#ACTIVE} phase.
+&nbsp;     */
+&nbsp;    @Scheduled(fixedRate = 100) // 10 ticks per second
+&nbsp;    public void gameTick() {
+<b class="nc">&nbsp;        activeGames.values().forEach(game -&gt; {</b>
+<b class="nc">&nbsp;            if (game.getPhase() == GameSession.GamePhase.ACTIVE) {</b>
+<b class="nc">&nbsp;                game.tick();</b>
+&nbsp;            }
+&nbsp;        });
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 02:01</div>
+</div>
+</body>
+</html>

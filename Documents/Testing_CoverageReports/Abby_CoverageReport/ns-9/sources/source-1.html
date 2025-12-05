@@ -1,0 +1,177 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > Maps</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Maps</a>
+</div>
+
+<h1>Coverage Summary for Class: Maps (com.mimicry.Maps)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Maps</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/12)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Maps;
+&nbsp;
+&nbsp;import jakarta.persistence.*;
+&nbsp;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Entity
+&nbsp;@Table(name = &quot;maps&quot;)
+&nbsp;public class Maps {
+&nbsp;
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    @Column(name = &quot;map_name&quot;, nullable = false)
+&nbsp;    private String name;
+&nbsp;
+<b class="nc">&nbsp;    @ElementCollection</b>
+&nbsp;    @CollectionTable(name = &quot;map_bitmap_codes&quot;,
+&nbsp;            joinColumns = @JoinColumn(name = &quot;map_id&quot;))
+&nbsp;    @Column(name = &quot;code&quot;)
+&nbsp;    private List&lt;Integer&gt; bitmapCodes = new ArrayList&lt;&gt;();
+&nbsp;
+&nbsp;    //bidirectional relationship if needed for certain entities
+&nbsp;    // @OneToMany(mappedBy = &quot;map&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+&nbsp;    // private List&lt;YourEntity&gt; entities = new ArrayList&lt;&gt;();
+&nbsp;
+<b class="nc">&nbsp;    public Maps() {</b>
+&nbsp;    }
+&nbsp;
+<b class="nc">&nbsp;    public Maps(String name, List&lt;Integer&gt; bitmapCodes) {</b>
+<b class="nc">&nbsp;        this.name = name;</b>
+<b class="nc">&nbsp;        this.bitmapCodes = bitmapCodes != null ? new ArrayList&lt;&gt;(bitmapCodes) : new ArrayList&lt;&gt;();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Long getId() {
+<b class="nc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setId(Long id) {
+<b class="nc">&nbsp;        this.id = id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getName() {
+<b class="nc">&nbsp;        return name;</b>
+&nbsp;    }
+&nbsp;    public void setName(String name) {
+<b class="nc">&nbsp;        this.name = name;</b>
+&nbsp;    }
+&nbsp;    public List&lt;Integer&gt; getBitmapCodes() {
+<b class="nc">&nbsp;        return bitmapCodes;</b>
+&nbsp;    }
+&nbsp;    public void setBitmapCodes(List&lt;Integer&gt; bitmapCodes) {
+<b class="nc">&nbsp;        this.bitmapCodes = bitmapCodes != null ? new ArrayList&lt;&gt;(bitmapCodes) : new ArrayList&lt;&gt;();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void remove(Long gameId) {
+<b class="nc">&nbsp;    }</b>
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 02:01</div>
+</div>
+</body>
+</html>

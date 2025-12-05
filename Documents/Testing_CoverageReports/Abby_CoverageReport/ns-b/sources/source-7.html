@@ -1,0 +1,181 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > UserNotificationsDTO</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Notifications</a>
+</div>
+
+<h1>Coverage Summary for Class: UserNotificationsDTO (com.mimicry.Notifications)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">UserNotificationsDTO</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/20)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Notifications;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;/**
+&nbsp; * @Author: Abby Taylor
+&nbsp; * @Date: 11/06/2025
+&nbsp; *
+&nbsp; * UserNotificationsDTO is used to make sure the UserNotifications object is fully available before
+&nbsp; * being fetches or manipulated within the system. This makes it so we avoid any proxy errors.
+&nbsp; *
+&nbsp; * This is currently not being used but it can be used in the need based situation that we
+&nbsp; * need to contain and initiate a UserNotifications due to latenceny issues.
+&nbsp; */
+&nbsp;public class UserNotificationsDTO {
+&nbsp;    /*
+&nbsp;    Create the same fields as the UserNotifications object
+&nbsp;     */
+&nbsp;    private Long id;
+&nbsp;    private Long profileId;
+&nbsp;    private String toUsername;
+&nbsp;    private List&lt;NotificationDTO&gt; notifications;
+&nbsp;
+&nbsp;    /*
+&nbsp;    No arguments constructor
+&nbsp;     */
+<b class="nc">&nbsp;    public UserNotificationsDTO() {}</b>
+&nbsp;
+&nbsp;    /*
+&nbsp;    Map the UserNotificationsDTO object from the entity which is the UserNotifications object.
+&nbsp;    We make a new DTO and take in all parameters and objects via the container information given.
+&nbsp;     */
+&nbsp;    public static UserNotificationsDTO fromEntity(UserNotifications container) {
+<b class="nc">&nbsp;        UserNotificationsDTO dto = new UserNotificationsDTO();</b>
+<b class="nc">&nbsp;        dto.setId(container.getId());</b>
+<b class="nc">&nbsp;        dto.setProfileId(container.getProfileId());</b>
+<b class="nc">&nbsp;        dto.setToUsername(container.getToUsername());</b>
+<b class="nc">&nbsp;        if (container.getUserNotifications() != null) {</b>
+<b class="nc">&nbsp;            dto.setNotifications(</b>
+<b class="nc">&nbsp;                    container.getUserNotifications()</b>
+<b class="nc">&nbsp;                            .stream()</b>
+<b class="nc">&nbsp;                            .map(NotificationDTO::fromEntity)</b>
+<b class="nc">&nbsp;                            .collect(Collectors.toList())</b>
+&nbsp;            );
+&nbsp;        }
+<b class="nc">&nbsp;        return dto;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /*
+&nbsp;    Various getters and setters for UserNotificationsDTO objects
+&nbsp;     */
+<b class="nc">&nbsp;    public Long getId() { return id; }</b>
+<b class="nc">&nbsp;    public void setId(Long id) { this.id = id; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public Long getProfileId() { return profileId; }</b>
+<b class="nc">&nbsp;    public void setProfileId(Long profileId) { this.profileId = profileId; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public String getToUsername() { return toUsername; }</b>
+<b class="nc">&nbsp;    public void setToUsername(String toUsername) { this.toUsername = toUsername; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public List&lt;NotificationDTO&gt; getNotifications() { return notifications; }</b>
+<b class="nc">&nbsp;    public void setNotifications(List&lt;NotificationDTO&gt; notifications) { this.notifications = notifications; }</b>
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 02:01</div>
+</div>
+</body>
+</html>

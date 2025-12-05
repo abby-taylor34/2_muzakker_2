@@ -57,6 +57,9 @@ public class VolleySingleton {
         getRequestQueue().add(req);
     }
 
+    public static void setMockInstance(VolleySingleton mock) {
+        instance = mock;
+    }
     public ImageLoader getImageLoader() {
         return imageLoader;
     }
