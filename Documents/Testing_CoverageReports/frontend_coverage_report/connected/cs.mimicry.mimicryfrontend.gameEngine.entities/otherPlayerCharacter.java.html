@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>otherPlayerCharacter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.gameEngine.entities</a> &gt; <span class="el_source">otherPlayerCharacter.java</span></div><h1>otherPlayerCharacter.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.gameEngine.entities;
+
+import android.graphics.PointF;
+
+/**
+ * Class for the other players in the game
+ */
+public class otherPlayerCharacter extends Characters {
+
+    private float targetX;
+    private float targetY;
+    private int targetDirection;
+    private Long userId;
+
+    /**
+     * gathers userID information
+     * @param pos
+     * @param gameCharTypes
+     * @param userId
+     */
+    public otherPlayerCharacter(PointF pos, GameCharacters gameCharTypes, Long userId) {
+<span class="nc" id="L22">        super(pos, gameCharTypes);</span>
+<span class="nc" id="L23">        this.userId = userId;</span>
+<span class="nc" id="L24">        this.targetX = pos.x;</span>
+<span class="nc" id="L25">        this.targetY = pos.y;</span>
+<span class="nc" id="L26">        this.targetDirection = 0;</span>
+<span class="nc" id="L27">    }</span>
+
+    /**
+     * Updates position from websocket data
+     */
+    public void updateFromNetwork(float x, float y, int direction) {
+<span class="nc" id="L33">        this.targetX = x;</span>
+<span class="nc" id="L34">        this.targetY = y;</span>
+<span class="nc" id="L35">        this.targetDirection = direction;</span>
+<span class="nc" id="L36">        setFaceDir(direction);</span>
+<span class="nc" id="L37">    }</span>
+
+    /**
+     * Set position directly (for teleporting/spawning)
+     */
+    public void setPosition(float x, float y) {
+<span class="nc" id="L43">        this.targetX = x;</span>
+<span class="nc" id="L44">        this.targetY = y;</span>
+        // Update hitbox position if needed
+<span class="nc bnc" id="L46" title="All 2 branches missed.">        if (getHitbox() != null) {</span>
+<span class="nc" id="L47">            float offsetX = x - getHitbox().left;</span>
+<span class="nc" id="L48">            float offsetY = y - getHitbox().top;</span>
+<span class="nc" id="L49">            getHitbox().offset(offsetX, offsetY);</span>
+        }
+<span class="nc" id="L51">    }</span>
+
+    /**
+     * updates the players accordingly
+     * @param delta
+     */
+    public void update(double delta) {
+        // Interpolate towards target position for smooth movement
+<span class="nc" id="L59">        smoothMove(delta);</span>
+<span class="nc" id="L60">        updateMove(delta);</span>
+<span class="nc" id="L61">        updateAnimation();</span>
+<span class="nc" id="L62">    }</span>
+
+    /**
+     * Smooth interpolation to target position
+     */
+    private void smoothMove(double delta) {
+<span class="nc bnc" id="L68" title="All 2 branches missed.">        if (getHitbox() == null) return;</span>
+
+<span class="nc" id="L70">        float currentX = getHitbox().left;</span>
+<span class="nc" id="L71">        float currentY = getHitbox().top;</span>
+
+<span class="nc" id="L73">        float dx = targetX - currentX;</span>
+<span class="nc" id="L74">        float dy = targetY - currentY;</span>
+
+        // Interpolation factor (adjust for smoother/snappier movement)
+<span class="nc" id="L77">        float lerpFactor = (float)(delta * 5.0); // Adjust multiplier as needed</span>
+
+<span class="nc bnc" id="L79" title="All 4 branches missed.">        if (Math.abs(dx) &gt; 0.5f || Math.abs(dy) &gt; 0.5f) {</span>
+<span class="nc" id="L80">            float moveX = dx * lerpFactor;</span>
+<span class="nc" id="L81">            float moveY = dy * lerpFactor;</span>
+<span class="nc" id="L82">            getHitbox().offset(moveX, moveY);</span>
+        }
+<span class="nc" id="L84">    }</span>
+
+    /**
+     * Will become new reciever of the other players movement
+     * @param delta
+     */
+    private void updateMove(double delta) {
+        // Additional movement logic if needed
+        // The network position updates are handled in smoothMove()
+<span class="nc" id="L93">    }</span>
+
+    /**
+     * Getter for the userID
+     * @return
+     */
+    public Long getUserId() {
+<span class="nc" id="L100">        return userId;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

@@ -1,18 +1,18 @@
 package com.mimicry.Notifications;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 
 /**
  * @Author: Abby Taylor
- * @Date: 11/03/2025 (latest version finished)
+ * @Date: 11/06/2025
  *
- * Create the UserNotifications table within the DB and create the helper function for it.
+ * UserNotificationRepository connects the UserNotifications table to the DB involved. We have one helper
+ * function within the interface.
  */
 public interface UserNotificationRepository extends JpaRepository<UserNotifications, Long> {
     /*
-    findByProfile_Player_Username finds the UserNotifications for the User which is found by their username
+    Finding the profile via the inputted username.
+    Structure is as follows: Profile -> Player (User) -> Username
      */
     UserNotifications findByProfile_Player_Username(String username);
 }

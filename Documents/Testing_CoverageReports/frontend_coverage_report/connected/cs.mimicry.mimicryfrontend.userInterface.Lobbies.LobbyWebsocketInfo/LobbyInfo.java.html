@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LobbyInfo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo</a> &gt; <span class="el_source">LobbyInfo.java</span></div><h1>LobbyInfo.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo;
+
+import android.os.Parcel;
+import android.os.Parcelable;
+
+/**
+ * Represents the lobby metadata (not individual participants)
+ */
+public class LobbyInfo implements Parcelable {
+    private Long id;
+    private Integer lobbyCode;
+    private String name;
+    private Long ownerId;
+    private String status;
+    private int maxPlayers;
+    private int currentPlayers;
+    private boolean isPrivate;
+
+<span class="fc" id="L19">    public LobbyInfo() {</span>
+<span class="fc" id="L20">    }</span>
+
+<span class="nc" id="L22">    public LobbyInfo(Long id, Integer lobbyCode, String name, Long ownerId) {</span>
+<span class="nc" id="L23">        this.id = id;</span>
+<span class="nc" id="L24">        this.lobbyCode = lobbyCode;</span>
+<span class="nc" id="L25">        this.name = name;</span>
+<span class="nc" id="L26">        this.ownerId = ownerId;</span>
+<span class="nc" id="L27">    }</span>
+
+    // Parcelable implementation for passing between activities
+<span class="fc" id="L30">    protected LobbyInfo(Parcel in) {</span>
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        if (in.readByte() == 0) {</span>
+<span class="nc" id="L32">            id = null;</span>
+        } else {
+<span class="fc" id="L34">            id = in.readLong();</span>
+        }
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">        if (in.readByte() == 0) {</span>
+<span class="nc" id="L37">            lobbyCode = null;</span>
+        } else {
+<span class="fc" id="L39">            lobbyCode = in.readInt();</span>
+        }
+<span class="fc" id="L41">        name = in.readString();</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">        if (in.readByte() == 0) {</span>
+<span class="nc" id="L43">            ownerId = null;</span>
+        } else {
+<span class="fc" id="L45">            ownerId = in.readLong();</span>
+        }
+<span class="fc" id="L47">        status = in.readString();</span>
+<span class="fc" id="L48">        maxPlayers = in.readInt();</span>
+<span class="fc" id="L49">        currentPlayers = in.readInt();</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        isPrivate = in.readByte() != 0;</span>
+<span class="fc" id="L51">    }</span>
+
+<span class="fc" id="L53">    public static final Creator&lt;LobbyInfo&gt; CREATOR = new Creator&lt;LobbyInfo&gt;() {</span>
+        @Override
+        public LobbyInfo createFromParcel(Parcel in) {
+<span class="fc" id="L56">            return new LobbyInfo(in);</span>
+        }
+
+        @Override
+        public LobbyInfo[] newArray(int size) {
+<span class="nc" id="L61">            return new LobbyInfo[size];</span>
+        }
+    };
+
+    // Getters and setters
+    public Long getId() {
+<span class="fc" id="L67">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L71">        this.id = id;</span>
+<span class="fc" id="L72">    }</span>
+
+    public Integer getLobbyCode() {
+<span class="fc" id="L75">        return lobbyCode;</span>
+    }
+
+    public void setLobbyCode(Integer lobbyCode) {
+<span class="fc" id="L79">        this.lobbyCode = lobbyCode;</span>
+<span class="fc" id="L80">    }</span>
+
+    public String getName() {
+<span class="fc" id="L83">        return name;</span>
+    }
+
+    public void setName(String name) {
+<span class="fc" id="L87">        this.name = name;</span>
+<span class="fc" id="L88">    }</span>
+
+    public Long getOwnerId() {
+<span class="fc" id="L91">        return ownerId;</span>
+    }
+
+    public void setOwnerId(Long ownerId) {
+<span class="fc" id="L95">        this.ownerId = ownerId;</span>
+<span class="fc" id="L96">    }</span>
+
+    public String getStatus() {
+<span class="nc" id="L99">        return status;</span>
+    }
+
+    public void setStatus(String status) {
+<span class="fc" id="L103">        this.status = status;</span>
+<span class="fc" id="L104">    }</span>
+
+    public int getMaxPlayers() {
+<span class="fc" id="L107">        return maxPlayers;</span>
+    }
+
+    public void setMaxPlayers(int maxPlayers) {
+<span class="fc" id="L111">        this.maxPlayers = maxPlayers;</span>
+<span class="fc" id="L112">    }</span>
+
+    public int getCurrentPlayers() {
+<span class="fc" id="L115">        return currentPlayers;</span>
+    }
+
+    public void setCurrentPlayers(int currentPlayers) {
+<span class="fc" id="L119">        this.currentPlayers = currentPlayers;</span>
+<span class="fc" id="L120">    }</span>
+
+    public boolean isPrivate() {
+<span class="nc" id="L123">        return isPrivate;</span>
+    }
+
+    public void setPrivate(boolean aPrivate) {
+<span class="fc" id="L127">        isPrivate = aPrivate;</span>
+<span class="fc" id="L128">    }</span>
+
+    @Override
+    public int describeContents() {
+<span class="nc" id="L132">        return 0;</span>
+    }
+
+    @Override
+    public void writeToParcel(Parcel dest, int flags) {
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">        if (id == null) {</span>
+<span class="nc" id="L138">            dest.writeByte((byte) 0);</span>
+        } else {
+<span class="fc" id="L140">            dest.writeByte((byte) 1);</span>
+<span class="fc" id="L141">            dest.writeLong(id);</span>
+        }
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">        if (lobbyCode == null) {</span>
+<span class="nc" id="L144">            dest.writeByte((byte) 0);</span>
+        } else {
+<span class="fc" id="L146">            dest.writeByte((byte) 1);</span>
+<span class="fc" id="L147">            dest.writeInt(lobbyCode);</span>
+        }
+<span class="fc" id="L149">        dest.writeString(name);</span>
+<span class="pc bpc" id="L150" title="1 of 2 branches missed.">        if (ownerId == null) {</span>
+<span class="nc" id="L151">            dest.writeByte((byte) 0);</span>
+        } else {
+<span class="fc" id="L153">            dest.writeByte((byte) 1);</span>
+<span class="fc" id="L154">            dest.writeLong(ownerId);</span>
+        }
+<span class="fc" id="L156">        dest.writeString(status);</span>
+<span class="fc" id="L157">        dest.writeInt(maxPlayers);</span>
+<span class="fc" id="L158">        dest.writeInt(currentPlayers);</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        dest.writeByte((byte) (isPrivate ? 1 : 0));</span>
+<span class="fc" id="L160">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

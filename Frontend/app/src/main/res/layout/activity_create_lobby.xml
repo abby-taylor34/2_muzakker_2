@@ -6,13 +6,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    tools:context=".userInterface.CreateLobbyActivity">
+    tools:context=".userInterface.Lobbies.CreateLobbyActivity">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_marginTop="50dp"
+        android:layout_marginTop="20dp"
         android:layout_marginBottom="20dp"
         android:text="Login"
         android:textColor="#0000B4"
@@ -53,9 +53,17 @@
         android:layout_height="98dp"
         android:textSize="20sp"
         android:layout_gravity="center"
-        android:layout_marginBottom="30dp"
         android:text="Delete Lobby">
     </Button>
+
+    <EditText
+        android:id="@+id/lobby_name_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Lobby Name (optional)"
+        android:layout_marginBottom="20dp"
+        android:maxLines="1"
+        android:inputType="text" />
 
     <Button
         android:id="@+id/create_lobby_back_button"

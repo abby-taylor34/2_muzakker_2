@@ -12,6 +12,11 @@ import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
+/**
+ * Author: Anna Hlusak
+ *
+ * Controller functions belonging to the profile table.
+ */
 @RestController
 @RequestMapping("/profiles")
 public class ProfileController {
@@ -77,6 +82,23 @@ public class ProfileController {
 
         profile.setStatus(status.toUpperCase());
         profile.setLastActive(new Date());
+        profileRepository.save(profile);
+
+        return ResponseEntity.ok().build();
+    }
+
+    /**
+     * Update profile picture
+     */
+    @PutMapping("/player/{playerId}/profile-pic")
+    public ResponseEntity<Void> updateProfilePic(@PathVariable Long playerId, @RequestParam String profilePicture) {
+        User playerUser = userRepository.findById(playerId).orElse(null);
+        if (playerUser == null) return ResponseEntity.badRequest().build();
+
+        Profile profile = profileRepository.findByPlayer(playerUser).orElse(null);
+        if (profile == null) return ResponseEntity.badRequest().build();
+
+        profile.setProfilePicture(profilePicture);
         profileRepository.save(profile);
 
         return ResponseEntity.ok().build();

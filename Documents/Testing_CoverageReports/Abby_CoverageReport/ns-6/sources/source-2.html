@@ -1,0 +1,421 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > LobbiesController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Lobbies</a>
+</div>
+
+<h1>Coverage Summary for Class: LobbiesController (com.mimicry.Lobbies)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">LobbiesController</td>
+<td class="coverageStat">
+  <span class="percent">
+    8.3%
+  </span>
+  <span class="absValue">
+    (1/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    1.6%
+  </span>
+  <span class="absValue">
+    (1/64)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">LobbiesController$LobbyResponse</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/15)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    7.7%
+  </span>
+  <span class="absValue">
+    (1/13)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    1.3%
+  </span>
+  <span class="absValue">
+    (1/79)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Lobbies;
+&nbsp;
+&nbsp;import com.mimicry.LobbyParticipants.LobbyParticipants;
+&nbsp;import com.mimicry.LobbyParticipants.LobbyParticipantsController;
+&nbsp;import com.mimicry.User.User;
+&nbsp;import com.mimicry.User.UserRepository;
+&nbsp;import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
+&nbsp;import lombok.AllArgsConstructor;
+&nbsp;import lombok.Data;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import lombok.extern.slf4j.Slf4j;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.net.URI;
+&nbsp;import java.util.Collections;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Map;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;/**
+&nbsp; * REST controller responsible for handling lobby-related operations.
+&nbsp; *
+&nbsp; * Provides endpoints for creating, retrieving, and deleting lobbies,
+&nbsp; * as well as fetching their associated player counts and statuses.
+&nbsp; */
+<b class="fc">&nbsp;@Slf4j</b>
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/lobbies&quot;)
+&nbsp;@RequiredArgsConstructor
+&nbsp;public class LobbiesController {
+&nbsp;
+&nbsp;    private final UserRepository userRepository;
+&nbsp;    private final LobbiesRepository lobbiesRepository;
+&nbsp;    private final LobbiesManager lobbiesManager;
+&nbsp;    private final LobbyParticipantsRepository lobbyParticipantsRepository;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Creates a new PUBLIC lobby for a given owner.
+&nbsp;     *
+&nbsp;     * This endpoint is typically used when a player wants to host
+&nbsp;     * a game that other users can freely join without an invitation code.
+&nbsp;     *
+&nbsp;     * Example request:
+&nbsp;     * POST /lobbies/public?ownerId={ownerId}&amp;name={lobbyName}
+&nbsp;     *
+&nbsp;     * @param ownerId the ID of the player creating the lobby
+&nbsp;     * @param name an optional name for the lobby
+&nbsp;     * @return a {@link ResponseEntity} containing the created {@link LobbyResponse}
+&nbsp;     *         or an error message if creation fails
+&nbsp;     */
+&nbsp;    @PostMapping(&quot;/public&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; createPublicLobby(@RequestParam Long ownerId,
+&nbsp;                                               @RequestParam(required = false) String name) {
+&nbsp;        try {
+<b class="nc">&nbsp;            User owner = userRepository.findById(ownerId)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;            if (lobbiesRepository.existsByOwnerId(ownerId)) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(&quot;User already owns a lobby.&quot;);</b>
+&nbsp;            }
+&nbsp;
+&nbsp;            // Create lobby
+<b class="nc">&nbsp;            Lobbies lobby = new Lobbies();</b>
+<b class="nc">&nbsp;            lobby.setOwnerId(ownerId);</b>
+<b class="nc">&nbsp;            if (name != null) lobby.setName(name);</b>
+<b class="nc">&nbsp;            lobby.setPrivate(false);</b>
+<b class="nc">&nbsp;            lobbiesRepository.save(lobby);</b>
+&nbsp;
+<b class="nc">&nbsp;            LobbyParticipants ownerParticipant = new LobbyParticipants();</b>
+<b class="nc">&nbsp;            ownerParticipant.setLobby(lobby);</b>
+<b class="nc">&nbsp;            ownerParticipant.setUser(owner);</b>
+<b class="nc">&nbsp;            lobbyParticipantsRepository.save(ownerParticipant);</b>
+&nbsp;
+<b class="nc">&nbsp;            int playerCount = Math.toIntExact(lobbyParticipantsRepository.countByLobbyId(lobby.getId()));</b>
+<b class="nc">&nbsp;            LobbyResponse response = new LobbyResponse(lobby, playerCount);</b>
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.created(URI.create(&quot;/lobbies/&quot; + lobby.getLobbyCode()))</b>
+<b class="nc">&nbsp;                    .body(response);</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            e.printStackTrace();</b>
+<b class="nc">&nbsp;            return ResponseEntity.internalServerError().body(&quot;Error: &quot; + e.getMessage());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Creates a new PRIVATE lobby for a given owner.
+&nbsp;     *
+&nbsp;     * Private lobbies require a code to join and are not visible
+&nbsp;     * to other players in the public lobby list.
+&nbsp;     *
+&nbsp;     * Example request:
+&nbsp;     * POST /lobbies/private?ownerId={ownerId}&amp;name={lobbyName}
+&nbsp;     *
+&nbsp;     * @param ownerId the ID of the player creating the lobby
+&nbsp;     * @param name an optional name for the lobby
+&nbsp;     * @return a {@link ResponseEntity} containing the created {@link LobbyResponse}
+&nbsp;     */
+&nbsp;    @PostMapping(&quot;/private&quot;)
+&nbsp;    public ResponseEntity&lt;LobbyResponse&gt; createPrivateLobby(@RequestParam Long ownerId,
+&nbsp;                                                            @RequestParam(required = false) String name) {
+<b class="nc">&nbsp;        User owner = userRepository.findById(ownerId)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;        if (lobbiesRepository.existsByOwnerId(ownerId)) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().build();</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Lobbies lobby = new Lobbies(ownerId);</b>
+<b class="nc">&nbsp;        if (name != null) lobby.setName(name);</b>
+<b class="nc">&nbsp;        lobby.setPrivate(true);</b>
+<b class="nc">&nbsp;        lobbiesRepository.save(lobby);</b>
+&nbsp;
+<b class="nc">&nbsp;        LobbyParticipants ownerParticipant = new LobbyParticipants();</b>
+<b class="nc">&nbsp;        ownerParticipant.setLobby(lobby);</b>
+<b class="nc">&nbsp;        ownerParticipant.setUser(owner);</b>
+<b class="nc">&nbsp;        lobbyParticipantsRepository.save(ownerParticipant);</b>
+&nbsp;
+<b class="nc">&nbsp;        int playerCount = Math.toIntExact(lobbyParticipantsRepository.countByLobbyId(lobby.getId()));</b>
+<b class="nc">&nbsp;        LobbyResponse response = new LobbyResponse(lobby, playerCount);</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.created(URI.create(&quot;/lobbies/&quot; + lobby.getLobbyCode()))</b>
+<b class="nc">&nbsp;                .body(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Retrieves a list of all PUBLIC lobbies currently in a &quot;waiting&quot; state.
+&nbsp;     *
+&nbsp;     * This endpoint is typically called by the frontend to populate
+&nbsp;     * a lobby browser or matchmaking screen.
+&nbsp;     *
+&nbsp;     * Example request:
+&nbsp;     * GET /lobbies/public
+&nbsp;     *
+&nbsp;     * @return a list of {@link LobbyResponse} objects representing each lobby
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/public&quot;)
+&nbsp;    public List&lt;LobbyResponse&gt; getPublicLobbies() {
+<b class="nc">&nbsp;        return lobbiesRepository.findWaitingPublicLobbies().stream()</b>
+<b class="nc">&nbsp;                .map(lobby -&gt; {</b>
+<b class="nc">&nbsp;                    int playerCount = Math.toIntExact(lobbyParticipantsRepository.countByLobbyId(lobby.getId()));</b>
+<b class="nc">&nbsp;                    return new LobbyResponse(lobby, playerCount);</b>
+&nbsp;                })
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Retrieves a lobby by its unique lobby code.
+&nbsp;     *
+&nbsp;     * Example request:
+&nbsp;     * GET /lobbies/code/{lobbyCode}
+&nbsp;     *
+&nbsp;     * @param lobbyCode the numeric lobby code used for joining
+&nbsp;     * @return a {@link ResponseEntity} containing the {@link LobbyResponse}
+&nbsp;     *         or a 404 if the lobby was not found
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/code/{lobbyCode}&quot;)
+&nbsp;    public ResponseEntity&lt;LobbyResponse&gt; getLobbyByCode(@PathVariable int lobbyCode) {
+<b class="nc">&nbsp;        return lobbiesRepository.findByLobbyCode(lobbyCode)</b>
+<b class="nc">&nbsp;                .map(lobby -&gt; {</b>
+<b class="nc">&nbsp;                    int playerCount = Math.toIntExact(lobbyParticipantsRepository.countByLobbyId(lobby.getId()));</b>
+<b class="nc">&nbsp;                    return new LobbyResponse(lobby, playerCount);</b>
+&nbsp;                })
+<b class="nc">&nbsp;                .map(ResponseEntity::ok)</b>
+<b class="nc">&nbsp;                .orElse(ResponseEntity.notFound().build());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Retrieves all lobbies created by a specific user.
+&nbsp;     *
+&nbsp;     * Example request:
+&nbsp;     * GET /lobbies/owner/{ownerId}
+&nbsp;     *
+&nbsp;     * @param ownerId the ID of the lobby owner
+&nbsp;     * @return a list of {@link LobbyResponse} objects
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/owner/{ownerId}&quot;)
+&nbsp;    public List&lt;LobbyResponse&gt; getLobbiesByOwner(@PathVariable Long ownerId) {
+<b class="nc">&nbsp;        return lobbiesRepository.findByOwnerId(ownerId)</b>
+<b class="nc">&nbsp;                .stream()</b>
+<b class="nc">&nbsp;                .map(lobby -&gt; {</b>
+<b class="nc">&nbsp;                    int playerCount = Math.toIntExact(lobbyParticipantsRepository.countByLobbyId(lobby.getId()));</b>
+<b class="nc">&nbsp;                    return new LobbyResponse(lobby, playerCount);</b>
+&nbsp;                })
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Deletes the lobby owned by a specific user.
+&nbsp;     *
+&nbsp;     * Example request:
+&nbsp;     * DELETE /lobbies/owner/{ownerId}
+&nbsp;     *
+&nbsp;     * @param ownerId the ID of the user who owns the lobby
+&nbsp;     * @return a {@link ResponseEntity} with the result message
+&nbsp;     */
+&nbsp;    @DeleteMapping(&quot;/owner/{ownerId}&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; deleteLobbyByOwner(@PathVariable Long ownerId) {
+<b class="nc">&nbsp;        Lobbies lobby = lobbiesRepository.findByOwnerId(ownerId)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new RuntimeException(&quot;Lobby not found for this owner&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;        if (lobby.getStatus() == Lobbies.LobbyStatus.IN_GAME) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Cannot delete lobby - game in progress&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        lobbiesRepository.delete(lobby);</b>
+<b class="nc">&nbsp;        return ResponseEntity.ok(&quot;Lobby deleted successfully&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Retrieves a list of all lobbies, both public and private.
+&nbsp;     *
+&nbsp;     * Example request:
+&nbsp;     * GET /lobbies/all
+&nbsp;     *
+&nbsp;     * @return a list of {@link LobbyResponse} objects representing every lobby
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/all&quot;)
+&nbsp;    public List&lt;LobbyResponse&gt; getAllLobbies() {
+<b class="nc">&nbsp;        return lobbiesRepository.findAll().stream()</b>
+<b class="nc">&nbsp;                .map(lobby -&gt; {</b>
+<b class="nc">&nbsp;                    int playerCount = Math.toIntExact(lobbyParticipantsRepository.countByLobbyId(lobby.getId()));</b>
+<b class="nc">&nbsp;                    return new LobbyResponse(lobby, playerCount);</b>
+&nbsp;                })
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * DTO class representing the serialized lobby information returned to clients.
+&nbsp;     */
+&nbsp;    public static class LobbyResponse {
+&nbsp;        public final Long id;
+&nbsp;        public final int lobbyCode;
+&nbsp;        public final String name;
+&nbsp;        public final boolean isPrivate;
+&nbsp;        public final Long ownerId;
+&nbsp;        public final int playerCount;
+&nbsp;        public final int maxPlayers;
+&nbsp;        public final Lobbies.LobbyStatus status;
+&nbsp;        public final String createdAt;
+&nbsp;        private List&lt;Long&gt; participantIds;
+&nbsp;
+<b class="nc">&nbsp;        public LobbyResponse(Lobbies lobby, int playerCount) {</b>
+<b class="nc">&nbsp;            this.id = lobby.getId();</b>
+<b class="nc">&nbsp;            this.lobbyCode = lobby.getLobbyCode();</b>
+<b class="nc">&nbsp;            this.name = lobby.getName();</b>
+<b class="nc">&nbsp;            this.isPrivate = lobby.isPrivate();</b>
+<b class="nc">&nbsp;            this.ownerId = lobby.getOwnerId();</b>
+<b class="nc">&nbsp;            this.playerCount = playerCount;</b>
+<b class="nc">&nbsp;            this.maxPlayers = 4;</b>
+<b class="nc">&nbsp;            this.status = lobby.getStatus();</b>
+<b class="nc">&nbsp;            this.createdAt = lobby.getCreatedAt().toString();</b>
+&nbsp;            /*
+&nbsp;            Fixed to fit into Java Verion 17
+&nbsp;             */
+<b class="nc">&nbsp;            List&lt;Long&gt; ids = lobby.getParticipants().stream()</b>
+<b class="nc">&nbsp;                    .map(p -&gt; p.getUser().getId())</b>
+<b class="nc">&nbsp;                    .collect(Collectors.toList());</b>
+&nbsp;
+<b class="nc">&nbsp;            Collections.reverse(ids);</b>
+&nbsp;
+<b class="nc">&nbsp;            this.participantIds = ids;</b>
+&nbsp;
+&nbsp;
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 02:01</div>
+</div>
+</body>
+</html>

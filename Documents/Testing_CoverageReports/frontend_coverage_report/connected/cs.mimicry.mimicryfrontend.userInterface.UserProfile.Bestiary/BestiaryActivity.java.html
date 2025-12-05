@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BestiaryActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.userInterface.UserProfile.Bestiary</a> &gt; <span class="el_source">BestiaryActivity.java</span></div><h1>BestiaryActivity.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.userInterface.UserProfile.Bestiary;
+
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.os.Bundle;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import cs.mimicry.mimicryfrontend.R;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
+import cs.mimicry.mimicryfrontend.userInterface.VolleySingleton;
+import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
+
+import android.util.Log;
+import android.view.View;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonArrayRequest;
+import com.android.volley.toolbox.StringRequest;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/**
+ * @author Corbyn Huynh
+ * This class has all implementations for showing the player's bestiary book. It shows players
+ * all monsters in the game and shows information such as: description, beast item name, the
+ * amount of times that the player has killed the beast, and if the player has encountered
+ * the beast in-game yet.
+ */
+<span class="fc" id="L38">public class BestiaryActivity extends AppCompatActivity {</span>
+    private String BASE_URL;
+    private UserModel userModel; // the user who is accessing their bestiary
+<span class="fc" id="L41">    private List&lt;BestiaryBeastModel&gt; userBestiary = new ArrayList&lt;&gt;(); // list of user's beast information</span>
+<span class="fc" id="L42">    private int index = -1; // &quot;page&quot; of the bestiary we are looking at; -1 = cover page</span>
+    private int id; // the user's id for information access
+    private ImageView bestiaryBook; // the image view holder for the bestiary book textures
+    private ImageButton flipLeft; // holder for left flip btn
+    private ImageButton flipRight; // holder for right flip btn
+    private ImageButton back_btn; // holder for back btn
+    private ImageButton clear_bestiary_btn; // holder for clear bestiary btn
+    private ImageView beastImg; // holder for beast image
+    private ImageView itemImg; // holder for beast item image
+    private TextView beastName; // holder for beast's name
+    private TextView itemName; // holder for beast's item name
+    private TextView discovered; // holder for discovered text
+    private TextView killCount; // holder for killcount text
+    private TextView description; // holder for description text
+
+    protected void onCreate(Bundle savedInstanceState) {
+
+<span class="fc" id="L59">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L60">        setContentView(R.layout.activity_bestiary);</span>
+
+<span class="fc" id="L62">        BASE_URL = &quot;http://coms-3090-035.class.las.iastate.edu:8080/beastiary&quot;;</span>
+
+        // Getting user information from MainActivity
+<span class="fc" id="L65">        Intent userIntent = getIntent();</span>
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">        if (userIntent != null) {</span>
+<span class="fc" id="L67">            userModel = (UserModel) userIntent.getParcelableExtra(&quot;UserInfoToBestiary&quot;);</span>
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">            assert userModel != null;</span>
+<span class="fc" id="L69">            id = userModel.getId();</span>
+        }
+
+        /*
+        Initialize UI elements
+         */
+<span class="fc" id="L75">        bestiaryBook = findViewById(R.id.bestiary_book);</span>
+<span class="fc" id="L76">        flipLeft = findViewById(R.id.flip_left);</span>
+<span class="fc" id="L77">        flipRight = findViewById(R.id.flip_right);</span>
+<span class="fc" id="L78">        back_btn = findViewById(R.id.bestiary_back_btn);</span>
+<span class="fc" id="L79">        clear_bestiary_btn = findViewById(R.id.bestiary_clear_btn);</span>
+<span class="fc" id="L80">        beastImg = findViewById(R.id.beast_image);</span>
+<span class="fc" id="L81">        itemImg = findViewById(R.id.beast_item_image);</span>
+<span class="fc" id="L82">        beastName = findViewById(R.id.bestiary_book_beast_name);</span>
+<span class="fc" id="L83">        itemName = findViewById(R.id.bestiary_book_beast_item);</span>
+<span class="fc" id="L84">        discovered = findViewById(R.id.bestiary_book_beast_discovered);</span>
+<span class="fc" id="L85">        killCount = findViewById(R.id.bestiary_book_beast_killcount);</span>
+<span class="fc" id="L86">        description = findViewById(R.id.bestiary_book_beast_description);</span>
+
+<span class="fc" id="L88">        Log.d(&quot;BESTIARY_ID&quot;, &quot;ID = &quot; + id);</span>
+        // Populating userBestiary with player's bestiary from backend
+<span class="fc" id="L90">        populateBestiary();</span>
+
+        // flip to previous page
+<span class="fc" id="L93">        flipLeft.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="nc" id="L96">                index = getPageNumber(false);</span>
+<span class="nc" id="L97">                displayPage(index);</span>
+<span class="nc" id="L98">            }</span>
+        });
+
+        // flip to the next page
+<span class="fc" id="L102">        flipRight.setOnClickListener(new View.OnClickListener() {</span>
+
+            @Override
+            public void onClick(View v) {
+<span class="fc" id="L106">                index = getPageNumber(true);</span>
+<span class="fc" id="L107">                displayPage(index);</span>
+<span class="fc" id="L108">            }</span>
+        });
+
+        // back button to main menu
+<span class="fc" id="L112">        back_btn.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="nc" id="L115">                Intent userIntent = getIntent();</span>
+<span class="nc" id="L116">                UserModel userModel = (UserModel) userIntent.getParcelableExtra(&quot;UserInfoToBestiary&quot;);</span>
+<span class="nc" id="L117">                Intent intent = new Intent(BestiaryActivity.this, MainActivity.class);</span>
+<span class="nc" id="L118">                intent.putExtra(&quot;UserInfoToStart&quot;, userModel);</span>
+<span class="nc" id="L119">                startActivity(intent);</span>
+
+<span class="nc" id="L121">            }</span>
+        });
+        // clear user's bestiary (resetting) with an AlertDialog to confirm if user is sure to clear
+        // their bestiary.
+<span class="fc" id="L125">        clear_bestiary_btn.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L126">            new AlertDialog.Builder(this)</span>
+<span class="nc" id="L127">                    .setTitle(&quot;Clear bestiary?&quot;)</span>
+<span class="nc" id="L128">                    .setMessage(&quot;You will permanently clear your bestiary stats. Confirm?&quot;)</span>
+<span class="nc" id="L129">                    .setPositiveButton(&quot;Yes, clear my bestiary&quot;, (dialogue, which) -&gt; {</span>
+<span class="nc" id="L130">                        clearBestiary();</span>
+<span class="nc" id="L131">                    })</span>
+<span class="nc" id="L132">                    .setNegativeButton(&quot;Cancel&quot;, (dialogue, which) -&gt; dialogue.dismiss())</span>
+<span class="nc" id="L133">                    .setIcon(android.R.drawable.ic_dialog_alert)</span>
+<span class="nc" id="L134">                    .show();</span>
+<span class="nc" id="L135">        });</span>
+<span class="fc" id="L136">    }</span>
+
+    /**
+     * Populates userBestiary ArrayList&lt;&gt; using a GET call to backend
+     */
+    private void populateBestiary() {
+<span class="fc" id="L142">        String url = BASE_URL + &quot;/player/&quot; + id;</span>
+<span class="fc" id="L143">        JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null,</span>
+                response -&gt; {
+
+                    // iterating through the received JSONArray to create each beast
+                    // using the BestiaryBeastEntry
+<span class="fc bfc" id="L148" title="All 2 branches covered.">                    for (int i = 0; i &lt; response.length(); i++) {</span>
+                        try {
+<span class="fc" id="L150">                            JSONObject obj = response.getJSONObject(i);</span>
+<span class="fc" id="L151">                            BestiaryBeastModel beastEntry = new BestiaryBeastModel(</span>
+<span class="fc" id="L152">                                obj.getLong(&quot;id&quot;),</span>
+<span class="fc" id="L153">                                obj.getString(&quot;name&quot;),</span>
+<span class="fc" id="L154">                                obj.getString(&quot;description&quot;),</span>
+<span class="fc" id="L155">                                obj.getString(&quot;item&quot;),</span>
+<span class="fc" id="L156">                                obj.getString(&quot;beastImgPath&quot;),</span>
+<span class="fc" id="L157">                                obj.getString(&quot;itemImgPath&quot;),</span>
+<span class="fc" id="L158">                                obj.getBoolean(&quot;discovered&quot;),</span>
+<span class="fc" id="L159">                                obj.getInt(&quot;killCount&quot;)</span>
+                            );
+<span class="fc" id="L161">                            userBestiary.add(beastEntry);</span>
+<span class="nc" id="L162">                        } catch (JSONException e) {</span>
+<span class="nc" id="L163">                            throw new RuntimeException(e);</span>
+<span class="fc" id="L164">                        }</span>
+                    }
+                    // Starts the initial UI elements with the bestiary book cover image
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">                    if (!userBestiary.isEmpty()) {</span>
+<span class="fc" id="L168">                        index = -1;</span>
+<span class="fc" id="L169">                        displayPage(index);</span>
+                    } else {
+<span class="nc" id="L171">                        Toast.makeText(this, &quot;No bestiary entries found.&quot;, Toast.LENGTH_SHORT);</span>
+                    }
+<span class="fc" id="L173">                }, error -&gt; {</span>
+<span class="nc" id="L174">                    Toast.makeText(this, &quot;Error: &quot; + error.toString(), Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L175">        });</span>
+<span class="fc" id="L176">        VolleySingleton.getInstance(this).addToRequestQueue(req);</span>
+<span class="fc" id="L177">    }</span>
+
+    /**
+     * Sends http DELETE request to backend to clear user's bestiary,
+     * sends user back to the bestiary cover page.
+     */
+    private void clearBestiary() {
+<span class="nc" id="L184">        String url = BASE_URL + &quot;/player/&quot; + id + &quot;/erase-all&quot;;</span>
+<span class="nc" id="L185">        StringRequest request = new StringRequest(</span>
+                Request.Method.DELETE,
+                url,
+                response -&gt; {
+<span class="nc" id="L189">                    Toast.makeText(this, &quot;Bestiary wiped!&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L190">                    userBestiary.clear();</span>
+<span class="nc" id="L191">                    displayPage(-1);</span>
+<span class="nc" id="L192">                    populateBestiary();</span>
+<span class="nc" id="L193">                },</span>
+                error -&gt; {
+<span class="nc" id="L195">                    Toast.makeText(this, &quot;Error wiping bestiary!&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L196">                }</span>
+        );
+<span class="nc" id="L198">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+<span class="nc" id="L199">    }</span>
+
+    /**
+     * Displays the assets for each respective &quot;page&quot; of the bestiary
+     * @param page the page we want to display
+     */
+    private void displayPage(int page) {
+        // for when the page is -1, hides all open book assets and shows book cover
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        if (page &lt; 0) {</span>
+<span class="fc" id="L208">            bestiaryBook.setImageResource(R.drawable.bestiary_closed);</span>
+<span class="fc" id="L209">            beastImg.setVisibility(View.INVISIBLE);</span>
+<span class="fc" id="L210">            itemImg.setVisibility(View.INVISIBLE);</span>
+<span class="fc" id="L211">            beastName.setVisibility(View.INVISIBLE);</span>
+<span class="fc" id="L212">            itemName.setVisibility(View.INVISIBLE);</span>
+<span class="fc" id="L213">            description.setVisibility(View.INVISIBLE);</span>
+<span class="fc" id="L214">            killCount.setVisibility(View.INVISIBLE);</span>
+<span class="fc" id="L215">            discovered.setVisibility(View.INVISIBLE);</span>
+        } else { // the page is part of the open book, reveal all open book assets and match them to their entry
+<span class="fc" id="L217">            bestiaryBook.setImageResource(R.drawable.bestiary_open);</span>
+<span class="fc" id="L218">            beastName.setText(&quot;Name: &quot; + userBestiary.get(page).getName());</span>
+<span class="fc" id="L219">            itemName.setText(&quot;Item: &quot; + userBestiary.get(page).getItem());</span>
+<span class="fc" id="L220">            description.setText(userBestiary.get(page).getDescription());</span>
+<span class="fc" id="L221">            killCount.setText(&quot;Kill count: &quot; + userBestiary.get(page).getKillCount()); // test for String.valueOf concatenation warning</span>
+<span class="pc bpc" id="L222" title="1 of 2 branches missed.">            if (userBestiary.get(page).getDiscovered()) {</span>
+<span class="nc" id="L223">                this.discovered.setText(R.string.isDiscovered);</span>
+            } else {
+<span class="fc" id="L225">                this.discovered.setText(R.string.notDiscovered);</span>
+            }
+<span class="fc" id="L227">            String beastImgName = userBestiary.get(page).getBeastImgPath();</span>
+<span class="fc" id="L228">            int beastResId = getResources().getIdentifier(beastImgName, &quot;drawable&quot;, getPackageName());</span>
+<span class="fc" id="L229">            beastImg.setImageResource(beastResId);</span>
+<span class="fc" id="L230">            String itemImgName = userBestiary.get(page).getItemImgPath();</span>
+<span class="fc" id="L231">            int itemResId = getResources().getIdentifier(itemImgName, &quot;drawable&quot;, getPackageName());</span>
+<span class="fc" id="L232">            itemImg.setImageResource(itemResId);</span>
+<span class="fc" id="L233">            beastImg.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L234">            itemImg.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L235">            beastName.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L236">            itemName.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L237">            description.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L238">            killCount.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L239">            discovered.setVisibility(View.VISIBLE);</span>
+        }
+<span class="fc" id="L241">    }</span>
+
+    /**
+     * Calculates the next page based on flipping direction, and makes sure that page index
+     * does not fall out of bounds
+     * @param direction true if flipped right, false if flipped left
+     * @return the correct page int according to flip
+     */
+    private int getPageNumber(boolean direction) {
+<span class="fc" id="L250">        int newIndex = index;</span>
+<span class="pc bpc" id="L251" title="1 of 2 branches missed.">        if (direction) {</span>
+<span class="fc" id="L252">            newIndex += 1;</span>
+        } else {
+<span class="nc" id="L254">            newIndex -= 1;</span>
+        }
+<span class="pc bpc" id="L256" title="2 of 4 branches missed.">        if (newIndex &lt; -1 || newIndex &gt;= userBestiary.size()) {</span>
+<span class="nc" id="L257">            return index;</span>
+        }
+<span class="fc" id="L259">        return newIndex;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

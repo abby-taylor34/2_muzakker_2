@@ -8,43 +8,48 @@
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:screenOrientation="landscape"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
+        android:screenOrientation="landscape"
         android:supportsRtl="true"
         android:theme="@style/Theme.MimicryFrontend"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="true"
+        >
         <activity
-            android:name=".userInterface.CreateLobbyActivity"
+            android:name=".userInterface.UserProfile.Notifications.NotificationsActivity"
             android:exported="false" />
         <activity
-            android:name=".userInterface.privateLobbyActivity"
+            android:name=".userInterface.Lobbies.WaitingRoom.LobbyWaitingRoomActivity"
             android:exported="false" />
         <activity
-            android:name=".userInterface.BestiaryActivity"
+            android:name=".userInterface.Lobbies.CreateLobbyActivity"
+            android:exported="false" />
+        <activity
+            android:name=".userInterface.Lobbies.privateLobbyActivity"
+            android:exported="false" />
+        <activity
+            android:name=".userInterface.UserProfile.Bestiary.BestiaryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".userInterface.Lobbies.publicLobbyActivity"
+            android:exported="false" />
+        <activity android:name=".userInterface.UserProfile.Profile.ProfileActivity"
             android:exported="false"/>
         <activity
-            android:name=".userInterface.publicLobbyActivity"
-            android:exported="false" />
-        <activity
-            android:name=".userInterface.MyAccountActivity"
-            android:exported="false" />
-        <activity
             android:name=".gameEngine.GameActivity"
+            android:exported="false" />
+        <activity
+            android:name=".userInterface.LoginSignup.SignupActivity"
+            android:exported="false" />
+        <activity
+            android:name=".userInterface.LoginSignup.LoginActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
-        <activity
-            android:name=".userInterface.SignupActivity"
-            android:exported="false" />
-        <activity
-            android:name=".userInterface.LoginActivity"
-            android:exported="false">
         </activity>
         <activity
             android:name=".userInterface.MainActivity"

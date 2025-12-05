@@ -15,9 +15,15 @@ import java.util.Optional;
 @Repository
 public interface MonsterRepository extends JpaRepository<Monster, Long> {
 
-    // Find a monster by its name. Returns an Optional in case no monster is found.
+    /**
+     * Find a monster by its name. Returns an Optional in case no monster is found.
+     * @param name
+     */
     Optional<Monster> findByName(String name);
 
-    // Check if a monster exists by its name. Returns true if present.
+    /**
+     * Check if a monster exists by its name. Returns true if present.
+     * @param name
+     */
     boolean existsByName(String name);
 }

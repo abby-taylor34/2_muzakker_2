@@ -1,25 +1,24 @@
 package com.mimicry.Notifications;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.mimicry.Profile.Profile;
+import com.mimicry.Profile.ProfileRepository;
+import com.mimicry.User.User;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import java.util.Date;
 
 /**
  * @Author: Abby Taylor
- * @Date: 11/03/2025 (latest version)
+ * @Date: 11/06/2025
+ * This class creates the general structure for the Notifications class.
  *
- * This class creates the general structure for the Notifications class. Each Notifications object is connected to the
- * notifications_websocket DB in our team server for testing purposes.
+ * The Notification objects are connected to a database at the moment. I am using the notifications_websocket DB
+ * on our SQL server.
  */
 @Entity
 @Table(name = "Notifications")
-@Getter
-@Setter
-@NoArgsConstructor
 public class Notifications {
     /**
      * The required unique object Id the system can pull from for fetching and creating.
@@ -29,90 +28,96 @@ public class Notifications {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     /**
-     * This is the specific message each Notifications object contains.
-     * For broadcast ONLY can a user input a message. For every other type such as
-     * Friends request, Friends accept, and Friends reject, the messages are already
-     * pre-determined by the system.
-     *
-     * Anything involving the notifications clear type and the server message type
-     * have predetermined messages as well as per the server.
+     * The message in which the person sends. Anything involving friend functioning has generic messages whereas
+     * if the User is an Admin type, they can send custom messages via a textbox. Anything from the server is a
+     * pre-determined format message.
      */
     @Column
     private String message;
-
     /**
      * The sender's username. For anything dealing with friends, it is included in a way to let the person recieving
      * the message to know who the notification is from.
      */
     @Column
     private String fromUsername;
-
     /**
-     * The current time and data the Notifications object is sent to the system/users.
-     * This is continued throughout the system and stays the same for each Notifications object.
+     * The receievers username.
      */
-    @Column(nullable = false)
-    @Temporal(TemporalType.TIMESTAMP)
+    @Column
+    private String toUsername;
+    /**
+     * The current time in which the notification is sent.
+     */
+    @Column
     private Date timestamp;
-
     /**
-     * For the NotificationType, we have FRIEND_REQUEST, FRIEND_ACCEPT, FRIEND_REJECT, ADMIN_BROADCAST, SERVER_MESSAGE,
-     * and ERROR.
-     * */
+     * For the NotificationType, we have FRIEND_REQUEST, FRIEND_ACCEPT, FRIEND_REJECT, ADMIN_BROADCAST, SERVER_MESSAGE.
+     * More can be added for general types as well if we continue to develop Notifications in different ways.
+     */
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 50)
     private NotificationsType type;
-
     /**
-     * For the boolean read, it tracks if the user has read the notification while LOGGED IN.
-     *
-     * If a user is logged out, the notification will be saved in their UserNotifications which
-     * will repopulate in the user's console when they login again. The user will then see it, marking
-     * it as read or clear it which also marks any notification involved as read.
-     *
-     * All broadcasts are unread until the user clears their notifications. For any type of private
-     * message, the user must be logged in and see it for it to be read.
+     * For the boolean read, it tracks if the user has recieved the labeled notification while they are
+     * LOGGED IN. This is used for the implementation of pastNotifications which will track any notification
+     * recieved when not logged in and display them when the user returns.
      */
     @Column(name = "is_read", nullable = false)
-    private boolean read = false;
-
+    private boolean read;
     /**
-     * The toUsername is the user who gets the notification.
+     * To make a unique Notifications list so users can delete and clear their own personal Notifications without
+     * affecting the public read of the notifications object. Making the fetch type as EAGER helps load everything
+     * within the system in due time so nothing contains a proxy error.
      */
-    @Column(name = "to_username", nullable = false)
-    private String toUsername;
-
-    /**
-     * Since a list is not a proper column, it cannot be stored in a SQL DB.
-     * Therefore, the List of UserNotifications is a instance that is a Many-To-One relation
-     * with the notification id. This creates a UserNotifications instance that stores all
-     * the notifications associated with the user that can then turn into a List of UserNotifications.
-     *
-     * This is solely so we can clear notifications properly and the broadcasts aren't being cleared
-     * for everyone when one person marks it as read.
-     */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_notifications_id", nullable = false)
-    @JsonBackReference
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "user_notifications_id", referencedColumnName = "id")
     private UserNotifications userNotifications;
+    /**
+     * We are now storing the fromUserId and the toUserId. This is mainly empty until OnMessage functioning.
+     * These slots are nullable due to the server messaging as well as the broadcasting functions.
+     * For Friends functioning, these Id's come in handy for making sure the Friends process executes how it
+     * should since it requires Id's, not usernames.
+     */
+    @Column(name = "from_user_id")
+    private Long fromUserId;
+    @Column(name = "to_user_id")
+    private Long toUserId;
 
     /**
      * The constructor for a new Notification in the table and for the users.
      *
+     * The JSON format is as follows:
+     * {
+     *     "message" : String message,
+     *     "fromUsername" : String username,
+     *     "toUsername" : String username,
+     *     "timestamp" : Date object (can be new or can be preset),
+     *     "type" : NotificationsType type,
+     *     "read" : boolean read (always false unless if the user is online),
+     *     "fromId" : Long Id,
+     *     "toId" : Long Id
+     * }
+     *
      * @param message
      * @param fromUsername
+     * @param toUsername
      * @param timestamp
      */
-    public Notifications(String message, String fromUsername, String toUsername, Date timestamp, NotificationsType type, boolean read) {
+    public Notifications(String message, String fromUsername, String toUsername, Date timestamp, NotificationsType type, boolean read, Long toId, Long fromId) {
         this.message = message;
         this.fromUsername = fromUsername;
         this.toUsername = toUsername;
         this.timestamp = timestamp;
         this.type = type;
         this.read = read;
+        this.fromUserId = fromId;
+        this.toUserId = toId;
     }
+
+    /**
+     * No arguments constructor
+     */
+    public Notifications() {}
 
     /**
      * Various getters and setters for the Notifications object
@@ -135,6 +140,12 @@ public class Notifications {
     public void setFromUsername(String fromUsername) {
         this.fromUsername = fromUsername;
     }
+    public String getToUsername() {
+        return toUsername;
+    }
+    public void setToUsername(String toUsername) {
+        this.toUsername = toUsername;
+    }
     public Date getTimestamp() {
         return timestamp;
     }
@@ -150,18 +161,26 @@ public class Notifications {
     public boolean isRead() {
         return read;
     }
-    public void setRead(boolean seen) {
-        this.read = seen;
+    public void setRead(boolean read) {
+        this.read = read;
     }
-    public UserNotifications getUserNotifications() { return userNotifications; }
+    public UserNotifications getUserNotifications() {
+        return userNotifications;
+    }
     public void setUserNotifications(UserNotifications userNotifications) {
         this.userNotifications = userNotifications;
     }
-    public String getToUsername() {
-        return toUsername;
+    public Long getFromUserId() {
+        return fromUserId;
     }
-    public void setToUsername(String toUsername) {
-        this.toUsername = toUsername;
+    public void setFromUserId(Long fromUserId) {
+        this.fromUserId = fromUserId;
+    }
+    public Long getToUserId() {
+        return toUserId;
+    }
+    public void setToUserId(Long toUserId) {
+        this.toUserId = toUserId;
     }
 }
 

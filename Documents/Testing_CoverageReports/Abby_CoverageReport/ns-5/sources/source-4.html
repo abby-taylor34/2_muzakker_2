@@ -1,0 +1,251 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > GameParticipantsRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.GameParticipants</a>
+</div>
+
+<h1>Coverage Summary for Class: GameParticipantsRepository (com.mimicry.GameParticipants)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">GameParticipantsRepository</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.GameParticipants;
+&nbsp;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import org.springframework.data.jpa.repository.Query;
+&nbsp;import org.springframework.data.repository.query.Param;
+&nbsp;import org.springframework.stereotype.Repository;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;/**
+&nbsp; * Repository interface for managing {@link GameParticipants} entities.
+&nbsp; *
+&nbsp; * Provides methods for accessing participant data across games, including
+&nbsp; * leaderboards, user statistics, active participation, and historical records.
+&nbsp; * Custom JPQL queries are used to handle aggregate and ordered lookups.
+&nbsp; *
+&nbsp; * Common usage examples:
+&nbsp; * List&lt;GameParticipants&gt; participants = repo.findByGameGameId(5L);
+&nbsp; * boolean inGame = repo.isUserInActiveGame(userId);
+&nbsp; * long completed = repo.countCompletedGamesByUser(userId);
+&nbsp; */
+&nbsp;@Repository
+&nbsp;public interface GameParticipantsRepository extends JpaRepository&lt;GameParticipants, Long&gt; {
+&nbsp;
+&nbsp;    // -------------------------------------------------------------------------
+&nbsp;    // Basic Queries
+&nbsp;    // -------------------------------------------------------------------------
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Finds all participants for a specific game.
+&nbsp;     *
+&nbsp;     * @param gameId the ID of the game
+&nbsp;     * @return a list of {@link GameParticipants}
+&nbsp;     */
+&nbsp;    List&lt;GameParticipants&gt; findByGameGameId(Long gameId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Finds all participation records for a specific user across all games.
+&nbsp;     *
+&nbsp;     * @param userId the user&#39;s ID
+&nbsp;     * @return a list of {@link GameParticipants}
+&nbsp;     */
+&nbsp;    List&lt;GameParticipants&gt; findByUserId(Long userId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Finds a participant record for a specific user within a specific game.
+&nbsp;     *
+&nbsp;     * @param gameId the game ID
+&nbsp;     * @param userId the user ID
+&nbsp;     * @return an {@link Optional} containing the participant record if found
+&nbsp;     */
+&nbsp;    Optional&lt;GameParticipants&gt; findByGameGameIdAndUserId(Long gameId, Long userId);
+&nbsp;
+&nbsp;    // -------------------------------------------------------------------------
+&nbsp;    // Counting Queries
+&nbsp;    // -------------------------------------------------------------------------
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Counts how many players are in a given game.
+&nbsp;     *
+&nbsp;     * @param gameId the game ID
+&nbsp;     * @return the number of participants in that game
+&nbsp;     */
+&nbsp;    long countByGameGameId(Long gameId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Counts how many players in a given game have a specific completion status.
+&nbsp;     *
+&nbsp;     * @param gameId  the game ID
+&nbsp;     * @param status  the {@link GameParticipants.CompletionStatus}
+&nbsp;     * @return the count of matching participants
+&nbsp;     */
+&nbsp;    long countByGameGameIdAndCompletionStatus(Long gameId, GameParticipants.CompletionStatus status);
+&nbsp;
+&nbsp;    // -------------------------------------------------------------------------
+&nbsp;    // Existence Checks
+&nbsp;    // -------------------------------------------------------------------------
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Checks whether a user is already participating in a specific game.
+&nbsp;     *
+&nbsp;     * @param gameId the game ID
+&nbsp;     * @param userId the user ID
+&nbsp;     * @return {@code true} if the user is already in the game
+&nbsp;     */
+&nbsp;    boolean existsByGameGameIdAndUserId(Long gameId, Long userId);
+&nbsp;
+&nbsp;    // -------------------------------------------------------------------------
+&nbsp;    // Status-Based Queries
+&nbsp;    // -------------------------------------------------------------------------
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Finds participants in a game filtered by their completion status.
+&nbsp;     *
+&nbsp;     * @param gameId the game ID
+&nbsp;     * @param status the desired {@link GameParticipants.CompletionStatus}
+&nbsp;     * @return a list of participants with that status
+&nbsp;     */
+&nbsp;    List&lt;GameParticipants&gt; findByGameGameIdAndCompletionStatus(Long gameId, GameParticipants.CompletionStatus status);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Finds players who completed a game, ordered by XP descending (leaderboard style).
+&nbsp;     *
+&nbsp;     * @param gameId the game ID
+&nbsp;     * @param status must typically be {@link GameParticipants.CompletionStatus#COMPLETED}
+&nbsp;     * @return ordered list of participants
+&nbsp;     */
+&nbsp;    List&lt;GameParticipants&gt; findByGameGameIdAndCompletionStatusOrderByFinalXpDesc(Long gameId, GameParticipants.CompletionStatus status);
+&nbsp;
+&nbsp;    // -------------------------------------------------------------------------
+&nbsp;    // Aggregate Statistics
+&nbsp;    // -------------------------------------------------------------------------
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Counts how many games a user has completed.
+&nbsp;     */
+&nbsp;    @Query(&quot;SELECT COUNT(gp) FROM GameParticipants gp WHERE gp.user.id = :userId AND gp.completionStatus = &#39;COMPLETED&#39;&quot;)
+&nbsp;    long countCompletedGamesByUser(@Param(&quot;userId&quot;) Long userId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Calculates the total XP a user has earned across completed games.
+&nbsp;     */
+&nbsp;    @Query(&quot;SELECT SUM(gp.finalXp) FROM GameParticipants gp WHERE gp.user.id = :userId AND gp.completionStatus = &#39;COMPLETED&#39;&quot;)
+&nbsp;    Long getTotalXpByUser(@Param(&quot;userId&quot;) Long userId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Calculates the total number of monsters killed by a user.
+&nbsp;     */
+&nbsp;    @Query(&quot;SELECT SUM(gp.monstersKilled) FROM GameParticipants gp WHERE gp.user.id = :userId&quot;)
+&nbsp;    Long getTotalMonstersKilledByUser(@Param(&quot;userId&quot;) Long userId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Calculates the total number of chests opened by a user.
+&nbsp;     */
+&nbsp;    @Query(&quot;SELECT SUM(gp.chestsOpened) FROM GameParticipants gp WHERE gp.user.id = :userId&quot;)
+&nbsp;    Long getTotalChestsOpenedByUser(@Param(&quot;userId&quot;) Long userId);
+&nbsp;
+&nbsp;    // -------------------------------------------------------------------------
+&nbsp;    // Leaderboard Queries
+&nbsp;    // -------------------------------------------------------------------------
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Finds all completed participants across all games, ordered by XP (global leaderboard).
+&nbsp;     */
+&nbsp;    @Query(&quot;SELECT gp FROM GameParticipants gp WHERE gp.completionStatus = &#39;COMPLETED&#39; ORDER BY gp.finalXp DESC&quot;)
+&nbsp;    List&lt;GameParticipants&gt; findTopPlayers();
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Retrieves a leaderboard for a single game, sorted by final XP.
+&nbsp;     */
+&nbsp;    @Query(&quot;SELECT gp FROM GameParticipants gp WHERE gp.game.gameId = :gameId ORDER BY gp.finalXp DESC&quot;)
+&nbsp;    List&lt;GameParticipants&gt; findGameLeaderboard(@Param(&quot;gameId&quot;) Long gameId);
+&nbsp;
+&nbsp;    // -------------------------------------------------------------------------
+&nbsp;    // User History Queries
+&nbsp;    // -------------------------------------------------------------------------
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Retrieves a user&#39;s most recent games, ordered by join time.
+&nbsp;     */
+&nbsp;    @Query(&quot;SELECT gp FROM GameParticipants gp WHERE gp.user.id = :userId ORDER BY gp.joinedAt DESC&quot;)
+&nbsp;    List&lt;GameParticipants&gt; findRecentGamesByUser(@Param(&quot;userId&quot;) Long userId);
+&nbsp;
+&nbsp;    // -------------------------------------------------------------------------
+&nbsp;    // Active Participation Queries
+&nbsp;    // -------------------------------------------------------------------------
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Finds all currently active players (status = PLAYING) in a given game.
+&nbsp;     */
+&nbsp;    @Query(&quot;SELECT gp FROM GameParticipants gp WHERE gp.game.gameId = :gameId AND gp.completionStatus = &#39;PLAYING&#39;&quot;)
+&nbsp;    List&lt;GameParticipants&gt; findActivePlayersInGame(@Param(&quot;gameId&quot;) Long gameId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Checks if a user is currently in any active game (status = PLAYING).
+&nbsp;     *
+&nbsp;     * @param userId the user&#39;s ID
+&nbsp;     * @return {@code true} if the user is currently in an active game
+&nbsp;     */
+&nbsp;    @Query(&quot;SELECT COUNT(gp) &gt; 0 FROM GameParticipants gp WHERE gp.user.id = :userId AND gp.completionStatus = &#39;PLAYING&#39;&quot;)
+&nbsp;    boolean isUserInActiveGame(@Param(&quot;userId&quot;) Long userId);
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 02:01</div>
+</div>
+</body>
+</html>

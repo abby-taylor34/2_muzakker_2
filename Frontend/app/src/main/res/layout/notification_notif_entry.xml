@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:padding="10dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:background="@drawable/notifications_recycler_view_border"
+    android:foreground="?attr/selectableItemBackground">
+
+    <TextView
+        android:id="@+id/notifications_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="16sp"
+        android:fontFamily="serif"
+        android:paddingBottom="4dp"
+        android:textColor="#997559"
+        android:text="Notification"/>
+
+    <TextView
+        android:id="@+id/notifications_timestamp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="1:00AM"
+        android:fontFamily="serif"
+        android:textSize="12sp"
+        android:textColor="#997559" />
+
+</LinearLayout>

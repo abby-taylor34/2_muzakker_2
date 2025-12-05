@@ -19,16 +19,23 @@ public class Beastiary {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Reference the User entity to know which player owns this entry
+    /**
+     * Reference the User entity to know which player owns this entry.
+     */
     @ManyToOne
     @JoinColumn(name = "player_id", nullable = false)
     private User player;
 
-    // Reference the com.mimicry.Monster entity to know which monster this entry is for
+    /**
+     * Reference the com.mimicry.Monster entity to know which monster this entry is for
+     */
     @ManyToOne
     @JoinColumn(name = "monster_id", nullable = false)
     private Monster monster;
 
+    /**
+     * Tracks the kill count for each respective beast.
+     */
     @Column(name = "kill_count")
     private int killCount = 0;
 

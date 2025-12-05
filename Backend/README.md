@@ -8,6 +8,8 @@ In this folder, you will find our mimicry_backend package that contains all code
 
 For our server, the name is http://coms-3090-035.class.las.iastate.edu:8080/__" which can be used for implementation of SQL databse on our server.
 
+If you want to see our API Documentation via the Springboot Swagger UI, this is the link for it: http://coms-3090-035.class.las.iastate.edu:8080/swagger-ui/index.html
+
 ## UserContoller Links and Implementations 
 POST Functions: 
 
