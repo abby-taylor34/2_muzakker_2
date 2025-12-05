@@ -1,5 +1,7 @@
 package cs.mimicry.mimicryfrontend.gameEngine.multiplayer;
 
+import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.userModel;
+
 import android.util.Log;
 
 import org.java_websocket.client.WebSocketClient;
@@ -88,6 +90,7 @@ public class GameWebSocketManager {
 
             // Create position object
             JSONObject position = new JSONObject();
+            position.put("userId", userModel.getId());
             position.put("x", x);
             position.put("y", y);
             movementRequest.put("position", position);
