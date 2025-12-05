@@ -25,7 +25,7 @@ public class GameWebSocketManager {
     private static final String TAG = "LobbyWebSocketManager";
     private static GameWebSocketManager instance;
     private GameWebSocketClient webSocketClient;
-    private LobbyWebsocketListener listener;
+    private GameWebSocketListener listener;
 
     private GameWebSocketManager() {}
 
@@ -43,7 +43,7 @@ public class GameWebSocketManager {
     /**
      * Set the listener to receive WebSocket events
      */
-    public void setWebSocketListener(LobbyWebsocketListener listener) {
+    public void setGameWebSocketListener(GameWebSocketListener listener) {
         this.listener = listener;
         Log.d(TAG, "Listener set: " + (listener != null ? listener.getClass().getSimpleName() : "null"));
     }
