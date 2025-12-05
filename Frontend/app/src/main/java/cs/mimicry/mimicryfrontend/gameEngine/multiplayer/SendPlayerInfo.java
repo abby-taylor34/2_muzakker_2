@@ -25,7 +25,7 @@ public class SendPlayerInfo implements GameWebSocketListener {
     private Long gameId;
 
     public SendPlayerInfo(GameWebSocketManager.GameWebSocketClient gameWebSocketClient, Long userId, Long gameId) {
-        this.coordinates = new Coordinates();
+        //this.coordinates = new Coordinates();
         this.gameWebSocketClient =gameWebSocketClient;
         this.userId = userId;
         this.gameId = gameId;

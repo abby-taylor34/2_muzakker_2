@@ -1,78 +1,86 @@
 package cs.mimicry.mimicryfrontend.gameEngine;
 
 /**
- * @author: Cole Flickinger
+ * @Author: Cole Flickinger
  * Date last editted: 10/25/2025
  * This is the class that acts as the manager for everything.
  * Used to draw and update the game on a canvas/surfaceView
  */
+
+import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_HEIGHT;
+import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_WIDTH;
+import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.getGameContext;
 
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PointF;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 
 import androidx.annotation.NonNull;
 
-import java.util.Map;
+import java.util.Arrays;
 import java.util.Random;
 
 import cs.mimicry.mimicryfrontend.gameEngine.entities.Characters;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.GameCharacters;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.Player;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.otherPlayerCharacter;
+import cs.mimicry.mimicryfrontend.gameEngine.environments.GameMap;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.MapManager;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
+import cs.mimicry.mimicryfrontend.gameEngine.helpers.HelpMethods;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.Coordinates;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.TouchEvents;
-import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.ReceivePlayersInfo;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.SendPlayerInfo;
+import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
 public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private Paint redPaint = new Paint();
     private SurfaceHolder surfaceHolder; //Allows us to acess the surfaceHolder from other methods besides surfaceCreated
-    private float cameraX;
-    private float cameraY;
+
+    private float playerX = GAME_WIDTH / 2, playerY = GAME_HEIGHT / 2;
+    private float cameraX = 0;
+    private float cameraY = 0;
     private float playerCameraX, playerCameraY;
-    private float player2PositionX, player2PositionY;
+    private float otherPlayerPositionX = 50, otherPlayerPositionY = 100;
     protected boolean movePlayer;
     private PointF lastTouchDiff;
     private Random rand = new Random();
     private TouchEvents touchEvents;
 
-    private float distance;
+    //private float distance; //Testing Variable
 
     //Testing map
     private MapManager mapManager;
 
     //PLAYER
     private Player player;
-    // Network players dynamically managed
-    private Map<Long, otherPlayerCharacter> networkPlayers;
 
-    // Network handlers
+    private otherPlayerCharacter[] otherPlayers;
+
+    private otherPlayerCharacter player2;
+
+    private otherPlayerCharacter player3;
+
+    private otherPlayerCharacter player4;
+
+    private Coordinates[] spawnCoords;
+
     private SendPlayerInfo sendPlayerInfo;
-    private ReceivePlayersInfo receivePlayersInfo;
-    private Coordinates coordinates;
-
     private GameLoop gameLoop;
-
-    // Game session info
-    private Long gameId; // You'll need to pass this in from your lobby
-
-    public GamePanel(Context context) {
-        this(context, 12345L); // Default gameId, replace with actual
-    }
 
     /**
      * Here we run the actual game engine and initialize our variables
      * @param context
      */
-    public GamePanel(Context context, Long gameId) {
+    public GamePanel(Context context){
         super(context);
+        this.sendPlayerInfo = sendPlayerInfo;
         surfaceHolder = getHolder();
         surfaceHolder.addCallback(this); //this is the surfaceholder that we already implemented. We do it this way so it's less messy
         touchEvents = new TouchEvents(this);
@@ -81,16 +89,48 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         gameLoop = new GameLoop(this);
 
-        mapManager = new MapManager();
+        mapManager = new MapManager(context);
 
         player = new Player();
 
-        /**
-         * Renders the game on a canvas
-         */
-        }
+        spawnCoords = new Coordinates[4];
 
-    public void render () {
+        mapManager.setCameraValues(cameraX, cameraY);
+
+        mapManager.setPlayerMapPosition(spawnCoords);
+
+        otherPlayers = new otherPlayerCharacter[4];
+
+        /* Other Players */
+        //Player in the bottom left
+        player2 = new otherPlayerCharacter(new PointF(
+                spawnCoords[1].getCoordX(),
+                spawnCoords[1].getCoordY()),
+                GameCharacters.OTHER_PLAYER);
+
+        //Player in the top left
+        player3 = new otherPlayerCharacter(new PointF(
+                spawnCoords[2].getCoordX(),
+                spawnCoords[2].getCoordY()),
+                GameCharacters.OTHER_PLAYER);
+
+        //Player in the top right
+        player4 = new otherPlayerCharacter(new PointF(
+                spawnCoords[3].getCoordX(),
+                spawnCoords[3].getCoordY()),
+                GameCharacters.OTHER_PLAYER);
+
+        //mapManager.setOtherPlayerPositionValues(otherPlayerPositionX,otherPlayerPositionY);
+
+        //Player in the bottom right
+        playerCameraX = spawnCoords[0].getCoordX() * -1;
+        playerCameraY = spawnCoords[0].getCoordY() * -1;
+    }
+
+    /**
+     * Renders the game on a canvas
+     */
+    public void render(){
         Canvas c = surfaceHolder.lockCanvas();
         c.drawColor(Color.BLACK); //This is a temporary fix I think
 
@@ -100,51 +140,74 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         //c.drawColor(Color.BLACK);
 
         drawPlayer(c);
+        drawCharacter(c, player2);
+        //float player2posX = player2.getPosX() + cameraX;
+        //float player2posY = player2.getPosY() + cameraY;
+        //drawCharacter(c, player2,  cameraX + (GAME_WIDTH/2),  cameraY + (GAME_HEIGHT/2));
+        //drawCharacter(c, player2, GAME_WIDTH/2, GAME_HEIGHT/2);
+
+        //float adjustedCameraX = playerCameraX + 50;
+        //float adjustedCameraY = playerCameraY + 50;
+        //drawCharacter(c, player2, player2.getPosX(), player2.getPosY());
+
+        //System.out.println("Player 2 X: " + player2.getPosX());
+        //System.out.println("Player 2 Y: " + player2.getPosY());
 
         touchEvents.draw(c);
 
         surfaceHolder.unlockCanvasAndPost(c); //Saying take this canvas and draw it
     }
 
-    /**
-     * draws the player based on their bitmap at the time,
-     * SEE BITMAPMETHODS
-     * @param c
-     */
-    private void drawPlayer (Canvas c){
+    private void drawPlayer(Canvas c) {
         c.drawBitmap(player.getGameCharType().getSprite(
-                        player.getAnimationIndex(), player.getFaceDir()), //Recieving the direction the player is facing
+                player.getAnimationIndex(), player.getFaceDir()) , //Recieving the direction the player is facing
                 player.getHitbox().left, player.getHitbox().top, //Setting the hitbox
                 null); //the paint which is null
+
+        //System.out.println("Player hitbox: " + player.getHitbox().left + ", " + player.getHitbox().top);
+        //System.out.println("Player character: "  + playerCameraX);
+
+        //System.out.println("Player1: " + player.getHitbox().left);
+        //System.out.println("Player1: " + player.getHitbox().top);
     }
 
-        /**
-         * For further implementation, we use polymorphism(big word!) so we can render whatever character, npc or monster from this
-         * @param canvas
-         * @param c
-         */
-        private void drawCharacter (Canvas canvas, Characters c){
-            canvas.drawBitmap(c.getGameCharType().getSprite(
-                            c.getAnimationIndex(), c.getFaceDir()),
-                    c.getHitbox().left + cameraX, c.getHitbox().top + cameraY,
-                    null);
-        }
-
     /**
-     * Updates all necessary objects, players, and map camera
-     * @param delta
+     * For further implementation, we use polymorphism(big word!) so we can render whatever character, npc or monster from this
+     * @param canvas
+     * @param c
      */
-    public void update(double delta){
+    private void drawCharacter(Canvas canvas, Characters c/*, float posX, float posY*/){
+        canvas.drawBitmap(c.getGameCharType().getSprite(
+                c.getAnimationIndex(), c.getFaceDir()), c.getHitbox().left + playerCameraX, c.getHitbox().top + playerCameraY,
+                /*player2.getPosX() + c.getHitbox().left, player2.getPosY() + c.getHitbox().right, */
+                null);
+        //System.out.println("second character " + playerCameraY);
 
+        //float P2posX = spawnCoords[0].getCoordX() * -1 + cameraX;
+        //float P2posY = spawnCoords[0].getCoordY() * -1 + cameraY;
+        //System.out.println("Player2Y: " + P2posX);
+        //System.out.println("Player2X: " + P2posY);
+        //System.out.println(c.getGameCharType().toString());
+        //System.out.println(posX);
+        //System.out.println(posY);
+        //float p2posX = player2.getPosX() + c.getHitbox().left;
+        //float p2posY = player2.getPosY() + c.getHitbox().right;
+        //System.out.println("Player2 x: " + p2posX);
+        //System.out.println("Player2 y: " + p2posY);
+        //System.out.println("Player2 hitbox: " + c.getHitbox().left);
+        //System.out.println("Player2 hitbox: " + c.getHitbox().top);
+    }
+
+    public void update(double delta){
         updatePlayerMove(delta);
         player.update(delta, movePlayer);
         //Can add the same thing for any characters
-
+        //System.out.println(playerCameraX);
         mapManager.setCameraValues(cameraX, cameraY);
         mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);
-        //mapManager.setPlayer2PositionValues(player2PositionX, player2PositionY);
-        //System.out.println(mapManager.getCameraX());
-
+        //mapManager.setOtherPlayerPositionValues(player2.getPosX(), player2.getPosY());
+        //mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);
+        //System.out.println(playerCameraX);
     }
 
     /**
@@ -162,7 +225,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         if(!movePlayer){
             return;
         }
-        float baseSpeed = (float)delta * 300;
+        float baseSpeed = (float)delta * 600;
         //Change in Y / Change in X
         //Now we put it into arctan
 
@@ -193,18 +256,45 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
             ySpeed *= -1;
         }
 
-        distance += xSpeed;
+        int pWidth = GameConstants.Sprite.CHARACTER_DEFAULT_SIZE;
+        int pHeight = GameConstants.Sprite.CHARACTER_DEFAULT_SIZE;
 
-        playerCameraX += xSpeed * baseSpeed * -1; //The coords
-        cameraX += xSpeed * baseSpeed * -1; //For tracking the top left part of the screen
-        //Log.d("cameraX", "" + cameraX);
-        //System.out.println(baseSpeed);
-        playerCameraY += ySpeed * baseSpeed * -1; //The coords
-        cameraY += ySpeed * baseSpeed * -1; //For tracking the top left part of the screen
-        //System.out.println(cameraX + ", " + cameraY);
+        if (xSpeed <= 0){
+            pWidth = 0;
+        }
+        if (ySpeed <= 0){
+            pHeight = 0;
+        }
 
+        //distance += xSpeed;
+
+        float deltaX = xSpeed * baseSpeed * -1;
+        float deltaY = ySpeed * baseSpeed * -1;
+
+        //float xPosToCheck = playerX + cameraX * -1 + deltaX * -1 + pWidth;
+        //float yPosToCheck = playerY + cameraY * -1 + deltaY * -1 + pHeight;
+
+       // if (HelpMethods.canWalkHere(xPosToCheck, yPosToCheck, mapManager.getCurrentMap())){
+            playerCameraX += deltaX;
+            playerCameraY += deltaY;
+            //System.out.println(playerCameraY);
+            //System.out.println(cameraY);
+            //System.out.println(playerCameraX);
+            //System.out.println(cameraX); //-22888.973
+            //System.out.println(cameraY); //-23712.6
+        //}
+
+//        if (mapManager.canMoveHere(playerX + cameraX * -1 + deltaX * -1 + pWidth, playerY + cameraY * -1 + deltaY * -1 + pHeight)){
+//            cameraX += deltaX; //The coords
+//            Log.d("cameraX", "" + cameraX);
+//            System.out.println(delta);
+//            cameraY += deltaY; //The coords
+//            System.out.println(cameraX + ", " + cameraY);
+//        }
+
+        //NEED TO UNCOMMENT WHEN TESTING
         //Here we send the players information
-        sendPlayerInfo.sendableInfo(playerCameraX, playerCameraY, player.getFaceDir());
+        //sendPlayerInfo.sendableInfo(playerCameraX, playerCameraY, player.getFaceDir());
 
     }
 
@@ -220,31 +310,16 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
     }
 
-    /**
-     * See TouchEvents class
-     * @param holder The SurfaceHolder whose surface has changed.
-     * @param format The new {@link PixelFormat} of the surface.
-     * @param width The new width of the surface.
-     * @param height The new height of the surface.
-     */
     @Override
     public void surfaceChanged(@NonNull SurfaceHolder holder, int format, int width, int height) {
 
     }
 
-    /**
-     * See TouchEventsClass
-     * @param holder The SurfaceHolder whose surface is being created.
-     */
     @Override
     public void surfaceCreated(@NonNull SurfaceHolder holder) {
         gameLoop.startGameLoop();
     }
 
-    /**
-     * See TouchEventsClass
-     * @param holder The SurfaceHolder whose surface is being destroyed.
-     */
     @Override
     public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
 

@@ -130,7 +130,11 @@ public class GameWebSocketManager {
             Log.d(TAG, "WebSocket message received: " + message);
 
             if (listener != null) {
-                listener.onWebSocketMessage(message);
+                try {
+                    listener.onWebSocketMessage(message);
+                } catch (JSONException e) {
+                    throw new RuntimeException(e);
+                }
             } else {
                 Log.w(TAG, "No listener set for message: " + message);
             }
