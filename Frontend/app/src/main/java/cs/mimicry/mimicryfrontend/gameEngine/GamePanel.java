@@ -88,10 +88,10 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
      * Here we run the actual game engine and initialize our variables
      * @param context
      */
-    public GamePanel(Context context, Long userId, Long gameId){
+    public GamePanel(Context context){ //Omit userId and gameId
         super(context);
-        this.userId = userId;
-        this.gameId = gameId;
+        //this.userId = userId;
+        //this.gameId = gameId;
         surfaceHolder = getHolder();
         surfaceHolder.addCallback(this); //this is the surfaceholder that we already implemented. We do it this way so it's less messy
         touchEvents = new TouchEvents(this);

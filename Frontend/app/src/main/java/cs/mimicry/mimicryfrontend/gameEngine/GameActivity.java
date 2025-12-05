@@ -46,8 +46,8 @@ public class GameActivity extends AppCompatActivity{
         super.onCreate(savedInstanceState);
 
         // Get from intent or your user session
-        userId = (long) userModel.getId(); // Your current user
-        gameId = getIntent().getLongExtra("gameId", -1L);
+        //userId = (long) userModel.getId(); // Your current user
+        //gameId = getIntent().getLongExtra("gameId", -1L);
 
         gameContext = this;
 
@@ -63,7 +63,7 @@ public class GameActivity extends AppCompatActivity{
         //WebSocketManager.getInstance().connectMultiplayerWebSocket(webSocketURL);
         //WebSocketManager.getInstance().setMultiplayerWebSocketListener(GameActivity.this);
 
-        setContentView(new GamePanel(this, userId, gameId));
+        setContentView(new GamePanel(this));
 
         // Connect WebSocket
         URI serverUri = URI.create("ws://your-server:8080/ws/game");

@@ -43,7 +43,7 @@ public class SendPlayerInfo implements GameWebSocketListener {
         System.out.println("Sending position: " + positiveX + ", " + positiveY);
 
         // Send movement update via WebSocket
-        GameWebSocketManager.getInstance().sendMovementUpdate(userId, gameId, positiveX, positiveY, faceDir);
+        //GameWebSocketManager.getInstance().sendMovementUpdate(userId, gameId, positiveX, positiveY, faceDir);
     }
 
     @Override

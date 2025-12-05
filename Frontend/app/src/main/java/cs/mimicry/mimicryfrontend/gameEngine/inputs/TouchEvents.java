@@ -19,9 +19,10 @@ public class TouchEvents {
     private GamePanel gamePanel;
     private float xCenter = 250, yCenter = 700, radius = 100;
     private Paint circlePaint, yellowPaint;
-
-    private float touchX, touchY;
     private boolean touchDown;
+
+    //For Multitouch
+    private int joystickPointerId = -1;
 
     /**
      * Constructor for the touch events
@@ -44,14 +45,30 @@ public class TouchEvents {
     public void draw(Canvas c){
         c.drawCircle(xCenter, yCenter, radius, circlePaint);
 
-        if(touchDown){
-            c.drawLine(xCenter, yCenter, touchX, touchY, yellowPaint);
-            c.drawLine(xCenter, yCenter, touchX, yCenter, yellowPaint);
-            c.drawLine(touchX, touchY, touchX, yCenter, yellowPaint);
+//        if(touchDown){
+//            c.drawLine(xCenter, yCenter, touchX, touchY, yellowPaint);
+//            c.drawLine(xCenter, yCenter, touchX, yCenter, yellowPaint);
+//            c.drawLine(touchX, touchY, touchX, yCenter, yellowPaint);
+//        }
+
+
+
+    }
+
+    private boolean checkInsideJoystick(PointF eventPos, int pointerId){
+        float a = Math.abs(eventPos.x - xCenter); //Remember Pythagorean theorem lol
+        float b = Math.abs(eventPos.y - yCenter);
+        float c = (float)Math.hypot(a,b);
+
+        if(c <= radius){ //Only activates if the joystick is pressed outside of the circles radius
+            touchDown = true;
+            joystickPointerId = pointerId;
+            return true;
         }
 
 
 
+        return false;
     }
 
     /**
@@ -60,42 +77,64 @@ public class TouchEvents {
      * @return
      */
     public boolean touchEvent(MotionEvent event){
-        switch (event.getAction()){
-            case MotionEvent.ACTION_DOWN:
+        final int action = event.getActionMasked();
+        final int actionIndex = event.getActionIndex();
+        final int pointerId = event.getPointerId(actionIndex);
+
+        System.out.println("Action: " + action);
+        System.out.println("actionIndex: " + actionIndex);
+        System.out.println("pointerId: " + pointerId);
+        System.out.println("-------------------");
+
+        switch (action){
+            case MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN:
+//                System.out.println("Action: " + action);
+//                System.out.println("actionIndex: " + actionIndex);
+//                System.out.println("pointerId: " + pointerId);
+//                System.out.println("-------------------");
                 float x = event.getX(); //Gets the mouse's click coordinates
                 float y = event.getY();
+
+                PointF eventPos = new PointF(event.getX(actionIndex),event.getY(actionIndex));
 
                 float a = Math.abs(x - xCenter); //Remember Pythagorean theorem lol
                 float b = Math.abs(y - yCenter);
                 float c = (float)Math.hypot(a,b);
 
-                if(c <= radius){ //Only activates if the joystick is pressed outside of the circles radius
+                if(checkInsideJoystick(eventPos, pointerId)){ //Only activates if the joystick is pressed outside of the circles radius
                     touchDown = true;
-                    touchX = x;
-                    touchY = y;
                 }
                 break;
             case MotionEvent.ACTION_MOVE:
 
                 if(touchDown){ //This part gets the where the mouse clicks and sends that information to the gamePanel
-                    touchX = event.getX();
-                    touchY = event.getY();
 
-                    float xDiff = touchX - xCenter;
-                    float yDiff = touchY - yCenter;
+                    float xDiff = event.getX() - xCenter;
+                    float yDiff = event.getY() - yCenter;
 
                     gamePanel.setPlayerMoveTrue(new PointF(xDiff, yDiff));
                 }
                 break;
 
-            case MotionEvent.ACTION_UP: //If we aren't clicking/touching the screen anymore, we don't want to more
-                touchDown = false;
-                gamePanel.setPlayerMoveFalse();
+            case MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP: //If we aren't clicking/touching the screen anymore, we don't want to more
+//                System.out.println("Action: " + action);
+//                System.out.println("actionIndex: " + actionIndex);
+//                System.out.println("pointerId: " + pointerId);
+//                System.out.println("-------------------");
+
+                if(pointerId == joystickPointerId){
+                    resetJoystickButton();
+                }
 
                 break;
 
         }
         return true;
 
+    }
+    private void resetJoystickButton(){
+        touchDown = false;
+        gamePanel.setPlayerMoveFalse();
+        joystickPointerId = -1;
     }
 }
