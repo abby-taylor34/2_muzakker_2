@@ -8,6 +8,8 @@ import android.view.KeyEvent;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.net.URI;
+
 import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.GameWebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
@@ -24,6 +26,7 @@ public class GameActivity extends AppCompatActivity{
     public static UserModel userModel;
 
     private GameWebSocketManager webSocketManager;
+    private Long userId;
     private Long gameId;
     private int lobbyCode;
 
@@ -42,6 +45,10 @@ public class GameActivity extends AppCompatActivity{
 
         super.onCreate(savedInstanceState);
 
+        // Get from intent or your user session
+        userId = (long) userModel.getId(); // Your current user
+        gameId = getIntent().getLongExtra("gameId", -1L);
+
         gameContext = this;
 
         DisplayMetrics dm = new DisplayMetrics();
@@ -56,7 +63,11 @@ public class GameActivity extends AppCompatActivity{
         //WebSocketManager.getInstance().connectMultiplayerWebSocket(webSocketURL);
         //WebSocketManager.getInstance().setMultiplayerWebSocketListener(GameActivity.this);
 
-        setContentView(new GamePanel(this));
+        setContentView(new GamePanel(this, userId, gameId));
+
+        // Connect WebSocket
+        URI serverUri = URI.create("ws://your-server:8080/ws/game");
+        GameWebSocketManager.getInstance().connectWebSocket(serverUri);
 
     }
 

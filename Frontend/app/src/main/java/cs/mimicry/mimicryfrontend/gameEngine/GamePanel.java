@@ -24,6 +24,8 @@ import android.view.SurfaceView;
 import androidx.annotation.NonNull;
 
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Random;
 
 import cs.mimicry.mimicryfrontend.gameEngine.entities.Characters;
@@ -36,8 +38,12 @@ import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.HelpMethods;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.Coordinates;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.TouchEvents;
+import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.GameWebSocketManager;
+import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.ReceivePlayersInfo;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.SendPlayerInfo;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
+
+
 
 public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private Paint redPaint = new Paint();
@@ -61,7 +67,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     //PLAYER
     private Player player;
 
-    private otherPlayerCharacter[] otherPlayers;
+    private Map<Long, otherPlayerCharacter> otherPlayers = new HashMap<>();
 
     private otherPlayerCharacter player2;
 
@@ -72,15 +78,20 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private Coordinates[] spawnCoords;
 
     private SendPlayerInfo sendPlayerInfo;
+
+    private Long userId;
+    private Long gameId;
+    private ReceivePlayersInfo receivePlayersInfo;
     private GameLoop gameLoop;
 
     /**
      * Here we run the actual game engine and initialize our variables
      * @param context
      */
-    public GamePanel(Context context){
+    public GamePanel(Context context, Long userId, Long gameId){
         super(context);
-        this.sendPlayerInfo = sendPlayerInfo;
+        this.userId = userId;
+        this.gameId = gameId;
         surfaceHolder = getHolder();
         surfaceHolder.addCallback(this); //this is the surfaceholder that we already implemented. We do it this way so it's less messy
         touchEvents = new TouchEvents(this);
@@ -99,7 +110,6 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         mapManager.setPlayerMapPosition(spawnCoords);
 
-        otherPlayers = new otherPlayerCharacter[4];
 
         /* Other Players */
         //Player in the bottom left
@@ -294,7 +304,13 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         //NEED TO UNCOMMENT WHEN TESTING
         //Here we send the players information
-        //sendPlayerInfo.sendableInfo(playerCameraX, playerCameraY, player.getFaceDir());
+        GameWebSocketManager.getInstance().sendMovementUpdate(
+                userId,
+                gameId,
+                playerCameraX,
+                playerCameraY,
+                player.getFaceDir()
+        );
 
     }
 

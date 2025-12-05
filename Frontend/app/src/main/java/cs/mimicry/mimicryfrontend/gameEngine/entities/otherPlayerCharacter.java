@@ -27,12 +27,10 @@ public class otherPlayerCharacter extends Characters {
          */
     }
 
-    public float getPosX(){
-        return posX;
-    }
-
-    public float getPosY(){
-        return posY;
+    // Add to otherPlayerCharacter.java
+    public void setPosition(PointF pos) {
+        this.posX = pos.x;
+        this.posY = pos.y;
     }
 
 }

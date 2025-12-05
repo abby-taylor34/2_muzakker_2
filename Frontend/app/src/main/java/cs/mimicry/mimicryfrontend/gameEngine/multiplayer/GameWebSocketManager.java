@@ -80,28 +80,25 @@ public class GameWebSocketManager {
         return webSocketClient != null && webSocketClient.isOpen();
     }
 
-    /**
-     * Creates and sends a MovementRequest to the backend
-     */
-    public void sendMovementUpdate(float x, float y, int direction) {
+    // CORRECT format based on GameWebSocketHandler.java
+    public void sendMovementUpdate(Long userId, Long gameId, float x, float y, int direction) {
         try {
-            JSONObject movementRequest = new JSONObject();
-            movementRequest.put("direction", direction);
+            JSONObject message = new JSONObject();
+            message.put("action", "move");
+            message.put("userId", userId);
+            message.put("gameId", gameId);
+            message.put("direction", direction);
 
-            // Create position object
+            // Position as nested object
             JSONObject position = new JSONObject();
-            position.put("userId", userModel.getId());
             position.put("x", x);
             position.put("y", y);
-            movementRequest.put("position", position);
+            message.put("position", position);
 
-
-            // Send via WebSocket
-            String message = movementRequest.toString();
-            webSocketClient.send(message);
+            webSocketClient.send(message.toString());
+            Log.d(TAG, "Sent movement: " + message.toString());
         } catch (Exception e) {
-            System.err.println("Error sending movement update: " + e.getMessage());
-            e.printStackTrace();
+            Log.e(TAG, "Error sending movement", e);
         }
     }
 
