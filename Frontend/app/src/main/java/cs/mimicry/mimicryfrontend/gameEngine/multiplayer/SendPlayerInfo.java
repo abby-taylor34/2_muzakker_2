@@ -8,20 +8,20 @@ import org.json.JSONObject;
 
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.Coordinates;
 
-public class SendPlayerInfo implements WebSocketListener {
+public class SendPlayerInfo implements GameWebSocketListener {
 
     private float x;
     private float y;
     private Coordinates coordinates;
-    private WebSocketClient webSocketClient; // Reference to your WebSocket client
+    private GameWebSocketManager.GameWebSocketClient gameWebSocketClient; // Reference to your WebSocket client
 
     // Game session info
     private Long userId;
     private Long gameId;
 
-    public SendPlayerInfo(WebSocketClient webSocketClient, Long userId, Long gameId) {
+    public SendPlayerInfo(GameWebSocketManager.GameWebSocketClient gameWebSocketClient, Long userId, Long gameId) {
         this.coordinates = new Coordinates();
-        this.webSocketClient = webSocketClient;
+        this.gameWebSocketClient =gameWebSocketClient;
         this.userId = userId;
         this.gameId = gameId;
     }
@@ -64,8 +64,8 @@ public class SendPlayerInfo implements WebSocketListener {
             movementRequest.put("direction", direction);
 
             // Send via WebSocket
-            if (webSocketClient != null && webSocketClient.isOpen()) {
-                webSocketClient.send(movementRequest.toString());
+            if (gameWebSocketClient != null && gameWebSocketClient.isOpen()) {
+                gameWebSocketClient.send(movementRequest.toString());
             }
         } catch (Exception e) {
             System.err.println("Error sending movement update: " + e.getMessage());

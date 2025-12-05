@@ -9,7 +9,7 @@ import android.view.KeyEvent;
 import androidx.appcompat.app.AppCompatActivity;
 
 import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
-import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.WebSocketManager;
+import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.GameWebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
 /**
@@ -17,13 +17,13 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
  */
 public class GameActivity extends AppCompatActivity{
     private static Context gameContext;
-
+    private static final String WS_URL = "ws://coms-3090-035.class.las.iastate.edu:8080/ws/game";
     public static int GAME_WIDTH;
     public static int GAME_HEIGHT;
 
     public static UserModel userModel;
 
-    private WebSocketManager webSocketManager;
+    private GameWebSocketManager webSocketManager;
     private Long gameId;
     private int lobbyCode;
 
@@ -54,7 +54,7 @@ public class GameActivity extends AppCompatActivity{
         //Establish WebSocket connection and set listener
         //So we have to set the direct listener to a certain activity
         //WebSocketManager.getInstance().connectMultiplayerWebSocket(webSocketURL);
-        //WebSocketManager.getInstance().setMultiplayerWebSocketListener(GameActivity.this);
+        GameWebSocketManager.getInstance().setGameWebSocketListener(GameActivity.this);
 
         setContentView(new GamePanel(this));
 

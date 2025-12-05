@@ -1,7 +1,5 @@
 package cs.mimicry.mimicryfrontend.gameEngine.multiplayer;
 
-import android.graphics.PointF;
-
 import org.java_websocket.handshake.ServerHandshake;
 import org.json.JSONObject;
 import org.json.JSONArray;
@@ -9,10 +7,7 @@ import org.json.JSONArray;
 import java.util.HashMap;
 import java.util.Map;
 
-import cs.mimicry.mimicryfrontend.gameEngine.entities.GameCharacters;
-import cs.mimicry.mimicryfrontend.gameEngine.entities.otherPlayerCharacter;
-
-public class ReceivePlayersInfo implements WebSocketListener {
+public class ReceivePlayersInfo implements GameWebSocketListener {
 
     private Long currentUserId;
     private Map<Long, OtherPlayerData> otherPlayersData;
