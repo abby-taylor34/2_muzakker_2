@@ -114,6 +114,10 @@ public class AbbySystemTest {
     @Test
     @Order(2)
     public void validateEmail(){
+        /**
+         * TODO: validate just about everything having to do with
+         * a User object instead of just the email!
+         */
         /*
         Run a GET method on "/user/byUser/{username}" which should return the
         full User object for the User specified via the username.
@@ -128,6 +132,9 @@ public class AbbySystemTest {
     //=================
     // PROFILE TESTS
     //=================
+    /**
+     * TODO: delete once Anna is done with it (if she uses it)
+     */
     /**
      * Test 3: Access the existing User's Profile object from Test 1 and 2.
      * Validate that the GET method works for fetching a Profile object and validate
@@ -183,6 +190,9 @@ public class AbbySystemTest {
     //=================
     // FRIENDS TESTS
     //=================
+    /**
+     * TODO: delete after Anna is done with it (if she wants it)
+     */
     /**
      * Test 4: Take the User made from Test 1 and 2 and friend it with another dummy test User.
      * Valid the POST method works for the requesting Friendship and then validate
@@ -292,4 +302,44 @@ public class AbbySystemTest {
          */
         given().when().get("/friendship/{user1Id}/status/{userId2}", requesterId, receiverId).then().log().ifError().body(equalTo("NONE"));
     }
+
+    /**
+     * TODO: Lobbies Testing
+     *
+     * Ideas are as follows:
+     * - Create a new Public lobby and bring people in and out, validating
+     * stress testing as well as proper handling
+     * - Create a new Private lobby and bring people in and out, stress testing
+     * as well as proper handling
+     *
+     * TODO: make the tests specific to Lobbies in WebSocket too!
+     */
+
+    /**
+     * TODO: Maps Testing
+     *
+     * This is currently on hold until we know if/what we are doing with
+     * Maps in the WebSocket.
+     *
+     * Ideally tests would be fetching the proper information, the proper communication
+     * and then loading maps with logs.
+     */
+
+    /**
+     * TODO: Notifications Testing
+     *
+     * Ideas are as follows:
+     * - Create a new Notification between two Users that is set up as
+     * a Friendship of some sort, or just a general message. Make sure the
+     * type, message, from, and to usernames are correct.
+     * - Use the User made in the UserTesting that is an admin and attempt
+     * to send a broadcast message. Use another User that is NOT an admin
+     * and try and send a broadcast message.
+     * - PastNotifications and clearing notifications testing such as single clear
+     * and UserNotifications all clear.
+     *
+     * For these, there might need to be an implementation of a dummy controller
+     * or more logging stuff such as printing to the console so we know
+     * what is happening when. More to come on that.
+     */
 }
