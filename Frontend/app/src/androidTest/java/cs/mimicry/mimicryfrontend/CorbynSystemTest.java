@@ -122,6 +122,8 @@ public class CorbynSystemTest {
         // flip the page to the stone golem
         onView(withId(R.id.flip_right)).perform(click());
 
+        // Add test for clearing bestiary info
+
         // check for beast name stone golem
         onView(withId(R.id.bestiary_book_beast_name))
                 .check(matches(withText("Name: Stonehedge Golem")));
@@ -154,5 +156,24 @@ public class CorbynSystemTest {
         // check for correct UI display of peter's username
         onView(withId(R.id.profile_username_edt))
                 .check(matches(withText("peter")));
+    }
+
+    public void profileFriendRequest() {
+        // this test will cover friend requesting system, with exception of
+        // rejecting friend requests.
+        // Also tests profile search bar and friends list, and friend removal
+        // Also tests notification system with clear all notifications.
+
+        // this test will log a user, take user to profile,
+        // search a user's name, and send a friend request.
+        // the test will then log out of the current user, and change to the
+        // receiver user's account to access notifications,
+        // where the test will accept the friend request.
+        // CHECK IF THESE USERS ARE FRIENDS AFTER ACCEPTING.
+        // take user back to profile, and check if the user exists in their friendslist.
+        // logout and login into sender user, and go to notifications to check if they received
+        // friend accept received notification
+        // click clear all notifications
+        // then unfriend the friends so the test can be ran again
     }
 }
