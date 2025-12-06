@@ -3,6 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
+    android:background="@drawable/notifications_recycler_view_border"
     android:padding="12dp">
 
     <TextView
@@ -10,12 +11,18 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textSize="16sp"
+        android:text="player x"
+        android:fontFamily="serif"
+        android:textColor="@color/white"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/player_character_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:text="text"
+        android:fontFamily="serif"
+        android:textColor="@color/white"
         android:textSize="14sp"
         android:visibility="gone" />
 
@@ -23,6 +30,9 @@
         android:id="@+id/player_ready_status_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:text="status"
+        android:fontFamily="serif"
+        android:textColor="@color/white"
         android:textSize="14sp" />
 
 </LinearLayout>

@@ -20,9 +20,7 @@ public class ProfileFriendModel {
     public void setUsername(String username) {this.username = username;}
     public String getUsername() {return username;}
 
-    public void setFriendId(int id) {this.friendId = id;}
     public int getFriendId() {return friendId;}
 
-    public void setPfpURL(String pfpURL) {this.pfpURL = pfpURL;}
     public String getPfpURL() {return pfpURL;}
 }

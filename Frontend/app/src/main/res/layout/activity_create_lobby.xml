@@ -6,17 +6,53 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
+    android:background="@drawable/private_lobby_art"
     tools:context=".userInterface.Lobbies.CreateLobbyActivity">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="50dp"
         android:layout_marginBottom="20dp"
-        android:text="Login"
-        android:textColor="#0000B4"
-        android:textSize="30dp"></TextView>
+        android:text="Create Lobby"
+        android:fontFamily="serif"
+        android:textColor="@color/white"
+        android:textSize="30dp"/>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="60dp"
+        android:layout_gravity="center">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:background="#736a6a"
+            android:padding="10dp"
+            android:text="Optional Lobby Name: "
+            android:fontFamily="serif"
+            android:textColor="@color/white"
+            android:layout_gravity="center"/>
+
+        <EditText
+            android:id="@+id/lobby_name_input"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:padding="10dp"
+            android:hint="Enter lobby name..."
+            android:textColorHint="#968a8a"
+            android:fontFamily="serif"
+            android:layout_gravity="center"
+            android:textColor="@color/white"
+            android:background="#736a6a"
+
+            android:maxLines="1"
+            android:inputType="text" />
+
+    </LinearLayout>
+
+
 
 
     <LinearLayout
@@ -29,48 +65,47 @@
 
         <Button
             android:id="@+id/create_private_button"
-            android:layout_width="196dp"
-            android:layout_height="98dp"
+            android:layout_width="wrap_content"
+            android:layout_height="70dp"
             android:layout_marginRight="10dp"
             android:text="Create Private"
+            android:fontFamily="serif"
             android:textColor="#ffffff"
-            android:textSize="20sp"></Button>
+            android:backgroundTint="#736a6a"
+            android:textSize="20sp"/>
 
         <Button
             android:id="@+id/create_public_button"
-            android:layout_width="196dp"
-            android:layout_height="98dp"
+            android:layout_width="wrap_content"
+            android:layout_height="70dp"
             android:layout_marginLeft="10dp"
             android:text="Create Public"
+            android:fontFamily="serif"
+            android:backgroundTint="#736a6a"
             android:textColor="#ffffff"
-            android:textSize="20sp"></Button>
+            android:textSize="20sp"/>
 
     </LinearLayout>
 
     <Button
         android:id="@+id/create_lobby_delete_button"
-        android:layout_width="196dp"
-        android:layout_height="98dp"
+        android:layout_width="wrap_content"
+        android:layout_height="70dp"
         android:textSize="20sp"
+        android:fontFamily="serif"
         android:layout_gravity="center"
+        android:backgroundTint="#736a6a"
         android:text="Delete Lobby">
     </Button>
-
-    <EditText
-        android:id="@+id/lobby_name_input"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Lobby Name (optional)"
-        android:layout_marginBottom="20dp"
-        android:maxLines="1"
-        android:inputType="text" />
 
     <Button
         android:id="@+id/create_lobby_back_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="end|left"
-        android:text="Back Button">
+        android:fontFamily="serif"
+        android:backgroundTint="#736a6a"
+        android:text="Back">
     </Button>
 
 </androidx.appcompat.widget.LinearLayoutCompat>
