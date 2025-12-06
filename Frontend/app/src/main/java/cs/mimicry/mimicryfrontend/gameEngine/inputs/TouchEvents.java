@@ -17,7 +17,10 @@ import cs.mimicry.mimicryfrontend.gameEngine.GamePanel;
 public class TouchEvents {
 
     private GamePanel gamePanel;
-    private float xCenter = 250, yCenter = 700, radius = 100;
+
+    private final PointF joystickCenterPosition = new PointF(250,800);
+    private final PointF attackButtonCenter = new PointF(1850, 800);
+    private final float radius = 100;
     private Paint circlePaint, yellowPaint;
     private boolean touchDown;
 
@@ -43,7 +46,8 @@ public class TouchEvents {
      * @param c
      */
     public void draw(Canvas c){
-        c.drawCircle(xCenter, yCenter, radius, circlePaint);
+        c.drawCircle(joystickCenterPosition.x, joystickCenterPosition.y, radius, circlePaint);
+        c.drawCircle(attackButtonCenter.x, attackButtonCenter.y, radius, circlePaint);
 
 //        if(touchDown){
 //            c.drawLine(xCenter, yCenter, touchX, touchY, yellowPaint);
@@ -55,19 +59,23 @@ public class TouchEvents {
 
     }
 
-    private boolean checkInsideJoystick(PointF eventPos, int pointerId){
-        float a = Math.abs(eventPos.x - xCenter); //Remember Pythagorean theorem lol
-        float b = Math.abs(eventPos.y - yCenter);
-        float c = (float)Math.hypot(a,b);
 
-        if(c <= radius){ //Only activates if the joystick is pressed outside of the circles radius
+    private boolean isInsideRadius(PointF center, PointF eventPos){
+        float a = Math.abs(eventPos.x - center.x); //Remember Pythagorean theorem lol
+        float b = Math.abs(eventPos.y - center.y);
+        float c = (float)Math.hypot(a,b);
+        return c <= radius;
+    }
+    private boolean checkInsideAttackButton(PointF eventPos){
+        return isInsideRadius(attackButtonCenter, eventPos);
+    }
+
+    private boolean checkInsideJoystick(PointF eventPos, int pointerId){
+        if(isInsideRadius(joystickCenterPosition, eventPos)){
             touchDown = true;
             joystickPointerId = pointerId;
             return true;
         }
-
-
-
         return false;
     }
 
@@ -97,23 +105,29 @@ public class TouchEvents {
 
                 PointF eventPos = new PointF(event.getX(actionIndex),event.getY(actionIndex));
 
-                float a = Math.abs(x - xCenter); //Remember Pythagorean theorem lol
-                float b = Math.abs(y - yCenter);
+                float a = Math.abs(x - joystickCenterPosition.x); //Remember Pythagorean theorem lol
+                float b = Math.abs(y - joystickCenterPosition.y);
                 float c = (float)Math.hypot(a,b);
 
                 if(checkInsideJoystick(eventPos, pointerId)){ //Only activates if the joystick is pressed outside of the circles radius
                     touchDown = true;
+                } else if (checkInsideAttackButton(eventPos)){
+                    System.out.println("I'm inside the attack button!");
                 }
+
                 break;
             case MotionEvent.ACTION_MOVE:
 
-                if(touchDown){ //This part gets the where the mouse clicks and sends that information to the gamePanel
-
-                    float xDiff = event.getX() - xCenter;
-                    float yDiff = event.getY() - yCenter;
-
-                    gamePanel.setPlayerMoveTrue(new PointF(xDiff, yDiff));
+                for(int i = 0; i < event.getPointerCount(); i++){
+                    if(touchDown){
+                        if(event.getPointerId(i) == joystickPointerId){
+                            float xDiff = event.getX(i) - joystickCenterPosition.x;
+                            float yDiff = event.getY(i) - joystickCenterPosition.y;
+                            gamePanel.setPlayerMoveTrue(new PointF(xDiff, yDiff));
+                        }
+                    }
                 }
+
                 break;
 
             case MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP: //If we aren't clicking/touching the screen anymore, we don't want to more
