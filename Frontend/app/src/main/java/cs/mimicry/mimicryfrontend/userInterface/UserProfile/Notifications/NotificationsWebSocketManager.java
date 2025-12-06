@@ -82,6 +82,9 @@ public class NotificationsWebSocketManager {
     public void connectWebSocket(String serverUrl) {
         try {
             URI serverUri = URI.create(serverUrl);
+            if (webSocketClient != null && webSocketClient.isOpen()) {
+                return;
+            }
             webSocketClient = new MyWebSocketClient(serverUri);
             webSocketClient.connect();
         } catch (Exception e) {
@@ -108,9 +111,20 @@ public class NotificationsWebSocketManager {
      */
     public void disconnectWebSocket() {
         if (webSocketClient != null) {
-            webSocketClient.close();
+            try {
+                webSocketClient.close();
+            } catch (Exception ignored) {}
+            webSocketClient = null;
         }
+        webSocketListener = null;
     }
+
+    public void resetNotificationsWebSocketManager() {
+        disconnectWebSocket();
+        receivedNotifications.clear();
+        instance = null;
+    }
+
 
 
     /**

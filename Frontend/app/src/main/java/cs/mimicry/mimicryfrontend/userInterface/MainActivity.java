@@ -12,6 +12,7 @@ import android.widget.Button;
 
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.userInterface.LoginSignup.LoginActivity;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications.NotificationsWebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
 import cs.mimicry.mimicryfrontend.userInterface.Lobbies.CreateLobbyActivity;
 import cs.mimicry.mimicryfrontend.userInterface.Lobbies.publicLobbyActivity;
@@ -120,6 +121,7 @@ public class MainActivity extends AppCompatActivity {
                     .setTitle("Logout?")
                     .setMessage("Return to login.")
                     .setPositiveButton("Logout", (dialog, which) -> {
+                        NotificationsWebSocketManager.getInstance().resetNotificationsWebSocketManager();
                         Intent intent = new Intent(MainActivity.this, LoginActivity.class);
                         startActivity(intent);
                     })
