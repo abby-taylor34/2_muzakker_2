@@ -1,4 +1,4 @@
-package myapp;
+package com.mimicry;
 
 import com.mimicry.Friendship.Friendship;
 import com.mimicry.Friendship.FriendshipRepository;
