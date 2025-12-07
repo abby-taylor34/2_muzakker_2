@@ -74,6 +74,8 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     private boolean hasJoinedSession = false;
     private boolean isLeaving = false;
 
+    private long gameId;
+
 
     /**
      * initialization of the view from start of view, collects parcelables and such
@@ -515,7 +517,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                         System.out.println("start success?");
 
                     case "game_starting":
-                        json.getLong("gameId");
+                        gameId = json.getLong("gameId");
                         handleGameStart();
                         break;
                     case "lobby_deleted":
@@ -776,6 +778,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         Intent gameIntent = new Intent(this, GameActivity.class);
         gameIntent.putExtra("user", currentUserModel);
         gameIntent.putExtra("lobbyInfo", lobbyInfo);
+        gameIntent.putExtra("gameId", gameId);
         startActivity(gameIntent);
         finish();
     }

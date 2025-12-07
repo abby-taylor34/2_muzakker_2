@@ -46,6 +46,8 @@ public class GameActivity extends AppCompatActivity{
         super.onCreate(savedInstanceState);
 
         // Get from intent or your user session
+        Intent intent = getIntent();
+        userModel = intent.getParcelableExtra("user");
         userId = (long) userModel.getId(); // Your current user
         gameId = getIntent().getLongExtra("gameId", -1L);
 
