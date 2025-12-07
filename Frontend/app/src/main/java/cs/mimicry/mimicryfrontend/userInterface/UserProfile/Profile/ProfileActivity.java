@@ -170,7 +170,12 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
 
                         // logic for displaying the profile image.
                         int pfpId = getResources().getIdentifier(pfpName, "drawable", getPackageName());
-                        profile_picture.setImageResource(pfpId);
+                        if (pfpId != 0) {
+                            profile_picture.setImageResource(pfpId);
+                        } else {
+                            profile_picture.setImageResource(R.drawable.pfp_default);
+                        }
+
 
                         // after profile information has been updated, display the correct UI
                         setupButtonVisibility(isOwnerResponse, isFriendResponse);
@@ -663,5 +668,11 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     @Override
     public void onWebSocketError(Exception ex) {
 
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        wsManager.disconnectWebSocket();
     }
 }
