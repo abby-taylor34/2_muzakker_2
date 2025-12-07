@@ -45,8 +45,6 @@
             <scope>test</scope>
         </dependency>
 
-
-
         <!-- The H2 database dependency -->
         <dependency>
             <groupId>com.h2database</groupId>

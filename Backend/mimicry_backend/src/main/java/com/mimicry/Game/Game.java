@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.mimicry.GameParticipants.GameParticipants;
 import com.mimicry.Lobbies.Lobbies;
+import com.mimicry.Maps.Maps;
 import com.mimicry.User.User;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -48,6 +49,11 @@ public class Game {
     @JoinColumn(name = "lobby_id", nullable = false)
     @JsonIgnoreProperties({"participants"})
     private Lobbies lobby;
+
+    /** The randomly selected map **/
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "map_id")
+    private Maps map;
 
     /** The timestamp marking when the game started. */
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
@@ -137,6 +143,12 @@ public class Game {
 
     /** @param lobby the lobby to associate with this game */
     public void setLobbyId(Lobbies lobby) { this.lobby = lobby; }
+
+    /** @return the associated map */
+    public Maps getMapId() { return map; }
+
+    /** the map to associate with this game */
+    public void setMapId() { this.map = map; }
 
     /** @return the current game status */
     public GameStatus getStatus() { return status; }

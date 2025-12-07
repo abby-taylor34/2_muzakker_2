@@ -1,6 +1,7 @@
 package com.mimicry.Game;
 
 import com.mimicry.LobbyParticipants.LobbyParticipants;
+import com.mimicry.Maps.Maps;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
@@ -28,6 +29,9 @@ public class GameSession {
 
     /** The persistent game entity this session is based on. */
     private Game game;
+
+    /** Map of the session. */
+    private Maps map;
 
     /** A map of players currently active in this session, keyed by user ID. */
     private Map<Long, Player> players = new ConcurrentHashMap<>();
@@ -139,6 +143,7 @@ public class GameSession {
                        GameSessionService sessionService) {
         this.game = game;
         this.sessionService = sessionService;
+        this.map = game.getMapId();
         initializePlayers(lobbyPlayers);
         generateChests();
         generateMonsters();
@@ -155,10 +160,7 @@ public class GameSession {
      * @param lobbyPlayers the list of players in the lobby
      */
     private void initializePlayers(List<LobbyParticipants> lobbyPlayers) {
-        Position[] spawns = {
-                new Position(2, 2), new Position(18, 2),
-                new Position(2, 18), new Position(18, 18)
-        };
+        Position[] spawns = map.getCornerSpawns(2.0f);
 
         for (int i = 0; i < lobbyPlayers.size(); i++) {
             var lp = lobbyPlayers.get(i);
@@ -176,7 +178,7 @@ public class GameSession {
     private void generateChests() {
         Chest main = new Chest();
         main.id = "main_" + game.getGameId();
-        main.position = new Position(10, 10);
+        main.position = map.getCenterPosition();
         main.mainChest = true;
         chests.put(main.id, main);
 
@@ -184,7 +186,7 @@ public class GameSession {
         for (int i = 0; i < 5; i++) {
             Chest chest = new Chest();
             chest.id = "chest_" + game.getGameId() + "_" + i;
-            chest.position = new Position(rand.nextFloat() * 18 + 1, rand.nextFloat() * 18 + 1);
+            chest.position = map.getRandomPosition(rand, 1.0f);
             chests.put(chest.id, chest);
         }
     }
@@ -197,7 +199,7 @@ public class GameSession {
         for (int i = 0; i < 8; i++) {
             Monster monster = new Monster();
             monster.id = "monster_" + game.getGameId() + "_" + i;
-            monster.position = new Position(rand.nextFloat() * 15 + 2.5f, rand.nextFloat() * 15 + 2.5f);
+            monster.position = map.getRandomPosition(rand, 2.5f);
             monsters.put(monster.id, monster);
         }
     }
