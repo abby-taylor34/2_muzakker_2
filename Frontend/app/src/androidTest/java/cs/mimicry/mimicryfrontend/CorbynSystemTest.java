@@ -7,10 +7,16 @@ import static androidx.test.espresso.action.ViewActions.typeText;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.intent.Intents.intended;
 import static androidx.test.espresso.intent.matcher.IntentMatchers.hasComponent;
+import static androidx.test.espresso.matcher.RootMatchers.isDialog;
+import static androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA;
+import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
+import static androidx.test.espresso.matcher.ViewMatchers.withTagValue;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
 
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.core.AllOf.allOf;
 
 import androidx.test.espresso.intent.Intents;
 
@@ -28,6 +34,7 @@ import cs.mimicry.mimicryfrontend.userInterface.LoginSignup.LoginActivity;
 import cs.mimicry.mimicryfrontend.userInterface.LoginSignup.SignupActivity;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Bestiary.BestiaryActivity;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Profile.ProfileActivity;
 
 @RunWith(AndroidJUnit4.class)
 @LargeTest
@@ -158,7 +165,82 @@ public class CorbynSystemTest {
                 .check(matches(withText("peter")));
     }
 
-    public void profileFriendRequest() {
+    /**
+     * This tests changing profile picture in ProfileActivity.
+     * @throws InterruptedException
+     */
+    @Test
+    public void profilePfpChange() throws InterruptedException {
+        // log in with user perry
+        onView(withId(R.id.login_username_edt)).perform(
+                typeText("perry"), closeSoftKeyboard()
+        );
+        onView(withId(R.id.login_password_edt)).perform(
+                typeText("123"), closeSoftKeyboard()
+        );
+
+        // navigate to profile page
+        onView(withId(R.id.login_login_btn)).perform(click());
+        Thread.sleep(1000);
+        onView(withId(R.id.my_account_btn)).perform(click());
+        Thread.sleep(1000);
+
+        // click to display profile picture change selection
+        onView(withId(R.id.profile_change_pfp)).perform(click());
+        onView(withId(R.id.profiles_pfp_grid))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()));
+
+        // click on pfp2, sends request to change
+        onView(allOf(
+                withTagValue(is("pfp_2")),
+                isDescendantOfA(withId(R.id.profiles_pfp_grid))
+        )).perform(click());
+
+        // check that the UI updated as pfp2
+        Thread.sleep(1000);
+        onView(withId(R.id.profile_pfp))
+                .check(matches(withTagValue(is("pfp_2"))));
+
+        // navigate to main screen and log out user
+        onView(withId(R.id.profile_back_btn)).perform(click());
+        onView(withId(R.id.logout_button)).perform(click());
+        onView(withText("Logout")).perform(click());
+
+        // log in again with user perry
+        onView(withId(R.id.login_username_edt)).perform(
+                typeText("perry"), closeSoftKeyboard()
+        );
+        onView(withId(R.id.login_password_edt)).perform(
+                typeText("123"), closeSoftKeyboard()
+        );
+
+        // navigate to profile again
+        onView(withId(R.id.login_login_btn)).perform(click());
+        Thread.sleep(1000);
+        onView(withId(R.id.my_account_btn)).perform(click());
+        Thread.sleep(1000);
+
+        // check for pfp_2 being displayed
+        onView(withId(R.id.profile_pfp))
+                .check(matches(withTagValue(is("pfp_2"))));
+
+        // reset profile picture back to default and close test
+        onView(withId(R.id.profile_change_pfp)).perform(click());
+        onView(withId(R.id.profiles_pfp_grid))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()));
+
+        onView(allOf(
+                withTagValue(is("pfp_default")),
+                isDescendantOfA(withId(R.id.profiles_pfp_grid))
+        )).perform(click());
+    }
+
+    public void profileSendFriendRequestFlow() throws InterruptedException {
+
+
+
         // this test will cover friend requesting system, with exception of
         // rejecting friend requests.
         // Also tests profile search bar and friends list, and friend removal
