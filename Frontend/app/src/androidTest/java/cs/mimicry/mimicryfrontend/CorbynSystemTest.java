@@ -8,6 +8,7 @@ import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.intent.Intents.intended;
 import static androidx.test.espresso.intent.matcher.IntentMatchers.hasComponent;
 import static androidx.test.espresso.matcher.RootMatchers.isDialog;
+import static androidx.test.espresso.matcher.ViewMatchers.hasDescendant;
 import static androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
@@ -18,6 +19,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.core.AllOf.allOf;
 
+import androidx.test.espresso.contrib.RecyclerViewActions;
 import androidx.test.espresso.intent.Intents;
 
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
@@ -237,7 +239,122 @@ public class CorbynSystemTest {
         )).perform(click());
     }
 
+    /**
+     * This tests the friendship system UI. Tests friend request sending and accepting
+     * between two users "perry" and "quinn". Also tests removing friend to end the test,
+     * along with accepting friend requests within the notifications page.
+     * @throws InterruptedException
+     */
+    @Test
     public void profileSendFriendRequestFlow() throws InterruptedException {
+        // log in with user perry
+        onView(withId(R.id.login_username_edt)).perform(
+                typeText("perry"), closeSoftKeyboard()
+        );
+        onView(withId(R.id.login_password_edt)).perform(
+                typeText("123"), closeSoftKeyboard()
+        );
+
+        // navigate to profile page
+        onView(withId(R.id.login_login_btn)).perform(click());
+        Thread.sleep(1000);
+        onView(withId(R.id.my_account_btn)).perform(click());
+        Thread.sleep(1000);
+
+        // ensure that the user perry is loaded in UI
+        onView(withId(R.id.profile_username_edt))
+                .check(matches(withText("perry")));
+
+        // search for user quinn
+        onView(withId(R.id.profile_search_bar)).perform(
+                typeText("quinn"), closeSoftKeyboard()
+        );
+        Thread.sleep(1000);
+
+        // ensure that quinn is loaded into the profile UI
+        onView(withId(R.id.profile_username_edt))
+                .check(matches(withText("quinn")));
+
+        // click add friend and confirm friend request send
+        onView(withId(R.id.profile_add_friend_btn)).perform(click());
+        onView(withText("Send friend request")).perform(click());
+        Thread.sleep(500);
+
+        // log out user perry
+        onView(withId(R.id.profile_back_btn)).perform(click());
+        onView(withId(R.id.logout_button)).perform(click());
+        onView(withText("Logout")).perform(click());
+
+        // log in again with user quinn
+        onView(withId(R.id.login_username_edt)).perform(
+                typeText("quinn"), closeSoftKeyboard()
+        );
+        onView(withId(R.id.login_password_edt)).perform(
+                typeText("123"), closeSoftKeyboard()
+        );
+
+        // navigate to profile page
+        onView(withId(R.id.login_login_btn)).perform(click());
+        Thread.sleep(1000);
+        onView(withId(R.id.my_account_btn)).perform(click());
+        Thread.sleep(1000);
+
+        // ensure that quinn is loaded into the UI
+        onView(withId(R.id.profile_username_edt))
+                .check(matches(withText("quinn")));
+
+        onView(withId(R.id.profile_notifications_btn)).perform(click());
+        Thread.sleep(1000);
+
+        // click on perry's friend request and accept it
+        onView(withId(R.id.notifications_recycler_view))
+                .perform(RecyclerViewActions.actionOnItem(
+                        hasDescendant(withText("perry sent a friend request! Would you like to accept?")),
+                        click()
+                ));
+
+        // accept perry's friend request
+        onView(withText("Accept")).perform(click());
+        Thread.sleep(1000);
+
+        // clear all notifications and log out back to perry
+        onView(withId(R.id.notifications_clear_btn)).perform(click());
+        Thread.sleep(500);
+        onView(withId(R.id.notifications_back_btn)).perform(click());
+        Thread.sleep(1000);
+        onView(withId(R.id.profile_back_btn)).perform(click());
+        onView(withId(R.id.logout_button)).perform(click());
+        onView(withText("Logout")).perform(click());
+
+        // log into perry
+        onView(withId(R.id.login_username_edt)).perform(
+                typeText("perry"), closeSoftKeyboard()
+        );
+        onView(withId(R.id.login_password_edt)).perform(
+                typeText("123"), closeSoftKeyboard()
+        );
+
+        onView(withId(R.id.profile_notifications_btn)).perform(click());
+        Thread.sleep(1000);
+
+        // check for friend request accept from quinn
+        onView(withId(R.id.notifications_recycler_view))
+                .check(matches(hasDescendant(withText("quinn accepted your friend request!"))));
+
+        onView(withId(R.id.profile_friends_recyclerview))
+                .check(matches(hasDescendant(withText("perry"))));
+
+        onView(withId(R.id.profile_friends_recyclerview))
+                .perform(RecyclerViewActions.actionOnItem(
+                        hasDescendant(withText("perry")),
+                        click()
+                ));
+
+        // now unfriend perry to reset the test
+
+
+
+
 
 
 
