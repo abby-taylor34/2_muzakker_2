@@ -6,43 +6,50 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
+    android:background="@drawable/private_lobby_art"
     tools:context=".userInterface.Lobbies.privateLobbyActivity">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:padding="20dp"
-        android:layout_margin="50dp"
+        android:fontFamily="serif"
+        android:layout_marginTop="50dp"
+        android:layout_marginStart="-70dp"
         android:background="@color/material_dynamic_secondary90"
         android:layout_gravity="center"
-        android:text="So... You wanna join your friends lobby eh?"></TextView>
+        android:text="So... You wanna join your friends lobby eh?"/>
 
     <EditText
         android:id="@+id/join_private_edit_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:padding="25dp"
+        android:padding="15dp"
+        android:textColorHint="#968a8a"
+        android:layout_marginTop="130dp"
         android:layout_gravity="center"
         android:textAlignment="center"
-        android:hint="enter private lobby code here">
-    </EditText>
+        android:fontFamily="serif"
+        android:background="#736a6a"
+        android:hint="Enter lobby code"/>
 
     <Button
         android:id="@+id/join_private_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_margin="40dp"
-        android:text="Click here to Join">
-    </Button>
+        android:backgroundTint="#736a6a"
+        android:fontFamily="serif"
+        android:layout_marginTop="20dp"
+        android:text="Join lobby"/>
 
     <Button
         android:id="@+id/private_lobby_back_button"
         android:layout_width="wrap_content"
         android:layout_height="50dp"
         android:text="Back"
-        android:textSize="20dp">
-
-    </Button>
+        android:backgroundTint="#736a6a"
+        android:fontFamily="serif"
+        android:textSize="20dp"/>
 
 </androidx.appcompat.widget.LinearLayoutCompat>
