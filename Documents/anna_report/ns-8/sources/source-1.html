@@ -1,0 +1,278 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > GameWebSocketHandler</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.LobbyToGame</a>
+</div>
+
+<h1>Coverage Summary for Class: GameWebSocketHandler (com.mimicry.LobbyToGame)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">GameWebSocketHandler</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    18.2%
+  </span>
+  <span class="absValue">
+    (2/11)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    14.3%
+  </span>
+  <span class="absValue">
+    (6/42)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.LobbyToGame;
+&nbsp;
+&nbsp;import com.fasterxml.jackson.databind.ObjectMapper;
+&nbsp;import com.mimicry.Game.GameSession;
+&nbsp;import com.mimicry.Game.GameManager;
+&nbsp;import lombok.extern.slf4j.Slf4j;
+&nbsp;import org.springframework.stereotype.Component;
+&nbsp;import org.springframework.web.socket.*;
+&nbsp;
+&nbsp;import java.io.IOException;
+&nbsp;import java.util.Map;
+&nbsp;import java.util.concurrent.ConcurrentHashMap;
+&nbsp;
+&nbsp;/**
+&nbsp; * Author: Anna Hlusak
+&nbsp; * Date: 11/06/2025
+&nbsp; *
+&nbsp; * GameWebSocketHandlerhandles WebSocket communication between the
+&nbsp; * frontend client and the server for in-game events such as player movement,
+&nbsp; * attacks, and chest interactions.
+&nbsp; *
+&nbsp; * Each connected WebSocket session is associated with a user and a game.
+&nbsp; * Messages are received from the client, deserialized, and routed to the
+&nbsp; * appropriate {@link GameSession}. Updates are then broadcasted to all
+&nbsp; * connected players in the same game session.
+&nbsp; */
+<b class="fc">&nbsp;@Slf4j</b>
+&nbsp;@Component
+<b class="fc">&nbsp;public class GameWebSocketHandler implements WebSocketHandler {</b>
+&nbsp;
+<b class="fc">&nbsp;    private final ObjectMapper mapper = new ObjectMapper();</b>
+<b class="fc">&nbsp;    private final Map&lt;String, WebSocketSession&gt; sessions = new ConcurrentHashMap&lt;&gt;();</b>
+<b class="fc">&nbsp;    private final Map&lt;String, Long&gt; sessionToGame = new ConcurrentHashMap&lt;&gt;();</b>
+<b class="fc">&nbsp;    private final Map&lt;String, Long&gt; sessionToUser = new ConcurrentHashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Called when a new WebSocket connection is established.
+&nbsp;     *
+&nbsp;     * @param session The WebSocket session representing the connected client.
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void afterConnectionEstablished(WebSocketSession session) {
+<b class="nc">&nbsp;        sessions.put(session.getId(), session);</b>
+<b class="nc">&nbsp;        log.info(&quot;Game WS connected: {}&quot;, session.getId());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Handles incoming WebSocket messages from the client.
+&nbsp;     * Supported actions include:
+&nbsp;     *     move – Updates player position and broadcasts to others.
+&nbsp;     *     attack – Executes player attack on a monster.
+&nbsp;     *     open_chest – Handles chest interaction events.
+&nbsp;     *     start_game – Starts the game session.
+&nbsp;     *
+&nbsp;     * @param session The WebSocket session that sent the message.
+&nbsp;     * @param message The message payload from the client, in JSON format.
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void handleMessage(WebSocketSession session, WebSocketMessage&lt;?&gt; message) throws Exception {
+&nbsp;        try {
+<b class="nc">&nbsp;            Map&lt;String, Object&gt; payload = mapper.readValue((String) message.getPayload(), Map.class);</b>
+<b class="nc">&nbsp;            String action = (String) payload.get(&quot;action&quot;);</b>
+<b class="nc">&nbsp;            Long userId = Long.valueOf(payload.get(&quot;userId&quot;).toString());</b>
+<b class="nc">&nbsp;            Long gameId = Long.valueOf(payload.get(&quot;gameId&quot;).toString());</b>
+&nbsp;
+&nbsp;            // Track mappings for session &lt;-&gt; user/game
+<b class="nc">&nbsp;            sessionToGame.put(session.getId(), gameId);</b>
+<b class="nc">&nbsp;            sessionToUser.put(session.getId(), userId);</b>
+&nbsp;
+<b class="nc">&nbsp;            GameSession game = GameManager.getGame(gameId);</b>
+<b class="nc">&nbsp;            if (game == null) {</b>
+<b class="nc">&nbsp;                sendError(session, &quot;Game not found&quot;);</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            switch (action) {</b>
+&nbsp;                case &quot;move&quot; -&gt; {
+<b class="nc">&nbsp;                    Map&lt;String, Number&gt; pos = (Map&lt;String, Number&gt;) payload.get(&quot;position&quot;);</b>
+<b class="nc">&nbsp;                    game.updatePlayerPosition(</b>
+&nbsp;                            userId,
+<b class="nc">&nbsp;                            new GameSession.Position(pos.get(&quot;x&quot;).floatValue(), pos.get(&quot;y&quot;).floatValue()),</b>
+<b class="nc">&nbsp;                            ((Number) payload.get(&quot;direction&quot;)).intValue()</b>
+&nbsp;                    );
+&nbsp;
+&nbsp;                    // Broadcast updated movement to all players in the same game
+<b class="nc">&nbsp;                    broadcastToGame(gameId, Map.of(</b>
+&nbsp;                            &quot;type&quot;, &quot;player_moved&quot;,
+&nbsp;                            &quot;playerId&quot;, userId,
+&nbsp;                            &quot;position&quot;, pos,
+<b class="nc">&nbsp;                            &quot;direction&quot;, payload.get(&quot;direction&quot;)</b>
+&nbsp;                    ));
+&nbsp;                }
+<b class="nc">&nbsp;                case &quot;attack&quot; -&gt; game.handleAttack(userId, (String) payload.get(&quot;monsterId&quot;));</b>
+<b class="nc">&nbsp;                case &quot;open_chest&quot; -&gt; game.handleChestOpen(userId, (String) payload.get(&quot;chestId&quot;));</b>
+<b class="nc">&nbsp;                case &quot;start_game&quot; -&gt; game.startGame();</b>
+<b class="nc">&nbsp;                default -&gt; sendError(session, &quot;Unknown action: &quot; + action);</b>
+&nbsp;            }
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            log.error(&quot;WS message error&quot;, e);</b>
+<b class="nc">&nbsp;            sendError(session, &quot;Invalid message&quot;);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Sends a message to all players currently in a specific game.
+&nbsp;     *
+&nbsp;     * @param gameId  The unique ID of the game session.
+&nbsp;     * @param message The message data to broadcast (automatically serialized to JSON).
+&nbsp;     */
+&nbsp;    public void broadcastToGame(Long gameId, Map&lt;String, Object&gt; message) {
+<b class="nc">&nbsp;        sessions.forEach((sessionId, session) -&gt; {</b>
+<b class="nc">&nbsp;            if (gameId.equals(sessionToGame.get(sessionId))) {</b>
+<b class="nc">&nbsp;                sendToSession(session, message);</b>
+&nbsp;            }
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Sends a serialized JSON message to a single session.
+&nbsp;     *
+&nbsp;     * @param session The target WebSocket session.
+&nbsp;     * @param data    The data object to send.
+&nbsp;     */
+&nbsp;    private void sendToSession(WebSocketSession session, Object data) {
+&nbsp;        try {
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(mapper.writeValueAsString(data)));</b>
+&nbsp;        } catch (IOException e) {
+<b class="nc">&nbsp;            log.error(&quot;Send error&quot;, e);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Sends a standardized error message to the given session.
+&nbsp;     *
+&nbsp;     * @param session The WebSocket session.
+&nbsp;     * @param error   The error description.
+&nbsp;     */
+&nbsp;    private void sendError(WebSocketSession session, String error) {
+<b class="nc">&nbsp;        sendToSession(session, Map.of(&quot;type&quot;, &quot;error&quot;, &quot;message&quot;, error));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Called when a WebSocket connection is closed.
+&nbsp;     * Cleans up references from all internal maps.
+&nbsp;     *
+&nbsp;     * @param session The closed WebSocket session.
+&nbsp;     * @param status  The close status (reason code and message).
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+<b class="nc">&nbsp;        sessions.remove(session.getId());</b>
+<b class="nc">&nbsp;        sessionToGame.remove(session.getId());</b>
+<b class="nc">&nbsp;        sessionToUser.remove(session.getId());</b>
+<b class="nc">&nbsp;        log.info(&quot;Game WS disconnected: {}&quot;, session.getId());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+<b class="nc">&nbsp;    public void handleTransportError(WebSocketSession session, Throwable exception) {}</b>
+&nbsp;    @Override
+<b class="nc">&nbsp;    public boolean supportsPartialMessages() { return false; }</b>
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-07 00:37</div>
+</div>
+</body>
+</html>

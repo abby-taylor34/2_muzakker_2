@@ -1,4 +1,4 @@
-package myapp;
+package com.mimicry;
 
 import com.mimicry.Beastiary.Beastiary;
 import com.mimicry.Beastiary.BeastiaryRepository;
