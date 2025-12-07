@@ -16,6 +16,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PointF;
+import android.graphics.RectF;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
@@ -31,6 +32,7 @@ import java.util.Random;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.Characters;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.GameCharacters;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.Player;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.Weapons;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.otherPlayerCharacter;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.GameMap;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.MapManager;
@@ -58,6 +60,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     private PointF lastTouchDiff;
     private Random rand = new Random();
     private TouchEvents touchEvents;
+
+    private RectF attackBox = null;
 
     //private float distance; //Testing Variable
 
@@ -109,6 +113,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         mapManager.setCameraValues(cameraX, cameraY);
 
         mapManager.setPlayerMapPosition(spawnCoords);
+
+        updateWeaponHitbox();
 
 
         /* Other Players */
@@ -173,12 +179,52 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
                 player.getAnimationIndex(), player.getFaceDir()) , //Recieving the direction the player is facing
                 player.getHitbox().left, player.getHitbox().top, //Setting the hitbox
                 null); //the paint which is null
+        //redPaint.setStrokeWidth(1);
+        //c.drawRect(player.getHitbox(), redPaint); Checking hitbox
+
+        c.drawRect(attackBox, redPaint);
+
+        drawWeapon(c);
 
         //System.out.println("Player hitbox: " + player.getHitbox().left + ", " + player.getHitbox().top);
         //System.out.println("Player character: "  + playerCameraX);
 
         //System.out.println("Player1: " + player.getHitbox().left);
         //System.out.println("Player1: " + player.getHitbox().top);
+    }
+
+    private void drawWeapon(Canvas c) {
+        c.rotate(getWepRotation(), attackBox.left, attackBox.top);
+        c.drawBitmap(Weapons.BIG_SWORD.getWeaponImage(),
+                attackBox.left + getWepAdjustLeft(), attackBox.top,
+                null);
+        c.rotate(getWepRotation() * -1, attackBox.left, attackBox.top);
+    }
+
+    private float getWepAdjustLeft() {
+        return switch(player.getFaceDir()){
+
+            case GameConstants.Face_dir.RIGHT-> 90;
+
+            case GameConstants.Face_dir.DOWN -> 180;
+
+            case GameConstants.Face_dir.LEFT -> 270;
+
+            default -> 0;
+        };
+    }
+
+    private float getWepRotation() {
+        return switch(player.getFaceDir()){
+
+            case GameConstants.Face_dir.RIGHT-> 90;
+
+            case GameConstants.Face_dir.DOWN -> 180;
+
+            case GameConstants.Face_dir.LEFT -> 270;
+
+            default -> 0;
+        };
     }
 
     /**
@@ -211,6 +257,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     public void update(double delta){
         updatePlayerMove(delta);
         player.update(delta, movePlayer);
+        updateWeaponHitbox();
         //Can add the same thing for any characters
         //System.out.println(playerCameraX);
         mapManager.setCameraValues(cameraX, cameraY);
@@ -218,6 +265,65 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         //mapManager.setOtherPlayerPositionValues(player2.getPosX(), player2.getPosY());
         //mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);
         //System.out.println(playerCameraX);
+    }
+
+    private void updateWeaponHitbox() {
+        PointF pos = getWepPos();
+        float width = getWepWidth();
+        float height = getWepHeight();
+
+        attackBox = new RectF(pos.x, pos.y, pos.x + width, pos.y + height);
+    }
+
+    private float getWepHeight() {
+        return switch(player.getFaceDir()){
+            case GameConstants.Face_dir.LEFT, GameConstants.Face_dir.RIGHT ->
+                Weapons.BIG_SWORD.getHeight();
+            case GameConstants.Face_dir.UP, GameConstants.Face_dir.DOWN ->
+                Weapons.BIG_SWORD.getWidth();
+            default -> throw new IllegalStateException("Unexpected value: " + player.getFaceDir());
+        };
+    }
+
+    private float getWepWidth() {
+        return switch(player.getFaceDir()){
+            case GameConstants.Face_dir.UP, GameConstants.Face_dir.DOWN ->
+                    Weapons.BIG_SWORD.getHeight();
+            case GameConstants.Face_dir.LEFT, GameConstants.Face_dir.RIGHT->
+                    Weapons.BIG_SWORD.getWidth();
+            default -> throw new IllegalStateException("Unexpected value: " + player.getFaceDir());
+        };
+    }
+
+    private PointF getWepPos() {
+        return switch(player.getFaceDir()){
+
+            case GameConstants.Face_dir.UP ->
+                new PointF(
+                        player.getHitbox().left + 1.75f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER,
+                        player.getHitbox().top - Weapons.BIG_SWORD.getHeight()
+                );
+
+            case GameConstants.Face_dir.DOWN ->
+                    new PointF(
+                            player.getHitbox().left + 2.5f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER,
+                            player.getHitbox().bottom
+                    );
+
+            case GameConstants.Face_dir.LEFT ->
+                    new PointF(
+                            player.getHitbox().left - Weapons.BIG_SWORD.getHeight(),
+                            player.getHitbox().bottom - Weapons.BIG_SWORD.getWidth() - 0.75f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER
+                    );
+
+            case GameConstants.Face_dir.RIGHT ->
+                    new PointF(
+                            player.getHitbox().right,
+                            player.getHitbox().bottom - Weapons.BIG_SWORD.getWidth() - 0.75f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER
+                    );
+
+            default -> throw new IllegalStateException("Unexpected value: " + player.getFaceDir());
+        };
     }
 
     /**
