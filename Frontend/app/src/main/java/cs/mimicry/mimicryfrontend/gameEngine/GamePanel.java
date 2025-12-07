@@ -257,30 +257,104 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     }
 
     /**
-     * For further implementation, we use polymorphism(big word!) so we can render whatever character, npc or monster from this
-     * @param canvas
-     * @param c
+     * Check if the player's weapon is hitting any other players
+     * Call this when the player attacks
      */
-    private void drawCharacter(Canvas canvas, Characters c/*, float posX, float posY*/){
-        canvas.drawBitmap(c.getGameCharType().getSprite(
-                c.getAnimationIndex(), c.getFaceDir()), c.getHitbox().left + playerCameraX, c.getHitbox().top + playerCameraY,
-                /*player2.getPosX() + c.getHitbox().left, player2.getPosY() + c.getHitbox().right, */
-                null);
-        //System.out.println("second character " + playerCameraY);
+    public void checkWeaponCollisions() {
+        if (attackBox == null) return;
 
-        //float P2posX = spawnCoords[0].getCoordX() * -1 + cameraX;
-        //float P2posY = spawnCoords[0].getCoordY() * -1 + cameraY;
-        //System.out.println("Player2Y: " + P2posX);
-        //System.out.println("Player2X: " + P2posY);
-        //System.out.println(c.getGameCharType().toString());
-        //System.out.println(posX);
-        //System.out.println(posY);
-        //float p2posX = player2.getPosX() + c.getHitbox().left;
-        //float p2posY = player2.getPosY() + c.getHitbox().right;
-        //System.out.println("Player2 x: " + p2posX);
-        //System.out.println("Player2 y: " + p2posY);
-        //System.out.println("Player2 hitbox: " + c.getHitbox().left);
-        //System.out.println("Player2 hitbox: " + c.getHitbox().top);
+        // Check collision with player2
+        if (isHittingPlayer(player2)) {
+            onPlayerHit(player2);
+        }
+
+        // Check collision with player3
+        if (isHittingPlayer(player3)) {
+            onPlayerHit(player3);
+        }
+
+        // Check collision with player4
+        if (isHittingPlayer(player4)) {
+            onPlayerHit(player4);
+        }
+    }
+
+    /**
+     * Check if weapon attackBox intersects with a player's hitbox
+     * Takes camera offset into account
+     */
+    private boolean isHittingPlayer(otherPlayerCharacter otherPlayer) {
+        if (otherPlayer == null) return false;
+
+        // Get the other player's hitbox in screen space (with camera applied)
+        RectF otherPlayerScreenHitbox = otherPlayer.getScreenHitbox(playerCameraX, playerCameraY);
+
+        // Check if attackBox intersects with the other player's screen hitbox
+        return RectF.intersects(attackBox, otherPlayerScreenHitbox);
+    }
+
+    /**
+     * Handle what happens when a player is hit
+     */
+    private void onPlayerHit(otherPlayerCharacter hitPlayer) {
+        Log.d("GamePanel", "Hit player at position: " + hitPlayer.getPosX() + ", " + hitPlayer.getPosY());
+
+        // Add your damage logic here
+        // Examples:
+        // - Reduce player health
+        // - Play hit animation
+        // - Send hit event to server
+        // - Display damage numbers
+    }
+
+    /**
+     * Alternative: Get all players currently being hit by the weapon
+     */
+    public java.util.List<otherPlayerCharacter> getPlayersHitByWeapon() {
+        java.util.List<otherPlayerCharacter> hitPlayers = new java.util.ArrayList<>();
+
+        if (attackBox == null) return hitPlayers;
+
+        if (isHittingPlayer(player2)) hitPlayers.add(player2);
+        if (isHittingPlayer(player3)) hitPlayers.add(player3);
+        if (isHittingPlayer(player4)) hitPlayers.add(player4);
+
+        return hitPlayers;
+    }
+
+    /**
+     * Updated drawCharacter to visualize hitboxes (for debugging)
+     */
+    private void drawCharacter(Canvas canvas, Characters c) {
+        // Draw the character sprite
+        canvas.drawBitmap(c.getGameCharType().getSprite(
+                        c.getAnimationIndex(), c.getFaceDir()),
+                c.getHitbox().left + playerCameraX,
+                c.getHitbox().top + playerCameraY,
+                null);
+
+        // Optional: Draw hitbox for debugging
+        // Uncomment to visualize hitboxes
+
+    Paint debugPaint = new Paint();
+    debugPaint.setColor(Color.BLUE);
+    debugPaint.setStyle(Paint.Style.STROKE);
+    debugPaint.setStrokeWidth(3);
+
+    RectF screenHitbox = ((otherPlayerCharacter)c).getScreenHitbox(playerCameraX, playerCameraY);
+    canvas.drawRect(screenHitbox, debugPaint);
+
+    }
+
+    /**
+     * When receiving position updates from server for other players
+     */
+    public void updateOtherPlayerPosition(Long playerId, float worldX, float worldY, int faceDir) {
+        otherPlayerCharacter player = otherPlayers.get(playerId);
+        if (player != null) {
+            player.setPosition(worldX, worldY);
+            player.setFaceDir(faceDir);
+        }
     }
 
     public void update(double delta){
