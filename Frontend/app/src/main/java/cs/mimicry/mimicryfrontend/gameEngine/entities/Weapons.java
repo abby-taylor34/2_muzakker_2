@@ -14,7 +14,7 @@ public enum Weapons implements BitmapMethods {
 
     Weapons(int resourceId){
         option.inScaled = false;
-        weaponImage = getScaledMap(BitmapFactory.decodeResource(GameActivity.getGameContext().getResources(), resourceId, option));
+        weaponImage = getScaledWeapon(BitmapFactory.decodeResource(GameActivity.getGameContext().getResources(), resourceId, option));
     }
 
     public Bitmap getWeaponImage(){

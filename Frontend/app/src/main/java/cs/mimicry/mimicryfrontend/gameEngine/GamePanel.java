@@ -176,7 +176,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
     private void drawPlayer(Canvas c) {
         c.drawBitmap(player.getGameCharType().getSprite(
-                player.getAnimationIndex(), player.getFaceDir()) , //Recieving the direction the player is facing
+                getAniIndex(), player.getFaceDir()) , //Recieving the direction the player is facing
                 player.getHitbox().left, player.getHitbox().top, //Setting the hitbox
                 null); //the paint which is null
         //redPaint.setStrokeWidth(1);
@@ -193,37 +193,66 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         //System.out.println("Player1: " + player.getHitbox().top);
     }
 
-    private void drawWeapon(Canvas c) {
-        c.rotate(getWepRotation(), attackBox.left, attackBox.top);
-        c.drawBitmap(Weapons.BIG_SWORD.getWeaponImage(),
-                attackBox.left + getWepAdjustLeft(), attackBox.top,
-                null);
-        c.rotate(getWepRotation() * -1, attackBox.left, attackBox.top);
+    private int getAniIndex(){
+        if(touchEvents.getAttacking()) {
+            return 4;
+        }
+        return player.getAnimationIndex();
     }
 
-    private float getWepAdjustLeft() {
+    private void drawWeapon(Canvas c) {
+        // Get the center point for rotation
+        float rotationCenterX = attackBox.centerX();
+        float rotationCenterY = attackBox.centerY();
+
+        // Save the canvas state
+        c.save();
+
+        // Rotate around the center of the attackBox
+        c.rotate(getWepRotation(), rotationCenterX, rotationCenterY);
+
+        // Get the offset for this direction
+        PointF offset = getWepDrawOffset();
+
+        // Draw the weapon with offset from attackBox position
+        float drawX = attackBox.left + offset.x;
+        float drawY = attackBox.top + offset.y;
+
+        c.drawBitmap(Weapons.BIG_SWORD.getWeaponImage(), drawX, drawY, null);
+
+        // Restore the canvas state
+        c.restore();
+    }
+
+    private PointF getWepDrawOffset() {
+        // Adjust these values to fine-tune weapon sprite positioning
+        // Positive X = right, Negative X = left
+        // Positive Y = down, Negative Y = up
+        float scale = GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER;
+
         return switch(player.getFaceDir()){
+            case GameConstants.Face_dir.UP ->
+                    new PointF(0, 0);  // Adjust these values
 
-            case GameConstants.Face_dir.RIGHT-> 90;
+            case GameConstants.Face_dir.DOWN ->
+                    new PointF(0, 0);  // Adjust these values
 
-            case GameConstants.Face_dir.DOWN -> 180;
+            case GameConstants.Face_dir.LEFT ->
+                    new PointF( Weapons.BIG_SWORD.getWidth()/2, -1 * (Weapons.BIG_SWORD.getHeight() / 3));  // Adjust these values
 
-            case GameConstants.Face_dir.LEFT -> 270;
+            case GameConstants.Face_dir.RIGHT ->
+                    new PointF(Weapons.BIG_SWORD.getWidth()/2, -1 * (Weapons.BIG_SWORD.getHeight() / 3));  // Adjust these values
 
-            default -> 0;
+            default -> new PointF(0, 0);
         };
     }
 
     private float getWepRotation() {
         return switch(player.getFaceDir()){
-
-            case GameConstants.Face_dir.RIGHT-> 90;
-
+            case GameConstants.Face_dir.RIGHT -> 90;
             case GameConstants.Face_dir.DOWN -> 180;
-
             case GameConstants.Face_dir.LEFT -> 270;
-
-            default -> 0;
+            default -> 0; // UP
         };
     }
 
@@ -272,7 +301,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
         float width = getWepWidth();
         float height = getWepHeight();
 
-        attackBox = new RectF(pos.x, pos.y, pos.x + width, pos.y + height);
+        attackBox = new RectF(pos.x, pos.y, pos.x + height, pos.y + width);
     }
 
     private float getWepHeight() {
@@ -300,7 +329,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
             case GameConstants.Face_dir.UP ->
                 new PointF(
-                        player.getHitbox().left + 1.75f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER,
+                        player.getHitbox().left,
                         player.getHitbox().top - Weapons.BIG_SWORD.getHeight()
                 );
 

@@ -27,6 +27,9 @@ public class TouchEvents {
     //For Multitouch
     private int joystickPointerId = -1;
 
+    private int attackButtonPointerId = -1;
+    public boolean attacking;
+
     /**
      * Constructor for the touch events
      @param gamePanel
@@ -112,7 +115,10 @@ public class TouchEvents {
                 if(checkInsideJoystick(eventPos, pointerId)){ //Only activates if the joystick is pressed outside of the circles radius
                     touchDown = true;
                 } else if (checkInsideAttackButton(eventPos)){
-                    System.out.println("I'm inside the attack button!");
+                    if(attackButtonPointerId < 0){
+                        setAttacking(true);
+                        attackButtonPointerId = pointerId;
+                    }
                 }
 
                 break;
@@ -139,6 +145,10 @@ public class TouchEvents {
                 if(pointerId == joystickPointerId){
                     resetJoystickButton();
                 }
+                if(pointerId == attackButtonPointerId){
+                    setAttacking(false);
+                    attackButtonPointerId = -1;
+                }
 
                 break;
 
@@ -146,6 +156,16 @@ public class TouchEvents {
         return true;
 
     }
+
+    private void setAttacking(boolean attacking) {
+        this.attacking = attacking;
+    }
+
+    public boolean getAttacking(){
+        System.out.println(attacking);
+        return attacking;
+    }
+
     private void resetJoystickButton(){
         touchDown = false;
         gamePanel.setPlayerMoveFalse();
