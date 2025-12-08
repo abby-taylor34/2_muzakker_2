@@ -88,6 +88,9 @@ public class AbbySystemTest {
      * Since we are using a random port that the system ensures, I make sure to log the port
      * number as a good way to tell it is properly connected in the test logs.
      */
+    @Autowired
+    FriendshipRepository friendshipRepository;
+
     @BeforeEach
     void setUpAndClearUsers() {
         // Configure RestAssured
@@ -95,19 +98,46 @@ public class AbbySystemTest {
         RestAssured.port = port;
         System.out.println("Running test on port: " + port);
 
-        // Cleanup users safely
+        // Cleanup abby_test3
         userRepository.findByUsername("abby_test3").ifPresent(user -> {
-            delete("/user/{id}", user.getId())
-                    .then().log().ifError().statusCode(anyOf(is(200), is(204), is(404)));
+            try {
+                // Delete all friendships involving this user
+                List<Friendship> friendships = friendshipRepository.findByUserId(user.getId());
+                friendshipRepository.deleteAll(friendships);
+
+                // Now delete the user
+                delete("/user/{id}", user.getId())
+                        .then().log().ifError()
+                        .statusCode(anyOf(is(200), is(204), is(404)));
+            } catch (Exception e) {
+                System.out.println("Could not delete abby_test3: " + e.getMessage());
+            }
         });
 
+        // Cleanup update_abby_test3
         userRepository.findByUsername("update_abby_test3").ifPresent(user -> {
-            delete("/user/{id}", user.getId())
-                    .then().log().ifError().statusCode(anyOf(is(200), is(204), is(404)));
+            try {
+                // Delete all friendships involving this user
+                List<Friendship> friendships = friendshipRepository.findByUserId(user.getId());
+                friendshipRepository.deleteAll(friendships);
+
+                // Now delete the user
+                delete("/user/{id}", user.getId())
+                        .then().log().ifError()
+                        .statusCode(anyOf(is(200), is(204), is(404)));
+            } catch (Exception e) {
+                System.out.println("Could not delete update_abby_test3: " + e.getMessage());
+            }
         });
 
+        // Cleanup lobbies
         userRepository.findByUsername("abby_lobbies_test1").ifPresent(user -> {
-            delete("/lobbies/owner/{ownerId}", user.getId()).then().log().ifError();
+            try {
+                delete("/lobbies/owner/{ownerId}", user.getId())
+                        .then().log().ifError();
+            } catch (Exception e) {
+                System.out.println("Could not delete lobbies for abby_lobbies_test1: " + e.getMessage());
+            }
         });
     }
 
@@ -463,24 +493,33 @@ public class AbbySystemTest {
                 .extract()
                 .path("lobbyCode");
 
+
         Thread.sleep(1000);
 
         Long ownerId = 1211L;
         Long abbytest2Id = 1212L;
 
-        // Now joining the lobby won't throw LazyInitializationException
+        // Join the lobby
         lobbiesManager.joinLobby(lobbyCode, abbytest2Id);
 
         // Fetch updated lobby
         Lobbies updated = lobbiesRepository.findByOwnerId(ownerId).get();
 
+        // Verify lobby code
         assertEquals(lobbyCode, updated.getLobbyCode());
 
-        boolean abby1Exists = lobbyParticipantsRepository.existsByUserId(ownerId);
-        boolean abby2Exists = lobbyParticipantsRepository.existsByUserId(abbytest2Id);
+        // Check if participants exist in THIS lobby (not if lobbies exist with those IDs)
+        boolean abby1InLobby = lobbyParticipantsRepository
+                .existsByLobbyLobbyCodeAndUserId(updated.getLobbyCode(), ownerId);
+        boolean abby2InLobby = lobbyParticipantsRepository
+                .existsByLobbyLobbyCodeAndUserId(updated.getLobbyCode(), abbytest2Id);
 
-        assertTrue(abby1Exists);
-        assertTrue(abby2Exists);
+        System.out.println("Owner (1211) in lobby: " + abby1InLobby);
+        System.out.println("Player 2 (1212) in lobby: " + abby2InLobby);
+
+        assertTrue(abby1InLobby, "Owner should be in the lobby");
+        assertTrue(abby2InLobby, "Second player should be in the lobby");
+
     }
 
 
