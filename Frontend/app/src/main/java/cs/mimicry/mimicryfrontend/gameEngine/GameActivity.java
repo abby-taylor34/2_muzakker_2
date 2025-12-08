@@ -68,7 +68,7 @@ public class GameActivity extends AppCompatActivity{
         setContentView(new GamePanel(this, userId, gameId));
 
         // Connect WebSocket
-        URI serverUri = URI.create("ws://your-server:8080/ws/game");
+        URI serverUri = URI.create("ws://coms-3090-035.class.las.iastate.edu:8080/ws/game");
         GameWebSocketManager.getInstance().connectWebSocket(serverUri);
 
     }
