@@ -6,6 +6,7 @@ import com.mimicry.Lobbies.Lobbies;
 import com.mimicry.Lobbies.LobbiesRepository;
 import com.mimicry.LobbyParticipants.LobbyParticipants;
 import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
+import com.mimicry.Lobbies.LobbiesManager;
 import com.mimicry.User.User;
 import com.mimicry.User.UserRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -73,17 +74,19 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
     private final LobbiesRepository lobbiesRepo;
     private final LobbyParticipantsRepository participantsRepo;
     private final UserRepository userRepo;
+    private final LobbiesManager lobbiesManager;
 
     private LobbyToGameService lobbyToGameService;
 
     public LobbyWebSocketHandler(
             LobbiesRepository lobbiesRepo,
             LobbyParticipantsRepository participantsRepo,
-            UserRepository userRepo
+            UserRepository userRepo, LobbiesManager lobbiesManager
     ) {
         this.lobbiesRepo = lobbiesRepo;
         this.participantsRepo = participantsRepo;
         this.userRepo = userRepo;
+        this.lobbiesManager = lobbiesManager;
     }
 
     @Autowired
@@ -269,33 +272,24 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
         }
 
         try {
+            // Use the transactional service method
+            lobbiesManager.leaveLobby(info.lobbyId(), userId);
+
+            // If the leaving user was the owner, transfer ownership to a remaining participant
             Lobbies lobby = lobbiesRepo.findById(info.lobbyId())
-                    .orElseThrow(() -> new RuntimeException("Lobby not found"));
+                    .orElse(null); // null if lobby was deleted
 
-            // Remove participant and update lobby counters
-            participantsRepo.deleteByLobbyIdAndUserId(info.lobbyId(), userId);
-            lobby.removePlayer();
-
-            long remainingPlayers = participantsRepo.countByLobbyId(info.lobbyId());
-            if (remainingPlayers == 0) {
-                // Only delete if game hasn't started or is completed
-                if (lobby.getStatus() == Lobbies.LobbyStatus.WAITING ||
-                        lobby.getStatus() == Lobbies.LobbyStatus.COMPLETED) {
-                    lobbiesRepo.delete(lobby);
-                    broadcastToLobby(info.lobbyId(), Map.of("type", "lobby_deleted"));
-                } else {
-                    log.warn("Lobby {} empty but game still active, not deleting", lobby.getId());
-                }
+            if (lobby != null && lobby.getOwnerId().equals(userId)) {
+                transferOwnership(lobby);
+                broadcastLobbyState(info.lobbyId());
+            } else if (lobby == null) {
+                // Lobby deleted, broadcast deletion
+                broadcastToLobby(info.lobbyId(), Map.of("type", "lobby_deleted"));
             } else {
-                // If owner left, transfer ownership to first joined participant
-                if (lobby.getOwnerId().equals(userId)) {
-                    transferOwnership(lobby);
-                }
-                lobbiesRepo.save(lobby);
                 broadcastLobbyState(info.lobbyId());
             }
 
-            // remove session mapping and notify leaving client
+            // Clean up session mapping and notify client
             cleanupSession(session, info.lobbyId());
             sendToSession(session, Map.of("type", "leave_success"));
 
@@ -304,6 +298,7 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
             sendError(session, e.getMessage(), userId);
         }
     }
+
 
     /**
      * Toggle or set a player's ready state.

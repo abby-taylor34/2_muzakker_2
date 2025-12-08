@@ -17,6 +17,7 @@ import java.net.URI;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -199,8 +200,14 @@ public class LobbiesController {
      */
     @DeleteMapping("/owner/{ownerId}")
     public ResponseEntity<String> deleteLobbyByOwner(@PathVariable Long ownerId) {
-        Lobbies lobby = lobbiesRepository.findByOwnerId(ownerId)
-                .orElseThrow(() -> new RuntimeException("Lobby not found for this owner"));
+        Optional<Lobbies> optionalLobby = lobbiesRepository.findByOwnerId(ownerId);
+
+        if (optionalLobby.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("No lobby found for this owner");
+        }
+
+        Lobbies lobby = optionalLobby.get();
 
         if (lobby.getStatus() == Lobbies.LobbyStatus.IN_GAME) {
             return ResponseEntity.badRequest().body("Cannot delete lobby - game in progress");

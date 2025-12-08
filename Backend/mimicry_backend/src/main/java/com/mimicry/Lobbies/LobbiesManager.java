@@ -5,6 +5,7 @@ import com.mimicry.LobbyParticipants.LobbyParticipants;
 import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
 import com.mimicry.LobbyToGame.LobbyToGameService;
 import com.mimicry.User.User;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -74,6 +75,7 @@ public class LobbiesManager {
      * @param lobbyId The ID of the lobby being left.
      * @param userId  The ID of the leaving user.
      */
+    @Transactional
     public void leaveLobby(Long lobbyId, Long userId) {
         participantsRepo.findByLobbyIdAndUserId(lobbyId, userId)
                 .ifPresent(participantsRepo::delete);
