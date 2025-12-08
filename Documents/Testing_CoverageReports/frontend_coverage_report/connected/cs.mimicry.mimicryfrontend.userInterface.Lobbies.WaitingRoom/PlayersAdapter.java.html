@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlayersAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.userInterface.Lobbies.WaitingRoom</a> &gt; <span class="el_source">PlayersAdapter.java</span></div><h1>PlayersAdapter.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.userInterface.Lobbies.WaitingRoom;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.List;
+
+import cs.mimicry.mimicryfrontend.R;
+
+/**
+ * Class for the recyclerview methods
+ */
+public class PlayersAdapter extends RecyclerView.Adapter&lt;PlayersAdapter.PlayerViewHolder&gt; {
+
+    private List&lt;LobbyWaitingRoomActivity.Participant&gt; players;
+    private long currentUserId;
+
+    /**
+     * object that contains a list of all of the participants and user id's
+     * @param players
+     * @param currentUserId
+     */
+<span class="fc" id="L28">    public PlayersAdapter(List&lt;LobbyWaitingRoomActivity.Participant&gt; players, long currentUserId) {</span>
+<span class="fc" id="L29">        this.players = players;</span>
+<span class="fc" id="L30">        this.currentUserId = currentUserId;</span>
+<span class="fc" id="L31">    }</span>
+
+    /**
+     * Shows all users
+     * @param parent   The ViewGroup into which the new View will be added after it is bound to
+     *                 an adapter position.
+     * @param viewType The view type of the new View.
+     * @return
+     */
+    @NonNull
+    @Override
+    public PlayerViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+<span class="fc" id="L43">        View view = LayoutInflater.from(parent.getContext())</span>
+<span class="fc" id="L44">                .inflate(R.layout.item_player, parent, false);</span>
+<span class="fc" id="L45">        return new PlayerViewHolder(view);</span>
+    }
+
+    /**
+     * Shows which player is you and which is the Owner
+     *
+     * @param holder   The ViewHolder which should be updated to represent the contents of the
+     *                 item at the given position in the data set.
+     * @param position The position of the item within the adapter's data set.
+     */
+    @Override
+    public void onBindViewHolder(@NonNull PlayerViewHolder holder, int position) {
+<span class="fc" id="L57">        LobbyWaitingRoomActivity.Participant player = players.get(position);</span>
+
+        // Build display name with owner crown and &quot;you&quot; indicator
+<span class="fc" id="L60">        StringBuilder displayName = new StringBuilder(player.username);</span>
+
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">        if (player.participantId == currentUserId) {</span>
+<span class="nc" id="L63">            displayName.append(&quot; (You)&quot;);</span>
+        }
+
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">        if (player.isOwner) {</span>
+<span class="fc" id="L67">            displayName.append(&quot;Owner&quot;);</span>
+        }
+
+<span class="fc" id="L70">        holder.usernameText.setText(displayName.toString());</span>
+
+        // Display character selection if available
+<span class="pc bpc" id="L73" title="2 of 4 branches missed.">        if (player.characterDecal != null &amp;&amp; !player.characterDecal.isEmpty()) {</span>
+<span class="fc" id="L74">            holder.characterText.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L75">            holder.characterText.setText(&quot;Character: &quot; + player.characterDecal);</span>
+        } else {
+<span class="nc" id="L77">            holder.characterText.setVisibility(View.GONE);</span>
+        }
+
+        // Set ready status with color and icon
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">        if (player.ready) {</span>
+<span class="nc" id="L82">            holder.readyStatusText.setText(&quot;Ready!!&quot;);</span>
+<span class="nc" id="L83">            holder.readyStatusText.setTextColor(holder.itemView.getContext()</span>
+<span class="nc" id="L84">                    .getResources().getColor(android.R.color.holo_green_dark));</span>
+        } else {
+<span class="fc" id="L86">            holder.readyStatusText.setText(&quot;Waiting!!&quot;);</span>
+<span class="fc" id="L87">            holder.readyStatusText.setTextColor(holder.itemView.getContext()</span>
+<span class="fc" id="L88">                    .getResources().getColor(android.R.color.darker_gray));</span>
+        }
+
+        // Highlight current user's row with a subtle background
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">        if (player.participantId == currentUserId) {</span>
+<span class="nc" id="L93">            holder.itemView.setBackgroundColor(holder.itemView.getContext()</span>
+<span class="nc" id="L94">                    .getResources().getColor(android.R.color.holo_blue_light));</span>
+<span class="nc" id="L95">            holder.itemView.setAlpha(0.3f);</span>
+        } else {
+<span class="fc" id="L97">            holder.itemView.setBackgroundColor(holder.itemView.getContext()</span>
+<span class="fc" id="L98">                    .getResources().getColor(android.R.color.transparent));</span>
+<span class="fc" id="L99">            holder.itemView.setAlpha(1.0f);</span>
+        }
+<span class="fc" id="L101">    }</span>
+
+    /**
+     * Gtes the number of players in the recycler view
+     * @return
+     */
+    @Override
+    public int getItemCount() {
+<span class="fc" id="L109">        return players.size();</span>
+    }
+
+    /**
+     * Another class for the holding of the recycler view
+     */
+    static class PlayerViewHolder extends RecyclerView.ViewHolder {
+        TextView usernameText;
+        TextView readyStatusText;
+        TextView characterText;
+
+        /**
+         * Initializes the player in the lobbie's info
+         * @param itemView
+         */
+        public PlayerViewHolder(@NonNull View itemView) {
+<span class="fc" id="L125">            super(itemView);</span>
+<span class="fc" id="L126">            usernameText = itemView.findViewById(R.id.player_username_text);</span>
+<span class="fc" id="L127">            readyStatusText = itemView.findViewById(R.id.player_ready_status_text);</span>
+<span class="fc" id="L128">            characterText = itemView.findViewById(R.id.player_character_text);</span>
+<span class="fc" id="L129">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

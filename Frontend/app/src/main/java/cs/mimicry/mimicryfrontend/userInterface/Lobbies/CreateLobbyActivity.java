@@ -378,10 +378,6 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
 
 
         Toast.makeText(this, "Connected to lobby!", Toast.LENGTH_SHORT).show();
-
-
-        // Now we can safely navigate to the waiting room
-        navigateToWaitingRoom();
     }
 
 

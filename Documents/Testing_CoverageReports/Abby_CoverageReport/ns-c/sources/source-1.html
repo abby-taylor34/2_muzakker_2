@@ -1,0 +1,246 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > Profile</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Profile</a>
+</div>
+
+<h1>Coverage Summary for Class: Profile (com.mimicry.Profile)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Profile</td>
+<td class="coverageStat">
+  <span class="percent">
+    63.2%
+  </span>
+  <span class="absValue">
+    (12/19)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (1/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    57.7%
+  </span>
+  <span class="absValue">
+    (15/26)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">Profile$HibernateInstantiator</td>
+  </tr>
+  <tr>
+    <td class="name">Profile$HibernateProxy</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    63.2%
+  </span>
+  <span class="absValue">
+    (12/19)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (1/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    57.7%
+  </span>
+  <span class="absValue">
+    (15/26)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Profile;
+&nbsp;
+&nbsp;import com.mimicry.User.User;
+&nbsp;import com.mimicry.User.UserType;
+&nbsp;import jakarta.persistence.*;
+&nbsp;import java.util.Date;
+&nbsp;
+&nbsp;/**
+&nbsp; * Represents a player&#39;s profile, including account details,
+&nbsp; * gameplay statistics, and cosmetic information.
+&nbsp; * Each profile is uniquely associated with a single user.
+&nbsp; *
+&nbsp; * AUTHOR: ANNA HLUSAK
+&nbsp; */
+&nbsp;@Entity
+&nbsp;@Table(name = &quot;profile&quot;)
+&nbsp;public class Profile {
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Primary key of the profile entry.
+&nbsp;     */
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * The user associated with this profile.
+&nbsp;     * Each user may only have one profile.
+&nbsp;     */
+&nbsp;    @OneToOne
+&nbsp;    @JoinColumn(name = &quot;player_id&quot;, nullable = false, unique = true)
+&nbsp;    private User player;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Current status message or activity indicator.
+&nbsp;     */
+&nbsp;    private String status;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Abby: I made the date and timestamp as Date objects instead for easier parsing
+&nbsp;     * and compatibility with the NotificationWebsocket.
+&nbsp;     * lastActive remains a timestamp and joinDate remains a date.
+&nbsp;     */
+&nbsp;    @Temporal(TemporalType.TIMESTAMP)
+&nbsp;    private Date lastActive;// Last online timestamp
+&nbsp;    @Temporal(TemporalType.DATE)
+&nbsp;    private Date joinDate;        // Account creation date
+<b class="fc">&nbsp;    private int totalKills = 0;</b>
+<b class="fc">&nbsp;    private int totalGamesWon = 0;</b>
+&nbsp;    private String profilePicture;     // optional cosmetic avatar
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Default constructor required by JPA.
+&nbsp;     */
+<b class="fc">&nbsp;    public Profile() {}</b>
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Constructs a profile with the given basic attributes.
+&nbsp;     *
+&nbsp;     * @param player the user associated with this profile
+&nbsp;     * @param status player status message
+&nbsp;     * @param lastActive timestamp of last activity
+&nbsp;     * @param joinDate date the user joined
+&nbsp;     */
+<b class="nc">&nbsp;    public Profile(User player, String status, Date lastActive, Date joinDate) {</b>
+<b class="nc">&nbsp;        this.player = player;</b>
+<b class="nc">&nbsp;        this.status = status;</b>
+<b class="nc">&nbsp;        this.lastActive = lastActive;</b>
+<b class="nc">&nbsp;        this.joinDate = joinDate;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Getters and Setters for all fields.
+&nbsp;     * Used by JPA and frameworks like Spring Boot for data binding.
+&nbsp;     */
+<b class="fc">&nbsp;    public Long getId() { return id; }</b>
+&nbsp;
+<b class="fc">&nbsp;    public User getPlayer() { return player; }</b>
+<b class="nc">&nbsp;    public void setPlayer(User player) { this.player = player; }</b>
+&nbsp;
+<b class="fc">&nbsp;    public String getStatus() { return status; }</b>
+<b class="fc">&nbsp;    public void setStatus(String status) { this.status = status; }</b>
+&nbsp;
+<b class="fc">&nbsp;    public Date getLastActive() { return lastActive; }</b>
+<b class="nc">&nbsp;    public void setLastActive(Date lastActive) { this.lastActive = lastActive; }</b>
+&nbsp;
+<b class="fc">&nbsp;    public Date getJoinDate() { return joinDate; }</b>
+<b class="nc">&nbsp;    public void setJoinDate(Date joinDate) { this.joinDate = joinDate; }</b>
+&nbsp;
+<b class="fc">&nbsp;    public int getTotalKills() { return totalKills; }</b>
+<b class="nc">&nbsp;    public void setTotalKills(int totalKills) { this.totalKills = totalKills; }</b>
+&nbsp;
+<b class="fc">&nbsp;    public int getTotalGamesWon() { return totalGamesWon; }</b>
+<b class="nc">&nbsp;    public void setTotalGamesWon(int totalGamesWon) { this.totalGamesWon = totalGamesWon; }</b>
+&nbsp;
+<b class="fc">&nbsp;    public String getProfilePicture() { return profilePicture; }</b>
+<b class="nc">&nbsp;    public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }</b>
+&nbsp;
+&nbsp;
+&nbsp;    // ---------------- Helper Methods ----------------
+&nbsp;    public int getMembershipDurationInDays() {
+<b class="fc">&nbsp;        long diff = (new Date().getTime() - joinDate.getTime());</b>
+<b class="fc">&nbsp;        return (int) (diff / (1000 * 60 * 60 * 24));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public boolean isAdmin() {
+<b class="pc">&nbsp;        return getPlayer().getType() == UserType.ADMIN;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 02:01</div>
+</div>
+</body>
+</html>

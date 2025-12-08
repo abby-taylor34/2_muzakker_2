@@ -1,0 +1,783 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > LobbyWebSocketHandler</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.LobbyToGame</a>
+</div>
+
+<h1>Coverage Summary for Class: LobbyWebSocketHandler (com.mimicry.LobbyToGame)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">LobbyWebSocketHandler</td>
+<td class="coverageStat">
+  <span class="percent">
+    14.3%
+  </span>
+  <span class="absValue">
+    (3/21)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/55)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    5.8%
+  </span>
+  <span class="absValue">
+    (9/154)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">LobbyWebSocketHandler$LobbySessionInfo</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    13.6%
+  </span>
+  <span class="absValue">
+    (3/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/55)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    5.8%
+  </span>
+  <span class="absValue">
+    (9/155)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.LobbyToGame;
+&nbsp;
+&nbsp;import com.fasterxml.jackson.databind.ObjectMapper;
+&nbsp;import com.mimicry.Game.GameManager;
+&nbsp;import com.mimicry.Lobbies.Lobbies;
+&nbsp;import com.mimicry.Lobbies.LobbiesRepository;
+&nbsp;import com.mimicry.LobbyParticipants.LobbyParticipants;
+&nbsp;import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
+&nbsp;import com.mimicry.User.User;
+&nbsp;import com.mimicry.User.UserRepository;
+&nbsp;import lombok.extern.slf4j.Slf4j;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.stereotype.Component;
+&nbsp;import org.springframework.web.socket.*;
+&nbsp;import org.springframework.web.socket.handler.TextWebSocketHandler;
+&nbsp;
+&nbsp;import java.io.IOException;
+&nbsp;import java.util.*;
+&nbsp;import java.util.concurrent.ConcurrentHashMap;
+&nbsp;
+&nbsp;/**
+&nbsp; * Manages real-time, lobby-level WebSocket communication between clients and server.
+&nbsp; *
+&nbsp; * Responsibilities
+&nbsp; *   Accepts JSON messages from clients connected to the lobby WebSocket endpoint.
+&nbsp; *   Validates messages and updates persistent lobby state (via repositories).
+&nbsp; *   Tracks active WebSocket sessions grouped by lobby id (in-memory).
+&nbsp; *   Broadcasts lobby-level events to all participants in a lobby.
+&nbsp; *   Invokes {@link LobbyToGameService} to transition a lobby into a {@link com.mimicry.Game.GameSession}.
+&nbsp; *
+&nbsp; * Message format conventions
+&nbsp; * Incoming messages are expected to be JSON objects and must contain an {@code action} field:
+&nbsp; *
+&nbsp; * {
+&nbsp; *   &quot;action&quot;: &quot;join&quot; | &quot;leave&quot; | &quot;ready&quot; | &quot;start&quot; | &quot;character&quot;,
+&nbsp; *   &quot;userId&quot;: 123,
+&nbsp; *   // additional fields depending on action...
+&nbsp; * }
+&nbsp; *
+&nbsp; * Responses and broadcasts are JSON objects with a top-level {@code type} field that describes
+&nbsp; * the message purpose (e.g., {@code &quot;lobby_state&quot;}, {@code &quot;player_ready&quot;}, {@code &quot;error&quot;}).
+&nbsp; *
+&nbsp; * Security
+&nbsp; * This handler assumes that the userId included in messages is trusted or verified elsewhere
+&nbsp; * (e.g., via a WebSocket handshake that associates a principal). If not, you must validate the
+&nbsp; * user identity (JWT, session cookie, etc.) on connection before processing messages.
+&nbsp; *
+&nbsp; * Reconnection behavior
+&nbsp; * Clients that disconnect should reconnect and re-join the lobby (send {@code action:&quot;join&quot;})
+&nbsp; * to recover state. Server-side session state is ephemeral and will be cleaned if no sessions
+&nbsp; * remain for the lobby.
+&nbsp; *
+&nbsp; * Broadcast events (emitted by this handler)
+&nbsp; *   {@code join_success} — emitted to the joining client when join completes.
+&nbsp; *   {@code leave_success} — emitted to the leaving client on successful leave.
+&nbsp; *   {@code lobby_state} — emitted to all lobby participants whenever lobby metadata changes.
+&nbsp; *   {@code player_ready} — emitted to the lobby when a player&#39;s ready state toggles.
+&nbsp; *   {@code all_players_ready} — emitted when all players are ready and minimum players satisfied.
+&nbsp; *   {@code owner_changed} — emitted when lobby ownership transfers.
+&nbsp; *   {@code lobby_deleted} — emitted when the lobby is deleted due to vacancy.
+&nbsp; *   {@code start_success} — returned to owner when {@code start} action triggers the transition to game.
+&nbsp; *   {@code error} — returned to a client for validation, permission, or runtime errors.
+&nbsp; *
+&nbsp; * Author: Anna Hlusak
+&nbsp; * Date: 10/07/2025,
+&nbsp; */
+&nbsp;
+<b class="fc">&nbsp;@Slf4j</b>
+&nbsp;@Component
+&nbsp;public class LobbyWebSocketHandler extends TextWebSocketHandler {
+&nbsp;
+<b class="fc">&nbsp;    private final ObjectMapper mapper = new ObjectMapper();</b>
+&nbsp;    private final LobbiesRepository lobbiesRepo;
+&nbsp;    private final LobbyParticipantsRepository participantsRepo;
+&nbsp;    private final UserRepository userRepo;
+&nbsp;
+&nbsp;    private LobbyToGameService lobbyToGameService;
+&nbsp;
+&nbsp;    public LobbyWebSocketHandler(
+&nbsp;            LobbiesRepository lobbiesRepo,
+&nbsp;            LobbyParticipantsRepository participantsRepo,
+&nbsp;            UserRepository userRepo
+<b class="fc">&nbsp;    ) {</b>
+<b class="fc">&nbsp;        this.lobbiesRepo = lobbiesRepo;</b>
+<b class="fc">&nbsp;        this.participantsRepo = participantsRepo;</b>
+<b class="fc">&nbsp;        this.userRepo = userRepo;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    public void setLobbyToGameService(LobbyToGameService lobbyToGameService) {
+<b class="fc">&nbsp;        this.lobbyToGameService = lobbyToGameService;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Map from lobbyId -&gt; set of WebSocket sessions connected to that lobby.
+&nbsp;     * Use ConcurrentHashMap + thread-safe set for concurrent access.
+&nbsp;     */
+<b class="fc">&nbsp;    private final Map&lt;Long, Set&lt;WebSocketSession&gt;&gt; lobbySessions = new ConcurrentHashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Map from sessionId -&gt; LobbySessionInfo (which contains lobbyId and userId).
+&nbsp;     * Allows quick lookup of which lobby / user a given session belongs to.
+&nbsp;     */
+<b class="fc">&nbsp;    private final Map&lt;String, LobbySessionInfo&gt; sessionInfo = new ConcurrentHashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;    // ----------------------
+&nbsp;    // WebSocket lifecycle
+&nbsp;    // ----------------------
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Called when a new WebSocket connection is established.
+&nbsp;     *
+&nbsp;     * Note: clients should not assume they are associated with a lobby until they
+&nbsp;     * send a {@code join} action and receive a {@code join_success} response.
+&nbsp;     *
+&nbsp;     * @param session the WebSocket session that was opened
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void afterConnectionEstablished(WebSocketSession session) {
+<b class="nc">&nbsp;        log.info(&quot;Lobby WS connected: {}&quot;, session.getId());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Handles an incoming text message from a client.
+&nbsp;     *
+&nbsp;     * Validates JSON payload, routes to appropriate handler for the declared {@code action},
+&nbsp;     * and catches exceptions to return a structured error response.
+&nbsp;     *
+&nbsp;     * @param session the session that sent the message
+&nbsp;     * @param message the incoming WebSocket message (expected TextMessage)
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void handleMessage(WebSocketSession session, WebSocketMessage&lt;?&gt; message) {
+&nbsp;        try {
+&nbsp;            // parse payload
+&nbsp;            @SuppressWarnings(&quot;unchecked&quot;)
+<b class="nc">&nbsp;            Map&lt;String, Object&gt; payload = mapper.readValue((String) message.getPayload(), Map.class);</b>
+&nbsp;
+&nbsp;            // required: action and userId
+<b class="nc">&nbsp;            String action = (String) payload.get(&quot;action&quot;);</b>
+<b class="nc">&nbsp;            if (action == null) {</b>
+<b class="nc">&nbsp;                sendError(session, &quot;Missing &#39;action&#39; field&quot;, null);</b>
+&nbsp;                return;
+&nbsp;            }
+<b class="nc">&nbsp;            Object userObj = payload.get(&quot;userId&quot;);</b>
+<b class="nc">&nbsp;            if (userObj == null) {</b>
+<b class="nc">&nbsp;                sendError(session, &quot;Missing &#39;userId&#39; field&quot;, null);</b>
+&nbsp;                return;
+&nbsp;            }
+<b class="nc">&nbsp;            Long userId = Long.valueOf(userObj.toString());</b>
+&nbsp;
+&nbsp;            // route by action
+<b class="nc">&nbsp;            switch (action) {</b>
+<b class="nc">&nbsp;                case &quot;join&quot; -&gt; handleJoin(session, userId, payload);</b>
+<b class="nc">&nbsp;                case &quot;leave&quot; -&gt; handleLeave(session, userId);</b>
+<b class="nc">&nbsp;                case &quot;ready&quot; -&gt; handleReady(session, userId, payload);</b>
+<b class="nc">&nbsp;                case &quot;start&quot; -&gt; handleStart(session, userId);</b>
+<b class="nc">&nbsp;                case &quot;character&quot; -&gt; handleCharacter(session, userId, payload);</b>
+<b class="nc">&nbsp;                default -&gt; sendError(session, &quot;Unknown action: &quot; + action, userId);</b>
+&nbsp;            }
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            log.error(&quot;Lobby WS error parsing/handling message&quot;, e);</b>
+<b class="nc">&nbsp;            sendError(session, &quot;Invalid message format or internal error&quot;, null);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // ----------------------
+&nbsp;    // Action handlers
+&nbsp;    // ----------------------
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Handle a client&#39;s request to join a lobby by lobbyCode.
+&nbsp;     *
+&nbsp;     * &lt;Expected request payload:
+&nbsp;     *
+&nbsp;     * {
+&nbsp;     *   &quot;action&quot;: &quot;join&quot;,
+&nbsp;     *   &quot;userId&quot;: 123,
+&nbsp;     *   &quot;lobbyCode&quot;: 555123
+&nbsp;     * }
+&nbsp;     *
+&nbsp;     * On success:
+&nbsp;     * - Persists a {@link LobbyParticipants} entry.
+&nbsp;     * - Increments lobby player count (via {@link Lobbies#addPlayer(LobbyParticipants)}).
+&nbsp;     * - Stores mapping from session -&gt; (lobbyId, userId).
+&nbsp;     * - Adds session to {@code lobbySessions.get(lobbyId)} set.
+&nbsp;     * - Sends {@code {&quot;type&quot;:&quot;join_success&quot;,&quot;lobbyId&quot;:...}} to joining client.
+&nbsp;     * - Broadcasts updated {@code lobby_state} to all lobby participants.&lt;/p&gt;
+&nbsp;     *
+&nbsp;     * Errors:
+&nbsp;     * - &quot;Lobby not found&quot;, &quot;User not found&quot;, &quot;Lobby is full or locked&quot;, &quot;Already in this lobby&quot;&lt;/p&gt;
+&nbsp;     *
+&nbsp;     * @param session incoming WebSocket session
+&nbsp;     * @param userId  id of the user attempting to join
+&nbsp;     * @param payload full parsed JSON payload (must include {@code lobbyCode})
+&nbsp;     */
+&nbsp;    private void handleJoin(WebSocketSession session, Long userId, Map&lt;String, Object&gt; payload) {
+&nbsp;        try {
+<b class="nc">&nbsp;            if (!payload.containsKey(&quot;lobbyCode&quot;)) {</b>
+<b class="nc">&nbsp;                sendError(session, &quot;Missing &#39;lobbyCode&#39; in join request&quot;, userId);</b>
+&nbsp;                return;
+&nbsp;            }
+<b class="nc">&nbsp;            int lobbyCode = ((Number) payload.get(&quot;lobbyCode&quot;)).intValue();</b>
+&nbsp;
+&nbsp;            // Look up lobby and user
+<b class="nc">&nbsp;            Lobbies lobby = lobbiesRepo.findByLobbyCode(lobbyCode)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;Lobby not found&quot;));</b>
+<b class="nc">&nbsp;            User user = userRepo.findById(userId)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</b>
+&nbsp;
+&nbsp;            // Validate joinability
+<b class="nc">&nbsp;            if (!lobby.canAddPlayer()) throw new RuntimeException(&quot;Lobby is full or not accepting players&quot;);</b>
+<b class="nc">&nbsp;            if (participantsRepo.existsByLobbyIdAndUserId(lobby.getId(), userId))</b>
+<b class="nc">&nbsp;                throw new RuntimeException(&quot;Already in this lobby&quot;);</b>
+&nbsp;
+&nbsp;            // Persist participant and update lobby metadata
+<b class="nc">&nbsp;            LobbyParticipants participant = new LobbyParticipants(lobby, user);</b>
+<b class="nc">&nbsp;            lobby.addPlayer(participant);</b>
+<b class="nc">&nbsp;            lobbiesRepo.save(lobby);</b>
+&nbsp;
+&nbsp;            // Track session -&gt; (lobbyId, userId)
+<b class="nc">&nbsp;            sessionInfo.put(session.getId(), new LobbySessionInfo(lobby.getId(), userId));</b>
+<b class="nc">&nbsp;            lobbySessions.computeIfAbsent(lobby.getId(), k -&gt; ConcurrentHashMap.newKeySet()).add(session);</b>
+&nbsp;
+&nbsp;            // Notify the joining client and update lobby state for everyone
+<b class="nc">&nbsp;            sendToSession(session, Map.of(&quot;type&quot;, &quot;join_success&quot;, &quot;lobbyId&quot;, lobby.getId()));</b>
+<b class="nc">&nbsp;            broadcastLobbyState(lobby.getId());</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            log.warn(&quot;handleJoin failed: {}&quot;, e.getMessage());</b>
+<b class="nc">&nbsp;            sendError(session, e.getMessage(), userId);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Handle a client&#39;s request to leave its current lobby.
+&nbsp;     *
+&nbsp;     * Expected request payload:
+&nbsp;     *
+&nbsp;     * {
+&nbsp;     *   &quot;action&quot;: &quot;leave&quot;,
+&nbsp;     *   &quot;userId&quot;: 123
+&nbsp;     * }
+&nbsp;     *
+&nbsp;     * Behavior:
+&nbsp;     * - Validates that the session belongs to a lobby.
+&nbsp;     * - Removes the {@link LobbyParticipants} entry for the (lobbyId,userId).
+&nbsp;     * - Decrements player count (via {@link Lobbies#removePlayer()}) and persists the lobby.
+&nbsp;     * - If lobby becomes empty, deletes the lobby and broadcasts {@code lobby_deleted} to clients.
+&nbsp;     * - If owner leaves and players remain, transfers ownership and broadcasts {@code owner_changed} and {@code lobby_state}.&lt;/p&gt;
+&nbsp;     *
+&nbsp;     * @param session the session requesting to leave
+&nbsp;     * @param userId  id of user requesting leave
+&nbsp;     */
+&nbsp;    private void handleLeave(WebSocketSession session, Long userId) {
+<b class="nc">&nbsp;        LobbySessionInfo info = sessionInfo.get(session.getId());</b>
+<b class="nc">&nbsp;        if (info == null) {</b>
+<b class="nc">&nbsp;            sendError(session, &quot;Not in a lobby&quot;, userId);</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            Lobbies lobby = lobbiesRepo.findById(info.lobbyId())</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;Lobby not found&quot;));</b>
+&nbsp;
+&nbsp;            // Remove participant and update lobby counters
+<b class="nc">&nbsp;            participantsRepo.deleteByLobbyIdAndUserId(info.lobbyId(), userId);</b>
+<b class="nc">&nbsp;            lobby.removePlayer();</b>
+&nbsp;
+<b class="nc">&nbsp;            long remainingPlayers = participantsRepo.countByLobbyId(info.lobbyId());</b>
+<b class="nc">&nbsp;            if (remainingPlayers == 0) {</b>
+&nbsp;                // Only delete if game hasn&#39;t started or is completed
+<b class="nc">&nbsp;                if (lobby.getStatus() == Lobbies.LobbyStatus.WAITING ||</b>
+<b class="nc">&nbsp;                        lobby.getStatus() == Lobbies.LobbyStatus.COMPLETED) {</b>
+<b class="nc">&nbsp;                    lobbiesRepo.delete(lobby);</b>
+<b class="nc">&nbsp;                    broadcastToLobby(info.lobbyId(), Map.of(&quot;type&quot;, &quot;lobby_deleted&quot;));</b>
+&nbsp;                } else {
+<b class="nc">&nbsp;                    log.warn(&quot;Lobby {} empty but game still active, not deleting&quot;, lobby.getId());</b>
+&nbsp;                }
+&nbsp;            } else {
+&nbsp;                // If owner left, transfer ownership to first joined participant
+<b class="nc">&nbsp;                if (lobby.getOwnerId().equals(userId)) {</b>
+<b class="nc">&nbsp;                    transferOwnership(lobby);</b>
+&nbsp;                }
+<b class="nc">&nbsp;                lobbiesRepo.save(lobby);</b>
+<b class="nc">&nbsp;                broadcastLobbyState(info.lobbyId());</b>
+&nbsp;            }
+&nbsp;
+&nbsp;            // remove session mapping and notify leaving client
+<b class="nc">&nbsp;            cleanupSession(session, info.lobbyId());</b>
+<b class="nc">&nbsp;            sendToSession(session, Map.of(&quot;type&quot;, &quot;leave_success&quot;));</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            log.warn(&quot;handleLeave failed: {}&quot;, e.getMessage());</b>
+<b class="nc">&nbsp;            sendError(session, e.getMessage(), userId);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Toggle or set a player&#39;s ready state.
+&nbsp;     *
+&nbsp;     * &lt;p&gt;&lt;b&gt;Expected request payload&lt;/b&gt;:
+&nbsp;     * &lt;pre&gt;
+&nbsp;     * {
+&nbsp;     *   &quot;action&quot;: &quot;ready&quot;,
+&nbsp;     *   &quot;userId&quot;: 123,
+&nbsp;     *   &quot;ready&quot;: true
+&nbsp;     * }
+&nbsp;     * &lt;/pre&gt;
+&nbsp;     *
+&nbsp;     * &lt;p&gt;Behavior:
+&nbsp;     * - Validates the session is associated with a lobby and participant exists.
+&nbsp;     * - Updates the participant ready flag and persists it.
+&nbsp;     * - Broadcasts {@code player_ready} to the lobby.
+&nbsp;     * - Calls {@link #checkAllReady(Long)} to potentially broadcast {@code all_players_ready}.&lt;/p&gt;
+&nbsp;     *
+&nbsp;     * @param session the client&#39;s session
+&nbsp;     * @param userId  the user&#39;s id
+&nbsp;     * @param payload full payload which must contain a boolean {@code ready}
+&nbsp;     */
+&nbsp;    private void handleReady(WebSocketSession session, Long userId, Map&lt;String, Object&gt; payload) {
+<b class="nc">&nbsp;        LobbySessionInfo info = sessionInfo.get(session.getId());</b>
+<b class="nc">&nbsp;        if (info == null) {</b>
+<b class="nc">&nbsp;            sendError(session, &quot;Not in a lobby&quot;, userId);</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            if (!payload.containsKey(&quot;ready&quot;)) {</b>
+<b class="nc">&nbsp;                sendError(session, &quot;Missing &#39;ready&#39; boolean&quot;, userId);</b>
+&nbsp;                return;
+&nbsp;            }
+<b class="nc">&nbsp;            boolean ready = Boolean.parseBoolean(payload.get(&quot;ready&quot;).toString());</b>
+&nbsp;
+<b class="nc">&nbsp;            LobbyParticipants participant = participantsRepo.findByLobbyIdAndUserId(info.lobbyId(), userId)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;Not in lobby&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;            participant.setReady(ready);</b>
+<b class="nc">&nbsp;            participantsRepo.save(participant);</b>
+&nbsp;
+<b class="nc">&nbsp;            broadcastToLobby(info.lobbyId(), Map.of(</b>
+&nbsp;                    &quot;type&quot;, &quot;player_ready&quot;,
+&nbsp;                    &quot;userId&quot;, userId,
+<b class="nc">&nbsp;                    &quot;ready&quot;, ready</b>
+&nbsp;            ));
+&nbsp;
+<b class="nc">&nbsp;            checkAllReady(info.lobbyId());</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            log.warn(&quot;handleReady failed: {}&quot;, e.getMessage());</b>
+<b class="nc">&nbsp;            sendError(session, e.getMessage(), userId);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Handle a lobby owner requesting to start the game.
+&nbsp;     *
+&nbsp;     * Expected request payload:
+&nbsp;     *
+&nbsp;     * {
+&nbsp;     *   &quot;action&quot;: &quot;start&quot;,
+&nbsp;     *   &quot;userId&quot;: 123
+&nbsp;     * }
+&nbsp;     *
+&nbsp;     * Behavior:
+&nbsp;     * - Validates session-&gt;lobby mapping and owner permission.
+&nbsp;     * - Invokes {@link LobbyToGameService#startGame(Long)} which creates a {@link com.mimicry.Game.Game}
+&nbsp;     *   and registers a {@link com.mimicry.Game.GameSession} via {@link GameManager}.&lt;/p&gt;
+&nbsp;     *
+&nbsp;     * @param session the owner&#39;s session
+&nbsp;     * @param userId  user&#39;s id (must be lobby owner)
+&nbsp;     */
+&nbsp;    private void handleStart(WebSocketSession session, Long userId) {
+<b class="nc">&nbsp;        LobbySessionInfo info = sessionInfo.get(session.getId());</b>
+<b class="nc">&nbsp;        if (info == null) {</b>
+<b class="nc">&nbsp;            sendError(session, &quot;Not in a lobby&quot;, userId);</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            Lobbies lobby = lobbiesRepo.findById(info.lobbyId())</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;Lobby not found&quot;));</b>
+<b class="nc">&nbsp;            if (!lobby.getOwnerId().equals(userId))</b>
+<b class="nc">&nbsp;                throw new RuntimeException(&quot;Only the lobby owner can start the game&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;            lobbyToGameService.startGame(info.lobbyId());</b>
+<b class="nc">&nbsp;            sendToSession(session, Map.of(&quot;type&quot;, &quot;start_success&quot;));</b>
+&nbsp;            // LobbyToGameService will broadcast a game_starting event using its WebSocket service
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            log.warn(&quot;handleStart failed: {}&quot;, e.getMessage());</b>
+<b class="nc">&nbsp;            sendError(session, e.getMessage(), userId);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Handle updates to character selection for a participant.
+&nbsp;     *
+&nbsp;     * &lt;p&gt;&lt;b&gt;Expected payload&lt;/b&gt;:
+&nbsp;     * &lt;pre&gt;
+&nbsp;     * {
+&nbsp;     *   &quot;action&quot;: &quot;character&quot;,
+&nbsp;     *   &quot;userId&quot;: 123,
+&nbsp;     *   &quot;character&quot;: &quot;knight_decals_v2&quot;
+&nbsp;     * }
+&nbsp;     * &lt;/pre&gt;
+&nbsp;     *
+&nbsp;     * @param session the client&#39;s session
+&nbsp;     * @param userId  the user&#39;s id
+&nbsp;     * @param payload payload containing {@code character}
+&nbsp;     */
+&nbsp;    private void handleCharacter(WebSocketSession session, Long userId, Map&lt;String, Object&gt; payload) {
+<b class="nc">&nbsp;        LobbySessionInfo info = sessionInfo.get(session.getId());</b>
+<b class="nc">&nbsp;        if (info == null) return;</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            if (!payload.containsKey(&quot;character&quot;)) {</b>
+<b class="nc">&nbsp;                sendError(session, &quot;Missing &#39;character&#39; field&quot;, userId);</b>
+&nbsp;                return;
+&nbsp;            }
+<b class="nc">&nbsp;            String character = (String) payload.get(&quot;character&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;            LobbyParticipants participant = participantsRepo.findByLobbyIdAndUserId(info.lobbyId(), userId)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;Not in lobby&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;            participant.setCharacterDecal(character);</b>
+<b class="nc">&nbsp;            participantsRepo.save(participant);</b>
+&nbsp;
+<b class="nc">&nbsp;            broadcastToLobby(info.lobbyId(), Map.of(</b>
+&nbsp;                    &quot;type&quot;, &quot;character_changed&quot;,
+&nbsp;                    &quot;userId&quot;, userId,
+&nbsp;                    &quot;character&quot;, character
+&nbsp;            ));
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            log.warn(&quot;handleCharacter failed: {}&quot;, e.getMessage());</b>
+<b class="nc">&nbsp;            sendError(session, e.getMessage(), userId);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // ----------------------
+&nbsp;    // Helper &amp; broadcast methods
+&nbsp;    // ----------------------
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Builds and broadcasts a snapshot of the lobby state to all sessions in the lobby.
+&nbsp;     *
+&nbsp;     * &lt;p&gt;Broadcasted {@code lobby_state} schema:
+&nbsp;     * &lt;pre&gt;
+&nbsp;     * {
+&nbsp;     *   &quot;type&quot;: &quot;lobby_state&quot;,
+&nbsp;     *   &quot;lobbyId&quot;: 123,
+&nbsp;     *   &quot;lobbyCode&quot;: 555123,
+&nbsp;     *   &quot;players&quot;: [
+&nbsp;     *     { &quot;userId&quot;: 1, &quot;username&quot;: &quot;alice&quot;, &quot;ready&quot;: true, &quot;character&quot;: &quot;x&quot;, &quot;isOwner&quot;: false },
+&nbsp;     *     ...
+&nbsp;     *   ],
+&nbsp;     *   &quot;ownerId&quot;: 1,
+&nbsp;     *   &quot;status&quot;: &quot;WAITING&quot;,
+&nbsp;     *   &quot;playerCount&quot;: 3,
+&nbsp;     *   &quot;maxPlayers&quot;: 4,
+&nbsp;     *   &quot;canStart&quot;: true
+&nbsp;     * }
+&nbsp;     * &lt;/pre&gt;
+&nbsp;     * &lt;/p&gt;
+&nbsp;     *
+&nbsp;     * @param lobbyId id of the lobby to broadcast
+&nbsp;     */
+&nbsp;    public void broadcastLobbyState(Long lobbyId) {
+&nbsp;        try {
+<b class="nc">&nbsp;            Lobbies lobby = lobbiesRepo.findById(lobbyId).orElseThrow();</b>
+<b class="nc">&nbsp;            List&lt;LobbyParticipants&gt; participants = participantsRepo.findByLobbyId(lobbyId);</b>
+&nbsp;
+<b class="nc">&nbsp;            List&lt;Map&lt;String, Object&gt;&gt; players = participants.stream()</b>
+<b class="nc">&nbsp;                    .map(p -&gt; Map.&lt;String, Object&gt;of(</b>
+<b class="nc">&nbsp;                            &quot;userId&quot;, p.getUser().getId(),</b>
+<b class="nc">&nbsp;                            &quot;username&quot;, p.getUser().getUsername(),</b>
+<b class="nc">&nbsp;                            &quot;ready&quot;, p.isReady(),</b>
+<b class="nc">&nbsp;                            &quot;character&quot;, p.getCharacterDecal(),</b>
+<b class="nc">&nbsp;                            &quot;isOwner&quot;, lobby.getOwnerId() != null &amp;&amp; lobby.getOwnerId().equals(p.getUser().getId())</b>
+<b class="nc">&nbsp;                    )).toList();</b>
+&nbsp;
+<b class="nc">&nbsp;            Map&lt;String, Object&gt; state = Map.of(</b>
+&nbsp;                    &quot;type&quot;, &quot;lobby_state&quot;,
+<b class="nc">&nbsp;                    &quot;lobbyId&quot;, lobby.getId(),</b>
+<b class="nc">&nbsp;                    &quot;lobbyCode&quot;, lobby.getLobbyCode(),</b>
+&nbsp;                    &quot;players&quot;, players,
+<b class="nc">&nbsp;                    &quot;ownerId&quot;, lobby.getOwnerId(),</b>
+<b class="nc">&nbsp;                    &quot;status&quot;, lobby.getStatus().name(),</b>
+<b class="nc">&nbsp;                    &quot;playerCount&quot;, players.size(),</b>
+<b class="nc">&nbsp;                    &quot;maxPlayers&quot;, 4,</b>
+<b class="nc">&nbsp;                    &quot;canStart&quot;, lobby.canStartGame()</b>
+&nbsp;            );
+&nbsp;
+<b class="nc">&nbsp;            broadcastToLobby(lobbyId, state);</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            log.error(&quot;Failed to broadcast lobby state&quot;, e);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * If all players are ready and minimum player count is satisfied, broadcast an &quot;all_players_ready&quot; event.
+&nbsp;     *
+&nbsp;     * @param lobbyId lobby to check
+&nbsp;     */
+&nbsp;    private void checkAllReady(Long lobbyId) {
+<b class="nc">&nbsp;        long ready = participantsRepo.countReadyPlayers(lobbyId);</b>
+<b class="nc">&nbsp;        long total = participantsRepo.countByLobbyId(lobbyId);</b>
+<b class="nc">&nbsp;        if (ready == total &amp;&amp; total &gt;= 1) {</b>
+<b class="nc">&nbsp;            broadcastToLobby(lobbyId, Map.of(&quot;type&quot;, &quot;all_players_ready&quot;));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Transfer lobby ownership to another participant (first in the participant list).
+&nbsp;     *
+&nbsp;     * @param lobby the lobby entity whose owner is being changed
+&nbsp;     */
+&nbsp;    private void transferOwnership(Lobbies lobby) {
+<b class="nc">&nbsp;        List&lt;LobbyParticipants&gt; participants = participantsRepo.findByLobbyId(lobby.getId());</b>
+<b class="nc">&nbsp;        if (!participants.isEmpty()) {</b>
+<b class="nc">&nbsp;            User newOwner = participants.get(0).getUser();</b>
+<b class="nc">&nbsp;            lobby.setOwnerId(newOwner.getId());</b>
+<b class="nc">&nbsp;            lobbiesRepo.save(lobby);</b>
+&nbsp;
+<b class="nc">&nbsp;            broadcastToLobby(lobby.getId(), Map.of(</b>
+&nbsp;                    &quot;type&quot;, &quot;owner_changed&quot;,
+<b class="nc">&nbsp;                    &quot;newOwnerId&quot;, newOwner.getId(),</b>
+<b class="nc">&nbsp;                    &quot;newOwnerName&quot;, newOwner.getUsername()</b>
+&nbsp;            ));
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Sends a message to all connected sessions in a lobby.
+&nbsp;     *
+&nbsp;     * @param lobbyId id of the lobby
+&nbsp;     * @param message payload data to send (will be serialized to JSON)
+&nbsp;     */
+&nbsp;    public void broadcastToLobby(Long lobbyId, Map&lt;String, Object&gt; message) {
+<b class="nc">&nbsp;        Set&lt;WebSocketSession&gt; sessions = lobbySessions.get(lobbyId);</b>
+<b class="nc">&nbsp;        if (sessions != null) sessions.forEach(s -&gt; sendToSession(s, message));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Send a JSON-serialized object to a specific WebSocket session.
+&nbsp;     *
+&nbsp;     * @param session target session
+&nbsp;     * @param data    object to serialize and send
+&nbsp;     */
+&nbsp;    private void sendToSession(WebSocketSession session, Object data) {
+&nbsp;        try {
+<b class="nc">&nbsp;            if (session.isOpen()) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(mapper.writeValueAsString(data)));</b>
+&nbsp;            }
+&nbsp;        } catch (IOException e) {
+<b class="nc">&nbsp;            log.error(&quot;Send error&quot;, e);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Send a standardized error payload to a session.
+&nbsp;     *
+&nbsp;     * @param session target session
+&nbsp;     * @param error   human-readable error message
+&nbsp;     * @param userId  the userId associated with the request (may be null)
+&nbsp;     */
+&nbsp;    private void sendError(WebSocketSession session, String error, Long userId) {
+<b class="nc">&nbsp;        sendToSession(session, Map.of(&quot;type&quot;, &quot;error&quot;, &quot;message&quot;, error, &quot;userId&quot;, userId));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Clean up session mappings and remove session from lobby tracking structures.
+&nbsp;     *
+&nbsp;     * @param session the session to remove
+&nbsp;     * @param lobbyId the lobby id the session was associated with
+&nbsp;     */
+&nbsp;    private void cleanupSession(WebSocketSession session, Long lobbyId) {
+<b class="nc">&nbsp;        sessionInfo.remove(session.getId());</b>
+<b class="nc">&nbsp;        Set&lt;WebSocketSession&gt; sessions = lobbySessions.get(lobbyId);</b>
+<b class="nc">&nbsp;        if (sessions != null) {</b>
+<b class="nc">&nbsp;            sessions.remove(session);</b>
+<b class="nc">&nbsp;            if (sessions.isEmpty()) lobbySessions.remove(lobbyId);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // ----------------------
+&nbsp;    // WebSocket close / error lifecycle
+&nbsp;    // ----------------------
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Called when a connection is closed. If the session belonged to a lobby,
+&nbsp;     * attempt to remove the participant and trigger leave logic.
+&nbsp;     *
+&nbsp;     * @param session the closed session
+&nbsp;     * @param status  the close status
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+<b class="nc">&nbsp;        LobbySessionInfo info = sessionInfo.get(session.getId());</b>
+<b class="nc">&nbsp;        if (info != null) handleLeave(session, info.userId());</b>
+<b class="nc">&nbsp;        log.info(&quot;Lobby WS disconnected: {}&quot;, session.getId());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Handles low-level transport errors for the WebSocket. Logs the error.
+&nbsp;     *
+&nbsp;     * @param session   the session that encountered the transport error
+&nbsp;     * @param exception the exception that occurred
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void handleTransportError(WebSocketSession session, Throwable exception) {
+<b class="nc">&nbsp;        log.error(&quot;Lobby WS transport error&quot;, exception);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public boolean supportsPartialMessages() {
+<b class="nc">&nbsp;        return false;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // ----------------------
+&nbsp;    // Small helper types
+&nbsp;    // ----------------------
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Lightweight record storing which lobby and user a session belongs to.
+&nbsp;     *
+&nbsp;     * @param lobbyId id of the lobby
+&nbsp;     * @param userId  id of the user
+&nbsp;     */
+<b class="nc">&nbsp;    private record LobbySessionInfo(Long lobbyId, Long userId) {}</b>
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 02:01</div>
+</div>
+</body>
+</html>

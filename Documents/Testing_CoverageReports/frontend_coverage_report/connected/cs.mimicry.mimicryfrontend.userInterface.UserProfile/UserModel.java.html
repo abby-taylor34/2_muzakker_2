@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserModel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.userInterface.UserProfile</a> &gt; <span class="el_source">UserModel.java</span></div><h1>UserModel.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.userInterface.UserProfile;
+
+import android.os.Parcel;
+import android.os.Parcelable;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class UserModel extends AppCompatActivity implements Parcelable {
+
+    private String username;
+    private String password;
+    private String email;
+    private int id;
+    private int times_user_changed;
+    private boolean is_admin;
+    private String webSocketURL;
+
+<span class="fc" id="L19">    public UserModel(int id, String username, String email, String password, int times_user_changed, boolean is_admin, String webSocketURL){</span>
+<span class="fc" id="L20">        this.id = id;</span>
+<span class="fc" id="L21">        this.username = username;</span>
+<span class="fc" id="L22">        this.email = email;</span>
+<span class="fc" id="L23">        this.password = email;</span>
+<span class="fc" id="L24">        this.times_user_changed = times_user_changed;</span>
+<span class="fc" id="L25">        this.is_admin = is_admin;</span>
+<span class="fc" id="L26">        this.webSocketURL = webSocketURL;</span>
+<span class="fc" id="L27">    }</span>
+
+<span class="fc" id="L29">    protected UserModel(Parcel in) {</span>
+<span class="fc" id="L30">        username = in.readString();</span>
+<span class="fc" id="L31">        password = in.readString();</span>
+<span class="fc" id="L32">        email = in.readString();</span>
+<span class="fc" id="L33">        id = in.readInt();</span>
+<span class="fc" id="L34">        times_user_changed = in.readInt();</span>
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        is_admin = in.readByte() != 0;</span>
+<span class="fc" id="L36">        webSocketURL = in.readString();</span>
+<span class="fc" id="L37">    }</span>
+
+<span class="fc" id="L39">    public static final Creator&lt;UserModel&gt; CREATOR = new Creator&lt;UserModel&gt;() {</span>
+        @Override
+        public UserModel createFromParcel(Parcel in) {
+<span class="fc" id="L42">            return new UserModel(in);</span>
+        }
+
+        @Override
+        public UserModel[] newArray(int size) {
+<span class="nc" id="L47">            return new UserModel[size];</span>
+        }
+    };
+
+    //SET AND GET USERNAME
+    public String getUsername(){
+<span class="fc" id="L53">        return username;</span>
+    }
+<span class="nc" id="L55">    public void setUsername(String newUsername){ this.username = newUsername;}</span>
+
+    //SET AND GET PASSWORD
+    public String getPassword(){
+<span class="nc" id="L59">        return password;</span>
+    }
+<span class="nc" id="L61">    public void setPassword(String newPassword){ this.password = newPassword;}</span>
+
+    //SET AND GET EMAIL
+    public String getEmail(){
+<span class="nc" id="L65">        return email;</span>
+    }
+<span class="nc" id="L67">    public void setEmail(String newEmail){ this.email = newEmail; }</span>
+
+    //SET AND GET ID
+<span class="fc" id="L70">    public int getId(){ return id;}</span>
+<span class="nc" id="L71">    public void setId(int newId){ this.id = newId;}</span>
+
+    //SET AND GET TIMES USER CHANGED USERNAME
+    public int getTimes_user_changed(){
+<span class="nc" id="L75">        return times_user_changed;</span>
+    }
+<span class="nc" id="L77">    public void setTimes_user_changed(int newSetTimes_user_changes){this.times_user_changed = newSetTimes_user_changes;}</span>
+
+    //SET AND GET IS USER AN ADMIN
+    public boolean getIs_Admin(){
+<span class="nc" id="L81">        return is_admin;</span>
+    }
+<span class="nc" id="L83">    public void setIs_Admin(boolean newIs_admin){this.is_admin = newIs_admin;}</span>
+
+<span class="nc" id="L85">    public String getWebSocketURL(){return webSocketURL;}</span>
+    public void setWebSocketURL(String webSocketURL){
+<span class="nc" id="L87">        this.webSocketURL = webSocketURL;</span>
+<span class="nc" id="L88">    }</span>
+
+    //PARCELABLE STUFF
+    @Override
+    public int describeContents() {
+<span class="nc" id="L93">            return 0;</span>
+    }
+
+    @Override
+    public void writeToParcel(@NonNull Parcel dest, int flags) {
+<span class="fc" id="L98">        dest.writeString(username);</span>
+<span class="fc" id="L99">        dest.writeString(password);</span>
+<span class="fc" id="L100">        dest.writeString(email);</span>
+<span class="fc" id="L101">        dest.writeInt(id);</span>
+<span class="fc" id="L102">        dest.writeInt(times_user_changed);</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        dest.writeByte((byte) (is_admin ? 1 : 0));</span>
+<span class="fc" id="L104">        dest.writeString(webSocketURL);</span>
+<span class="fc" id="L105">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

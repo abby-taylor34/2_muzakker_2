@@ -1,0 +1,207 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > UserNotifications</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Notifications</a>
+</div>
+
+<h1>Coverage Summary for Class: UserNotifications (com.mimicry.Notifications)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">UserNotifications</td>
+<td class="coverageStat">
+  <span class="percent">
+    20%
+  </span>
+  <span class="absValue">
+    (2/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    16.7%
+  </span>
+  <span class="absValue">
+    (2/12)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">UserNotifications$HibernateInstantiator</td>
+  </tr>
+  <tr>
+    <td class="name">UserNotifications$HibernateProxy</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    20%
+  </span>
+  <span class="absValue">
+    (2/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    16.7%
+  </span>
+  <span class="absValue">
+    (2/12)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Notifications;
+&nbsp;
+&nbsp;import com.mimicry.Profile.Profile;
+&nbsp;import jakarta.persistence.*;
+&nbsp;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;/**
+&nbsp; * @Author: Abby Taylor
+&nbsp; * @Date: 11/06/2025
+&nbsp; *
+&nbsp; * UserNotifications creates the general structure for a UserNotifications object which contains
+&nbsp; * the id of the object, the toUsername, the profile, and a personal list of notifications.
+&nbsp; *
+&nbsp; * UserNotifications is primarily used for deleting and storing personal notifications.
+&nbsp; */
+&nbsp;@Entity
+&nbsp;@Table(name = &quot;UserNotifications&quot;)
+&nbsp;public class UserNotifications {
+&nbsp;    /*
+&nbsp;    Create the needed generated Id via the server specifications
+&nbsp;     */
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    Long id;
+&nbsp;    /*
+&nbsp;    Create the toUsername and it must exist within the repository
+&nbsp;     */
+&nbsp;    @Column(unique = true, nullable = false)
+&nbsp;    String toUsername;
+&nbsp;    /*
+&nbsp;    Profile for thr specific user is a foreign key back to the Profile objects
+&nbsp;    within our backend code. See as Profile profile_id -&gt; Profile id.
+&nbsp;     */
+&nbsp;    @ManyToOne(optional = false)
+&nbsp;    @JoinColumn(name = &quot;profile_id&quot;, referencedColumnName = &quot;id&quot;)
+&nbsp;    private Profile profile;
+&nbsp;    /*
+&nbsp;    The List of Notifications that is the specific user list. There is a singular UserNotifications
+&nbsp;    list for the many Notifications objects. This is NOT a foreign key due to the implement errors
+&nbsp;    it would cause to join since it is a List and that is not allowed as a column in SQL.
+&nbsp;     */
+<b class="fc">&nbsp;    @OneToMany(mappedBy = &quot;userNotifications&quot;, cascade = CascadeType.ALL, orphanRemoval = true)</b>
+&nbsp;    private List&lt;Notifications&gt; notifications = new ArrayList&lt;&gt;();
+&nbsp;
+&nbsp;    /*
+&nbsp;    Arguments constructor which creates the UserNotifications object via the users specific
+&nbsp;    Profile object. This makes it so we can assign the Profile their specific UserNotifications
+&nbsp;    for displaying and deleting specific notifications
+&nbsp;     */
+<b class="nc">&nbsp;    public UserNotifications(Profile profile) {</b>
+<b class="nc">&nbsp;        this.profile = profile;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /*
+&nbsp;    No arguments constructor.
+&nbsp;     */
+<b class="fc">&nbsp;    public UserNotifications() {}</b>
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Various getters and setters for UserNotifications
+&nbsp;     */
+&nbsp;    public Long getId() {
+<b class="nc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;    public void setId(Long id) {
+<b class="nc">&nbsp;        this.id = id;</b>
+&nbsp;    }
+&nbsp;    public String getToUsername() {
+<b class="nc">&nbsp;        return toUsername;</b>
+&nbsp;    }
+&nbsp;    public void setToUsername(String toUsername) {
+<b class="nc">&nbsp;        this.toUsername = toUsername;</b>
+&nbsp;    }
+&nbsp;    public List&lt;Notifications&gt; getUserNotifications() {
+<b class="nc">&nbsp;        return notifications;</b>
+&nbsp;    }
+&nbsp;    public void setUserNotifications(List&lt;Notifications&gt; userNotifications) {
+<b class="nc">&nbsp;        this.notifications = userNotifications;</b>
+&nbsp;    }
+&nbsp;    public Long getProfileId() {
+<b class="nc">&nbsp;        return profile.getId();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setProfile(Profile toProfile1) {
+<b class="nc">&nbsp;        this.profile = toProfile1;</b>
+&nbsp;    }
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 02:01</div>
+</div>
+</body>
+</html>

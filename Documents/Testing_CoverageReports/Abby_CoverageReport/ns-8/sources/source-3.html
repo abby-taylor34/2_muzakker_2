@@ -1,0 +1,274 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > LobbyToGameService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.LobbyToGame</a>
+</div>
+
+<h1>Coverage Summary for Class: LobbyToGameService (com.mimicry.LobbyToGame)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">LobbyToGameService</td>
+<td class="coverageStat">
+  <span class="percent">
+    33.3%
+  </span>
+  <span class="absValue">
+    (1/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    2.9%
+  </span>
+  <span class="absValue">
+    (1/34)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">LobbyToGameService$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    33.3%
+  </span>
+  <span class="absValue">
+    (1/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    2.9%
+  </span>
+  <span class="absValue">
+    (1/34)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.LobbyToGame;
+&nbsp;
+&nbsp;import com.mimicry.Game.*;
+&nbsp;import com.mimicry.GameParticipants.GameParticipants;
+&nbsp;import com.mimicry.GameParticipants.GameParticipantsRepository;
+&nbsp;import com.mimicry.Lobbies.Lobbies;
+&nbsp;import com.mimicry.Lobbies.LobbiesRepository;
+&nbsp;import com.mimicry.LobbyParticipants.LobbyParticipants;
+&nbsp;import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
+&nbsp;import jakarta.transaction.Transactional;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import lombok.extern.slf4j.Slf4j;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;import static com.mimicry.Lobbies.Lobbies.LobbyStatus.IN_GAME;
+&nbsp;
+&nbsp;/**
+&nbsp; * Author: Anna Hlusak
+&nbsp; * Date: 10/07/2025, Edits: 11/06/2025
+&nbsp; *
+&nbsp; * LobbyToGameService is responsible for transitioning a lobby into an active game session.
+&nbsp; * It retrieves the lobby and its participants, creates a new {@link Game} entity, registers it
+&nbsp; * in the {@link GameManager}, and broadcasts a &quot;game_starting&quot; event to all connected lobby players.
+&nbsp; *
+&nbsp; * This service acts as the main bridge between the lobby system and the live game WebSocket layer.
+&nbsp; */
+<b class="fc">&nbsp;@Slf4j</b>
+&nbsp;@Service
+&nbsp;@RequiredArgsConstructor
+&nbsp;public class LobbyToGameService {
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Repository imports for the service functionality.
+&nbsp;     */
+&nbsp;    private final LobbiesRepository lobbiesRepo;
+&nbsp;    private final LobbyParticipantsRepository participantsRepo;
+&nbsp;    private final GameRepository gameRepo;
+&nbsp;    private final GameParticipantsRepository gameParticipantsRepo;
+&nbsp;    private final GameSessionService sessionService;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Checks if all players in the given lobby are ready and if there are
+&nbsp;     * enough participants to start the game. If so, transitions to a game.
+&nbsp;     *
+&nbsp;     * @param lobbyId the lobby ID to check readiness for
+&nbsp;     */
+&nbsp;    @Transactional
+&nbsp;    public void checkAndStartGameIfReady(Long lobbyId) {
+<b class="nc">&nbsp;        Lobbies lobby = lobbiesRepo.findById(lobbyId)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Lobby not found: &quot; + lobbyId));</b>
+&nbsp;
+<b class="nc">&nbsp;        List&lt;LobbyParticipants&gt; lobbyPlayers = participantsRepo.findByLobbyId(lobbyId);</b>
+&nbsp;
+&nbsp;        // Must have at least 2 players
+<b class="nc">&nbsp;        if (lobbyPlayers.isEmpty()) {</b>
+<b class="nc">&nbsp;            log.info(&quot;Lobby {} doesn&#39;t have enough players ({} found)&quot;, lobbyId, lobbyPlayers.size());</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        // If any player is not ready, don&#39;t start yet
+<b class="nc">&nbsp;        boolean allReady = lobbyPlayers.stream().allMatch(LobbyParticipants::isReady);</b>
+<b class="nc">&nbsp;        if (!allReady) {</b>
+<b class="nc">&nbsp;            log.info(&quot;Not all players in lobby {} are ready.&quot;, lobbyId);</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        // Prevent duplicate starts
+<b class="nc">&nbsp;        if (IN_GAME.equals(lobby.getStatus())) {</b>
+<b class="nc">&nbsp;            log.warn(&quot;Lobby {} already in-game.&quot;, lobbyId);</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        startGame(lobbyId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Starts a new game session for the given lobby.
+&nbsp;     *
+&nbsp;     * Steps performed:
+&nbsp;     *     Validates that the lobby exists and has enough players.
+&nbsp;     *     Creates and persists a new {@link Game} entity.
+&nbsp;     *     Initializes a new {@link GameSession} in {@link GameManager}.
+&nbsp;     *     Broadcasts a &quot;game_starting&quot; event to all connected players via WebSocket.
+&nbsp;     *
+&nbsp;     * @param lobbyId The unique ID of the lobby to start the game from.
+&nbsp;     * @throws RuntimeException if the lobby does not exist or has fewer than 2 players.
+&nbsp;     */
+&nbsp;    @Transactional
+&nbsp;    public void startGame(Long lobbyId) {
+<b class="nc">&nbsp;        Lobbies lobby = lobbiesRepo.findById(lobbyId)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Lobby not found: &quot; + lobbyId));</b>
+&nbsp;
+&nbsp;        // Prevent duplicate game creation
+<b class="nc">&nbsp;        if (IN_GAME.equals(lobby.getStatus())) {</b>
+<b class="nc">&nbsp;            log.warn(&quot;Lobby {} already in game state.&quot;, lobbyId);</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        // Retrieve participants
+<b class="nc">&nbsp;        List&lt;LobbyParticipants&gt; lobbyPlayers = participantsRepo.findByLobbyId(lobbyId);</b>
+<b class="nc">&nbsp;        if (lobbyPlayers.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalStateException(&quot;No participants found for lobby &quot; + lobbyId);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;//        // Ensure minimum 2 players
+&nbsp;//        if (lobbyPlayers.size() &lt; 2) {
+&nbsp;//            throw new IllegalStateException(&quot;Not enough players to start the game. Found: &quot; + lobbyPlayers.size());
+&nbsp;//        }
+&nbsp;
+&nbsp;        // Create and start the game
+<b class="nc">&nbsp;        Game game = new Game(lobby);</b>
+<b class="nc">&nbsp;        game.startGame(); // sets status to ACTIVE and assigns startTime</b>
+<b class="nc">&nbsp;        game = gameRepo.save(game);</b>
+&nbsp;
+&nbsp;        // Move all lobby participants into GameParticipants
+<b class="nc">&nbsp;        for (LobbyParticipants lp : lobbyPlayers) {</b>
+<b class="nc">&nbsp;            GameParticipants gp = new GameParticipants();</b>
+<b class="nc">&nbsp;            gp.setGame(game);</b>
+<b class="nc">&nbsp;            gp.setUser(lp.getUser());</b>
+&nbsp;            // gp.setDecal(lp.getCharacterDecal());
+<b class="nc">&nbsp;            gp.setFinalXp(0);</b>
+<b class="nc">&nbsp;            gameParticipantsRepo.save(gp);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Update lobby status
+<b class="nc">&nbsp;        lobby.setStatus(IN_GAME);</b>
+<b class="nc">&nbsp;        lobbiesRepo.save(lobby);</b>
+&nbsp;
+&nbsp;        // CREATE THE GAME SESSION
+<b class="nc">&nbsp;        GameSession gameSession = GameManager.createGame(game, lobbyPlayers, sessionService);</b>
+&nbsp;
+&nbsp;        // START THE GAME SESSION
+<b class="nc">&nbsp;        gameSession.startGame();</b>
+&nbsp;
+<b class="nc">&nbsp;        log.info(&quot;Game {} created from lobby {} with {} players.&quot;,</b>
+<b class="nc">&nbsp;                game.getGameId(), lobby.getId(), lobbyPlayers.size());</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 02:01</div>
+</div>
+</body>
+</html>

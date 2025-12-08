@@ -1,0 +1,94 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > BeastiaryRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Beastiary</a>
+</div>
+
+<h1>Coverage Summary for Class: BeastiaryRepository (com.mimicry.Beastiary)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">BeastiaryRepository</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Beastiary;
+&nbsp;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import com.mimicry.User.User;
+&nbsp;import com.mimicry.Monster.Monster;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;/**
+&nbsp; * Repository interface for managing Beastiary entries in the database.
+&nbsp; * Provides methods to query a player&#39;s Beastiary, check discoveries, and retrieve specific entries.
+&nbsp; * Extends JpaRepository to inherit standard CRUD operations.
+&nbsp; *
+&nbsp; * AUTHOR: ANNA HLUSAK
+&nbsp; */
+&nbsp;public interface BeastiaryRepository extends JpaRepository&lt;Beastiary, Long&gt; {
+&nbsp;    // Find all entries for a given player.
+&nbsp;    List&lt;Beastiary&gt; findByPlayer(User player);
+&nbsp;
+&nbsp;    // Find a specific monster for a player.
+&nbsp;    Optional&lt;Beastiary&gt; findByPlayerAndMonster(User player, Monster monster);
+&nbsp;
+&nbsp;    // Check if player already discovered this monster.
+&nbsp;    boolean existsByPlayerAndMonster(User player, Monster monster);
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 02:01</div>
+</div>
+</body>
+</html>

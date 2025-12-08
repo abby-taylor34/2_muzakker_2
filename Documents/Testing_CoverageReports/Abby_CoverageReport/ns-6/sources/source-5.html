@@ -1,0 +1,155 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > LobbiesRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Lobbies</a>
+</div>
+
+<h1>Coverage Summary for Class: LobbiesRepository (com.mimicry.Lobbies)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">LobbiesRepository</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Lobbies;
+&nbsp;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import org.springframework.data.jpa.repository.Query;
+&nbsp;import org.springframework.stereotype.Repository;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;/**
+&nbsp; * Author: Anna Hlusak
+&nbsp; * Date: 10/03/2025
+&nbsp; *
+&nbsp; * LobbiesRepository provides database access and query operations
+&nbsp; * for {@link Lobbies} entities. It extends Spring Data JPA’s
+&nbsp; * {@link JpaRepository}, allowing for standard CRUD functionality and
+&nbsp; * several custom queries related to lobby ownership, visibility, and status.
+&nbsp; *
+&nbsp; * All data managed by this repository corresponds to the &lt;b&gt;Lobbies&lt;/b&gt;
+&nbsp; * table in the connected MySQL database.
+&nbsp; */
+&nbsp;@Repository
+&nbsp;public interface LobbiesRepository extends JpaRepository&lt;Lobbies, Long&gt; {
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Retrieves a lobby using its unique lobby code.
+&nbsp;     *
+&nbsp;     * @param lobbyCode The numeric code assigned to the lobby.
+&nbsp;     * @return An {@link Optional} containing the {@link Lobbies} entity if found,
+&nbsp;     *         or an empty optional otherwise.
+&nbsp;     */
+&nbsp;    Optional&lt;Lobbies&gt; findByLobbyCode(int lobbyCode);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Checks if a user already owns a lobby.
+&nbsp;     *
+&nbsp;     * @param ownerId The ID of the user to check.
+&nbsp;     * @return {@code true} if the user owns a lobby; {@code false} otherwise.
+&nbsp;     */
+&nbsp;    boolean existsByOwnerId(Long ownerId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Retrieves all lobbies created by a specific owner.
+&nbsp;     *
+&nbsp;     * @param ownerId The ID of the lobby owner.
+&nbsp;     * @return A list of {@link Lobbies} owned by the specified user.
+&nbsp;     */
+&nbsp;    Optional&lt;Lobbies&gt; findByOwnerId(Long ownerId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Retrieves all public lobbies currently in the WAITING state.
+&nbsp;     * This is primarily used for the public lobby browser on the frontend.
+&nbsp;     *
+&nbsp;     * @return A list of {@link Lobbies} that are public and waiting for players.
+&nbsp;     */
+&nbsp;    @Query(&quot;SELECT l FROM Lobbies l WHERE l.isPrivate = false AND l.status = &#39;WAITING&#39;&quot;)
+&nbsp;    List&lt;Lobbies&gt; findWaitingPublicLobbies();
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Finds all lobbies by a specific status (e.g., WAITING, IN_GAME, CLOSED).
+&nbsp;     *
+&nbsp;     * @param status The {@link Lobbies.LobbyStatus} to filter by.
+&nbsp;     * @return A list of {@link Lobbies} matching the provided status.
+&nbsp;     */
+&nbsp;    List&lt;Lobbies&gt; findByStatus(Lobbies.LobbyStatus status);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Counts the number of participants currently in a specific lobby.
+&nbsp;     *
+&nbsp;     * @param lobbyId the ID of the lobby to count participants for
+&nbsp;     * @return the number of players currently in that lobby
+&nbsp;     */
+&nbsp;    @Query(&quot;SELECT COUNT(lp) FROM LobbyParticipants lp WHERE lp.lobby.id = :lobbyId&quot;)
+&nbsp;    long countByLobbyId(Long lobbyId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * [Optional Future Method] Determines whether a user is currently
+&nbsp;     * participating in or owns any lobby.
+&nbsp;     *
+&nbsp;     * This method is currently commented out, as the logic is handled
+&nbsp;     * within the service layer instead of directly in the repository.
+&nbsp;     */
+&nbsp;    // @Query(&quot;SELECT COUNT(l) &gt; 0 FROM Lobbies l WHERE l.ownerId = :userId OR l.id IN &quot; +
+&nbsp;    //     &quot;(SELECT lp.lobby.id FROM com.mimicry.LobbyParticipants.LobbyParticipants lp WHERE lp.user.id = :userId)&quot;)
+&nbsp;    // boolean isUserInAnyLobby(@Param(&quot;userId&quot;) Long userId);
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 02:01</div>
+</div>
+</body>
+</html>

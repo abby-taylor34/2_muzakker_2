@@ -1,0 +1,554 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>publicLobbyActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.userInterface.Lobbies</a> &gt; <span class="el_source">publicLobbyActivity.java</span></div><h1>publicLobbyActivity.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.userInterface.Lobbies;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.volley.Request;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonArrayRequest;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
+
+import org.java_websocket.handshake.ServerHandshake;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+
+import cs.mimicry.mimicryfrontend.R;
+import cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo.LobbyInfo;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
+import cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo.LobbyWebSocketManager;
+import cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo.LobbyWebsocketListener;
+import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
+import cs.mimicry.mimicryfrontend.userInterface.Lobbies.WaitingRoom.LobbyWaitingRoomActivity;
+
+/**
+ * Activity for browsing and joining public lobbies.
+ *
+ * Flow:
+ * 1. Load public lobbies from REST API
+ * 2. User clicks &quot;Join&quot; on a lobby
+ * 3. Send POST request to /api/lobby-participants/join
+ * 4. On success, connect to WebSocket
+ * 5. Navigate to waiting room
+ */
+<span class="nc" id="L46">public class publicLobbyActivity extends AppCompatActivity implements LobbyWebsocketListener {</span>
+
+    private static final String TAG = &quot;PublicLobbyActivity&quot;;
+    private static final String BASE_URL = &quot;http://coms-3090-035.class.las.iastate.edu:8080&quot;;
+    private static final String WS_URL = &quot;ws://coms-3090-035.class.las.iastate.edu:8080/ws/lobby&quot;;
+    private static final String LOBBIES_URL = BASE_URL + &quot;/lobbies&quot;;
+    private static final String JOIN_URL = BASE_URL + &quot;/api/lobby-participants/join&quot;;
+
+    private Button goToPrivateLobby;
+    private LinearLayout lobbyListContainer;
+    private Button publicLobbyBackButton;
+    private TextView emptyStateText;
+
+    private UserModel userModel;
+    private LobbyInfo joiningLobby;
+<span class="nc" id="L61">    private boolean isJoiningLobby = false;</span>
+
+    /**
+     *
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  &lt;b&gt;&lt;i&gt;Note: Otherwise it is null.&lt;/i&gt;&lt;/b&gt;
+     *
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L72">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L73">        setContentView(R.layout.activity_public_lobby);</span>
+
+        // Get user from intent
+<span class="nc" id="L76">        Intent userIntent = getIntent();</span>
+<span class="nc" id="L77">        userModel = (UserModel) userIntent.getParcelableExtra(&quot;StartPageToPublicJoin&quot;);</span>
+
+<span class="nc bnc" id="L79" title="All 2 branches missed.">        if (userModel == null) {</span>
+<span class="nc" id="L80">            Toast.makeText(this, &quot;Error: User information missing&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L81">            finish();</span>
+<span class="nc" id="L82">            return;</span>
+        }
+
+<span class="nc" id="L85">        Log.d(TAG, &quot;User: &quot; + userModel.getUsername() + &quot; (ID: &quot; + userModel.getId() + &quot;)&quot;);</span>
+
+        // Set this activity as the WebSocket listener
+<span class="nc" id="L88">        LobbyWebSocketManager.getInstance().setWebSocketListener(this);</span>
+
+<span class="nc" id="L90">        initializeViews();</span>
+<span class="nc" id="L91">        loadPublicLobbies();</span>
+<span class="nc" id="L92">    }</span>
+
+    /**
+     * This method initializes the view since the onCreate method was getting quite large
+     */
+    private void initializeViews() {
+<span class="nc" id="L98">        lobbyListContainer = findViewById(R.id.linLay);</span>
+<span class="nc" id="L99">        goToPrivateLobby = findViewById(R.id.go_to_private_lobby_button);</span>
+<span class="nc" id="L100">        publicLobbyBackButton = findViewById(R.id.public_lobby_back_button);</span>
+
+        // Add empty state text (you may need to add this to your XML layout)
+<span class="nc" id="L103">        emptyStateText = new TextView(this);</span>
+<span class="nc" id="L104">        emptyStateText.setText(&quot;No public lobbies available. Create one!&quot;);</span>
+<span class="nc" id="L105">        emptyStateText.setPadding(20, 20, 20, 20);</span>
+<span class="nc" id="L106">        emptyStateText.setVisibility(View.GONE);</span>
+<span class="nc" id="L107">        lobbyListContainer.addView(emptyStateText);</span>
+
+<span class="nc" id="L109">        goToPrivateLobby.setOnClickListener(v -&gt; navigateToPrivateLobby());</span>
+<span class="nc" id="L110">        publicLobbyBackButton.setOnClickListener(v -&gt; navigateBack());</span>
+<span class="nc" id="L111">    }</span>
+
+    /**
+     * Load all public lobbies from the backend
+     */
+    private void loadPublicLobbies() {
+<span class="nc" id="L117">        Log.d(TAG, &quot;Loading public lobbies...&quot;);</span>
+
+<span class="nc" id="L119">        JsonArrayRequest request = new JsonArrayRequest(</span>
+                Request.Method.GET,
+                LOBBIES_URL + &quot;/public&quot;,
+                null,
+                this::handleLobbiesResponse,
+                this::handleLobbiesError
+        );
+
+<span class="nc" id="L127">        Volley.newRequestQueue(this).add(request);</span>
+<span class="nc" id="L128">    }</span>
+
+    /**
+     * Handle successful lobbies response
+     */
+    private void handleLobbiesResponse(JSONArray response) {
+<span class="nc" id="L134">        runOnUiThread(() -&gt; {</span>
+            // Clear existing views except empty state text
+<span class="nc" id="L136">            int childCount = lobbyListContainer.getChildCount();</span>
+<span class="nc bnc" id="L137" title="All 2 branches missed.">            if (childCount &gt; 1) {</span>
+<span class="nc" id="L138">                lobbyListContainer.removeViews(1, childCount - 1);</span>
+            }
+
+            try {
+<span class="nc" id="L142">                Log.d(TAG, &quot;Received &quot; + response.length() + &quot; lobbies&quot;);</span>
+
+<span class="nc bnc" id="L144" title="All 2 branches missed.">                if (response.length() == 0) {</span>
+<span class="nc" id="L145">                    emptyStateText.setVisibility(View.VISIBLE);</span>
+<span class="nc" id="L146">                    return;</span>
+                }
+
+<span class="nc" id="L149">                emptyStateText.setVisibility(View.GONE);</span>
+
+<span class="nc bnc" id="L151" title="All 2 branches missed.">                for (int i = 0; i &lt; response.length(); i++) {</span>
+<span class="nc" id="L152">                    JSONObject lobby = response.getJSONObject(i);</span>
+
+                    // Only display public lobbies that aren't full
+<span class="nc" id="L155">                    boolean isPrivate = lobby.optBoolean(&quot;isPrivate&quot;, false);</span>
+<span class="nc" id="L156">                    int playerCount = lobby.optInt(&quot;playerCount&quot;, 0);</span>
+<span class="nc" id="L157">                    int maxPlayers = lobby.optInt(&quot;maxPlayers&quot;, 4);</span>
+<span class="nc" id="L158">                    String status = lobby.optString(&quot;status&quot;, &quot;WAITING&quot;);</span>
+
+<span class="nc bnc" id="L160" title="All 6 branches missed.">                    if (!isPrivate &amp;&amp; playerCount &lt; maxPlayers &amp;&amp; &quot;WAITING&quot;.equals(status)) {</span>
+<span class="nc" id="L161">                        createLobbyRow(lobby);</span>
+                    }
+                }
+
+<span class="nc" id="L165">            } catch (JSONException e) {</span>
+<span class="nc" id="L166">                Log.e(TAG, &quot;Error parsing lobbies&quot;, e);</span>
+<span class="nc" id="L167">                Toast.makeText(this, &quot;Error loading lobbies&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L168">            }</span>
+<span class="nc" id="L169">        });</span>
+<span class="nc" id="L170">    }</span>
+
+    /**
+     * Handle error loading lobbies
+     */
+    private void handleLobbiesError(VolleyError error) {
+<span class="nc" id="L176">        Log.e(TAG, &quot;Error fetching lobbies&quot;, error);</span>
+<span class="nc" id="L177">        runOnUiThread(() -&gt; {</span>
+<span class="nc" id="L178">            String message = &quot;Error loading lobbies&quot;;</span>
+<span class="nc bnc" id="L179" title="All 2 branches missed.">            if (error.networkResponse != null) {</span>
+<span class="nc" id="L180">                message += &quot; (Code: &quot; + error.networkResponse.statusCode + &quot;)&quot;;</span>
+            }
+<span class="nc" id="L182">            Toast.makeText(this, message, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L183">            emptyStateText.setText(&quot;Error loading lobbies. Pull to refresh.&quot;);</span>
+<span class="nc" id="L184">            emptyStateText.setVisibility(View.VISIBLE);</span>
+<span class="nc" id="L185">        });</span>
+<span class="nc" id="L186">    }</span>
+
+    /**
+     * Create a row displaying lobby information with join button
+     */
+    private void createLobbyRow(JSONObject lobbyJson) {
+        try {
+<span class="nc" id="L193">            int lobbyCode = lobbyJson.getInt(&quot;lobbyCode&quot;);</span>
+<span class="nc" id="L194">            int playerCount = lobbyJson.optInt(&quot;playerCount&quot;, 0);</span>
+<span class="nc" id="L195">            int maxPlayers = lobbyJson.optInt(&quot;maxPlayers&quot;, 4);</span>
+<span class="nc" id="L196">            String lobbyName = lobbyJson.optString(&quot;name&quot;, &quot;Lobby &quot; + lobbyCode);</span>
+
+<span class="nc" id="L198">            LinearLayout row = new LinearLayout(this);</span>
+<span class="nc" id="L199">            row.setOrientation(LinearLayout.HORIZONTAL);</span>
+<span class="nc" id="L200">            row.setPadding(16, 16, 16, 16);</span>
+<span class="nc" id="L201">            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(</span>
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+<span class="nc" id="L205">            params.setMargins(0, 8, 0, 8);</span>
+<span class="nc" id="L206">            row.setLayoutParams(params);</span>
+<span class="nc" id="L207">            row.setBackgroundResource(android.R.drawable.dialog_holo_light_frame);</span>
+
+            // Lobby name/code
+<span class="nc" id="L210">            TextView lobbyInfoText = new TextView(this);</span>
+<span class="nc" id="L211">            lobbyInfoText.setText(lobbyName + &quot;\nCode: &quot; + lobbyCode);</span>
+<span class="nc" id="L212">            lobbyInfoText.setTextSize(16);</span>
+<span class="nc" id="L213">            lobbyInfoText.setLayoutParams(new LinearLayout.LayoutParams(</span>
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 2f
+            ));
+
+            // Player count
+<span class="nc" id="L218">            TextView playerCountText = new TextView(this);</span>
+<span class="nc" id="L219">            playerCountText.setText(playerCount + &quot;/&quot; + maxPlayers);</span>
+<span class="nc" id="L220">            playerCountText.setTextSize(16);</span>
+<span class="nc" id="L221">            playerCountText.setLayoutParams(new LinearLayout.LayoutParams(</span>
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+            ));
+
+            // Join button
+<span class="nc" id="L226">            Button joinButton = new Button(this);</span>
+<span class="nc" id="L227">            joinButton.setText(&quot;Join&quot;);</span>
+<span class="nc" id="L228">            joinButton.setLayoutParams(new LinearLayout.LayoutParams(</span>
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+            ));
+<span class="nc" id="L231">            joinButton.setOnClickListener(v -&gt; joinLobby(lobbyJson));</span>
+
+<span class="nc" id="L233">            row.addView(lobbyInfoText);</span>
+<span class="nc" id="L234">            row.addView(playerCountText);</span>
+<span class="nc" id="L235">            row.addView(joinButton);</span>
+
+<span class="nc" id="L237">            lobbyListContainer.addView(row);</span>
+
+<span class="nc" id="L239">        } catch (JSONException e) {</span>
+<span class="nc" id="L240">            Log.e(TAG, &quot;Error creating lobby row&quot;, e);</span>
+<span class="nc" id="L241">        }</span>
+<span class="nc" id="L242">    }</span>
+
+    /**
+     * Join a lobby using the REST API, then connect to WebSocket
+     */
+    private void joinLobby(JSONObject lobbyJson) {
+<span class="nc bnc" id="L248" title="All 2 branches missed.">        if (isJoiningLobby) {</span>
+<span class="nc" id="L249">            Log.d(TAG, &quot;Already joining a lobby, ignoring duplicate request&quot;);</span>
+<span class="nc" id="L250">            return;</span>
+        }
+
+        try {
+<span class="nc" id="L254">            isJoiningLobby = true;</span>
+
+            // Parse lobby information
+<span class="nc" id="L257">            int lobbyCode = lobbyJson.getInt(&quot;lobbyCode&quot;);</span>
+<span class="nc" id="L258">            Long lobbyId = lobbyJson.getLong(&quot;id&quot;);</span>
+
+<span class="nc" id="L260">            Log.d(TAG, &quot;Attempting to join lobby - Code: &quot; + lobbyCode + &quot;, ID: &quot; + lobbyId);</span>
+
+            // Create LobbyInfo object for later use
+<span class="nc" id="L263">            joiningLobby = new LobbyInfo();</span>
+<span class="nc" id="L264">            joiningLobby.setLobbyCode(lobbyCode);</span>
+<span class="nc" id="L265">            joiningLobby.setId(lobbyId);</span>
+<span class="nc" id="L266">            joiningLobby.setName(lobbyJson.optString(&quot;name&quot;, &quot;Lobby &quot; + lobbyCode));</span>
+<span class="nc" id="L267">            joiningLobby.setPrivate(false);</span>
+<span class="nc" id="L268">            joiningLobby.setCurrentPlayers(lobbyJson.optInt(&quot;playerCount&quot;, 0));</span>
+<span class="nc" id="L269">            joiningLobby.setMaxPlayers(lobbyJson.optInt(&quot;maxPlayers&quot;, 4));</span>
+<span class="nc" id="L270">            joiningLobby.setOwnerId(lobbyJson.getLong(&quot;ownerId&quot;));</span>
+<span class="nc" id="L271">            joiningLobby.setStatus(lobbyJson.optString(&quot;status&quot;, &quot;WAITING&quot;));</span>
+
+            // Build URL with query parameters
+<span class="nc" id="L274">            String url = JOIN_URL + &quot;?lobbyCode=&quot; + lobbyCode + &quot;&amp;userId=&quot; + userModel.getId();</span>
+
+<span class="nc" id="L276">            Log.d(TAG, &quot;Sending join request to: &quot; + url);</span>
+<span class="nc" id="L277">            Toast.makeText(this, &quot;Joining lobby...&quot;, Toast.LENGTH_SHORT).show();</span>
+
+            // Send POST request to join lobby
+<span class="nc" id="L280">            JsonObjectRequest request = new JsonObjectRequest(</span>
+                    Request.Method.POST,
+                    url,
+                    null,
+<span class="nc" id="L284">                    response -&gt; handleJoinSuccess(response),</span>
+<span class="nc" id="L285">                    error -&gt; handleJoinError(error)</span>
+            );
+
+<span class="nc" id="L288">            Volley.newRequestQueue(this).add(request);</span>
+
+<span class="nc" id="L290">            navigateToWaitingRoom();</span>
+
+<span class="nc" id="L292">        } catch (JSONException e) {</span>
+<span class="nc" id="L293">            Log.e(TAG, &quot;Error parsing lobby info&quot;, e);</span>
+<span class="nc" id="L294">            Toast.makeText(this, &quot;Error joining lobby&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L295">            isJoiningLobby = false;</span>
+<span class="nc" id="L296">        }</span>
+<span class="nc" id="L297">    }</span>
+
+    /**
+     * Handle successful join response from REST API
+     */
+    private void handleJoinSuccess(JSONObject response) {
+<span class="nc" id="L303">        runOnUiThread(() -&gt; {</span>
+            try {
+<span class="nc" id="L305">                Log.d(TAG, &quot;Successfully joined lobby via REST API: &quot; + response.toString());</span>
+
+                // Now connect to WebSocket for real-time updates
+<span class="nc" id="L308">                connectToWebSocket();</span>
+
+<span class="nc bnc" id="L310" title="All 2 branches missed.">                if (joiningLobby == null) {</span>
+<span class="nc" id="L311">                    Log.e(TAG, &quot;Cannot join session: currentLobby is null&quot;);</span>
+<span class="nc" id="L312">                    return;</span>
+                }
+
+//                if (hasJoinedLobby) {
+//                    Log.d(TAG, &quot;Already joined lobby session, skipping&quot;);
+//                    return;
+//                }
+
+<span class="nc" id="L320">                Log.d(TAG, &quot;Joining lobby session - userId: &quot; + userModel.getId() +</span>
+<span class="nc" id="L321">                        &quot;, lobbyCode: &quot; + joiningLobby.getLobbyCode());</span>
+
+<span class="nc" id="L323">                LobbyWebSocketManager.getInstance().sendJoinLobby(</span>
+<span class="nc" id="L324">                        (long) userModel.getId(),</span>
+<span class="nc" id="L325">                        joiningLobby.getLobbyCode()</span>
+                );
+<span class="nc" id="L327">                System.out.println(&quot;hello I am working&quot;);</span>
+
+                //hasJoinedLobby = true;
+
+<span class="nc" id="L331">            } catch (Exception e) {</span>
+<span class="nc" id="L332">                Log.e(TAG, &quot;Error processing join success&quot;, e);</span>
+<span class="nc" id="L333">                Toast.makeText(this, &quot;Error connecting to lobby&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L334">                isJoiningLobby = false;</span>
+<span class="nc" id="L335">            }</span>
+<span class="nc" id="L336">        });</span>
+<span class="nc" id="L337">    }</span>
+
+    /**
+     * Handle error joining lobby
+     */
+    private void handleJoinError(VolleyError error) {
+<span class="nc" id="L343">        runOnUiThread(() -&gt; {</span>
+<span class="nc" id="L344">            isJoiningLobby = false;</span>
+
+<span class="nc" id="L346">            String message = &quot;Failed to join lobby&quot;;</span>
+<span class="nc bnc" id="L347" title="All 2 branches missed.">            if (error.networkResponse != null) {</span>
+<span class="nc" id="L348">                int statusCode = error.networkResponse.statusCode;</span>
+<span class="nc" id="L349">                String responseBody = new String(error.networkResponse.data);</span>
+
+<span class="nc" id="L351">                Log.e(TAG, &quot;Join error - Status: &quot; + statusCode + &quot;, Body: &quot; + responseBody);</span>
+
+<span class="nc bnc" id="L353" title="All 2 branches missed.">                if (statusCode == 400) {</span>
+<span class="nc bnc" id="L354" title="All 2 branches missed.">                    if (responseBody.contains(&quot;full&quot;)) {</span>
+<span class="nc" id="L355">                        message = &quot;Lobby is full&quot;;</span>
+<span class="nc bnc" id="L356" title="All 2 branches missed.">                    } else if (responseBody.contains(&quot;not found&quot;)) {</span>
+<span class="nc" id="L357">                        message = &quot;Lobby not found&quot;;</span>
+                    }
+                }
+            }
+
+<span class="nc" id="L362">            Log.e(TAG, message, error);</span>
+<span class="nc" id="L363">            Toast.makeText(this, message, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L364">        });</span>
+<span class="nc" id="L365">    }</span>
+
+    /**
+     * Connect to WebSocket for real-time lobby updates
+     */
+    private void connectToWebSocket() {
+        try {
+            // Check if already connected
+<span class="nc bnc" id="L373" title="All 2 branches missed.">            if (LobbyWebSocketManager.getInstance().isConnected()) {</span>
+<span class="nc" id="L374">                Log.d(TAG, &quot;WebSocket already connected, navigating to waiting room&quot;);</span>
+<span class="nc" id="L375">                navigateToWaitingRoom();</span>
+<span class="nc" id="L376">                return;</span>
+            }
+
+<span class="nc" id="L379">            URI serverUri = new URI(WS_URL);</span>
+<span class="nc" id="L380">            LobbyWebSocketManager.getInstance().connectWebSocket(serverUri);</span>
+
+<span class="nc" id="L382">            Log.d(TAG, &quot;Connecting to WebSocket: &quot; + WS_URL);</span>
+<span class="nc" id="L383">            Toast.makeText(this, &quot;Connecting to lobby...&quot;, Toast.LENGTH_SHORT).show();</span>
+
+<span class="nc" id="L385">        } catch (URISyntaxException e) {</span>
+<span class="nc" id="L386">            Log.e(TAG, &quot;Invalid WebSocket URI&quot;, e);</span>
+<span class="nc" id="L387">            Toast.makeText(this, &quot;Connection error&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L388">            isJoiningLobby = false;</span>
+<span class="nc" id="L389">        }</span>
+<span class="nc" id="L390">    }</span>
+
+    /**
+     * Navigate to the lobby waiting room
+     */
+    private void navigateToWaitingRoom() {
+<span class="nc bnc" id="L396" title="All 2 branches missed.">        if (joiningLobby == null) {</span>
+<span class="nc" id="L397">            Log.e(TAG, &quot;Cannot navigate: joiningLobby is null&quot;);</span>
+<span class="nc" id="L398">            isJoiningLobby = false;</span>
+<span class="nc" id="L399">            return;</span>
+        }
+
+<span class="nc" id="L402">        Log.d(TAG, &quot;Navigating to waiting room for lobby: &quot; + joiningLobby.getLobbyCode());</span>
+
+<span class="nc" id="L404">        Intent intent = new Intent(publicLobbyActivity.this, LobbyWaitingRoomActivity.class);</span>
+<span class="nc" id="L405">        intent.putExtra(&quot;user&quot;, userModel);</span>
+<span class="nc" id="L406">        intent.putExtra(&quot;lobbyInfo&quot;, joiningLobby);</span>
+<span class="nc" id="L407">        startActivity(intent);</span>
+<span class="nc" id="L408">        finish(); // Finish this activity so user can't go back</span>
+<span class="nc" id="L409">    }</span>
+
+    /**
+     * Navigate to private lobby activity
+     */
+    private void navigateToPrivateLobby() {
+<span class="nc" id="L415">        Intent intent = new Intent(publicLobbyActivity.this, privateLobbyActivity.class);</span>
+<span class="nc" id="L416">        intent.putExtra(&quot;UserInfoToEdit&quot;, userModel);</span>
+<span class="nc" id="L417">        startActivity(intent);</span>
+<span class="nc" id="L418">    }</span>
+
+    /**
+     * Navigate back to main activity
+     */
+    private void navigateBack() {
+<span class="nc" id="L424">        LobbyWebSocketManager.disconnectWebSocket();</span>
+<span class="nc" id="L425">        Intent intent = new Intent(publicLobbyActivity.this, MainActivity.class);</span>
+<span class="nc" id="L426">        intent.putExtra(&quot;UserInfoToStart&quot;, userModel);</span>
+<span class="nc" id="L427">        startActivity(intent);</span>
+<span class="nc" id="L428">        finish();</span>
+<span class="nc" id="L429">    }</span>
+
+    // WEBSOCKET LISTENERS
+
+    /**
+     *
+     * @param handshakedata Information about the server handshake.
+     */
+    @Override
+    public void onWebSocketOpen(ServerHandshake handshakedata) {
+<span class="nc" id="L439">        runOnUiThread(() -&gt; {</span>
+<span class="nc" id="L440">            Log.d(TAG, &quot;WebSocket connected - Status: &quot; + handshakedata.getHttpStatus());</span>
+
+            // Navigate to waiting room immediately
+            // The REST API already handled joining the lobby
+<span class="nc" id="L444">            Toast.makeText(this, &quot;Connected to lobby!&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L445">            navigateToWaitingRoom();</span>
+<span class="nc" id="L446">        });</span>
+<span class="nc" id="L447">    }</span>
+
+    /**
+     * Utilizes a switch statement to go to each message in the publicLobbyActivity
+     * @param message The received WebSocket message.
+     */
+    @Override
+    public void onWebSocketMessage(String message) {
+<span class="nc" id="L455">        runOnUiThread(() -&gt; {</span>
+            try {
+<span class="nc" id="L457">                Log.d(TAG, &quot;Received WebSocket message: &quot; + message);</span>
+<span class="nc" id="L458">                JSONObject json = new JSONObject(message);</span>
+<span class="nc" id="L459">                String type = json.optString(&quot;type&quot;, &quot;&quot;);</span>
+
+                // Handle any pre-navigation messages
+<span class="nc bnc" id="L462" title="All 3 branches missed.">                switch (type) {</span>
+                    case &quot;join_success&quot;:
+                        //System.out.println(&quot;I'm recieving a message&quot;);
+<span class="nc" id="L465">                        handleJoinSuccess(json);</span>
+<span class="nc" id="L466">                        break;</span>
+                    case &quot;error&quot;:
+<span class="nc" id="L468">                        handleWebSocketError(json);</span>
+<span class="nc" id="L469">                        break;</span>
+                    default:
+<span class="nc" id="L471">                        Log.d(TAG, &quot;Received message type: &quot; + type);</span>
+                }
+<span class="nc" id="L473">            } catch (JSONException e) {</span>
+<span class="nc" id="L474">                Log.e(TAG, &quot;Error parsing WebSocket message&quot;, e);</span>
+<span class="nc" id="L475">            }</span>
+<span class="nc" id="L476">        });</span>
+<span class="nc" id="L477">    }</span>
+
+    /**
+     * Handle WebSocket error messages
+     */
+    private void handleWebSocketError(JSONObject json) throws JSONException {
+<span class="nc" id="L483">        String errorMessage = json.optString(&quot;message&quot;, &quot;Unknown error&quot;);</span>
+<span class="nc" id="L484">        Toast.makeText(this, &quot;Error: &quot; + errorMessage, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L485">        Log.e(TAG, &quot;WebSocket error: &quot; + errorMessage);</span>
+
+<span class="nc" id="L487">        isJoiningLobby = false;</span>
+<span class="nc" id="L488">        LobbyWebSocketManager.disconnectWebSocket();</span>
+<span class="nc" id="L489">    }</span>
+
+    /**
+     *
+     * @param code   The status code indicating the reason for closure.
+     * @param reason A human-readable explanation for the closure.
+     * @param remote Indicates whether the closure was initiated by the remote endpoint.
+     */
+    @Override
+    public void onWebSocketClose(int code, String reason, boolean remote) {
+<span class="nc" id="L499">        runOnUiThread(() -&gt; {</span>
+<span class="nc bnc" id="L500" title="All 2 branches missed.">            String closedBy = remote ? &quot;server&quot; : &quot;client&quot;;</span>
+<span class="nc" id="L501">            Log.d(TAG, &quot;WebSocket closed by &quot; + closedBy + &quot; - Code: &quot; + code + &quot;, Reason: &quot; + reason);</span>
+
+            // Only show toast if we weren't expecting the close and activity is still active
+<span class="nc bnc" id="L504" title="All 6 branches missed.">            if (remote &amp;&amp; !isFinishing() &amp;&amp; isJoiningLobby) {</span>
+<span class="nc" id="L505">                Toast.makeText(this, &quot;Connection closed&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L506">                isJoiningLobby = false;</span>
+            }
+<span class="nc" id="L508">        });</span>
+<span class="nc" id="L509">    }</span>
+
+    /**
+     *
+     * @param ex The exception that describes the error.
+     */
+    @Override
+    public void onWebSocketError(Exception ex) {
+<span class="nc" id="L517">        runOnUiThread(() -&gt; {</span>
+<span class="nc" id="L518">            Log.e(TAG, &quot;WebSocket error occurred&quot;, ex);</span>
+
+<span class="nc bnc" id="L520" title="All 2 branches missed.">            if (!isFinishing()) {</span>
+<span class="nc" id="L521">                Toast.makeText(this, &quot;Connection error: &quot; + ex.getMessage(),</span>
+<span class="nc" id="L522">                        Toast.LENGTH_LONG).show();</span>
+            }
+
+<span class="nc" id="L525">            isJoiningLobby = false;</span>
+<span class="nc" id="L526">        });</span>
+<span class="nc" id="L527">    }</span>
+
+    /**
+     * checks to see if the websocket is resumed
+     */
+    @Override
+    protected void onResume() {
+<span class="nc" id="L534">        super.onResume();</span>
+        // Reset joining flag when returning to this activity
+<span class="nc" id="L536">        isJoiningLobby = false;</span>
+        // Reload lobbies to get updated state
+<span class="nc" id="L538">        loadPublicLobbies();</span>
+<span class="nc" id="L539">    }</span>
+
+    /**
+     * Destroys the websocket listener
+     */
+    @Override
+    protected void onDestroy() {
+<span class="nc" id="L546">        super.onDestroy();</span>
+        // Only disconnect if we're not navigating to the waiting room
+<span class="nc bnc" id="L548" title="All 2 branches missed.">        if (!isJoiningLobby) {</span>
+<span class="nc" id="L549">            Log.d(TAG, &quot;Activity finishing, cleaning up&quot;);</span>
+<span class="nc" id="L550">            LobbyWebSocketManager.getInstance().setWebSocketListener(null);</span>
+        }
+<span class="nc" id="L552">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

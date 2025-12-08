@@ -1,0 +1,206 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > NotificationDTO</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Notifications</a>
+</div>
+
+<h1>Coverage Summary for Class: NotificationDTO (com.mimicry.Notifications)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">NotificationDTO</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/35)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Notifications;
+&nbsp;
+&nbsp;import java.util.Date;
+&nbsp;
+&nbsp;/**
+&nbsp; * @Author: Abby Taylor
+&nbsp; * @Date: 11/06/2025
+&nbsp; *
+&nbsp; * NotificationDTO makes it so the Notifications objects are all loaded and ready to go before any type
+&nbsp; * of parsing and manipulation. This makes it so no proxy errors are seen.
+&nbsp; */
+&nbsp;public class NotificationDTO {
+&nbsp;    /*
+&nbsp;    Everything follows the same structure of a Notifications object
+&nbsp;     */
+&nbsp;    private Long id;
+&nbsp;    private String fromUsername;
+&nbsp;    private String toUsername;
+&nbsp;    private String message;
+&nbsp;    private boolean isRead;
+&nbsp;    private Date timestamp;
+&nbsp;    private NotificationsType type;
+&nbsp;    /*
+&nbsp;    Storing and utilizing the fromId to toId for Friends functioning in the frontend.
+&nbsp;     */
+&nbsp;    private Long fromId;
+&nbsp;    private Long toId;
+&nbsp;    /*
+&nbsp;    Storing the UserNotifications id allows for lazy loading so nothing get&#39;s lost.
+&nbsp;     */
+&nbsp;    private Long userNotificationsId;
+&nbsp;
+&nbsp;    //default constructor
+<b class="nc">&nbsp;    public NotificationDTO() {}</b>
+&nbsp;
+&nbsp;    /*
+&nbsp;    Constructor from the entity. This takes a Notifications object and creates a DTO object
+&nbsp;    from the given information. It also finds the UserNotifications container for the user
+&nbsp;    and then makes sure it exists.
+&nbsp;     */
+&nbsp;    public static NotificationDTO fromEntity(Notifications notification) {
+<b class="nc">&nbsp;        NotificationDTO dto = new NotificationDTO();</b>
+<b class="nc">&nbsp;        dto.setId(notification.getId());</b>
+<b class="nc">&nbsp;        dto.setFromUsername(notification.getFromUsername());</b>
+<b class="nc">&nbsp;        dto.setToUsername(notification.getToUsername());</b>
+<b class="nc">&nbsp;        dto.setMessage(notification.getMessage());</b>
+<b class="nc">&nbsp;        dto.setRead(notification.isRead());</b>
+<b class="nc">&nbsp;        dto.setTimestamp(notification.getTimestamp());</b>
+<b class="nc">&nbsp;        dto.setType(notification.getType());</b>
+<b class="nc">&nbsp;        dto.setFromId(notification.getFromUserId());</b>
+<b class="nc">&nbsp;        dto.setToId(notification.getToUserId());</b>
+<b class="nc">&nbsp;        UserNotifications container = notification.getUserNotifications();</b>
+<b class="nc">&nbsp;        if (container != null) {</b>
+<b class="nc">&nbsp;            dto.setUserNotificationsId(container.getId());</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return dto;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /*
+&nbsp;    Various getters and setters
+&nbsp;     */
+<b class="nc">&nbsp;    public Long getId() { return id; }</b>
+<b class="nc">&nbsp;    public void setId(Long id) { this.id = id; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public String getFromUsername() { return fromUsername; }</b>
+<b class="nc">&nbsp;    public void setFromUsername(String fromUsername) { this.fromUsername = fromUsername; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public String getToUsername() { return toUsername; }</b>
+<b class="nc">&nbsp;    public void setToUsername(String toUsername) { this.toUsername = toUsername; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public String getMessage() { return message; }</b>
+<b class="nc">&nbsp;    public void setMessage(String message) { this.message = message; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public boolean isRead() { return isRead; }</b>
+<b class="nc">&nbsp;    public void setRead(boolean read) { isRead = read; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public Date getTimestamp() { return timestamp; }</b>
+<b class="nc">&nbsp;    public void setTimestamp(Date timestamp) { this.timestamp = timestamp; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public NotificationsType getType() { return type; }</b>
+<b class="nc">&nbsp;    public void setType(NotificationsType type) { this.type = type; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public Long getUserNotificationsId() { return userNotificationsId; }</b>
+<b class="nc">&nbsp;    public void setUserNotificationsId(Long userNotificationsId) { this.userNotificationsId = userNotificationsId; }</b>
+<b class="nc">&nbsp;    public Long getFromId() { return fromId; }</b>
+<b class="nc">&nbsp;    public void setFromId(Long fromId) { this.fromId = fromId; }</b>
+<b class="nc">&nbsp;    public Long getToId() { return toId; }</b>
+<b class="nc">&nbsp;    public void setToId(Long toId) { this.toId = toId; }</b>
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 02:01</div>
+</div>
+</body>
+</html>
