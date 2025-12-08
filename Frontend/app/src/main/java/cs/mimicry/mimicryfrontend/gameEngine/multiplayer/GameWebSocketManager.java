@@ -82,6 +82,11 @@ public class GameWebSocketManager {
 
     // CORRECT format based on GameWebSocketHandler.java
     public void sendMovementUpdate(Long userId, Long gameId, float x, float y, int direction) {
+        if (webSocketClient == null || !webSocketClient.isOpen()) {
+            Log.w(TAG, "WebSocket not connected. Movement update skipped.");
+            return; // or queue the message for later
+        }
+
         try {
             JSONObject message = new JSONObject();
             message.put("action", "move");
@@ -89,7 +94,6 @@ public class GameWebSocketManager {
             message.put("gameId", gameId);
             message.put("direction", direction);
 
-            // Position as nested object
             JSONObject position = new JSONObject();
             position.put("x", x);
             position.put("y", y);
@@ -101,6 +105,7 @@ public class GameWebSocketManager {
             Log.e(TAG, "Error sending movement", e);
         }
     }
+
 
     /**
      * Inner WebSocket Client class that handles the actual WebSocket connection

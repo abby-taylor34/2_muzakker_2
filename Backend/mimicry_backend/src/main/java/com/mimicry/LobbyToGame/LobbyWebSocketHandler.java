@@ -472,29 +472,31 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
      */
     public void broadcastLobbyState(Long lobbyId) {
         try {
-            Lobbies lobby = lobbiesRepo.findById(lobbyId).orElseThrow();
-            List<LobbyParticipants> participants = participantsRepo.findByLobbyId(lobbyId);
+            Lobbies lobby = lobbiesRepo.findById(lobbyId)
+                    .orElseThrow(() -> new RuntimeException("Lobby not found"));
+            List<LobbyParticipants> participants = participantsRepo.findByLobbyIdWithUser(lobbyId);
 
-            List<Map<String, Object>> players = participants.stream()
-                    .map(p -> Map.<String, Object>of(
-                            "userId", p.getUser().getId(),
-                            "username", p.getUser().getUsername(),
-                            "ready", p.isReady(),
-                            "character", p.getCharacterDecal(),
-                            "isOwner", lobby.getOwnerId() != null && lobby.getOwnerId().equals(p.getUser().getId())
-                    )).toList();
+            List<Map<String, Object>> players = participants.stream().map(p -> {
+                Map<String, Object> playerMap = new HashMap<>();
+                User user = p.getUser();
+                playerMap.put("userId", user != null ? user.getId() : null);
+                playerMap.put("username", user != null ? user.getUsername() : "Unknown");
+                playerMap.put("ready", p.isReady());
+                playerMap.put("character", p.getCharacterDecal() != null ? p.getCharacterDecal() : "");
+                playerMap.put("isOwner", lobby.getOwnerId() != null && user != null && lobby.getOwnerId().equals(user.getId()));
+                return playerMap;
+            }).toList();
 
-            Map<String, Object> state = Map.of(
-                    "type", "lobby_state",
-                    "lobbyId", lobby.getId(),
-                    "lobbyCode", lobby.getLobbyCode(),
-                    "players", players,
-                    "ownerId", lobby.getOwnerId(),
-                    "status", lobby.getStatus().name(),
-                    "playerCount", players.size(),
-                    "maxPlayers", 4,
-                    "canStart", lobby.canStartGame()
-            );
+            Map<String, Object> state = new HashMap<>();
+            state.put("type", "lobby_state");
+            state.put("lobbyId", lobby.getId());
+            state.put("lobbyCode", lobby.getLobbyCode());
+            state.put("players", players);
+            state.put("ownerId", lobby.getOwnerId());
+            state.put("status", lobby.getStatus() != null ? lobby.getStatus().name() : "WAITING");
+            state.put("playerCount", players.size());
+            state.put("maxPlayers", 4);
+            state.put("canStart", lobby.canStartGame());
 
             broadcastToLobby(lobbyId, state);
 
