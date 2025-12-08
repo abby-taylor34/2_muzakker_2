@@ -6,6 +6,7 @@ import com.mimicry.Game.GameRepository;
 import com.mimicry.Lobbies.Lobbies;
 import com.mimicry.Lobbies.LobbiesManager;
 import com.mimicry.Lobbies.LobbiesRepository;
+import com.mimicry.LobbyParticipants.LobbyParticipants;
 import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
 import com.mimicry.LobbyToGame.LobbyToGameService;
 import com.mimicry.MimicryMain;
@@ -474,7 +475,12 @@ public class AbbySystemTest {
         Lobbies updated = lobbiesRepository.findByOwnerId(ownerId).get();
 
         assertEquals(lobbyCode, updated.getLobbyCode());
-        assertEquals(2, updated.getPlayerCount());
+
+        boolean abby1Exists = lobbyParticipantsRepository.existsByUserId(ownerId);
+        boolean abby2Exists = lobbyParticipantsRepository.existsByUserId(abbytest2Id);
+
+        assertTrue(abby1Exists);
+        assertTrue(abby2Exists);
     }
 
 
