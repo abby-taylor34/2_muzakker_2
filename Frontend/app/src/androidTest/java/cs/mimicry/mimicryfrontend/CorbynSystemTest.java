@@ -3,6 +3,7 @@ package cs.mimicry.mimicryfrontend;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
+import static androidx.test.espresso.action.ViewActions.longClick;
 import static androidx.test.espresso.action.ViewActions.typeText;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.intent.Intents.intended;
@@ -241,15 +242,15 @@ public class CorbynSystemTest {
 
     /**
      * This tests the friendship system UI. Tests friend request sending and accepting
-     * between two users "perry" and "quinn". Also tests removing friend to end the test,
+     * between two users "georgie" and "callie". Also tests removing friend to end the test,
      * along with accepting friend requests within the notifications page.
      * @throws InterruptedException
      */
     @Test
     public void profileSendFriendRequestFlow() throws InterruptedException {
-        // log in with user perry
+        // log in with user georgie
         onView(withId(R.id.login_username_edt)).perform(
-                typeText("perry"), closeSoftKeyboard()
+                typeText("georgie"), closeSoftKeyboard()
         );
         onView(withId(R.id.login_password_edt)).perform(
                 typeText("123"), closeSoftKeyboard()
@@ -261,33 +262,37 @@ public class CorbynSystemTest {
         onView(withId(R.id.my_account_btn)).perform(click());
         Thread.sleep(1000);
 
-        // ensure that the user perry is loaded in UI
+        // ensure that the user georgie is loaded in UI
         onView(withId(R.id.profile_username_edt))
-                .check(matches(withText("perry")));
+                .check(matches(withText("georgie")));
 
-        // search for user quinn
+        // search for user callie
         onView(withId(R.id.profile_search_bar)).perform(
-                typeText("quinn"), closeSoftKeyboard()
+                typeText("callie"), closeSoftKeyboard()
         );
+
+        onView(withId(R.id.profile_search_btn)).perform(click());
         Thread.sleep(1000);
 
-        // ensure that quinn is loaded into the profile UI
+        // ensure that callie is loaded into the profile UI
         onView(withId(R.id.profile_username_edt))
-                .check(matches(withText("quinn")));
+                .check(matches(withText("callie")));
 
         // click add friend and confirm friend request send
         onView(withId(R.id.profile_add_friend_btn)).perform(click());
         onView(withText("Send friend request")).perform(click());
-        Thread.sleep(500);
+        Thread.sleep(1000);
 
-        // log out user perry
+        // log out user georgie
+        onView(withId(R.id.profile_back_btn)).perform(click());
+        Thread.sleep(1000);
         onView(withId(R.id.profile_back_btn)).perform(click());
         onView(withId(R.id.logout_button)).perform(click());
         onView(withText("Logout")).perform(click());
 
-        // log in again with user quinn
+        // log in again with user callie
         onView(withId(R.id.login_username_edt)).perform(
-                typeText("quinn"), closeSoftKeyboard()
+                typeText("callie"), closeSoftKeyboard()
         );
         onView(withId(R.id.login_password_edt)).perform(
                 typeText("123"), closeSoftKeyboard()
@@ -299,80 +304,73 @@ public class CorbynSystemTest {
         onView(withId(R.id.my_account_btn)).perform(click());
         Thread.sleep(1000);
 
-        // ensure that quinn is loaded into the UI
+        // ensure that callie is loaded into the UI
         onView(withId(R.id.profile_username_edt))
-                .check(matches(withText("quinn")));
+                .check(matches(withText("callie")));
 
         onView(withId(R.id.profile_notifications_btn)).perform(click());
         Thread.sleep(1000);
 
-        // click on perry's friend request and accept it
+        // click on georgie's friend request and accept it
         onView(withId(R.id.notifications_recycler_view))
                 .perform(RecyclerViewActions.actionOnItem(
-                        hasDescendant(withText("perry sent a friend request! Would you like to accept?")),
+                        hasDescendant(withText("georgie sent a friend request! Would you like to accept?")),
                         click()
                 ));
 
-        // accept perry's friend request
+        // accept georgie's friend request
         onView(withText("Accept")).perform(click());
         Thread.sleep(1000);
 
-        // clear all notifications and log out back to perry
+        // clear all notifications and log out back to georgie
         onView(withId(R.id.notifications_clear_btn)).perform(click());
-        Thread.sleep(500);
+        Thread.sleep(1000);
         onView(withId(R.id.notifications_back_btn)).perform(click());
         Thread.sleep(1000);
         onView(withId(R.id.profile_back_btn)).perform(click());
         onView(withId(R.id.logout_button)).perform(click());
         onView(withText("Logout")).perform(click());
 
-        // log into perry
+        // log into georgie
         onView(withId(R.id.login_username_edt)).perform(
-                typeText("perry"), closeSoftKeyboard()
+                typeText("georgie"), closeSoftKeyboard()
         );
         onView(withId(R.id.login_password_edt)).perform(
                 typeText("123"), closeSoftKeyboard()
         );
-
+        onView(withId(R.id.login_login_btn)).perform(click());
+        onView(withId(R.id.my_account_btn)).perform(click());
+        Thread.sleep(1000);
         onView(withId(R.id.profile_notifications_btn)).perform(click());
         Thread.sleep(1000);
 
-        // check for friend request accept from quinn
+        // check for friend request accept from callie
         onView(withId(R.id.notifications_recycler_view))
-                .check(matches(hasDescendant(withText("quinn accepted your friend request!"))));
+                .check(matches(hasDescendant(withText("callie accepted your friend request!"))));
 
+        // now clear single notification accept message
+        onView(withId(R.id.notifications_recycler_view))
+                .perform(RecyclerViewActions.actionOnItem(
+                        hasDescendant(withText("callie accepted your friend request!")),
+                        longClick()
+                ));
+        onView(withText("Delete")).perform(click());
+
+        onView(withId(R.id.notifications_back_btn)).perform(click());
+
+        Thread.sleep(1000);
+        // check for callie in georgie's friendslist
         onView(withId(R.id.profile_friends_recyclerview))
-                .check(matches(hasDescendant(withText("perry"))));
+                .check(matches(hasDescendant(withText("callie"))));
 
         onView(withId(R.id.profile_friends_recyclerview))
                 .perform(RecyclerViewActions.actionOnItem(
-                        hasDescendant(withText("perry")),
+                        hasDescendant(withText("callie")),
                         click()
                 ));
 
-        // now unfriend perry to reset the test
-
-
-
-
-
-
-
-        // this test will cover friend requesting system, with exception of
-        // rejecting friend requests.
-        // Also tests profile search bar and friends list, and friend removal
-        // Also tests notification system with clear all notifications.
-
-        // this test will log a user, take user to profile,
-        // search a user's name, and send a friend request.
-        // the test will then log out of the current user, and change to the
-        // receiver user's account to access notifications,
-        // where the test will accept the friend request.
-        // CHECK IF THESE USERS ARE FRIENDS AFTER ACCEPTING.
-        // take user back to profile, and check if the user exists in their friendslist.
-        // logout and login into sender user, and go to notifications to check if they received
-        // friend accept received notification
-        // click clear all notifications
-        // then unfriend the friends so the test can be ran again
+        // now unfriend callie to reset the test
+        onView(withId(R.id.profile_remove_friend_btn)).perform(click());
+        onView(withText("Confirm remove friend")).perform(click());
     }
 }

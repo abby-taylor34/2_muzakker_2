@@ -436,7 +436,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             new AlertDialog.Builder(this)
                     .setTitle("Remove friend")
                     .setMessage("Remove this friend from your friends list. Confirm?")
-                    .setPositiveButton("Remove friend", (dialogue, which) -> {
+                    .setPositiveButton("Confirm remove friend", (dialogue, which) -> {
                         removeFriend(owner_userModel.getId(), profile_id);
                     })
                     .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
