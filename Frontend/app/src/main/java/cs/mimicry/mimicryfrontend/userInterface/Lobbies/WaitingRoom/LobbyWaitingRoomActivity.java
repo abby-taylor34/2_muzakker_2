@@ -517,6 +517,8 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                         System.out.println("start success?");
 
                     case "game_starting":
+                        System.out.println("Hello I'm working");
+                        System.out.println(message);
                         gameId = json.getLong("gameId");
                         handleGameStart();
                         break;
