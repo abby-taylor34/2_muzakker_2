@@ -23,6 +23,9 @@ import android.view.SurfaceView;
 
 import androidx.annotation.NonNull;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -140,32 +143,23 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
     /**
      * Renders the game on a canvas
      */
-    public void render(){
+    public void render() {
         Canvas c = surfaceHolder.lockCanvas();
-        c.drawColor(Color.BLACK); //This is a temporary fix I think
+        c.drawColor(Color.BLACK);
 
         mapManager.draw(c);
 
-        //c.drawBitmap(GameCharacters.PLAYER.getSpriteSheet(), 500, 500, null);
-        //c.drawColor(Color.BLACK);
-
+        // Draw the main player
         drawPlayer(c);
-        drawCharacter(c, player2);
-        //float player2posX = player2.getPosX() + cameraX;
-        //float player2posY = player2.getPosY() + cameraY;
-        //drawCharacter(c, player2,  cameraX + (GAME_WIDTH/2),  cameraY + (GAME_HEIGHT/2));
-        //drawCharacter(c, player2, GAME_WIDTH/2, GAME_HEIGHT/2);
 
-        //float adjustedCameraX = playerCameraX + 50;
-        //float adjustedCameraY = playerCameraY + 50;
-        //drawCharacter(c, player2, player2.getPosX(), player2.getPosY());
-
-        //System.out.println("Player 2 X: " + player2.getPosX());
-        //System.out.println("Player 2 Y: " + player2.getPosY());
+        // Draw all other players
+        for (otherPlayerCharacter otherPlayer : otherPlayers.values()) {
+            drawCharacter(c, otherPlayer);
+        }
 
         touchEvents.draw(c);
 
-        surfaceHolder.unlockCanvasAndPost(c); //Saying take this canvas and draw it
+        surfaceHolder.unlockCanvasAndPost(c);
     }
 
     private void drawPlayer(Canvas c) {
@@ -312,6 +306,75 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
                 player.getFaceDir()
         );
 
+    }
+
+    /**
+     * Updates the position of another player
+     */
+    public void updateOtherPlayerPosition(Long userId, float x, float y, int direction) {
+        otherPlayerCharacter player = otherPlayers.get(userId);
+        if (player != null) {
+            // Convert from backend coordinates to screen coordinates
+            player.setPosition(new PointF(x, y));
+            player.setFaceDir(direction);
+        }
+    }
+
+    /**
+     * Adds a new other player to the game
+     */
+    public void addOtherPlayer(Long userId, String username) {
+        if (!otherPlayers.containsKey(userId)) {
+            // Create a new other player character at a default spawn position
+            otherPlayerCharacter newPlayer = new otherPlayerCharacter(
+                    new PointF(0, 0),
+                    GameCharacters.OTHER_PLAYER
+            );
+            otherPlayers.put(userId, newPlayer);
+            Log.d("GamePanel", "Added player " + username + " (ID: " + userId + ")");
+        }
+    }
+
+    /**
+     * Removes a player who left the game
+     */
+    public void removeOtherPlayer(Long userId) {
+        otherPlayerCharacter removed = otherPlayers.remove(userId);
+        if (removed != null) {
+            Log.d("GamePanel", "Removed player ID: " + userId);
+        }
+    }
+
+    /**
+     * Updates all players from a tick update
+     */
+    public void updateAllPlayers(JSONArray players) {
+        try {
+            for (int i = 0; i < players.length(); i++) {
+                JSONObject playerObj = players.getJSONObject(i);
+                Long playerId = playerObj.getLong("id");
+
+                // Skip the current user
+                if (playerId.equals(userId)) {
+                    continue;
+                }
+
+                JSONObject position = playerObj.getJSONObject("position");
+                float x = (float) position.getDouble("x");
+                float y = (float) position.getDouble("y");
+                boolean alive = playerObj.getBoolean("alive");
+
+                otherPlayerCharacter player = otherPlayers.get(playerId);
+                if (player != null && alive) {
+                    player.setPosition(new PointF(x, y));
+                } else if (!alive && player != null) {
+                    // Remove dead players
+                    otherPlayers.remove(playerId);
+                }
+            }
+        } catch (Exception e) {
+            Log.e("GamePanel", "Error updating all players", e);
+        }
     }
 
 

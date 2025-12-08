@@ -1,5 +1,7 @@
+
 package cs.mimicry.mimicryfrontend.gameEngine.multiplayer;
 
+import android.util.Log;
 import org.java_websocket.handshake.ServerHandshake;
 import org.json.JSONObject;
 import org.json.JSONArray;
@@ -9,30 +11,43 @@ import java.util.Map;
 
 public class ReceivePlayersInfo implements GameWebSocketListener {
 
+    private static final String TAG = "ReceivePlayersInfo";
     private Long currentUserId;
     private Map<Long, OtherPlayerData> otherPlayersData;
 
     // Callback interface to notify GamePanel of updates
     public interface PlayerUpdateCallback {
         void onPlayerPositionUpdate(Long userId, float x, float y, int direction);
-        void onPlayerJoined(Long userId, String characterDecal);
+        void onPlayerJoined(Long userId, String username);
         void onPlayerLeft(Long userId);
+        void onGameStarted();
+        void onGameEnded(String winnerId, JSONArray finalScores);
+        void onTickUpdate(JSONArray players);
+        void onMonsterKilled(Long playerId, String monsterId, int xp);
+        void onMonsterDamaged(Long playerId, String monsterId, int damage, int health);
+        void onChestOpened(Long playerId, String chestId, int xp, boolean mainChest);
     }
 
     private PlayerUpdateCallback callback;
 
-    // Inner class to store player data before creating character objects
+    // Inner class to store player data
     public static class OtherPlayerData {
         public float x;
         public float y;
         public int direction;
-        public String characterDecal;
+        public String username;
+        public int hp;
+        public int xp;
+        public boolean alive;
 
-        public OtherPlayerData(float x, float y, int direction, String characterDecal) {
+        public OtherPlayerData(float x, float y, int direction, String username) {
             this.x = x;
             this.y = y;
             this.direction = direction;
-            this.characterDecal = characterDecal;
+            this.username = username;
+            this.hp = 100;
+            this.xp = 0;
+            this.alive = true;
         }
     }
 
@@ -58,7 +73,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
 
     @Override
     public void onWebSocketOpen(ServerHandshake handshakedata) {
-        System.out.println("WebSocket opened - ready to receive player updates");
+        Log.d(TAG, "WebSocket opened - ready to receive game updates");
     }
 
     @Override
@@ -67,30 +82,43 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
             JSONObject jsonMessage = new JSONObject(message);
             String messageType = jsonMessage.optString("type", "");
 
+            Log.d(TAG, "Received message type: " + messageType);
+
             switch (messageType) {
                 case "MOVEMENT_UPDATE":
                     handleMovementUpdate(jsonMessage);
                     break;
 
-                case "PLAYER_JOINED":
-                    handlePlayerJoined(jsonMessage);
+                case "game_started":
+                    handleGameStarted();
                     break;
 
-                case "PLAYER_LEFT":
-                    handlePlayerLeft(jsonMessage);
+                case "game_ended":
+                    handleGameEnded(jsonMessage);
                     break;
 
-                case "GAME_STATE":
-                    handleGameState(jsonMessage);
+                case "tick_update":
+                    handleTickUpdate(jsonMessage);
+                    break;
+
+                case "monster_killed":
+                    handleMonsterKilled(jsonMessage);
+                    break;
+
+                case "monster_damaged":
+                    handleMonsterDamaged(jsonMessage);
+                    break;
+
+                case "chest_opened":
+                    handleChestOpened(jsonMessage);
                     break;
 
                 default:
-                    System.out.println("Unknown message type: " + messageType);
+                    Log.w(TAG, "Unknown message type: " + messageType);
                     break;
             }
         } catch (Exception e) {
-            System.err.println("Error parsing WebSocket message: " + e.getMessage());
-            e.printStackTrace();
+            Log.e(TAG, "Error parsing WebSocket message", e);
         }
     }
 
@@ -119,8 +147,8 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                 playerData.direction = direction;
             } else {
                 // Create new player data if doesn't exist
-                String decal = message.optString("characterDecal", "default");
-                playerData = new OtherPlayerData(x, y, direction, decal);
+                String username = message.optString("username", "Player" + userId);
+                playerData = new OtherPlayerData(x, y, direction, username);
                 otherPlayersData.put(userId, playerData);
             }
 
@@ -129,139 +157,182 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                 callback.onPlayerPositionUpdate(userId, x, y, direction);
             }
 
-            System.out.println("Player " + userId + " moved to: (" + x + ", " + y + ")");
+            Log.d(TAG, "Player " + userId + " moved to: (" + x + ", " + y + ")");
 
         } catch (Exception e) {
-            System.err.println("Error handling movement update: " + e.getMessage());
-            e.printStackTrace();
+            Log.e(TAG, "Error handling movement update", e);
         }
     }
 
     /**
-     * Handle new player joining the game
+     * Handle game started event
      */
-    private void handlePlayerJoined(JSONObject message) {
+    private void handleGameStarted() {
+        Log.d(TAG, "Game has started!");
+        if (callback != null) {
+            callback.onGameStarted();
+        }
+    }
+
+    /**
+     * Handle game ended event
+     */
+    private void handleGameEnded(JSONObject message) {
         try {
-            Long userId = message.getLong("userId");
+            String winnerId = message.optString("winnerId", null);
+            JSONArray finalScores = message.optJSONArray("finalScores");
 
-            // Don't add ourselves
-            if (userId.equals(currentUserId)) {
-                return;
-            }
+            Log.d(TAG, "Game ended. Winner: " + winnerId);
 
-            String characterDecal = message.optString("characterDecal", "default");
-
-            float x = 0, y = 0;
-            int direction = 0;
-
-            if (message.has("position")) {
-                JSONObject position = message.getJSONObject("position");
-                x = (float) position.getDouble("x");
-                y = (float) position.getDouble("y");
-            }
-
-            if (message.has("direction")) {
-                direction = message.getInt("direction");
-            }
-
-            // Store player data
-            OtherPlayerData playerData = new OtherPlayerData(x, y, direction, characterDecal);
-            otherPlayersData.put(userId, playerData);
-
-            // Notify callback
             if (callback != null) {
-                callback.onPlayerJoined(userId, characterDecal);
+                callback.onGameEnded(winnerId, finalScores);
             }
 
-            System.out.println("Player " + userId + " joined with character: " + characterDecal);
+            // Clear player data
+            otherPlayersData.clear();
 
         } catch (Exception e) {
-            System.err.println("Error handling player joined: " + e.getMessage());
-            e.printStackTrace();
+            Log.e(TAG, "Error handling game ended", e);
         }
     }
 
     /**
-     * Handle player leaving the game
+     * Handle tick updates with all player positions
      */
-    private void handlePlayerLeft(JSONObject message) {
+    private void handleTickUpdate(JSONObject message) {
         try {
-            Long userId = message.getLong("userId");
-
-            // Remove player data
-            otherPlayersData.remove(userId);
-
-            // Notify callback
-            if (callback != null) {
-                callback.onPlayerLeft(userId);
-            }
-
-            System.out.println("Player " + userId + " left the game");
-
-        } catch (Exception e) {
-            System.err.println("Error handling player left: " + e.getMessage());
-            e.printStackTrace();
-        }
-    }
-
-    /**
-     * Handle initial game state with all current players
-     */
-    private void handleGameState(JSONObject message) {
-        try {
+            int tick = message.getInt("tick");
             JSONArray players = message.getJSONArray("players");
 
+            // Update all players' data
             for (int i = 0; i < players.length(); i++) {
-                JSONObject playerData = players.getJSONObject(i);
-                Long userId = playerData.getLong("userId");
+                JSONObject playerObj = players.getJSONObject(i);
+                Long userId = playerObj.getLong("id");
 
                 // Skip current user
                 if (userId.equals(currentUserId)) {
                     continue;
                 }
 
-                String characterDecal = playerData.optString("characterDecal", "default");
-                float x = 0, y = 0;
-                int direction = 0;
+                String username = playerObj.getString("username");
+                JSONObject position = playerObj.getJSONObject("position");
+                float x = (float) position.getDouble("x");
+                float y = (float) position.getDouble("y");
+                int hp = playerObj.getInt("hp");
+                int xp = playerObj.getInt("xp");
+                boolean alive = playerObj.getBoolean("alive");
 
-                if (playerData.has("position")) {
-                    JSONObject position = playerData.getJSONObject("position");
-                    x = (float) position.getDouble("x");
-                    y = (float) position.getDouble("y");
+                OtherPlayerData playerData = otherPlayersData.get(userId);
+                if (playerData == null) {
+                    playerData = new OtherPlayerData(x, y, 0, username);
+                    otherPlayersData.put(userId, playerData);
                 }
 
-                if (playerData.has("direction")) {
-                    direction = playerData.getInt("direction");
-                }
+                playerData.x = x;
+                playerData.y = y;
+                playerData.hp = hp;
+                playerData.xp = xp;
+                playerData.alive = alive;
+            }
 
-                // Store player data
-                OtherPlayerData data = new OtherPlayerData(x, y, direction, characterDecal);
-                otherPlayersData.put(userId, data);
-
-                // Notify callback
-                if (callback != null) {
-                    callback.onPlayerJoined(userId, characterDecal);
-                }
-
-                System.out.println("Loaded player " + userId + " at (" + x + ", " + y + ")");
+            // Notify callback
+            if (callback != null) {
+                callback.onTickUpdate(players);
             }
 
         } catch (Exception e) {
-            System.err.println("Error handling game state: " + e.getMessage());
-            e.printStackTrace();
+            Log.e(TAG, "Error handling tick update", e);
+        }
+    }
+
+    /**
+     * Handle monster killed event
+     */
+    private void handleMonsterKilled(JSONObject message) {
+        try {
+            Long playerId = message.getLong("playerId");
+            String monsterId = message.getString("monsterId");
+            int xp = message.getInt("xp");
+
+            Log.d(TAG, "Player " + playerId + " killed monster " + monsterId + " for " + xp + " XP");
+
+            // Update player XP if it's another player
+            if (!playerId.equals(currentUserId)) {
+                OtherPlayerData playerData = otherPlayersData.get(playerId);
+                if (playerData != null) {
+                    playerData.xp += xp;
+                }
+            }
+
+            if (callback != null) {
+                callback.onMonsterKilled(playerId, monsterId, xp);
+            }
+
+        } catch (Exception e) {
+            Log.e(TAG, "Error handling monster killed", e);
+        }
+    }
+
+    /**
+     * Handle monster damaged event
+     */
+    private void handleMonsterDamaged(JSONObject message) {
+        try {
+            Long playerId = message.getLong("playerId");
+            String monsterId = message.getString("monsterId");
+            int damage = message.getInt("damage");
+            int health = message.getInt("health");
+
+            Log.d(TAG, "Player " + playerId + " damaged monster " + monsterId);
+
+            if (callback != null) {
+                callback.onMonsterDamaged(playerId, monsterId, damage, health);
+            }
+
+        } catch (Exception e) {
+            Log.e(TAG, "Error handling monster damaged", e);
+        }
+    }
+
+    /**
+     * Handle chest opened event
+     */
+    private void handleChestOpened(JSONObject message) {
+        try {
+            Long playerId = message.getLong("playerId");
+            String chestId = message.getString("chestId");
+            int xp = message.getInt("xp");
+            boolean mainChest = message.getBoolean("mainChest");
+
+            Log.d(TAG, "Player " + playerId + " opened chest " + chestId + " (" +
+                    (mainChest ? "MAIN" : "regular") + ") for " + xp + " XP");
+
+            // Update player XP if it's another player
+            if (!playerId.equals(currentUserId)) {
+                OtherPlayerData playerData = otherPlayersData.get(playerId);
+                if (playerData != null) {
+                    playerData.xp += xp;
+                }
+            }
+
+            if (callback != null) {
+                callback.onChestOpened(playerId, chestId, xp, mainChest);
+            }
+
+        } catch (Exception e) {
+            Log.e(TAG, "Error handling chest opened", e);
         }
     }
 
     @Override
     public void onWebSocketClose(int code, String reason, boolean remote) {
-        System.out.println("WebSocket closed: " + reason);
+        Log.d(TAG, "WebSocket closed: " + reason);
         otherPlayersData.clear();
     }
 
     @Override
     public void onWebSocketError(Exception ex) {
-        System.err.println("WebSocket error: " + ex.getMessage());
-        ex.printStackTrace();
+        Log.e(TAG, "WebSocket error", ex);
     }
 
     /**
