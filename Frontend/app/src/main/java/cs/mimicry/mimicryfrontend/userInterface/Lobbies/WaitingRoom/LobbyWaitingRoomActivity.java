@@ -48,7 +48,9 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     private static final String TAG = "LobbyWaitingRoom";
     private static final String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080";
     //private static final String BASE_URL = "http://localhost:8080";
-    private static final String WS_URL = "ws://coms-3090-035.class.las.iastate.edu:8080/ws/lobby";
+    private static final String WS_URL_LOBBY = "ws://coms-3090-035.class.las.iastate.edu:8080/ws/lobby";
+
+    private static final String WS_URL_GAME = "ws://coms-3090-035.class.las.iastate.edu:8080/ws/game";
     //private static final String WS_URL = "ws://10.0.2.2:8080";
 
 
@@ -195,7 +197,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
      */
     private void connectAndJoinLobby() {
         try {
-            URI serverUri = new URI(WS_URL);
+            URI serverUri = new URI(WS_URL_LOBBY);
             LobbyWebSocketManager.getInstance().connectWebSocket(serverUri);
             joinLobbySession();
             Log.d(TAG, "Connecting to WebSocket...");
@@ -514,12 +516,12 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                         handleOwnerChanged(json);
                         break;
                     case "start_success":
-                        System.out.println("start success?");
+                        System.out.println(message);
 
                     case "game_starting":
                         System.out.println("Hello I'm working");
                         System.out.println(message);
-                        gameId = json.getLong("gameId");
+                        //gameId = json.getLong("gameId");
                         handleGameStart();
                         break;
                     case "lobby_deleted":
@@ -535,7 +537,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                         System.out.println("Hello this isn't working");
                         Log.w(TAG, "Unknown message type: " + type);
                 }
-            } catch (JSONException e) {
+            } catch (JSONException | URISyntaxException e) {
                 Log.e(TAG, "Error parsing message", e);
             }
         });
@@ -771,9 +773,12 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     /**
      * Handle game start
      */
-    private void handleGameStart() {
+    private void handleGameStart() throws URISyntaxException {
         Log.d(TAG, "Game starting!");
         Toast.makeText(this, "Game is starting!", Toast.LENGTH_SHORT).show();
+
+        URI serverUri = new URI(WS_URL_GAME);
+        LobbyWebSocketManager.getInstance().connectWebSocket(serverUri);
 
 
         // Navigate to game activity
