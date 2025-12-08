@@ -1,0 +1,160 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > LobbyParticipantsRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.LobbyParticipants</a>
+</div>
+
+<h1>Coverage Summary for Class: LobbyParticipantsRepository (com.mimicry.LobbyParticipants)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">LobbyParticipantsRepository</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.LobbyParticipants;
+&nbsp;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import org.springframework.data.jpa.repository.Query;
+&nbsp;import org.springframework.data.repository.query.Param;
+&nbsp;import org.springframework.stereotype.Repository;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;/**
+&nbsp; * Author: Anna Hlusak
+&nbsp; * Date: 10/03/2025
+&nbsp; *
+&nbsp; * LobbyParticipantsRepository provides data access methods for managing
+&nbsp; * relationships between users and lobbies within the system. It extends
+&nbsp; * {@link JpaRepository} to offer basic CRUD functionality and defines several
+&nbsp; * custom queries for retrieving participants by lobby or user.
+&nbsp; *
+&nbsp; * This repository plays a key role in synchronizing lobby membership,
+&nbsp; * readiness, and other participant states with the MySQL database.
+&nbsp; */
+&nbsp;@Repository
+&nbsp;public interface LobbyParticipantsRepository extends JpaRepository&lt;LobbyParticipants, Long&gt; {
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Checks if a user currently exists in any lobby.
+&nbsp;     *
+&nbsp;     * @param userId The unique ID of the user.
+&nbsp;     * @return {@code true} if the user is part of any lobby, otherwise {@code false}.
+&nbsp;     */
+&nbsp;    boolean existsByUserId(Long userId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Retrieves all participant entries associated with a specific user.
+&nbsp;     *
+&nbsp;     * @param userId The user&#39;s unique identifier.
+&nbsp;     * @return A list of {@link LobbyParticipants} representing the user&#39;s lobby memberships.
+&nbsp;     */
+&nbsp;    List&lt;LobbyParticipants&gt; findByUserId(Long userId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Retrieves all participants belonging to a specific lobby.
+&nbsp;     *
+&nbsp;     * @param lobbyId The lobby&#39;s unique identifier.
+&nbsp;     * @return A list of {@link LobbyParticipants} currently in the lobby.
+&nbsp;     */
+&nbsp;    List&lt;LobbyParticipants&gt; findByLobbyId(Long lobbyId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Finds a specific participant in a lobby by their lobby ID and user ID.
+&nbsp;     *
+&nbsp;     * @param lobbyId The lobby’s unique ID.
+&nbsp;     * @param userId The user’s unique ID.
+&nbsp;     * @return An {@link Optional} containing the {@link LobbyParticipants} entry if found.
+&nbsp;     */
+&nbsp;    Optional&lt;LobbyParticipants&gt; findByLobbyIdAndUserId(Long lobbyId, Long userId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Checks whether a specific user is currently a member of a given lobby.
+&nbsp;     *
+&nbsp;     * @param lobbyId The lobby’s unique ID.
+&nbsp;     * @param userId The user’s unique ID.
+&nbsp;     * @return {@code true} if the user is in the specified lobby, otherwise {@code false}.
+&nbsp;     */
+&nbsp;    boolean existsByLobbyIdAndUserId(Long lobbyId, Long userId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Counts how many participants are currently in a given lobby.
+&nbsp;     *
+&nbsp;     * @param lobbyId The lobby’s unique ID.
+&nbsp;     * @return The total number of participants in the lobby.
+&nbsp;     */
+&nbsp;    long countByLobbyId(Long lobbyId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Deletes a participant record by lobby ID and user ID.
+&nbsp;     *
+&nbsp;     * @param lobbyId The lobby’s unique ID.
+&nbsp;     * @param userId The user’s unique ID.
+&nbsp;     */
+&nbsp;    void deleteByLobbyIdAndUserId(Long lobbyId, Long userId);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Counts the number of participants in a lobby who have marked themselves as ready.
+&nbsp;     *
+&nbsp;     * @param lobbyId The lobby’s unique ID.
+&nbsp;     * @return The count of ready players in the specified lobby.
+&nbsp;     */
+&nbsp;    @Query(&quot;SELECT COUNT(lp) FROM LobbyParticipants lp WHERE lp.lobby.id = :lobbyId AND lp.isReady = true&quot;)
+&nbsp;    long countReadyPlayers(@Param(&quot;lobbyId&quot;) Long lobbyId);
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-07 00:37</div>
+</div>
+</body>
+</html>

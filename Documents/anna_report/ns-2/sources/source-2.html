@@ -1,0 +1,299 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > BeastiaryController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Beastiary</a>
+</div>
+
+<h1>Coverage Summary for Class: BeastiaryController (com.mimicry.Beastiary)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">BeastiaryController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    83.3%
+  </span>
+  <span class="absValue">
+    (5/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    53.6%
+  </span>
+  <span class="absValue">
+    (15/28)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    77%
+  </span>
+  <span class="absValue">
+    (47/61)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Beastiary;
+&nbsp;
+&nbsp;import com.mimicry.Monster.Monster;
+&nbsp;import com.mimicry.Monster.MonsterRepository;
+&nbsp;import com.mimicry.User.User;
+&nbsp;import com.mimicry.User.UserRepository;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.*;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;/**
+&nbsp; * REST controller for managing a player&#39;s Beastiary.
+&nbsp; * Handles discovery of monsters, tracking kill counts, and resetting entries.
+&nbsp; * Provides endpoints to retrieve, update, and delete Beastiary data for specific players.
+&nbsp; *
+&nbsp; * AUTHOR: ANNA HLUSAK
+&nbsp; */
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/beastiary&quot;)
+<b class="fc">&nbsp;public class BeastiaryController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private BeastiaryRepository beastiaryRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private MonsterRepository monsterRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Returns a list of all monsters for a given player, including both discovered and undiscovered monsters.
+&nbsp;     * Each entry contains monster information along with discovery status and kill count.
+&nbsp;     *
+&nbsp;     * @param playerId The ID of the player whose Beastiary is requested
+&nbsp;     * @return ResponseEntity containing a list of maps with monster data
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/player/{playerId}&quot;)
+&nbsp;    public ResponseEntity&lt;List&lt;Map&lt;String, Object&gt;&gt;&gt; getBeastiary(@PathVariable Long playerId) {
+<b class="fc">&nbsp;        User player = userRepository.findById(playerId).orElse(null);</b>
+<b class="pc">&nbsp;        if (player == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(null);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        List&lt;Monster&gt; allMonsters = monsterRepository.findAll();</b>
+<b class="fc">&nbsp;        List&lt;Beastiary&gt; discovered = beastiaryRepository.findByPlayer(player);</b>
+&nbsp;
+<b class="fc">&nbsp;        Map&lt;Long, Beastiary&gt; discoveredMap = discovered.stream()</b>
+<b class="fc">&nbsp;                .collect(Collectors.toMap(pb -&gt; pb.getMonster().getId(), pb -&gt; pb));</b>
+&nbsp;
+<b class="fc">&nbsp;        List&lt;Map&lt;String, Object&gt;&gt; response = new ArrayList&lt;&gt;();</b>
+<b class="fc">&nbsp;        for (Monster m : allMonsters) {</b>
+<b class="fc">&nbsp;            Map&lt;String, Object&gt; monsterData = new LinkedHashMap&lt;&gt;();</b>
+<b class="fc">&nbsp;            monsterData.put(&quot;id&quot;, m.getId());</b>
+<b class="fc">&nbsp;            monsterData.put(&quot;name&quot;, m.getName());</b>
+<b class="fc">&nbsp;            monsterData.put(&quot;description&quot;, m.getDescription());</b>
+<b class="fc">&nbsp;            monsterData.put(&quot;item&quot;, m.getItem());</b>
+<b class="fc">&nbsp;            monsterData.put(&quot;beastImgPath&quot;, m.getBeastImgPath());</b>
+<b class="fc">&nbsp;            monsterData.put(&quot;itemImgPath&quot;, m.getItemImgPath());</b>
+&nbsp;
+<b class="fc">&nbsp;            if (discoveredMap.containsKey(m.getId())) {</b>
+<b class="fc">&nbsp;                monsterData.put(&quot;discovered&quot;, true);</b>
+<b class="fc">&nbsp;                monsterData.put(&quot;killCount&quot;, discoveredMap.get(m.getId()).getKillCount());</b>
+&nbsp;            } else {
+<b class="fc">&nbsp;                monsterData.put(&quot;discovered&quot;, false);</b>
+<b class="fc">&nbsp;                monsterData.put(&quot;killCount&quot;, 0);</b>
+&nbsp;            }
+<b class="fc">&nbsp;            response.add(monsterData);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.ok(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Records that a player has discovered a new monster.
+&nbsp;     * If the monster has already been discovered, returns a message indicating so.
+&nbsp;     *
+&nbsp;     * @param playerId The ID of the player
+&nbsp;     * @param monsterId The ID of the monster
+&nbsp;     * @return ResponseEntity with a success or error message
+&nbsp;     */
+&nbsp;    @PostMapping(&quot;/player/{playerId}/discover/{monsterId}&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; discoverMonster(@PathVariable Long playerId, @PathVariable Long monsterId) {
+<b class="fc">&nbsp;        User player = userRepository.findById(playerId).orElse(null);</b>
+<b class="fc">&nbsp;        Monster monster = monsterRepository.findById(monsterId).orElse(null);</b>
+&nbsp;
+<b class="pc">&nbsp;        if (player == null || monster == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Player or monster not found.&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        boolean alreadyDiscovered = beastiaryRepository.existsByPlayerAndMonster(player, monster);</b>
+<b class="pc">&nbsp;        if (alreadyDiscovered) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(player.getUsername() + &quot; has already discovered &quot; + monster.getName() + &quot;.&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Beastiary entry = new Beastiary(player, monster);</b>
+<b class="fc">&nbsp;        beastiaryRepository.save(entry);</b>
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.ok(player.getUsername() + &quot; discovered &quot; + monster.getName() + &quot;!&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Increments the kill count for a specific monster in a player&#39;s Beastiary.
+&nbsp;     * Returns an error if the monster has not been discovered yet.
+&nbsp;     *
+&nbsp;     * @param playerId The ID of the player
+&nbsp;     * @param monsterId The ID of the monster
+&nbsp;     * @return ResponseEntity with a success or error message
+&nbsp;     */
+&nbsp;    @PutMapping(&quot;/player/{playerId}/kill/{monsterId}&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; incrementKillCount(@PathVariable Long playerId, @PathVariable Long monsterId) {
+<b class="fc">&nbsp;        User player = userRepository.findById(playerId).orElse(null);</b>
+<b class="fc">&nbsp;        Monster monster = monsterRepository.findById(monsterId).orElse(null);</b>
+&nbsp;
+<b class="pc">&nbsp;        if (player == null || monster == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Player or monster not found.&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Beastiary entry = beastiaryRepository.findByPlayerAndMonster(player, monster).orElse(null);</b>
+<b class="fc">&nbsp;        if (entry == null) {</b>
+<b class="fc">&nbsp;            return ResponseEntity.badRequest().body(&quot;com.mimicry.Monster not yet discovered.&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        entry.incrementKillCount();</b>
+<b class="fc">&nbsp;        beastiaryRepository.save(entry);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(player.getUsername() + &quot; killed a(n) &quot; + monster.getName() + &quot;!&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Deletes all Beastiary entries for a given player, effectively marking all monsters as undiscovered.
+&nbsp;     *
+&nbsp;     * @param playerId The ID of the player
+&nbsp;     * @return ResponseEntity with a success or error message
+&nbsp;     */
+&nbsp;    @DeleteMapping(&quot;/player/{playerId}/erase-all&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; eraseAll(@PathVariable Long playerId) {
+<b class="nc">&nbsp;        User player = userRepository.findById(playerId).orElse(null);</b>
+<b class="nc">&nbsp;        if (player == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Player not found.&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        List&lt;Beastiary&gt; entries = beastiaryRepository.findByPlayer(player);</b>
+<b class="nc">&nbsp;        if (entries.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(&quot;No discovered monsters to reset.&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        beastiaryRepository.deleteAll(entries);</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(&quot;All kills deleted and monsters marked as undiscovered.&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Deletes a specific Beastiary entry for a player, resetting discovery and kill count for a single monster.
+&nbsp;     *
+&nbsp;     * @param playerId The ID of the player
+&nbsp;     * @param monsterId The ID of the monster to reset
+&nbsp;     * @return ResponseEntity with a success or error message
+&nbsp;     */
+&nbsp;    @DeleteMapping(&quot;/player/{playerId}/erase-specific/{monsterId}&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; eraseSpecific(@PathVariable Long playerId, @PathVariable Long monsterId) {
+<b class="fc">&nbsp;        User player = userRepository.findById(playerId).orElse(null);</b>
+<b class="fc">&nbsp;        Monster monster = monsterRepository.findById(monsterId).orElse(null);</b>
+&nbsp;
+<b class="pc">&nbsp;        if (player == null || monster == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Player or monster not found.&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Optional&lt;Beastiary&gt; entryOpt = beastiaryRepository.findByPlayerAndMonster(player, monster);</b>
+<b class="pc">&nbsp;        if (entryOpt.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(player.getUsername() + &quot; has not discovered &quot; + monster.getName() + &quot;.&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        beastiaryRepository.delete(entryOpt.get());</b>
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.ok(&quot;Kills deleted for &quot; + monster.getName() + &quot; and &quot; + monster.getName() + &quot; marked as undiscovered for &quot; + player.getUsername() + &quot;.&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-07 00:37</div>
+</div>
+</body>
+</html>
