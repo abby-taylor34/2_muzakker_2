@@ -1,6 +1,7 @@
 package com.mimicry.LobbyToGame;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mimicry.Game.Game;
 import com.mimicry.Game.GameManager;
 import com.mimicry.Lobbies.Lobbies;
 import com.mimicry.Lobbies.LobbiesRepository;
@@ -384,17 +385,29 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
         try {
             Lobbies lobby = lobbiesRepo.findById(info.lobbyId())
                     .orElseThrow(() -> new RuntimeException("Lobby not found"));
+
             if (!lobby.getOwnerId().equals(userId))
                 throw new RuntimeException("Only the lobby owner can start the game");
 
-            lobbyToGameService.startGame(info.lobbyId());
-            sendToSession(session, Map.of("type", "start_success"));
-            // LobbyToGameService will broadcast a game_starting event using its WebSocket service
+            Game game = lobbyToGameService.startGame(info.lobbyId());
+
+            // Send start_success to the owner
+            sendToSession(session, Map.of(
+                    "type", "start_success",
+                    "gameId", game.getGameId()
+            ));
+
+            // Broadcast game_starting to everyone in the lobby
+            broadcastToLobby(info.lobbyId(), Map.of(
+                    "type", "game_starting",
+                    "gameId", game.getGameId()
+            ));
 
         } catch (Exception e) {
             log.warn("handleStart failed: {}", e.getMessage());
             sendError(session, e.getMessage(), userId);
         }
+
     }
 
     /**
