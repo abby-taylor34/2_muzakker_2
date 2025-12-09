@@ -6,6 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
+    android:background="@drawable/main_background"
     tools:context=".userInterface.Lobbies.publicLobbyActivity">
 
     <Button
@@ -13,26 +14,30 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="end|right"
-        android:text="Private Lobbies">
-    </Button>
+        android:fontFamily="serif"
+        android:backgroundTint="#5c4c42"
+        android:text="Private Lobbies"/>
 
     <TextView
         android:id="@+id/testText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="50dp"
-        android:layout_marginBottom="50dp"
         android:layout_gravity="center"
+        android:layout_marginTop="0dp"
+        android:layout_marginBottom="20dp"
+        android:fontFamily="serif"
+        android:textStyle="bold"
         android:text="Public Lobbies"
-        android:textColor="#0000B4"
-        android:textSize="30dp"></TextView>
+        android:textColor="#5c4c42"
+        android:textSize="30dp" />
 
     <LinearLayout
         android:layout_width="540dp"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
+        android:padding="10dp"
         android:layout_marginBottom="20dp"
-        android:background="@color/material_dynamic_neutral_variant50"
+        android:background="#5c4c42"
         android:orientation="horizontal">
 
         <TextView
@@ -41,8 +46,9 @@
             android:layout_weight="1"
             android:layout_gravity="center"
             android:text="Lobbies"
+            android:fontFamily="serif"
             android:layout_marginHorizontal="35dp"
-            android:textColor="#000000"
+            android:textColor="@color/white"
             android:textSize="24sp">
         </TextView>
 
@@ -51,9 +57,10 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_gravity="center"
-            android:text="Player Counter"
+            android:text="Players"
+            android:fontFamily="serif"
             android:layout_marginHorizontal="35dp"
-            android:textColor="#000000"
+            android:textColor="@color/white"
             android:textSize="24sp">
         </TextView>
 
@@ -63,10 +70,10 @@
             android:layout_weight="1"
             android:layout_gravity="center"
             android:text="Join"
+            android:fontFamily="serif"
             android:layout_marginHorizontal="35dp"
-            android:textColor="#000000"
-            android:textSize="24sp">
-        </TextView>
+            android:textColor="@color/white"
+            android:textSize="24sp"/>
 
 
     </LinearLayout>
@@ -75,7 +82,7 @@
         android:id="@+id/public_lobby_scroll_view"
         android:layout_width="540dp"
         android:layout_gravity="center"
-        android:layout_height="100dp"
+        android:layout_height="180dp"
         android:minWidth="540dp"
         android:background="@color/cardview_shadow_end_color"
         android:fillViewport="true"
@@ -97,7 +104,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="end|left"
-        android:text="Back Button">
-    </Button>
+        android:fontFamily="serif"
+        android:backgroundTint="#5c4c42"
+        android:text="Back"/>
 
 </androidx.appcompat.widget.LinearLayoutCompat>

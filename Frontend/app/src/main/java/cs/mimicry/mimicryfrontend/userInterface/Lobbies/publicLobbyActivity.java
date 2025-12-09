@@ -1,6 +1,8 @@
 package cs.mimicry.mimicryfrontend.userInterface.Lobbies;
 
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -204,12 +206,14 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
             );
             params.setMargins(0, 8, 0, 8);
             row.setLayoutParams(params);
-            row.setBackgroundResource(android.R.drawable.dialog_holo_light_frame);
+            row.setBackgroundColor(Color.parseColor("#6E5C51"));
 
             // Lobby name/code
             TextView lobbyInfoText = new TextView(this);
             lobbyInfoText.setText(lobbyName + "\nCode: " + lobbyCode);
             lobbyInfoText.setTextSize(16);
+            lobbyInfoText.setTextColor(Color.parseColor("#FFFFFF"));
+            lobbyInfoText.setTypeface(Typeface.SERIF);
             lobbyInfoText.setLayoutParams(new LinearLayout.LayoutParams(
                     0, LinearLayout.LayoutParams.WRAP_CONTENT, 2f
             ));
@@ -218,6 +222,8 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
             TextView playerCountText = new TextView(this);
             playerCountText.setText(playerCount + "/" + maxPlayers);
             playerCountText.setTextSize(16);
+            playerCountText.setTextColor(Color.parseColor("#FFFFFF"));
+            playerCountText.setTypeface(Typeface.SERIF);
             playerCountText.setLayoutParams(new LinearLayout.LayoutParams(
                     0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
             ));
@@ -225,6 +231,9 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
             // Join button
             Button joinButton = new Button(this);
             joinButton.setText("Join");
+            joinButton.setTypeface(Typeface.SERIF);
+            joinButton.setTextColor(Color.parseColor("#FFFFFF"));
+            joinButton.setBackgroundColor(Color.parseColor("#7D685C"));
             joinButton.setLayoutParams(new LinearLayout.LayoutParams(
                     0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
             ));
@@ -413,7 +422,7 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
      */
     private void navigateToPrivateLobby() {
         Intent intent = new Intent(publicLobbyActivity.this, privateLobbyActivity.class);
-        intent.putExtra("UserInfoToEdit", userModel);
+        intent.putExtra("UserInfoToPrivateLobbies", userModel);
         startActivity(intent);
     }
 
