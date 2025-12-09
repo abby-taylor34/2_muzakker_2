@@ -141,6 +141,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         // Draw all other players
         for (otherPlayerCharacter otherPlayer : otherPlayers.values()) {
             drawOtherPlayer(c, otherPlayer);
+            //System.out.println(otherPlayers.values());
         }
 
         touchEvents.draw(c);
@@ -373,7 +374,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
      */
     public void addOtherPlayer(Long userId, String username) {
         if (!otherPlayers.containsKey(userId)) {
-            // Create at world origin (will be updated when we receive their position)
+            //Create at world origin (will be updated when we receive their position)
             otherPlayerCharacter newPlayer = new otherPlayerCharacter(
                     new PointF(0, 0),
                     GameCharacters.OTHER_PLAYER

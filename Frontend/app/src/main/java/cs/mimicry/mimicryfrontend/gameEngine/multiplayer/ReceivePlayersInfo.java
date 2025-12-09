@@ -113,6 +113,10 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                     handleChestOpened(jsonMessage);
                     break;
 
+                case "player_moved":
+                    handleMovementUpdate(jsonMessage);
+                    break;
+
                 default:
                     Log.w(TAG, "Unknown message type: " + messageType);
                     break;
@@ -139,14 +143,15 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
             float y = (float) position.getDouble("y");
             int direction = message.getInt("direction");
 
-            // Update player data
+            //Update player data
             OtherPlayerData playerData = otherPlayersData.get(userId);
+           System.out.println(otherPlayersData.get(userId));
             if (playerData != null) {
                 playerData.x = x;
                 playerData.y = y;
                 playerData.direction = direction;
             } else {
-                // Create new player data if doesn't exist
+                //Create new player data if doesn't exist
                 String username = message.optString("username", "Player" + userId);
                 playerData = new OtherPlayerData(x, y, direction, username);
                 otherPlayersData.put(userId, playerData);
@@ -157,7 +162,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                 callback.onPlayerPositionUpdate(userId, x, y, direction);
             }
 
-            //Log.d(TAG, "Player " + userId + " moved to: (" + x + ", " + y + ")");
+            Log.d(TAG, "Player " + userId + " moved to: (" + x + ", " + y + ")");
 
         } catch (Exception e) {
             Log.e(TAG, "Error handling movement update", e);
