@@ -166,11 +166,18 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                         // set isOwner boolean for frontend UI display logic
                         this.isOwner = isOwnerResponse;
 
+                        String lastActiveText;
+                        if (statusString.equals("OFFLINE")) {
+                            Date lastActiveDate = new Date(lastOnlineString);
+                            SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy h:mm a",
+                                    Locale.getDefault());
+                            lastActiveText = sdf.format(lastActiveDate);
+                        } else {
+                            lastActiveText = "Online right now!";
+                        }
+
                         // parse dates from backend
-                        Date lastActiveDate = new Date(lastOnlineString);
-                        SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy h:mm a",
-                                Locale.getDefault());
-                        String lastActiveText = sdf.format(lastActiveDate);
+
 
                         // set UI text for profile
                         username.setText(usernameString);
