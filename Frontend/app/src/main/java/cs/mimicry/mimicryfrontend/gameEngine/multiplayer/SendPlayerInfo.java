@@ -40,9 +40,9 @@ public class SendPlayerInfo {
     /**
      * Sends an attack action to the backend
      */
-    public void sendAttack(String monsterId) {
+    public void sendAttack(String playerId) {
         // You can implement this when you add attack functionality
-        Log.d(TAG, "Sending attack on monster: " + monsterId);
+        Log.d(TAG, "Sending attack on monster: " + playerId);
     }
 
     /**

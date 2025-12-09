@@ -113,6 +113,33 @@ public class GameWebSocketManager {
     }
 
     /**
+     * Send player attack to server
+     *
+     * @param attackerId The ID of the attacking player
+     * @param targetId The ID of the target player
+     * @param gameId The current game ID
+     */
+    public void sendPlayerAttack(Long attackerId, Long targetId, Long gameId) {
+        if (webSocketClient == null || !webSocketClient.isOpen()) {
+            Log.w(TAG, "WebSocket not connected. Attack skipped.");
+            return;
+        }
+
+        try {
+            JSONObject message = new JSONObject();
+            message.put("action", "player_attack");
+            message.put("attackerId", attackerId);
+            message.put("targetId", targetId);
+            message.put("gameId", gameId);
+
+            webSocketClient.send(message.toString());
+            Log.d(TAG, "Sent player attack: attacker=" + attackerId + ", target=" + targetId);
+        } catch (Exception e) {
+            Log.e(TAG, "Error sending player attack", e);
+        }
+    }
+
+    /**
      * Inner WebSocket Client class that handles the actual WebSocket connection
      */
     public class GameWebSocketClient extends WebSocketClient {

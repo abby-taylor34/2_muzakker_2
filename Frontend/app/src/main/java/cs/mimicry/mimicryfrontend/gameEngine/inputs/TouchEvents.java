@@ -10,6 +10,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PointF;
+import android.graphics.RectF;
 import android.view.MotionEvent;
 
 import cs.mimicry.mimicryfrontend.gameEngine.GamePanel;
@@ -20,6 +21,7 @@ public class TouchEvents {
 
     private final PointF joystickCenterPosition = new PointF(250,800);
     private final PointF attackButtonCenter = new PointF(1850, 800);
+    private final RectF leaveButton = new RectF(1850, 50, 1950, 150);
     private final float radius = 100;
     private Paint circlePaint, yellowPaint;
     private boolean touchDown;
@@ -51,6 +53,7 @@ public class TouchEvents {
     public void draw(Canvas c){
         c.drawCircle(joystickCenterPosition.x, joystickCenterPosition.y, radius, circlePaint);
         c.drawCircle(attackButtonCenter.x, attackButtonCenter.y, radius, circlePaint);
+        c.drawRect(leaveButton, yellowPaint);
 
 //        if(touchDown){
 //            c.drawLine(xCenter, yCenter, touchX, touchY, yellowPaint);
