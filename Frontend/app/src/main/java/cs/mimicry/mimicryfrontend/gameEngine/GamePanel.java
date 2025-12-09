@@ -295,17 +295,20 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
 
             // Only send attack once per attack animation
             if (!attackSentThisFrame) {
-                // Detect if we hit anyone
-                Long targetId = detectPlayerHit();
-
-                if (targetId != null) {
-                    // We hit someone! Send attack with target
-                    Log.i(TAG, "Attacking player: " + targetId);
-                    GameWebSocketManager.getInstance().sendPlayerAttack(
-                            userId,
-                            gameId,
-                            targetId
-                    );
+                // Draw all other players
+                //We need to run the sendPlayerAttack for every player
+                Long targetId = 43l;
+                for (Map.Entry<Long, otherPlayerCharacter> entry : otherPlayers.entrySet()) {
+                    targetId = entry.getKey();
+                    if (targetId != null) {
+                        // We hit someone! Send attack with target
+                        Log.i(TAG, "Attacking player: " + targetId);
+                        GameWebSocketManager.getInstance().sendPlayerAttack(
+                                userId,
+                                gameId,
+                                targetId
+                        );
+                    }
                 }
             }
 
