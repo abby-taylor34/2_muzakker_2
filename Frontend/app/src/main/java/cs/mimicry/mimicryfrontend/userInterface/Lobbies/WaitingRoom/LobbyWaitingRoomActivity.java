@@ -522,6 +522,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                             gameId = json.getLong("gameId");
                             Log.d(TAG, "Received gameId from start_success: " + gameId);
                         }
+                        Log.d(TAG, "No gameId");
                         break;
 
                     case "game_starting":
@@ -793,6 +794,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
             Toast.makeText(this, "Error: Could not get game ID", Toast.LENGTH_LONG).show();
             return;
         }
+        System.out.println("gameId: " + gameId);
 
         Toast.makeText(this, "Game is starting! Game ID: " + gameId, Toast.LENGTH_SHORT).show();
 
@@ -801,7 +803,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
         LobbyWebSocketManager.disconnectWebSocket();
 
         // Navigate to game activity with the gameId
-        Intent gameIntent = new Intent(this, GameActivity.class);
+        Intent gameIntent = new Intent(LobbyWaitingRoomActivity.this, GameActivity.class);
         gameIntent.putExtra("user", currentUserModel);
         gameIntent.putExtra("lobbyInfo", lobbyInfo);
         gameIntent.putExtra("gameId", gameId);  // ← This is the critical line!
