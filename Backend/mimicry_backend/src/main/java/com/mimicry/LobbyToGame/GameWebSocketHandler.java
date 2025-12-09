@@ -90,7 +90,10 @@ public class GameWebSocketHandler implements WebSocketHandler {
                             "direction", payload.get("direction")
                     ));
                 }
-                case "attack" -> game.handleAttack(userId, (String) payload.get("monsterId"));
+                case "attack" -> {
+                    Long targetId = Long.valueOf(payload.get("target").toString());
+                    game.handlePlayerAttack(userId, targetId);
+                }
                 case "open_chest" -> game.handleChestOpen(userId, (String) payload.get("chestId"));
                 case "start_game" -> game.startGame();
                 default -> sendError(session, "Unknown action: " + action);

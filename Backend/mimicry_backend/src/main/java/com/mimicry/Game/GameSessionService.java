@@ -38,9 +38,10 @@ public class GameSessionService {
      *
      * @param gameId   the ID of the game the player is in
      * @param userId   the ID of the player performing the action
+     * @param targetId
      * @param xpGained the amount of XP earned for the kill
      */
-    public void recordMonsterKill(Long gameId, Long userId, int xpGained) {
+    public void recordPlayerKill(Long gameId, Long userId, Long targetId, int xpGained) {
         gameParticipantsRepo.findByGameGameIdAndUserId(gameId, userId)
                 .ifPresent(gp -> {
                     gp.incrementMonstersKilled();

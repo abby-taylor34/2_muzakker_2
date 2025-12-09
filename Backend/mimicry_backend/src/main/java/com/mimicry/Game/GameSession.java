@@ -224,8 +224,8 @@ public class GameSession {
     /**
      * Handles a player attacking a monster.
      *
-     * @param playerId the ID of the attacking player
-     * @param monsterId the ID of the monster being attacked
+     * @param targetId the ID of the attacking player
+     * @param attackerId the ID of the player being attacked
      */
     public void handlePlayerAttack(Long attackerId, Long targetId) {
         Player attacker = players.get(attackerId);
