@@ -128,18 +128,18 @@ public class GameActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onPlayerAttack(Long userId, int direction) {
-
+            public void onPlayerAttack(Long attackerId, Long targetId) {
+                // Show attack animation
             }
 
             @Override
             public void onPlayerDamaged(Long attackerId, Long targetId, int damage, int remainingHp) {
-
+                // Show damage effect, update HP bar
             }
 
             @Override
-            public void onPlayerKilled(Long attackerId, Long targetId, int xpGained) {
-
+            public void onPlayerKilled(Long attackerId, Long targetId, int xp) {
+                // Show death animation, display kill message
             }
         });
 

@@ -265,7 +265,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
             otherPlayerCharacter otherPlayer = entry.getValue();
 
             // Skip dead players
-            if (!otherPlayer.isAlive()) continue;
+            //if (!otherPlayer.isAlive()) continue;
 
             // Get other player's world hitbox
             RectF otherHitbox = otherPlayer.getWorldHitbox();
@@ -290,10 +290,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
 
     private int getAniIndex() {
         if (touchEvents.getAttacking()) {
-            long currentTime = System.currentTimeMillis();
 
             // Only send attack once per attack animation
-            if (!attackSentThisFrame && currentTime - lastAttackTime >= ATTACK_COOLDOWN) {
+            if (!attackSentThisFrame) {
                 // Detect if we hit anyone
                 Long targetId = detectPlayerHit();
 
@@ -303,23 +302,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
                     GameWebSocketManager.getInstance().sendPlayerAttack(
                             userId,
                             gameId,
-                            targetId,
-                            playerWorldX,
-                            playerWorldY,
-                            player.getFaceDir()
-                    );
-                } else {
-                    // Missed - still broadcast the attack animation
-                    Log.d(TAG, "Attack missed - no target hit");
-                    GameWebSocketManager.getInstance().sendAttackAnimation(
-                            userId,
-                            gameId,
-                            player.getFaceDir()
+                            targetId
                     );
                 }
-
-                lastAttackTime = currentTime;
-                attackSentThisFrame = true;
             }
 
             return 4; // Attack animation frame

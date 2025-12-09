@@ -27,7 +27,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
         void onMonsterKilled(Long playerId, String monsterId, int xp);
         void onMonsterDamaged(Long playerId, String monsterId, int damage, int health);
         void onChestOpened(Long playerId, String chestId, int xp, boolean mainChest);
-        void onPlayerAttack(Long userId, int direction);
+        void onPlayerAttack(Long userId, Long targetId);
         void onPlayerDamaged(Long attackerId, Long targetId, int damage, int remainingHp);
         void onPlayerKilled(Long attackerId, Long targetId, int xpGained);
     }
@@ -118,12 +118,12 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                     handleMonsterDamaged(jsonMessage);
                     break;
 
-                case "attack_animation":  // Just show animation, no damage
-                    handleAttackAnimation(jsonMessage);
+                case "player_attack":
+                    handlePlayerDamaged(jsonMessage);
                     break;
 
-                case "player_damaged":
-                    handlePlayerDamaged(jsonMessage);
+                case "player_killed":
+                    handlePlayerKilled(jsonMessage);
                     break;
 
                 case "chest_opened":
@@ -229,7 +229,8 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
      */
     private void handlePlayerAttack(JSONObject message) {
         try {
-            Long playerId = message.getLong("userId");
+            Long playerId = message.getLong("attackerId");
+            Long targetId = message.getLong("targetId");
 
             // Don't process our own attacks
             if (playerId.equals(currentUserId)) {
@@ -248,7 +249,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
 
             // Notify callback
             if (callback != null) {
-                callback.onPlayerAttack(playerId, direction);
+                callback.onPlayerAttack(playerId, targetId);
             }
 
         } catch (Exception e) {
@@ -256,37 +257,6 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
         }
     }
 
-    /**
-     * Handle attack animation (no damage, just visual)
-     */
-    private void handleAttackAnimation(JSONObject message) {
-        try {
-            Long playerId = message.getLong("userId");
-
-            // Don't process our own attack animations
-            if (playerId.equals(currentUserId)) {
-                return;
-            }
-
-            int direction = message.getInt("direction");
-
-            Log.d(TAG, "Player " + playerId + " attack animation in direction: " + direction);
-
-            // Update player data
-            OtherPlayerData playerData = otherPlayersData.get(playerId);
-            if (playerData != null) {
-                playerData.direction = direction;
-            }
-
-            // Notify callback (reuse onPlayerAttack)
-            if (callback != null) {
-                callback.onPlayerAttack(playerId, direction);
-            }
-
-        } catch (Exception e) {
-            Log.e(TAG, "Error handling attack animation", e);
-        }
-    }
 
     /**
      * Handle movement updates from other players
