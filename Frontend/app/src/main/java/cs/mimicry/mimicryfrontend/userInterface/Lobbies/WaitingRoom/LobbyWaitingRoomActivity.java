@@ -348,8 +348,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
         // Update local player list
         for (Participant player : playersList) {
-            if (player.participantUserId != null &&
-                    player.participantUserId.equals((long) currentUserModel.getId())) {
+            if (player.participantUserId != null) {
                 player.ready = isReady;
                 playersAdapter.notifyDataSetChanged();
                 break;

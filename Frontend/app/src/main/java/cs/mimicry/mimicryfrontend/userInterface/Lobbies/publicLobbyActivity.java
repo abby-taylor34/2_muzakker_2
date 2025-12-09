@@ -296,43 +296,63 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
         }
     }
 
-    /**
-     * Handle successful join response from REST API
-     */
     private void handleJoinSuccess(JSONObject response) {
         runOnUiThread(() -> {
             try {
-                Log.d(TAG, "Successfully joined lobby via REST API: " + response.toString());
-
-                // Now connect to WebSocket for real-time updates
+                Log.d(TAG, "Successfully joined via REST, connecting to WebSocket...");
                 connectToWebSocket();
-
-                if (joiningLobby == null) {
-                    Log.e(TAG, "Cannot join session: currentLobby is null");
-                    return;
-                }
-
-//                if (hasJoinedLobby) {
-//                    Log.d(TAG, "Already joined lobby session, skipping");
-//                    return;
-//                }
-
-                Log.d(TAG, "Joining lobby session - userId: " + userModel.getId() +
-                        ", lobbyCode: " + joiningLobby.getLobbyCode());
-
-                LobbyWebSocketManager.getInstance().sendJoinLobby(
-                        (long) userModel.getId(),
-                        joiningLobby.getLobbyCode()
-                );
-                System.out.println("hello I am working");
-
-                //hasJoinedLobby = true;
-
             } catch (Exception e) {
-                Log.e(TAG, "Error processing join success", e);
-                Toast.makeText(this, "Error connecting to lobby", Toast.LENGTH_SHORT).show();
+                Log.e(TAG, "Error processing join", e);
                 isJoiningLobby = false;
             }
+        });
+    }
+
+    private void connectToWebSocket() {
+        try {
+            if (LobbyWebSocketManager.getInstance().isConnected()) {
+                Log.d(TAG, "Already connected");
+                sendJoinMessage();
+                navigateToWaitingRoom();
+                return;
+            }
+
+            URI serverUri = new URI(WS_URL);
+            LobbyWebSocketManager.getInstance().connectWebSocket(serverUri);
+            Log.d(TAG, "Connecting to WebSocket...");
+
+        } catch (URISyntaxException e) {
+            Log.e(TAG, "Invalid URI", e);
+            isJoiningLobby = false;
+        }
+    }
+
+    private void sendJoinMessage() {
+        if (!LobbyWebSocketManager.getInstance().isConnected()) {
+            Log.e(TAG, "Cannot send: not connected!");
+            Toast.makeText(this, "Connection failed", Toast.LENGTH_SHORT).show();
+            isJoiningLobby = false;
+            return;
+        }
+
+        LobbyWebSocketManager.getInstance().sendJoinLobby(
+                (long) userModel.getId(),
+                joiningLobby.getLobbyCode()
+        );
+        Log.d(TAG, "✓ Join message sent");
+    }
+
+    @Override
+    public void onWebSocketOpen(ServerHandshake handshakedata) {
+        runOnUiThread(() -> {
+            Log.d(TAG, "✓ WebSocket connected!");
+
+            sendJoinMessage();
+
+            new android.os.Handler().postDelayed(() -> {
+                Toast.makeText(this, "Joined lobby!", Toast.LENGTH_SHORT).show();
+                navigateToWaitingRoom();
+            }, 300);
         });
     }
 
@@ -362,31 +382,6 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
             Log.e(TAG, message, error);
             Toast.makeText(this, message, Toast.LENGTH_LONG).show();
         });
-    }
-
-    /**
-     * Connect to WebSocket for real-time lobby updates
-     */
-    private void connectToWebSocket() {
-        try {
-            // Check if already connected
-            if (LobbyWebSocketManager.getInstance().isConnected()) {
-                Log.d(TAG, "WebSocket already connected, navigating to waiting room");
-                navigateToWaitingRoom();
-                return;
-            }
-
-            URI serverUri = new URI(WS_URL);
-            LobbyWebSocketManager.getInstance().connectWebSocket(serverUri);
-
-            Log.d(TAG, "Connecting to WebSocket: " + WS_URL);
-            Toast.makeText(this, "Connecting to lobby...", Toast.LENGTH_SHORT).show();
-
-        } catch (URISyntaxException e) {
-            Log.e(TAG, "Invalid WebSocket URI", e);
-            Toast.makeText(this, "Connection error", Toast.LENGTH_SHORT).show();
-            isJoiningLobby = false;
-        }
     }
 
     /**
@@ -429,22 +424,6 @@ public class publicLobbyActivity extends AppCompatActivity implements LobbyWebso
     }
 
     // WEBSOCKET LISTENERS
-
-    /**
-     *
-     * @param handshakedata Information about the server handshake.
-     */
-    @Override
-    public void onWebSocketOpen(ServerHandshake handshakedata) {
-        runOnUiThread(() -> {
-            Log.d(TAG, "WebSocket connected - Status: " + handshakedata.getHttpStatus());
-
-            // Navigate to waiting room immediately
-            // The REST API already handled joining the lobby
-            Toast.makeText(this, "Connected to lobby!", Toast.LENGTH_SHORT).show();
-            navigateToWaitingRoom();
-        });
-    }
 
     /**
      * Utilizes a switch statement to go to each message in the publicLobbyActivity
