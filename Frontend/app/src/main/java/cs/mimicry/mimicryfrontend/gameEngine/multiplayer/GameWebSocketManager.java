@@ -102,6 +102,16 @@ public class GameWebSocketManager {
         }
     }
 
+    public void sendAttackUpdate(boolean intersects, long gameId, long attackerId, long victimId){
+        try {
+            JSONObject message = new JSONObject();
+        } catch (Exception e) {
+            Log.e(TAG, "Error sending movement", e);
+        }
+
+
+    }
+
     /**
      * Inner WebSocket Client class that handles the actual WebSocket connection
      */
