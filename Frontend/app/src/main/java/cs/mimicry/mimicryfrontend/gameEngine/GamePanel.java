@@ -141,7 +141,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         // Draw all other players
         for (otherPlayerCharacter otherPlayer : otherPlayers.values()) {
             drawOtherPlayer(c, otherPlayer);
-            System.out.println(otherPlayers.values());
+            //System.out.println(otherPlayers.values());
         }
 
         touchEvents.draw(c);
@@ -176,7 +176,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         float screenX = otherPlayer.getPosX() + playerCameraX;
         float screenY = otherPlayer.getPosY() + playerCameraY;
 
-        System.out.println(screenX);
+        //System.out.println(screenX);
 
 //        //Only draw if on screen (optimization)
 //        if (screenX < -200 || screenX > GAME_WIDTH + 200 ||
