@@ -22,7 +22,7 @@ import cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo.Lobby
  */
 public class GameWebSocketManager {
 
-    private static final String TAG = "LobbyWebSocketManager";
+    private static final String TAG = "GameWebSocketManager";
     private static GameWebSocketManager instance;
     private GameWebSocketClient webSocketClient;
     private GameWebSocketListener listener;

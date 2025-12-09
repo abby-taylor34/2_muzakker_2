@@ -521,7 +521,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                             gameId = json.getLong("gameId");
                             Log.d(TAG, "Received gameId from start_success: " + gameId);
                         }
-                        Log.d(TAG, "No gameId");
+                        //Log.d(TAG, "No gameId");
                         break;
 
                     case "game_starting":
@@ -545,7 +545,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                         handleError(json);
                         break;
                     default:
-                        System.out.println("Hello this isn't working");
+                        //System.out.println("Hello this isn't working");
                         Log.w(TAG, "Unknown message type: " + type);
                 }
             } catch (JSONException | URISyntaxException e) {
