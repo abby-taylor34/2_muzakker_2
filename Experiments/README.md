@@ -1,0 +1,3 @@
+## Experiments Phase
+During the beginning of COMS 3090: Software Development Practices, we had to complete certain Experiments to show our understanding and development of types of things within Android Studio, IntelliJ, Postman, Mock Servers, etc.
+Each person was responsible for a certain number of Experiments and types, so you may look through as you please but do know these are obsolete for our actual app now!
