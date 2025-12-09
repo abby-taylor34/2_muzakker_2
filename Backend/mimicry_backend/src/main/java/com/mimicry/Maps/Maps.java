@@ -54,8 +54,5 @@ public class Maps {
     public void setBitmapCodes(List<Integer> bitmapCodes) {
         this.bitmapCodes = bitmapCodes != null ? new ArrayList<>(bitmapCodes) : new ArrayList<>();
     }
-
-    public void remove(Long gameId) {
-    }
 }
 

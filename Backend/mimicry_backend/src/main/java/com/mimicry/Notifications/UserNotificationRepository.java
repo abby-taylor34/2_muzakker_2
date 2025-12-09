@@ -15,5 +15,7 @@ public interface UserNotificationRepository extends JpaRepository<UserNotificati
     Structure is as follows: Profile -> Player (User) -> Username
      */
     UserNotifications findByProfile_Player_Username(String username);
+
+    void deleteByProfile_Id(Long id);
 }
 
