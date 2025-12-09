@@ -3,7 +3,7 @@
         "height": 4300,
         "width": 2
     },
-    "activeFile": "final_multi-layer_sg.tmx",
+    "activeFile": "",
     "expandedProjectPaths": [
     ],
     "file.lastUsedOpenFilter": "All Files (*)",
@@ -31,7 +31,7 @@
             "selectedLayer": 0,
             "viewCenter": {
                 "x": 4824.707846410685,
-                "y": 4298.8313856427385
+                "y": 4307.178631051753
             }
         },
         "final_sg_tileset.tsx": {
@@ -43,8 +43,8 @@
             "scale": 0.08,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 4312.5,
-                "y": 4212.5
+                "x": 4100,
+                "y": 4100
             }
         },
         "sg_map_textures/final_tileset.tmx": {
@@ -100,15 +100,12 @@
     "map.tileWidth": 64,
     "map.width": 128,
     "openFiles": [
-        "final_sg_tileset.tsx",
-        "final_single-layer_sg.tmx",
-        "final_multi-layer_sg.tmx"
     ],
     "project": "mimicry_sg_map.tiled-project",
     "recentFiles": [
-        "final_sg_tileset.tsx",
-        "final_single-layer_sg.tmx",
         "final_multi-layer_sg.tmx",
+        "final_single-layer_sg.tmx",
+        "final_sg_tileset.tsx",
         "sg_map_textures/sg_map_1.tmx",
         "sg_map_textures/final_tileset.tmx",
         "/Users/abbytaylormac/Downloads/2_muzakker_2-main-Documents-PixelArt-Maps-stone_golem_map/Documents/PixelArt/Maps/stone_golem_map/sg_map_textures/new_sg_map_textures.tsx",
