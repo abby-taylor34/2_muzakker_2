@@ -141,7 +141,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         // Draw all other players
         for (otherPlayerCharacter otherPlayer : otherPlayers.values()) {
             drawOtherPlayer(c, otherPlayer);
-            //System.out.println(otherPlayers.values());
+            System.out.println(otherPlayers.values());
         }
 
         touchEvents.draw(c);
@@ -351,9 +351,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         );
     }
 
-    // ========================================================================
     // MULTIPLAYER METHODS
-    // ========================================================================
 
     /**
      * Updates the position of another player

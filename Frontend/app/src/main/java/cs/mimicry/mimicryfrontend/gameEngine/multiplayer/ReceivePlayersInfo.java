@@ -145,7 +145,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
 
             //Update player data
             OtherPlayerData playerData = otherPlayersData.get(userId);
-           System.out.println(otherPlayersData.get(userId));
+           //System.out.println(otherPlayersData.get(userId));
             if (playerData != null) {
                 playerData.x = x;
                 playerData.y = y;
@@ -157,9 +157,11 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                 otherPlayersData.put(userId, playerData);
             }
 
-            // Notify callback
+            //Notify callback
+            Log.d(TAG, callback.toString());
             if (callback != null) {
                 callback.onPlayerPositionUpdate(userId, x, y, direction);
+                Log.d(TAG, "callback is working");
             }
 
             Log.d(TAG, "Player " + userId + " moved to: (" + x + ", " + y + ")");
