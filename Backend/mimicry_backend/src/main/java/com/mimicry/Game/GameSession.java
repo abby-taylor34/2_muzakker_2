@@ -231,12 +231,33 @@ public class GameSession {
         Player attacker = players.get(attackerId);
         Player target = players.get(targetId);
 
-        if (attacker == null || target == null) return;
-        if (!attacker.alive || !target.alive) return;
+        // Just some conditionals to ensure the attacker has the ability to hit
+        if (attacker == null) return;
+        if (!attacker.alive) return;
         if (!attacker.canAttack()) return;
-        if (distance(attacker.position, target.position) > 2f) return; // range check
+
+        // Broadcasts swing attempt, whether hitting or not
+        broadcastGameEvent(Map.of(
+                "type", "player_attack",
+                "attackerId", attackerId,
+                "targetId", targetId
+        ));
 
         attacker.lastAttackTime = System.currentTimeMillis();
+
+        // Handles hits only if target exists AND in range
+        if (target == null || !target.alive) return;
+
+        if (distance(attacker.position, target.position) > 2f) {
+            // Out of range... swing misses
+            broadcastGameEvent(Map.of(
+                    "type", "player_attack_miss",
+                    "attackerId", attackerId,
+                    "targetId", targetId
+            ));
+            return;
+        }
+
         int damage = 20;
         target.hp = Math.max(0, target.hp - damage);
 
@@ -261,6 +282,7 @@ public class GameSession {
             ));
         }
     }
+
 
     /**
      * Handles a player opening a chest, granting XP and broadcasting the event.
