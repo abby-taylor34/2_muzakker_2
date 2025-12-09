@@ -251,6 +251,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
 
     private int getAniIndex() {
         if (touchEvents.getAttacking()) {
+            GameWebSocketManager.getInstance().sendAttack();
             return 4;
         }
         return player.getAnimationIndex();

@@ -102,6 +102,10 @@ public class GameWebSocketManager {
         }
     }
 
+    public void sendAttack(Long userId, Long gameId, float x, float y, int direction){
+
+    }
+
     /**
      * Inner WebSocket Client class that handles the actual WebSocket connection
      */
