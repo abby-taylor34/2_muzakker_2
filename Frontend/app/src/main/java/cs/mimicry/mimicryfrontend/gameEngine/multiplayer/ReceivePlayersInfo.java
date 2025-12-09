@@ -131,7 +131,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
      */
     private void handleMovementUpdate(JSONObject message) {
         try {
-            Long userId = message.getLong("userId");
+            Long userId = message.getLong("playerId");
 
             // Don't process our own movement updates
             if (userId.equals(currentUserId)) {
