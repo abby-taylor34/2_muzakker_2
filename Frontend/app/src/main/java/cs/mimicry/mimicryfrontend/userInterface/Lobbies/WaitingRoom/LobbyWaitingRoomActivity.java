@@ -521,7 +521,6 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                             gameId = json.getLong("gameId");
                             Log.d(TAG, "Received gameId from start_success: " + gameId);
                         }
-                        Log.d(TAG, "No gameId");
                         break;
 
                     case "game_starting":
