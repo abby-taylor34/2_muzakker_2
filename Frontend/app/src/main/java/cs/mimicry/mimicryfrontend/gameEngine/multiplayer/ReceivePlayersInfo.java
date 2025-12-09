@@ -118,6 +118,14 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                     handleMonsterDamaged(jsonMessage);
                     break;
 
+                case "attack_animation":  // Just show animation, no damage
+                    handleAttackAnimation(jsonMessage);
+                    break;
+
+                case "player_damaged":
+                    handlePlayerDamaged(jsonMessage);
+                    break;
+
                 case "chest_opened":
                     handleChestOpened(jsonMessage);
                     break;
@@ -245,6 +253,38 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
 
         } catch (Exception e) {
             Log.e(TAG, "Error handling player attack", e);
+        }
+    }
+
+    /**
+     * Handle attack animation (no damage, just visual)
+     */
+    private void handleAttackAnimation(JSONObject message) {
+        try {
+            Long playerId = message.getLong("userId");
+
+            // Don't process our own attack animations
+            if (playerId.equals(currentUserId)) {
+                return;
+            }
+
+            int direction = message.getInt("direction");
+
+            Log.d(TAG, "Player " + playerId + " attack animation in direction: " + direction);
+
+            // Update player data
+            OtherPlayerData playerData = otherPlayersData.get(playerId);
+            if (playerData != null) {
+                playerData.direction = direction;
+            }
+
+            // Notify callback (reuse onPlayerAttack)
+            if (callback != null) {
+                callback.onPlayerAttack(playerId, direction);
+            }
+
+        } catch (Exception e) {
+            Log.e(TAG, "Error handling attack animation", e);
         }
     }
 

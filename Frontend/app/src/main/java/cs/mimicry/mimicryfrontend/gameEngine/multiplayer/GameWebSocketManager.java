@@ -102,8 +102,53 @@ public class GameWebSocketManager {
         }
     }
 
-    public void sendAttack(Long userId, Long gameId, float x, float y, int direction){
+    /**
+     * Send attack WITH target (for hit detection)
+     */
+    public void sendPlayerAttack(Long attackerId, Long gameId, Long targetId,
+                                 float x, float y, int direction) {
+        try {
+            JSONObject message = new JSONObject();
+            message.put("action", "player_attack");
+            message.put("attackerId", attackerId);
+            message.put("targetId", targetId);
+            message.put("gameId", gameId);
+            message.put("direction", direction);
 
+            JSONObject position = new JSONObject();
+            position.put("x", x);
+            position.put("y", y);
+            message.put("position", position);
+
+            if (webSocketClient != null && webSocketClient.isOpen()) {
+                webSocketClient.send(message.toString());
+                Log.d(TAG, "Sent player attack on target: " + targetId);
+            } else {
+                Log.w(TAG, "Cannot send attack - WebSocket not connected");
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error sending player attack", e);
+        }
+    }
+
+    /**
+     * Send attack animation WITHOUT target (for misses)
+     */
+    public void sendAttackAnimation(Long userId, Long gameId, int direction) {
+        try {
+            JSONObject message = new JSONObject();
+            message.put("action", "attack_animation");
+            message.put("userId", userId);
+            message.put("gameId", gameId);
+            message.put("direction", direction);
+
+            if (webSocketClient != null && webSocketClient.isOpen()) {
+                webSocketClient.send(message.toString());
+                Log.d(TAG, "Sent attack animation");
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error sending attack animation", e);
+        }
     }
 
     /**

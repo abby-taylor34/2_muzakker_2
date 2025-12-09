@@ -69,6 +69,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
     private int mySpawnIndex; // Which spawn point you got (0-3)
 
     private GameLoop gameLoop;
+    private long lastAttackTime = 0;
+    private static final long ATTACK_COOLDOWN = 300; // ms
+    private boolean attackSentThisFrame = false;
 
     public GamePanel(Context context, long userId, long gameId) {
         super(context);
@@ -249,11 +252,82 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         c.restore();
     }
 
+    /**
+     * Checks if your weapon hitbox overlaps with any other player
+     * Returns the userId of the hit player, or null if no hit
+     */
+    private Long detectPlayerHit() {
+        if (attackBox == null) return null;
+
+        // Check collision with each other player
+        for (Map.Entry<Long, otherPlayerCharacter> entry : otherPlayers.entrySet()) {
+            Long otherPlayerId = entry.getKey();
+            otherPlayerCharacter otherPlayer = entry.getValue();
+
+            // Skip dead players
+            if (!otherPlayer.isAlive()) continue;
+
+            // Get other player's world hitbox
+            RectF otherHitbox = otherPlayer.getWorldHitbox();
+
+            // Convert your attack box to world coordinates
+            RectF worldAttackBox = new RectF(
+                    attackBox.left - playerCameraX,
+                    attackBox.top - playerCameraY,
+                    attackBox.right - playerCameraX,
+                    attackBox.bottom - playerCameraY
+            );
+
+            // Check if weapon overlaps with player
+            if (RectF.intersects(worldAttackBox, otherHitbox)) {
+                Log.d(TAG, "Hit detected on player: " + otherPlayerId);
+                return otherPlayerId;
+            }
+        }
+
+        return null; // No hit
+    }
+
     private int getAniIndex() {
         if (touchEvents.getAttacking()) {
-            GameWebSocketManager.getInstance().sendAttack();
-            return 4;
+            long currentTime = System.currentTimeMillis();
+
+            // Only send attack once per attack animation
+            if (!attackSentThisFrame && currentTime - lastAttackTime >= ATTACK_COOLDOWN) {
+                // Detect if we hit anyone
+                Long targetId = detectPlayerHit();
+
+                if (targetId != null) {
+                    // We hit someone! Send attack with target
+                    Log.i(TAG, "Attacking player: " + targetId);
+                    GameWebSocketManager.getInstance().sendPlayerAttack(
+                            userId,
+                            gameId,
+                            targetId,
+                            playerWorldX,
+                            playerWorldY,
+                            player.getFaceDir()
+                    );
+                } else {
+                    // Missed - still broadcast the attack animation
+                    Log.d(TAG, "Attack missed - no target hit");
+                    GameWebSocketManager.getInstance().sendAttackAnimation(
+                            userId,
+                            gameId,
+                            player.getFaceDir()
+                    );
+                }
+
+                lastAttackTime = currentTime;
+                attackSentThisFrame = true;
+            }
+
+            return 4; // Attack animation frame
+        } else {
+            // Reset flag when not attacking
+            attackSentThisFrame = false;
         }
+
         return player.getAnimationIndex();
     }
 
