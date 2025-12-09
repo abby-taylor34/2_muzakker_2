@@ -1,0 +1,97 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > MonsterRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Monster</a>
+</div>
+
+<h1>Coverage Summary for Class: MonsterRepository (com.mimicry.Monster)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">MonsterRepository</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Monster;
+&nbsp;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import org.springframework.stereotype.Repository;
+&nbsp;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;/**
+&nbsp; * Repository interface for accessing Monster entities in the database.
+&nbsp; * Extends JpaRepository to provide standard CRUD operations.
+&nbsp; * Additional query methods can be defined by following Spring Data JPA conventions.
+&nbsp; *
+&nbsp; * AUTHOR: ANNA HLUSAK
+&nbsp; */
+&nbsp;@Repository
+&nbsp;public interface MonsterRepository extends JpaRepository&lt;Monster, Long&gt; {
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Find a monster by its name. Returns an Optional in case no monster is found.
+&nbsp;     * @param name
+&nbsp;     */
+&nbsp;    Optional&lt;Monster&gt; findByName(String name);
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Check if a monster exists by its name. Returns true if present.
+&nbsp;     * @param name
+&nbsp;     */
+&nbsp;    boolean existsByName(String name);
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-07 00:37</div>
+</div>
+</body>
+</html>
