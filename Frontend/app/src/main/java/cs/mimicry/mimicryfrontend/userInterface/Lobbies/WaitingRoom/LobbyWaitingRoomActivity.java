@@ -48,7 +48,9 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     private static final String TAG = "LobbyWaitingRoom";
     private static final String BASE_URL = "http://coms-3090-035.class.las.iastate.edu:8080";
     //private static final String BASE_URL = "http://localhost:8080";
-    private static final String WS_URL = "ws://coms-3090-035.class.las.iastate.edu:8080/ws/lobby";
+    private static final String WS_URL_LOBBY = "ws://coms-3090-035.class.las.iastate.edu:8080/ws/lobby";
+
+    private static final String WS_URL_GAME = "ws://coms-3090-035.class.las.iastate.edu:8080/ws/game";
     //private static final String WS_URL = "ws://10.0.2.2:8080";
 
 
@@ -73,6 +75,8 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     private long myParticipantId;
     private boolean hasJoinedSession = false;
     private boolean isLeaving = false;
+
+    private long gameId;
 
 
     /**
@@ -193,7 +197,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
      */
     private void connectAndJoinLobby() {
         try {
-            URI serverUri = new URI(WS_URL);
+            URI serverUri = new URI(WS_URL_LOBBY);
             LobbyWebSocketManager.getInstance().connectWebSocket(serverUri);
             joinLobbySession();
             Log.d(TAG, "Connecting to WebSocket...");
@@ -344,8 +348,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
 
         // Update local player list
         for (Participant player : playersList) {
-            if (player.participantUserId != null &&
-                    player.participantUserId.equals((long) currentUserModel.getId())) {
+            if (player.participantUserId != null) {
                 player.ready = isReady;
                 playersAdapter.notifyDataSetChanged();
                 break;
@@ -512,9 +515,24 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                         handleOwnerChanged(json);
                         break;
                     case "start_success":
-                        System.out.println("start success?");
+                        System.out.println("Start success: " + message);
+                        // Check if gameId is included here
+                        if (json.has("gameId")) {
+                            gameId = json.getLong("gameId");
+                            Log.d(TAG, "Received gameId from start_success: " + gameId);
+                        }
+                        Log.d(TAG, "No gameId");
+                        break;
 
                     case "game_starting":
+                        System.out.println("Game starting message: " + message);
+                        // THIS IS WHERE YOU SHOULD RECEIVE THE GAMEID
+                        if (json.has("gameId")) {
+                            gameId = json.getLong("gameId");
+                            Log.d(TAG, "Received gameId: " + gameId);
+                        } else {
+                            Log.e(TAG, "ERROR: game_starting message missing gameId!");
+                        }
                         handleGameStart();
                         break;
                     case "lobby_deleted":
@@ -530,7 +548,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                         System.out.println("Hello this isn't working");
                         Log.w(TAG, "Unknown message type: " + type);
                 }
-            } catch (JSONException e) {
+            } catch (JSONException | URISyntaxException e) {
                 Log.e(TAG, "Error parsing message", e);
             }
         });
@@ -766,15 +784,31 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
     /**
      * Handle game start
      */
-    private void handleGameStart() {
+    private void handleGameStart() throws URISyntaxException {
         Log.d(TAG, "Game starting!");
-        Toast.makeText(this, "Game is starting!", Toast.LENGTH_SHORT).show();
 
+        // Verify we have a valid gameId
+        if (gameId <= 0) {
+            Log.e(TAG, "ERROR: Invalid gameId when starting game: " + gameId);
+            Toast.makeText(this, "Error: Could not get game ID", Toast.LENGTH_LONG).show();
+            return;
+        }
+        System.out.println("gameId: " + gameId);
 
-        // Navigate to game activity
-        Intent gameIntent = new Intent(this, GameActivity.class);
+        Toast.makeText(this, "Game is starting! Game ID: " + gameId, Toast.LENGTH_SHORT).show();
+
+        // Don't reconnect the WebSocket here - the GameActivity will handle that
+        // Just disconnect from the lobby WebSocket
+        LobbyWebSocketManager.disconnectWebSocket();
+
+        // Navigate to game activity with the gameId
+        Intent gameIntent = new Intent(LobbyWaitingRoomActivity.this, GameActivity.class);
         gameIntent.putExtra("user", currentUserModel);
         gameIntent.putExtra("lobbyInfo", lobbyInfo);
+        gameIntent.putExtra("gameId", gameId);  // ← This is the critical line!
+
+        Log.d(TAG, "Starting GameActivity with gameId: " + gameId);
+
         startActivity(gameIntent);
         finish();
     }
