@@ -516,12 +516,23 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
                         handleOwnerChanged(json);
                         break;
                     case "start_success":
-                        System.out.println(message);
+                        System.out.println("Start success: " + message);
+                        // Check if gameId is included here
+                        if (json.has("gameId")) {
+                            gameId = json.getLong("gameId");
+                            Log.d(TAG, "Received gameId from start_success: " + gameId);
+                        }
+                        break;
 
                     case "game_starting":
-                        System.out.println("Hello I'm working");
-                        System.out.println(message);
-                        //gameId = json.getLong("gameId");
+                        System.out.println("Game starting message: " + message);
+                        // THIS IS WHERE YOU SHOULD RECEIVE THE GAMEID
+                        if (json.has("gameId")) {
+                            gameId = json.getLong("gameId");
+                            Log.d(TAG, "Received gameId: " + gameId);
+                        } else {
+                            Log.e(TAG, "ERROR: game_starting message missing gameId!");
+                        }
                         handleGameStart();
                         break;
                     case "lobby_deleted":
@@ -775,17 +786,28 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
      */
     private void handleGameStart() throws URISyntaxException {
         Log.d(TAG, "Game starting!");
-        Toast.makeText(this, "Game is starting!", Toast.LENGTH_SHORT).show();
 
-        URI serverUri = new URI(WS_URL_GAME);
-        LobbyWebSocketManager.getInstance().connectWebSocket(serverUri);
+        // Verify we have a valid gameId
+        if (gameId <= 0) {
+            Log.e(TAG, "ERROR: Invalid gameId when starting game: " + gameId);
+            Toast.makeText(this, "Error: Could not get game ID", Toast.LENGTH_LONG).show();
+            return;
+        }
 
+        Toast.makeText(this, "Game is starting! Game ID: " + gameId, Toast.LENGTH_SHORT).show();
 
-        // Navigate to game activity
+        // Don't reconnect the WebSocket here - the GameActivity will handle that
+        // Just disconnect from the lobby WebSocket
+        LobbyWebSocketManager.disconnectWebSocket();
+
+        // Navigate to game activity with the gameId
         Intent gameIntent = new Intent(this, GameActivity.class);
         gameIntent.putExtra("user", currentUserModel);
         gameIntent.putExtra("lobbyInfo", lobbyInfo);
-        gameIntent.putExtra("gameId", gameId);
+        gameIntent.putExtra("gameId", gameId);  // ← This is the critical line!
+
+        Log.d(TAG, "Starting GameActivity with gameId: " + gameId);
+
         startActivity(gameIntent);
         finish();
     }
