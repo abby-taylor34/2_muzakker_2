@@ -157,7 +157,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                 callback.onPlayerPositionUpdate(userId, x, y, direction);
             }
 
-            Log.d(TAG, "Player " + userId + " moved to: (" + x + ", " + y + ")");
+            //Log.d(TAG, "Player " + userId + " moved to: (" + x + ", " + y + ")");
 
         } catch (Exception e) {
             Log.e(TAG, "Error handling movement update", e);

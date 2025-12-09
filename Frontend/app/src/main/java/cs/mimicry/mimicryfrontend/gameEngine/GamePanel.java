@@ -175,11 +175,13 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         float screenX = otherPlayer.getPosX() + playerCameraX;
         float screenY = otherPlayer.getPosY() + playerCameraY;
 
-        // Only draw if on screen (optimization)
-        if (screenX < -200 || screenX > GAME_WIDTH + 200 ||
-                screenY < -200 || screenY > GAME_HEIGHT + 200) {
-            return; // Off screen
-        }
+        System.out.println(screenX);
+
+//        //Only draw if on screen (optimization)
+//        if (screenX < -200 || screenX > GAME_WIDTH + 200 ||
+//                screenY < -200 || screenY > GAME_HEIGHT + 200) {
+//            return; //Off screen
+//        }
 
         c.drawBitmap(
                 otherPlayer.getGameCharType().getSprite(
