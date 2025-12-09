@@ -92,10 +92,10 @@ public class TouchEvents {
         final int actionIndex = event.getActionIndex();
         final int pointerId = event.getPointerId(actionIndex);
 
-        System.out.println("Action: " + action);
-        System.out.println("actionIndex: " + actionIndex);
-        System.out.println("pointerId: " + pointerId);
-        System.out.println("-------------------");
+//        System.out.println("Action: " + action);
+//        System.out.println("actionIndex: " + actionIndex);
+//        System.out.println("pointerId: " + pointerId);
+//        System.out.println("-------------------");
 
         switch (action){
             case MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN:
@@ -162,7 +162,7 @@ public class TouchEvents {
     }
 
     public boolean getAttacking(){
-        System.out.println(attacking);
+        //System.out.println(attacking);
         return attacking;
     }
 
