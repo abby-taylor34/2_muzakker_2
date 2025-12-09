@@ -259,6 +259,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
     private Long detectPlayerHit() {
         if (attackBox == null) return null;
 
+        System.out.println("I'm working");
+
         // Check collision with each other player
         for (Map.Entry<Long, otherPlayerCharacter> entry : otherPlayers.entrySet()) {
             Long otherPlayerId = entry.getKey();
