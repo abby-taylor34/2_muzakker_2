@@ -49,6 +49,7 @@ public class LobbiesManager {
      * @return The {@link Lobbies} entity representing the joined lobby.
      * @throws RuntimeException if the lobby does not exist or is full.
      */
+    @Transactional
     public Lobbies joinLobby(int lobbyCode, Long userId) {
         Lobbies lobbyEntity = lobbiesRepo.findByLobbyCode(lobbyCode)
                 .orElseThrow(() -> new RuntimeException("Lobby not found"));

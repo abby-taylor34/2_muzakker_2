@@ -98,4 +98,6 @@ public interface LobbyParticipantsRepository extends JpaRepository<LobbyParticip
      */
     @Query("SELECT lp FROM LobbyParticipants lp JOIN FETCH lp.user WHERE lp.lobby.id = :lobbyId")
     List<LobbyParticipants> findByLobbyIdWithUser(@Param("lobbyId") Long lobbyId);
+
+    boolean existsByLobbyLobbyCodeAndUserId(int lobbyCode, Long ownerId);
 }

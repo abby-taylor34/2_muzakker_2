@@ -50,4 +50,11 @@ public interface FriendshipRepository extends JpaRepository<Friendship, Long> {
     default List<Friendship> findAllAcceptedFor(User user) {
         return findAllByUserAndStatus(user, FriendshipStatus.ACCEPTED);
     }
+
+    /**
+     * Finds all friendships where the user is either the requester or receiver.
+     * Used for cleanup when deleting a user.
+     */
+    @Query("SELECT f FROM Friendship f WHERE f.requester.id = :userId OR f.receiver.id = :userId")
+    List<Friendship> findByUserId(@Param("userId") Long userId);
 }

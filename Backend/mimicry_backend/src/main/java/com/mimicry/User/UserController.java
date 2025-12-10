@@ -1,8 +1,10 @@
 package com.mimicry.User;
 
 import com.mimicry.Lobbies.LobbiesRepository;
+import com.mimicry.Notifications.UserNotificationRepository;
 import com.mimicry.Profile.Profile;
 import com.mimicry.Profile.ProfileRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -41,6 +43,9 @@ public class UserController {
      */
     @Autowired
     private ProfileRepository profileRepository;
+
+    @Autowired
+    private UserNotificationRepository userNotificationRepository;
 
     /**
      * Added by Anna. Connects the user object to the UserService so each of the user's get a Profile.
@@ -201,20 +206,33 @@ public class UserController {
      * @return ResponseEntity success or failure string
      */
     @DeleteMapping("/{id}")
+    @Transactional
     public ResponseEntity<String> deleteUserById(@PathVariable Long id){
-        //if the user exists in userRepository
-        if  (userRepository.existsById(id)){
-            //delete the user from the repository
-            userRepository.deleteById(id);
-            //print the success string
-            return ResponseEntity.ok("User has been deleted successfully!");
-        }
-        //otherwise
-        else{
-            //print the failure string
+        if (!userRepository.existsById(id)) {
             return ResponseEntity.badRequest().body("User does not exist.");
         }
+
+        // Find the profile for this user
+        Profile profile = profileRepository.findByPlayerId(id);
+        if (profile == null) {
+            return ResponseEntity.badRequest().body("Profile does not exist.");
+        }
+
+        Long profileId = profile.getId();
+
+        // Delete related notifications
+        userNotificationRepository.deleteByProfile_Id(profileId);
+
+        // Delete the profile
+        profileRepository.delete(profile);
+
+        // Delete the user
+        userRepository.deleteById(id);
+
+        return ResponseEntity.ok("User has been deleted successfully!");
     }
+
+
 
     /**
      * deleteAllUsers mass wipes all user objects from the database in one go. This function is mainly used for

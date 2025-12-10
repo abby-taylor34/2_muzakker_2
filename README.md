@@ -9,16 +9,16 @@ As a team (2muzakker2), we decided to develop a fun game using Android Studio an
 We have currently finished all development for Demo3. Our changes are as follows: 
 
     Backend:
-    - Full WebSocket implementation for our Notifications system
-    - Full WebSocket implementation for our GameTables and the GameEngine
-    - New table for Map support in the GameEngine come time for custom maps
+    - Finished GameEngine WebSocket implementation throughly through our database
+    - Finished the Maps table implementation and all four Maps are complete
     
     Frontend: 
-    - Full Profile, Notifications, and Friends page/notification pushing implementation
-    - Further development on the GameEngine and Map development
+    - Finished the GameEngine code and implementation
+    - Continued development of the GameEngine WebSocket and completed it
 
 ## Visuals
-Visuals coming soon...
+Any Map visuals can be seen in the specific Maps folder where each has a png of the final visual. We also show our tilesets and textures in each part of the Maps folder.
+In-game visuals can be seen in our short videos!
 
 ## Installation
 For this project, we have used Android Studio and IntelliJ as our main development IDEs. mySQL was used in order to keep track of and make sure our database is running/updating on our custom team server. Before pulling the code, please download Android Studio to be able to access the screen emulator. If you are curious about playing with the database and http's seperatley, please download both IntelliJ and Postman. 
@@ -135,6 +135,8 @@ If you recieve a Port:8080 error due to something already running, run these fol
     lsof -i:8080
     kill -9 PID (listed in the thing that comes up when running lsof)
 
+While our actual game is running on our team server, everything involved in our team server is case-sensitive to our actual project, so please be very cautious/avoid using the actual server! Anytime a backend change occurs, the jar is redeployed via our pipeline system which builds, tests, and autodeploys our pushes to main and the jars.
+
 ## Usage
 See Frontend and Backend README's for the information you seek!
 
@@ -152,7 +154,7 @@ Frontend Contacts:
     huynh05@iastate.edu
 
 ## Roadmap
-We are currently preparing for Demo4 for COMS 3090. This includes the full development and deploy of our app and all it's features. The responsibilities and next steps for each part of our team will be updated soon after a team meeting following Demo3.
+We have finished the roadmap for COMS 3090: Software Development Practices! Us as a team have decided to clone the repository locally and start our own person Git repository to continue developing and expanding this amazing experience. 
 
 ## Contributing
 We are not currently open to contributions. 
