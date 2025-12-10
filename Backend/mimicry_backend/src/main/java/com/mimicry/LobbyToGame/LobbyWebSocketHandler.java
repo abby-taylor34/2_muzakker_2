@@ -209,9 +209,18 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
                     .orElseThrow(() -> new RuntimeException("User not found"));
 
             // Validate joinability
-            if (!lobby.canAddPlayer()) throw new RuntimeException("Lobby is full or not accepting players");
-            if (participantsRepo.existsByLobbyIdAndUserId(lobby.getId(), userId))
-                throw new RuntimeException("Already in this lobby");
+            boolean alreadyExists = participantsRepo.existsByLobbyIdAndUserId(lobby.getId(), userId);
+
+            if (!alreadyExists) {
+                // New participant - create the record
+                LobbyParticipants participant = new LobbyParticipants(lobby, user);
+                lobby.addPlayer(participant);
+                lobbiesRepo.save(lobby);
+                log.info("Created new participant for user {} in lobby {}", userId, lobby.getId());
+            } else {
+                // Participant already exists - just register the WebSocket session
+                log.info("User {} already participant in lobby {}, registering WebSocket", userId, lobby.getId());
+            }
 
             // Persist participant and update lobby metadata
             LobbyParticipants participant = new LobbyParticipants(lobby, user);

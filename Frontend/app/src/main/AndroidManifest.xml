@@ -38,7 +38,8 @@
             android:exported="false"/>
         <activity
             android:name=".gameEngine.GameActivity"
-            android:exported="false" />
+            android:exported="false">
+        </activity>
         <activity
             android:name=".userInterface.LoginSignup.SignupActivity"
             android:exported="false" />
