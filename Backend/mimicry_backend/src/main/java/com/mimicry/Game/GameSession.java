@@ -226,36 +226,49 @@ public class GameSession {
      *
      * @param attackerId the ID of the attacking player
      */
+    /**
+     * Handles a player attacking another player.
+     *
+     * @param attackerId the ID of the attacking player
+     */
     public void handlePlayerAttack(Long attackerId) {
         Player attacker = players.get(attackerId);
 
-        // Just some conditionals to ensure the attacker has the ability to hit
+        // Validate attacker
         if (attacker == null) return;
         if (!attacker.alive) return;
         if (!attacker.canAttack()) return;
 
         attacker.lastAttackTime = System.currentTimeMillis();
 
-        // Broadcasts swing attempt, whether hitting or not
+        // Broadcast swing attempt (visual feedback for all players)
         broadcastGameEvent(Map.of(
                 "type", "player_attack",
                 "attackerId", attackerId
         ));
 
         boolean hitSomeone = false;
+        Long hitTargetId = null;
 
+        // Check all potential targets
         for (Map.Entry<Long, Player> entry : players.entrySet()) {
             Long targetId = entry.getKey();
             Player target = entry.getValue();
 
-            if (targetId.equals(attackerId) || target == null || !target.alive) continue;
+            // Skip self and invalid targets
+            if (targetId.equals(attackerId) || target == null || !target.alive) {
+                continue;
+            }
 
+            // Check if within attack range
             if (distance(attacker.position, target.position) <= 20f) {
                 hitSomeone = true;
+                hitTargetId = targetId;
                 int damage = 20;
                 target.hp = Math.max(0, target.hp - damage);
 
                 if (target.hp == 0) {
+                    // Target killed
                     target.alive = false;
                     attacker.xp += 50;
                     sessionService.recordPlayerKill(game.getGameId(), attackerId, targetId, 50);
@@ -265,8 +278,9 @@ public class GameSession {
                             "attackerId", attackerId,
                             "targetId", targetId,
                             "xp", 50
-                            ));
+                    ));
                 } else {
+                    // Target damaged but alive
                     broadcastGameEvent(Map.of(
                             "type", "player_damaged",
                             "attackerId", attackerId,
@@ -275,15 +289,18 @@ public class GameSession {
                             "remainingHp", target.hp
                     ));
                 }
-            }
 
-            if (!hitSomeone) {
-                broadcastGameEvent(Map.of(
-                        "type", "player_attack_miss",
-                        "attackerId", attackerId
-                ));
+                // Only hit one player per attack
+                break;
             }
+        }
 
+        // If no one was hit, broadcast miss event
+        if (!hitSomeone) {
+            broadcastGameEvent(Map.of(
+                    "type", "player_attack_miss",
+                    "attackerId", attackerId
+            ));
         }
     }
 
