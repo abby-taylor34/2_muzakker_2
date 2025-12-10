@@ -1,7 +1,7 @@
 package cs.mimicry.mimicryfrontend.gameEngine.entities;
 
 /**
- * @author: Cole Flickinger
+ * @Author: Cole Flickinger
  * Date last Edited: 15/10/2025
  * This is for rendering of the characters from the spritesheet in the drawable
  * I'm using bitmaps here because that's what the tutorial I used tells me to do
@@ -15,12 +15,11 @@ import cs.mimicry.mimicryfrontend.gameEngine.GameActivity;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.interfaces.BitmapMethods;
 
-/**
- * Enum that contains the sprite info for non-tiles
- */
 public enum GameCharacters implements BitmapMethods {
-    PLAYER(R.drawable.monkey_sprite_sheet),
-    PLAYERTWO(R.drawable.caveman_sprite_sheet);
+    PLAYER(R.drawable.ninja_sprite_sheet),
+    OTHER_PLAYER(R.drawable.walk);
+
+
     private Bitmap spriteSheet; //Default image object
 
     private Bitmap[][] sprites = new Bitmap[7][4];
@@ -41,7 +40,7 @@ public enum GameCharacters implements BitmapMethods {
 
         for(int j = 0; j < sprites.length; j++){
             for(int i = 0; i < sprites[j].length; i++){
-                sprites[j][i] = getScaledMap(Bitmap.createBitmap(spriteSheet, GameConstants.Sprite.DEFAULT_SIZE * i, GameConstants.Sprite.DEFAULT_SIZE * j, GameConstants.Sprite.DEFAULT_SIZE, GameConstants.Sprite.DEFAULT_SIZE));
+                sprites[j][i] = getScaledCharacter(Bitmap.createBitmap(spriteSheet, GameConstants.Sprite.CHARACTER_DEFAULT_SIZE * i, GameConstants.Sprite.CHARACTER_DEFAULT_SIZE * j, GameConstants.Sprite.CHARACTER_DEFAULT_SIZE, GameConstants.Sprite.CHARACTER_DEFAULT_SIZE));
             }
         }
     }
@@ -64,3 +63,4 @@ public enum GameCharacters implements BitmapMethods {
         return sprites[yPos][xPos];
     }
 }
+

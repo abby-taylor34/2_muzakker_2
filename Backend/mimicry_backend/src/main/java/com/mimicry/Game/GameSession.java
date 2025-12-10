@@ -245,8 +245,7 @@ public class GameSession {
             broadcastGameEvent(Map.of(
                     "type", "monster_killed", "playerId", playerId,
                     "monsterId", monsterId, "xp", monster.xpReward
-            ));
-        } else {
+            ));} else {
             broadcastGameEvent(Map.of(
                     "type", "monster_damaged", "playerId", playerId,
                     "monsterId", monsterId, "damage", damage, "health", monster.health

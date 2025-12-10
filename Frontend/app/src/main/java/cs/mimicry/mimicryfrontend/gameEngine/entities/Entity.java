@@ -18,7 +18,7 @@ public abstract class Entity {
      * @param height
      */
     public Entity(PointF pos, float width, float height){
-        this.hitbox = new RectF(pos.x, pos.y, width, height);
+        this.hitbox = new RectF(pos.x, pos.y, pos.x + width, pos.y + height);
     }
 
     /**

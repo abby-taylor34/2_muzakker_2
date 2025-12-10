@@ -1,27 +1,18 @@
 package cs.mimicry.mimicryfrontend.gameEngine.multiplayer;
 
-import android.graphics.PointF;
+import android.util.Log;
 
-import org.java_websocket.client.WebSocketClient;
-import org.java_websocket.handshake.ServerHandshake;
-import org.json.JSONObject;
+/**
+ * Simplified class for sending player position updates to the backend.
+ * Most message handling is now done in ReceivePlayersInfo.
+ */
+public class SendPlayerInfo {
 
-import cs.mimicry.mimicryfrontend.gameEngine.inputs.Coordinates;
-
-public class SendPlayerInfo implements WebSocketListener {
-
-    private float x;
-    private float y;
-    private Coordinates coordinates;
-    private WebSocketClient webSocketClient; // Reference to your WebSocket client
-
-    // Game session info
+    private static final String TAG = "SendPlayerInfo";
     private Long userId;
     private Long gameId;
 
-    public SendPlayerInfo(WebSocketClient webSocketClient, Long userId, Long gameId) {
-        this.coordinates = new Coordinates();
-        this.webSocketClient = webSocketClient;
+    public SendPlayerInfo(Long userId, Long gameId) {
         this.userId = userId;
         this.gameId = gameId;
     }
@@ -29,69 +20,36 @@ public class SendPlayerInfo implements WebSocketListener {
     /**
      * Processes player position and sends movement update to backend
      */
-    public PointF receivedSendableInfo(float cameraX, float cameraY, int faceDir) {
-        x = coordinates.getCoordX(cameraX);
-        y = coordinates.getCoordY(cameraY);
-
+    public void sendPlayerPosition(float x, float y, int faceDir) {
         // Convert negative coordinates to positive if needed
         float positiveX = Math.abs(x);
         float positiveY = Math.abs(y);
 
-        System.out.println("Sending position: " + positiveX + ", " + positiveY);
+        Log.d(TAG, "Sending position: (" + positiveX + ", " + positiveY + ") direction: " + faceDir);
 
         // Send movement update via WebSocket
-        sendMovementUpdate(positiveX, positiveY, faceDir);
-
-        PointF pos = new PointF(positiveX, positiveY);
-        return pos;
+        GameWebSocketManager.getInstance().sendMovementUpdate(
+                userId,
+                gameId,
+                positiveX,
+                positiveY,
+                faceDir
+        );
     }
 
     /**
-     * Creates and sends a MovementRequest to the backend
+     * Sends an attack action to the backend
      */
-    private void sendMovementUpdate(float x, float y, int direction) {
-        try {
-            JSONObject movementRequest = new JSONObject();
-            movementRequest.put("userId", userId);
-            movementRequest.put("gameId", gameId);
-
-            // Create position object
-            JSONObject position = new JSONObject();
-            position.put("x", x);
-            position.put("y", y);
-            movementRequest.put("position", position);
-
-            movementRequest.put("direction", direction);
-
-            // Send via WebSocket
-            if (webSocketClient != null && webSocketClient.isOpen()) {
-                webSocketClient.send(movementRequest.toString());
-            }
-        } catch (Exception e) {
-            System.err.println("Error sending movement update: " + e.getMessage());
-            e.printStackTrace();
-        }
+    public void sendAttack(String playerId) {
+        // You can implement this when you add attack functionality
+        Log.d(TAG, "Sending attack on monster: " + playerId);
     }
 
-    @Override
-    public void onWebSocketOpen(ServerHandshake handshakedata) {
-        System.out.println("WebSocket connection opened");
-    }
-
-    @Override
-    public void onWebSocketMessage(String message) {
-        System.out.println("Received message: " + message);
-        // Handle incoming messages from server (e.g., other players' positions)
-    }
-
-    @Override
-    public void onWebSocketClose(int code, String reason, boolean remote) {
-        System.out.println("WebSocket closed: " + reason);
-    }
-
-    @Override
-    public void onWebSocketError(Exception ex) {
-        System.err.println("WebSocket error: " + ex.getMessage());
-        ex.printStackTrace();
+    /**
+     * Sends a chest open action to the backend
+     */
+    public void sendChestOpen(String chestId) {
+        // You can implement this when you add chest functionality
+        Log.d(TAG, "Sending chest open: " + chestId);
     }
 }
