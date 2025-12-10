@@ -50,11 +50,6 @@ public class Game {
     @JsonIgnoreProperties({"participants"})
     private Lobbies lobby;
 
-    /** The randomly selected map **/
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "map_id")
-    private Maps map;
-
     /** The timestamp marking when the game started. */
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     @Column(name = "start_time")
@@ -143,12 +138,6 @@ public class Game {
 
     /** @param lobby the lobby to associate with this game */
     public void setLobbyId(Lobbies lobby) { this.lobby = lobby; }
-
-    /** @return the associated map */
-    public Maps getMapId() { return map; }
-
-    /** the map to associate with this game */
-    public void setMapId() { this.map = map; }
 
     /** @return the current game status */
     public GameStatus getStatus() { return status; }

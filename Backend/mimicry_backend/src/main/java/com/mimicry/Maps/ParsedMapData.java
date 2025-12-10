@@ -8,8 +8,13 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ParsedMapData {
+    private Long id;
+    private String name;
     private String mapId;
     private int width;
     private int height;
-    private int[] tiles;
+    private int tilesetWidth;
+    private int tilesetHeight;
+    private String filePath;
+    private String tilesetPath;
 }

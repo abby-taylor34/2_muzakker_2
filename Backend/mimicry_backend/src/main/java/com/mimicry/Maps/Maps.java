@@ -1,5 +1,6 @@
 package com.mimicry.Maps;
 
+import com.mimicry.Game.Game;
 import com.mimicry.Game.GameSession;
 import jakarta.persistence.*;
 import java.util.ArrayList;
@@ -36,6 +37,9 @@ public class Maps {
     @Column(name = "file_path")
     private String filePath;
 
+    @Column(name = "tileset_path")
+    private String tilesetPath;
+
     // NEW: Can enable/disable maps
     @Column(name = "active")
     private boolean active = true;
@@ -43,7 +47,7 @@ public class Maps {
     public Maps() {
     }
 
-    public Maps(String name, String mapId, int width, int height, int tilesetWidth, int tilesetHeight, String filePath) {
+    public Maps(String name, String mapId, int width, int height, int tilesetWidth, int tilesetHeight, String filePath, String tilesetPath) {
         this.name = name;
         this.mapId = mapId;
         this.width = width;
@@ -51,6 +55,7 @@ public class Maps {
         this.tilesetWidth = tilesetWidth;
         this.tilesetHeight = tilesetHeight;
         this.filePath = filePath;
+        this.tilesetPath = tilesetPath;
         this.active = true;
 
     }
@@ -136,13 +141,32 @@ public class Maps {
     public void setActive(boolean active) {
         this.active = active;
     }
-<<<<<<< HEAD
 
-    public void remove(Long gameId) {
-        // TBD
+    public String getTilesetPath() {
+        return tilesetPath;
     }
-}
-=======
+
+    public void setTilesetPath(String tilesetPath) {
+        this.tilesetPath = tilesetPath;
+    }
+
+    public int getTilesetWidth() {
+        return tilesetWidth;
+    }
+
+    public void setTilesetWidth(int tilesetWidth) {
+        this.tilesetWidth = tilesetWidth;
+    }
+
+    public int getTilesetHeight() {
+        return tilesetHeight;
+    }
+
+    public void setTilesetHeight(int tilesetHeight) {
+        this.tilesetHeight = tilesetHeight;
+    }
+
+
 }
 
->>>>>>> main
+

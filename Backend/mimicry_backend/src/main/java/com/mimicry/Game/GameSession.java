@@ -143,7 +143,6 @@ public class GameSession {
                        GameSessionService sessionService) {
         this.game = game;
         this.sessionService = sessionService;
-        this.map = game.getMapId();
         initializePlayers(lobbyPlayers);
         generateChests();
         generateMonsters();
