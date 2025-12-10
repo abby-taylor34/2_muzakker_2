@@ -343,9 +343,6 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         if (attackerId.equals(userId)) {
             Log.i(TAG, "Your attack missed!");
             // TODO: Show "MISS" indicator on screen
-        } else if (targetId.equals(userId)) {
-            Log.i(TAG, "Player " + attackerId + " missed you!");
-            // TODO: Show "Dodged!" or visual effect
         }
     }
 
