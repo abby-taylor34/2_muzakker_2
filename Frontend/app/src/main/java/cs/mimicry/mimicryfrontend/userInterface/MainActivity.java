@@ -7,8 +7,12 @@ import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.StringRequest;
 
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.userInterface.LoginSignup.LoginActivity;
@@ -121,6 +125,9 @@ public class MainActivity extends AppCompatActivity {
                     .setTitle("Logout?")
                     .setMessage("Return to login.")
                     .setPositiveButton("Logout", (dialog, which) -> {
+                        if (userModel != null) {
+                            updateUserStatus(userModel);
+                        }
                         NotificationsWebSocketManager.getInstance().resetNotificationsWebSocketManager();
                         Intent intent = new Intent(MainActivity.this, LoginActivity.class);
                         startActivity(intent);
@@ -130,5 +137,32 @@ public class MainActivity extends AppCompatActivity {
 
         });
 
+    }
+
+    /**
+     * Called when user logs out, sets status to OFFLINE
+     * @param user logged out user
+     */
+    private void updateUserStatus(UserModel user) {
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/profiles/player/"
+                + user.getId() + "/activity-status?status=OFFLINE";
+
+        StringRequest putRequest = new StringRequest(
+                Request.Method.PUT,
+                url,
+                response -> {
+                    Log.d("StatusUpdate", "Status updated to: offline");
+                },
+                error -> {
+                    Log.e("StatusUpdate", "Error updating status: " + error.toString());
+                }
+        ) {
+            @Override
+            public String getBodyContentType() {
+                return "application/json; charset=utf-8";  // Not required but clean
+            }
+        };
+
+        VolleySingleton.getInstance(this).addToRequestQueue(putRequest);
     }
 }

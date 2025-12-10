@@ -8,7 +8,10 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import cs.mimicry.mimicryfrontend.R;
 
@@ -62,7 +65,11 @@ public class NotificationsAdapter extends RecyclerView.Adapter<NotificationsAdap
         // sets text for notification object in the recycler view
         NotificationModel currentNotification = notifications.get(position);
         holder.notification_message.setText(currentNotification.getMessage());
-        holder.notification_timestamp.setText(currentNotification.getTimestamp());
+        Date notificationDate = new Date(currentNotification.getTimestamp());
+        SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy h:mm a",
+                Locale.getDefault());
+        String notificiationDateString = sdf.format(notificationDate);
+        holder.notification_timestamp.setText(notificiationDateString);
 
         // set click listener
         holder.itemView.setOnClickListener(v -> {
