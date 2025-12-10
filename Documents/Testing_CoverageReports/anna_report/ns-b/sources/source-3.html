@@ -1,0 +1,303 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > Notifications</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Notifications</a>
+</div>
+
+<h1>Coverage Summary for Class: Notifications (com.mimicry.Notifications)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Notifications</td>
+<td class="coverageStat">
+  <span class="percent">
+    4.5%
+  </span>
+  <span class="absValue">
+    (1/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    3.3%
+  </span>
+  <span class="absValue">
+    (1/30)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">Notifications$HibernateInstantiator</td>
+  </tr>
+  <tr>
+    <td class="name">Notifications$HibernateProxy</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    4.5%
+  </span>
+  <span class="absValue">
+    (1/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    3.3%
+  </span>
+  <span class="absValue">
+    (1/30)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Notifications;
+&nbsp;
+&nbsp;import com.mimicry.Profile.Profile;
+&nbsp;import com.mimicry.Profile.ProfileRepository;
+&nbsp;import com.mimicry.User.User;
+&nbsp;import jakarta.persistence.*;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.stereotype.Component;
+&nbsp;
+&nbsp;import java.util.Date;
+&nbsp;
+&nbsp;/**
+&nbsp; * @Author: Abby Taylor
+&nbsp; * @Date: 11/06/2025
+&nbsp; * This class creates the general structure for the Notifications class.
+&nbsp; *
+&nbsp; * The Notification objects are connected to a database at the moment. I am using the notifications_websocket DB
+&nbsp; * on our SQL server.
+&nbsp; */
+&nbsp;@Entity
+&nbsp;@Table(name = &quot;Notifications&quot;)
+&nbsp;public class Notifications {
+&nbsp;    /**
+&nbsp;     * The required unique object Id the system can pull from for fetching and creating.
+&nbsp;     * This is a column in the database.
+&nbsp;     */
+&nbsp;    @Column
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    private Long id;
+&nbsp;    /**
+&nbsp;     * The message in which the person sends. Anything involving friend functioning has generic messages whereas
+&nbsp;     * if the User is an Admin type, they can send custom messages via a textbox. Anything from the server is a
+&nbsp;     * pre-determined format message.
+&nbsp;     */
+&nbsp;    @Column
+&nbsp;    private String message;
+&nbsp;    /**
+&nbsp;     * The sender&#39;s username. For anything dealing with friends, it is included in a way to let the person recieving
+&nbsp;     * the message to know who the notification is from.
+&nbsp;     */
+&nbsp;    @Column
+&nbsp;    private String fromUsername;
+&nbsp;    /**
+&nbsp;     * The receievers username.
+&nbsp;     */
+&nbsp;    @Column
+&nbsp;    private String toUsername;
+&nbsp;    /**
+&nbsp;     * The current time in which the notification is sent.
+&nbsp;     */
+&nbsp;    @Column
+&nbsp;    private Date timestamp;
+&nbsp;    /**
+&nbsp;     * For the NotificationType, we have FRIEND_REQUEST, FRIEND_ACCEPT, FRIEND_REJECT, ADMIN_BROADCAST, SERVER_MESSAGE.
+&nbsp;     * More can be added for general types as well if we continue to develop Notifications in different ways.
+&nbsp;     */
+&nbsp;    @Enumerated(EnumType.STRING)
+&nbsp;    private NotificationsType type;
+&nbsp;    /**
+&nbsp;     * For the boolean read, it tracks if the user has recieved the labeled notification while they are
+&nbsp;     * LOGGED IN. This is used for the implementation of pastNotifications which will track any notification
+&nbsp;     * recieved when not logged in and display them when the user returns.
+&nbsp;     */
+&nbsp;    @Column(name = &quot;is_read&quot;, nullable = false)
+&nbsp;    private boolean read;
+&nbsp;    /**
+&nbsp;     * To make a unique Notifications list so users can delete and clear their own personal Notifications without
+&nbsp;     * affecting the public read of the notifications object. Making the fetch type as EAGER helps load everything
+&nbsp;     * within the system in due time so nothing contains a proxy error.
+&nbsp;     */
+&nbsp;    @ManyToOne(fetch = FetchType.EAGER)
+&nbsp;    @JoinColumn(name = &quot;user_notifications_id&quot;, referencedColumnName = &quot;id&quot;)
+&nbsp;    private UserNotifications userNotifications;
+&nbsp;    /**
+&nbsp;     * We are now storing the fromUserId and the toUserId. This is mainly empty until OnMessage functioning.
+&nbsp;     * These slots are nullable due to the server messaging as well as the broadcasting functions.
+&nbsp;     * For Friends functioning, these Id&#39;s come in handy for making sure the Friends process executes how it
+&nbsp;     * should since it requires Id&#39;s, not usernames.
+&nbsp;     */
+&nbsp;    @Column(name = &quot;from_user_id&quot;)
+&nbsp;    private Long fromUserId;
+&nbsp;    @Column(name = &quot;to_user_id&quot;)
+&nbsp;    private Long toUserId;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * The constructor for a new Notification in the table and for the users.
+&nbsp;     *
+&nbsp;     * The JSON format is as follows:
+&nbsp;     * {
+&nbsp;     *     &quot;message&quot; : String message,
+&nbsp;     *     &quot;fromUsername&quot; : String username,
+&nbsp;     *     &quot;toUsername&quot; : String username,
+&nbsp;     *     &quot;timestamp&quot; : Date object (can be new or can be preset),
+&nbsp;     *     &quot;type&quot; : NotificationsType type,
+&nbsp;     *     &quot;read&quot; : boolean read (always false unless if the user is online),
+&nbsp;     *     &quot;fromId&quot; : Long Id,
+&nbsp;     *     &quot;toId&quot; : Long Id
+&nbsp;     * }
+&nbsp;     *
+&nbsp;     * @param message
+&nbsp;     * @param fromUsername
+&nbsp;     * @param toUsername
+&nbsp;     * @param timestamp
+&nbsp;     */
+<b class="nc">&nbsp;    public Notifications(String message, String fromUsername, String toUsername, Date timestamp, NotificationsType type, boolean read, Long toId, Long fromId) {</b>
+<b class="nc">&nbsp;        this.message = message;</b>
+<b class="nc">&nbsp;        this.fromUsername = fromUsername;</b>
+<b class="nc">&nbsp;        this.toUsername = toUsername;</b>
+<b class="nc">&nbsp;        this.timestamp = timestamp;</b>
+<b class="nc">&nbsp;        this.type = type;</b>
+<b class="nc">&nbsp;        this.read = read;</b>
+<b class="nc">&nbsp;        this.fromUserId = fromId;</b>
+<b class="nc">&nbsp;        this.toUserId = toId;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * No arguments constructor
+&nbsp;     */
+<b class="fc">&nbsp;    public Notifications() {}</b>
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Various getters and setters for the Notifications object
+&nbsp;     */
+&nbsp;    public Long getId() {
+<b class="nc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;    public void setId(Long id) {
+<b class="nc">&nbsp;        this.id = id;</b>
+&nbsp;    }
+&nbsp;    public String getMessage() {
+<b class="nc">&nbsp;        return message;</b>
+&nbsp;    }
+&nbsp;    public void setMessage(String message) {
+<b class="nc">&nbsp;        this.message = message;</b>
+&nbsp;    }
+&nbsp;    public String getFromUsername() {
+<b class="nc">&nbsp;        return fromUsername;</b>
+&nbsp;    }
+&nbsp;    public void setFromUsername(String fromUsername) {
+<b class="nc">&nbsp;        this.fromUsername = fromUsername;</b>
+&nbsp;    }
+&nbsp;    public String getToUsername() {
+<b class="nc">&nbsp;        return toUsername;</b>
+&nbsp;    }
+&nbsp;    public void setToUsername(String toUsername) {
+<b class="nc">&nbsp;        this.toUsername = toUsername;</b>
+&nbsp;    }
+&nbsp;    public Date getTimestamp() {
+<b class="nc">&nbsp;        return timestamp;</b>
+&nbsp;    }
+&nbsp;    public void setTimestamp(Date timestamp) {
+<b class="nc">&nbsp;        this.timestamp = timestamp;</b>
+&nbsp;    }
+&nbsp;    public NotificationsType getType() {
+<b class="nc">&nbsp;        return type;</b>
+&nbsp;    }
+&nbsp;    public void setType(NotificationsType type) {
+<b class="nc">&nbsp;        this.type = type;</b>
+&nbsp;    }
+&nbsp;    public boolean isRead() {
+<b class="nc">&nbsp;        return read;</b>
+&nbsp;    }
+&nbsp;    public void setRead(boolean read) {
+<b class="nc">&nbsp;        this.read = read;</b>
+&nbsp;    }
+&nbsp;    public UserNotifications getUserNotifications() {
+<b class="nc">&nbsp;        return userNotifications;</b>
+&nbsp;    }
+&nbsp;    public void setUserNotifications(UserNotifications userNotifications) {
+<b class="nc">&nbsp;        this.userNotifications = userNotifications;</b>
+&nbsp;    }
+&nbsp;    public Long getFromUserId() {
+<b class="nc">&nbsp;        return fromUserId;</b>
+&nbsp;    }
+&nbsp;    public void setFromUserId(Long fromUserId) {
+<b class="nc">&nbsp;        this.fromUserId = fromUserId;</b>
+&nbsp;    }
+&nbsp;    public Long getToUserId() {
+<b class="nc">&nbsp;        return toUserId;</b>
+&nbsp;    }
+&nbsp;    public void setToUserId(Long toUserId) {
+<b class="nc">&nbsp;        this.toUserId = toUserId;</b>
+&nbsp;    }
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-07 00:37</div>
+</div>
+</body>
+</html>

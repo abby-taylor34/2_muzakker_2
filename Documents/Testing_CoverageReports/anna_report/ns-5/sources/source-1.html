@@ -1,0 +1,178 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > GameParticipantResponse</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.GameParticipants</a>
+</div>
+
+<h1>Coverage Summary for Class: GameParticipantResponse (com.mimicry.GameParticipants)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">GameParticipantResponse</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (14/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (2/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (28/28)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.GameParticipants;
+&nbsp;
+&nbsp;import com.fasterxml.jackson.annotation.JsonInclude;
+&nbsp;import java.time.format.DateTimeFormatter;
+&nbsp;
+&nbsp;/**
+&nbsp; * DTO representing per-player data within a Game.
+&nbsp; */
+&nbsp;@JsonInclude(JsonInclude.Include.NON_NULL)
+<b class="fc">&nbsp;public class GameParticipantResponse {</b>
+&nbsp;
+&nbsp;    private Long id;
+&nbsp;    private Long userId;
+&nbsp;    private String username;
+&nbsp;    private int finalXp;
+&nbsp;    private Integer finalPosition;
+&nbsp;    private Integer survivalTimeSeconds;
+&nbsp;    private int monstersKilled;
+&nbsp;    private int chestsOpened;
+&nbsp;    private boolean mainChestOpened;
+&nbsp;    private String joinedAt;
+&nbsp;    private String leftAt;
+&nbsp;    private String completionStatus;
+&nbsp;
+&nbsp;    // Static factory method
+&nbsp;    public static GameParticipantResponse fromEntity(GameParticipants gp) {
+<b class="fc">&nbsp;        GameParticipantResponse dto = new GameParticipantResponse();</b>
+&nbsp;
+<b class="fc">&nbsp;        dto.id = gp.getId();</b>
+<b class="fc">&nbsp;        dto.userId = gp.getUser().getId();</b>
+<b class="fc">&nbsp;        dto.username = gp.getUser().getUsername();</b>
+<b class="fc">&nbsp;        dto.finalXp = gp.getFinalXp();</b>
+<b class="fc">&nbsp;        dto.finalPosition = gp.getFinalPosition();</b>
+<b class="fc">&nbsp;        dto.survivalTimeSeconds = gp.getSurvivalTimeSeconds();</b>
+<b class="fc">&nbsp;        dto.monstersKilled = gp.getMonstersKilled();</b>
+<b class="fc">&nbsp;        dto.chestsOpened = gp.getChestsOpened();</b>
+<b class="fc">&nbsp;        dto.mainChestOpened = gp.isMainChestOpened();</b>
+<b class="fc">&nbsp;        dto.completionStatus = gp.getCompletionStatus().name();</b>
+&nbsp;
+<b class="fc">&nbsp;        DateTimeFormatter fmt = DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd HH:mm:ss&quot;);</b>
+<b class="pc">&nbsp;        dto.joinedAt = gp.getJoinedAt() != null ? gp.getJoinedAt().format(fmt) : null;</b>
+<b class="pc">&nbsp;        dto.leftAt = gp.getLeftAt() != null ? gp.getLeftAt().format(fmt) : null;</b>
+&nbsp;
+<b class="fc">&nbsp;        return dto;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Getters
+<b class="fc">&nbsp;    public Long getId() { return id; }</b>
+<b class="fc">&nbsp;    public Long getUserId() { return userId; }</b>
+<b class="fc">&nbsp;    public String getUsername() { return username; }</b>
+<b class="fc">&nbsp;    public int getFinalXp() { return finalXp; }</b>
+<b class="fc">&nbsp;    public Integer getFinalPosition() { return finalPosition; }</b>
+<b class="fc">&nbsp;    public Integer getSurvivalTimeSeconds() { return survivalTimeSeconds; }</b>
+<b class="fc">&nbsp;    public int getMonstersKilled() { return monstersKilled; }</b>
+<b class="fc">&nbsp;    public int getChestsOpened() { return chestsOpened; }</b>
+<b class="fc">&nbsp;    public boolean isMainChestOpened() { return mainChestOpened; }</b>
+<b class="fc">&nbsp;    public String getJoinedAt() { return joinedAt; }</b>
+<b class="fc">&nbsp;    public String getLeftAt() { return leftAt; }</b>
+<b class="fc">&nbsp;    public String getCompletionStatus() { return completionStatus; }</b>
+&nbsp;}
+&nbsp;
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-07 00:37</div>
+</div>
+</body>
+</html>

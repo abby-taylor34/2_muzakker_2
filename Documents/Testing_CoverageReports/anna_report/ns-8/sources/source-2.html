@@ -1,0 +1,176 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > LTG_WebSocketConfig</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.LobbyToGame</a>
+</div>
+
+<h1>Coverage Summary for Class: LTG_WebSocketConfig (com.mimicry.LobbyToGame)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">LTG_WebSocketConfig</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">LTG_WebSocketConfig$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.LobbyToGame;
+&nbsp;
+&nbsp;import org.springframework.context.annotation.Configuration;
+&nbsp;import org.springframework.web.socket.config.annotation.EnableWebSocket;
+&nbsp;import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
+&nbsp;import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
+&nbsp;
+&nbsp;/**
+&nbsp; * WebSocket configuration class that registers and enables all WebSocket endpoints
+&nbsp; * used for lobby management and in-game communication within the Mimicry system.
+&nbsp; *
+&nbsp; * This configuration sets up two distinct WebSocket endpoints:
+&nbsp; *     /ws/lobby — Handles all real-time interactions within game lobbies,
+&nbsp; *     such as joining, leaving, ready status updates, and lobby broadcasts.
+&nbsp; *     /ws/game — Handles real-time in-game events, including player
+&nbsp; *     movements, attacks, interactions, and broadcasts during active game sessions.
+&nbsp; *
+&nbsp; * Integration
+&nbsp; * The {@link LobbyWebSocketHandler} and {@link GameWebSocketHandler} components are injected
+&nbsp; * automatically via Spring’s dependency injection and define the specific message-handling logic
+&nbsp; * for each endpoint.
+&nbsp; *
+&nbsp; * Example client connections:
+&nbsp; * const lobbySocket = new WebSocket(&quot;ws://localhost:8080/ws/lobby&quot;);
+&nbsp; * const gameSocket = new WebSocket(&quot;ws://localhost:8080/ws/game&quot;);
+&nbsp; *
+&nbsp; * Author: Anna Hlusak
+&nbsp; */
+&nbsp;@Configuration
+&nbsp;@EnableWebSocket
+&nbsp;public class LTG_WebSocketConfig implements WebSocketConfigurer {
+&nbsp;
+&nbsp;    private final LobbyWebSocketHandler lobbyHandler;
+&nbsp;    private final GameWebSocketHandler gameHandler;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Constructs a new {@code LTG_WebSocketConfig} with the provided handlers
+&nbsp;     * for lobby and game WebSocket connections.
+&nbsp;     *
+&nbsp;     * @param lobbyHandler the handler responsible for managing lobby-related WebSocket events
+&nbsp;     * @param gameHandler  the handler responsible for managing in-game WebSocket events
+&nbsp;     */
+<b class="fc">&nbsp;    public LTG_WebSocketConfig(LobbyWebSocketHandler lobbyHandler, GameWebSocketHandler gameHandler) {</b>
+<b class="fc">&nbsp;        this.lobbyHandler = lobbyHandler;</b>
+<b class="fc">&nbsp;        this.gameHandler = gameHandler;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Registers the WebSocket handlers and their corresponding endpoint URLs.
+&nbsp;
+&nbsp;     * This method maps:
+&nbsp;     *     {@code /ws/lobby} → {@link LobbyWebSocketHandler}
+&nbsp;     *     {@code /ws/game} → {@link GameWebSocketHandler}
+&nbsp;     *
+&nbsp;     * @param registry the registry used to register and configure WebSocket handlers
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
+<b class="fc">&nbsp;        registry.addHandler(lobbyHandler, &quot;/ws/lobby&quot;).setAllowedOrigins(&quot;*&quot;);</b>
+<b class="fc">&nbsp;        registry.addHandler(gameHandler, &quot;/ws/game&quot;).setAllowedOrigins(&quot;*&quot;);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-07 00:37</div>
+</div>
+</body>
+</html>

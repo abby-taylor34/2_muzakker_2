@@ -8,4 +8,6 @@ public interface ProfileRepository extends JpaRepository<Profile, Long> {
     Optional<Profile> findByPlayer(User player);
 
     Profile findByPlayer_Username(String toUsername);
+
+    Profile findByPlayerId(Long id);
 }

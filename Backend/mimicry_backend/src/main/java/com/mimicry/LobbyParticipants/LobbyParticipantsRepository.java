@@ -89,4 +89,6 @@ public interface LobbyParticipantsRepository extends JpaRepository<LobbyParticip
      */
     @Query("SELECT COUNT(lp) FROM LobbyParticipants lp WHERE lp.lobby.id = :lobbyId AND lp.isReady = true")
     long countReadyPlayers(@Param("lobbyId") Long lobbyId);
+
+    boolean existsByLobbyLobbyCodeAndUserId(int lobbyCode, Long ownerId);
 }

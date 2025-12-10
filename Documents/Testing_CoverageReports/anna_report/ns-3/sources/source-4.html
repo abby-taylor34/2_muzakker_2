@@ -1,0 +1,157 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > FriendshipRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Friendship</a>
+</div>
+
+<h1>Coverage Summary for Class: FriendshipRepository (com.mimicry.Friendship)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">FriendshipRepository</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Friendship;
+&nbsp;
+&nbsp;import com.mimicry.User.User;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import org.springframework.data.jpa.repository.Query;
+&nbsp;import org.springframework.data.repository.query.Param;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;public interface FriendshipRepository extends JpaRepository&lt;Friendship, Long&gt; {
+&nbsp;
+&nbsp;    // Find a friendship in one direction only
+&nbsp;    Optional&lt;Friendship&gt; findByRequesterAndReceiver(User requester, User receiver);
+&nbsp;
+&nbsp;    // Find a friendship between two users with a specific status (either direction)
+&nbsp;    @Query(&quot;&quot;&quot;
+&nbsp;        SELECT f FROM Friendship f
+&nbsp;        WHERE ((f.requester = :a AND f.receiver = :b) 
+&nbsp;        OR (f.requester = :b AND f.receiver = :a))
+&nbsp;        AND f.status = :status
+&nbsp;    &quot;&quot;&quot;)
+&nbsp;    List&lt;Friendship&gt; findByUsersAndStatus(
+&nbsp;            @Param(&quot;a&quot;) User a,
+&nbsp;            @Param(&quot;b&quot;) User b,
+&nbsp;            @Param(&quot;status&quot;) FriendshipStatus status
+&nbsp;    );
+&nbsp;
+&nbsp;    // Convenience methods for pending/accepted statuses
+&nbsp;    default List&lt;Friendship&gt; findPendingBetween(User a, User b) {
+<b class="fc">&nbsp;        return findByUsersAndStatus(a, b, FriendshipStatus.PENDING);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    default List&lt;Friendship&gt; findAcceptedBetween(User a, User b) {
+<b class="fc">&nbsp;        return findByUsersAndStatus(a, b, FriendshipStatus.ACCEPTED);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Get all accepted friendships for a given user (either direction)
+&nbsp;    @Query(&quot;&quot;&quot;
+&nbsp;        SELECT f FROM Friendship f
+&nbsp;        WHERE (f.requester = :user OR f.receiver = :user)
+&nbsp;        AND f.status = :status
+&nbsp;    &quot;&quot;&quot;)
+&nbsp;    List&lt;Friendship&gt; findAllByUserAndStatus(
+&nbsp;            @Param(&quot;user&quot;) User user,
+&nbsp;            @Param(&quot;status&quot;) FriendshipStatus status
+&nbsp;    );
+&nbsp;
+&nbsp;    // Convenience method for all accepted friends
+&nbsp;    default List&lt;Friendship&gt; findAllAcceptedFor(User user) {
+<b class="fc">&nbsp;        return findAllByUserAndStatus(user, FriendshipStatus.ACCEPTED);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-07 00:37</div>
+</div>
+</body>
+</html>

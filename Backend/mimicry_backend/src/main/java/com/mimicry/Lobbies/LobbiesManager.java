@@ -5,6 +5,7 @@ import com.mimicry.LobbyParticipants.LobbyParticipants;
 import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
 import com.mimicry.LobbyToGame.LobbyToGameService;
 import com.mimicry.User.User;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -48,6 +49,7 @@ public class LobbiesManager {
      * @return The {@link Lobbies} entity representing the joined lobby.
      * @throws RuntimeException if the lobby does not exist or is full.
      */
+    @Transactional
     public Lobbies joinLobby(int lobbyCode, Long userId) {
         Lobbies lobbyEntity = lobbiesRepo.findByLobbyCode(lobbyCode)
                 .orElseThrow(() -> new RuntimeException("Lobby not found"));
