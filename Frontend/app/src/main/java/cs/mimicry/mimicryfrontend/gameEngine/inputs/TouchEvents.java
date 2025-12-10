@@ -31,6 +31,8 @@ public class TouchEvents {
     private int joystickPointerId = -1;
 
     private int attackButtonPointerId = -1;
+
+    private int leaveButtonPointerId = -1;
     public boolean attacking;
 
     /**
@@ -75,6 +77,10 @@ public class TouchEvents {
     }
     private boolean checkInsideAttackButton(PointF eventPos){
         return isInsideRadius(attackButtonCenter, eventPos);
+    }
+
+    private boolean checkInsideLeaveGame(PointF eventPos){
+        return isInsideRadius(leaveButtonCenter, eventPos);
     }
 
     private boolean checkInsideJoystick(PointF eventPos, int pointerId){
@@ -122,6 +128,10 @@ public class TouchEvents {
                     if(attackButtonPointerId < 0){
                         setAttacking(true);
                         attackButtonPointerId = pointerId;
+                    }
+                } else if (checkInsideLeaveGame(eventPos)){
+                    if(leaveButtonPointerId < 0){
+                        leaveButtonPointerId = pointerId;
                     }
                 }
 
