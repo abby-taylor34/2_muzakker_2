@@ -12,4 +12,6 @@ public class ParsedMapData {
     private int width;
     private int height;
     private int[] tiles;
+    private int tilesetWidth;
+    private int tilesetHeight;
 }
