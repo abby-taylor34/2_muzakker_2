@@ -129,15 +129,10 @@ public class GameWebSocketManager {
         try {
             JSONObject message = new JSONObject();
 
-            // Backend expects "attack" action
             message.put("action", "attack");
-
-            // Backend expects "userId" not "attackerId"
             message.put("userId", attackerId);
-
             message.put("gameId", gameId);
 
-            // Backend expects "target" not "targetId"
             // NOTE: Backend currently ignores this and does server-side hit detection
             System.out.println(targetId);
             if (targetId != null) {
@@ -145,11 +140,7 @@ public class GameWebSocketManager {
             }
 
             String jsonString = message.toString();
-
-            Log.d(TAG, "==========================================");
-            Log.d(TAG, "SENDING ATTACK MESSAGE:");
-            Log.d(TAG, jsonString);
-            Log.d(TAG, "==========================================");
+            Log.d(TAG, "attacking");
 
             webSocketClient.send(jsonString);
 
@@ -242,7 +233,7 @@ public class GameWebSocketManager {
         Log.d(TAG, "Reconnecting WebSocket...");
         disconnectWebSocket();
 
-        // Small delay to ensure clean disconnection
+        //Small delay to cleanly disconnect
         try {
             Thread.sleep(500);
         } catch (InterruptedException e) {

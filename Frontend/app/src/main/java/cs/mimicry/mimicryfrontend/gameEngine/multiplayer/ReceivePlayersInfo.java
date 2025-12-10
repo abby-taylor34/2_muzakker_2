@@ -14,7 +14,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
     private Long currentUserId;
     private Map<Long, OtherPlayerData> otherPlayersData;
 
-    // Callback interface to notify GamePanel of updates
+    //Callback interface to notify GamePanel of updates
     public interface PlayerUpdateCallback {
         void onPlayerPositionUpdate(Long userId, float x, float y, int direction);
         void onPlayerJoined(Long userId, String username);
@@ -35,7 +35,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
 
     private PlayerUpdateCallback callback;
 
-    // Inner class to store player data
+    //Inner class to store player data
     public static class OtherPlayerData {
         public float x;
         public float y;
@@ -67,13 +67,6 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
      */
     public OtherPlayerData getPlayerData(Long userId) {
         return otherPlayersData.get(userId);
-    }
-
-    /**
-     * Get all other players' data
-     */
-    public Map<Long, OtherPlayerData> getAllPlayersData() {
-        return otherPlayersData;
     }
 
     @Override
@@ -166,12 +159,8 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
         try {
             String errorMessage = message.optString("message", "Unknown error");
 
-            Log.e(TAG, "==========================================");
-            Log.e(TAG, "BACKEND ERROR: " + errorMessage);
+            Log.e(TAG, "BACKEND ERROR: " + errorMessage); //I didn't wanna make a new TAG
             Log.e(TAG, "Full message: " + message.toString());
-            Log.e(TAG, "==========================================");
-
-            // This tells you EXACTLY what the backend didn't like
 
         } catch (Exception e) {
             Log.e(TAG, "Error handling error message", e);
@@ -185,7 +174,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
         try {
             Long userId = message.getLong("playerId");
 
-            // Don't process our own movement updates
+            //Don't process our own movement updates
             if (userId.equals(currentUserId)) {
                 return;
             }
@@ -195,14 +184,14 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
             float y = (float) position.getDouble("y");
             int direction = message.getInt("direction");
 
-            // Update player data
+            //Update player data
             OtherPlayerData playerData = otherPlayersData.get(userId);
             if (playerData != null) {
                 playerData.x = x;
                 playerData.y = y;
                 playerData.direction = direction;
             } else {
-                // Create new player data if doesn't exist
+                //Create new player data if doesn't exist
                 String username = message.optString("username", "Player" + userId);
                 playerData = new OtherPlayerData(x, y, direction, username);
                 if (callback != null) {
@@ -212,7 +201,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                 Log.d(TAG, "New player joined: " + username + " (ID: " + userId + ")");
             }
 
-            // Notify callback
+            //Notify callback
             if (callback != null) {
                 callback.onPlayerPositionUpdate(userId, x, y, direction);
             }
@@ -408,7 +397,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
             Log.d(TAG, "Player " + targetId + " took " + damage + " damage from player " +
                     attackerId + " (HP remaining: " + remainingHp + ")");
 
-            // Update player HP
+            //Update player HP
             if (!targetId.equals(currentUserId)) {
                 OtherPlayerData playerData = otherPlayersData.get(targetId);
                 if (playerData != null) {
@@ -436,7 +425,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
 
             Log.d(TAG, "Player " + attackerId + " killed player " + targetId + " for " + xp + " XP");
 
-            // Update attacker XP if it's another player
+            //Update attacker XP if it's another player
             if (!attackerId.equals(currentUserId)) {
                 OtherPlayerData attackerData = otherPlayersData.get(attackerId);
                 if (attackerData != null) {
@@ -444,7 +433,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                 }
             }
 
-            // Update target status
+            //Update target status
             if (!targetId.equals(currentUserId)) {
                 OtherPlayerData targetData = otherPlayersData.get(targetId);
                 if (targetData != null) {

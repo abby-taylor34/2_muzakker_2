@@ -6,7 +6,6 @@ import com.mimicry.Lobbies.Lobbies;
 import com.mimicry.Lobbies.LobbiesManager;
 import com.mimicry.Lobbies.LobbiesRepository;
 import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
-import com.mimicry.MimicryMain;
 import com.mimicry.Notifications.UserNotificationRepository;
 import com.mimicry.Notifications.UserNotifications;
 import com.mimicry.Profile.Profile;
@@ -40,7 +39,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * Each is boiled down to the basics of each class as we have more streneous testing in the works, and this
  * for now gets us the basic structure and skeleton of what we need to work when deploying the server.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, classes = MimicryMain.class)
+@SpringBootTest(classes = com.mimicry.MimicryMain.class,
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class AbbySystemTest {
     //======================
     // VARIABLES AND SETUP
