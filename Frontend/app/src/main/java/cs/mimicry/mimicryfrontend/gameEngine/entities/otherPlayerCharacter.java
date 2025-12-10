@@ -11,6 +11,11 @@ public class otherPlayerCharacter extends Characters {
     private long attackStartTime = 0;
     private static final long ATTACK_DURATION = 300; // ms (same as your attack animation)
 
+    // Death animation
+    private boolean isPlayingDeathAnimation = false;
+    private long deathAnimationStartTime = 0;
+    private static final long DEATH_ANIMATION_DURATION = 1000; // 1 second fade
+
     // HP and alive tracking
     private int hp = 100;
     private int maxHp = 100;
@@ -26,12 +31,10 @@ public class otherPlayerCharacter extends Characters {
     }
 
     private void updateMove(double delta) {
-        // Movement logic if needed
+        // Movement logic not implemented cause we don't need it
     }
 
-    // ========================================================================
-    // ATTACK METHODS
-    // ========================================================================
+    //Attack methods
 
     /**
      * Start an attack animation
@@ -149,9 +152,7 @@ public class otherPlayerCharacter extends Characters {
         };
     }
 
-    // ========================================================================
-    // POSITION METHODS
-    // ========================================================================
+    //Position methods
 
     /**
      * Updates position and hitbox together to maintain consistency
@@ -202,9 +203,7 @@ public class otherPlayerCharacter extends Characters {
         return hitbox.top;
     }
 
-    // ========================================================================
-    // HEALTH & ALIVE METHODS
-    // ========================================================================
+    // Health and player info
 
     /**
      * Get current HP
@@ -223,20 +222,6 @@ public class otherPlayerCharacter extends Characters {
         if (this.hp == 0) {
             this.alive = false;
         }
-    }
-
-    /**
-     * Take damage (alternative to setHp)
-     */
-    public void takeDamage(int damage) {
-        setHp(hp - damage);
-    }
-
-    /**
-     * Heal player
-     */
-    public void heal(int amount) {
-        setHp(hp + amount);
     }
 
     /**
@@ -265,25 +250,7 @@ public class otherPlayerCharacter extends Characters {
         }
     }
 
-    /**
-     * Kill this player (set HP to 0 and alive to false)
-     */
-    public void kill() {
-        this.hp = 0;
-        this.alive = false;
-    }
-
-    /**
-     * Respawn player (reset HP and alive status)
-     */
-    public void respawn() {
-        this.hp = maxHp;
-        this.alive = true;
-    }
-
-    // ========================================================================
-    // ANIMATION HELPERS
-    // ========================================================================
+    //Animation Helpers
 
     /**
      * Get the animation index for rendering
@@ -297,11 +264,28 @@ public class otherPlayerCharacter extends Characters {
     }
 
     /**
-     * Start death animation (optional - for visual effects)
+     * Get alpha value for death fade animation (1.0 = fully visible, 0.0 = invisible)
+     */
+    public float getDeathAlpha() {
+        if (!isPlayingDeathAnimation) {
+            return alive ? 1.0f : 0.0f;
+        }
+
+        long elapsed = System.currentTimeMillis() - deathAnimationStartTime;
+        if (elapsed >= DEATH_ANIMATION_DURATION) {
+            return 0.0f;
+        }
+
+        // Fade from 1.0 to 0.0 over DEATH_ANIMATION_DURATION
+        return 1.0f - (elapsed / (float)DEATH_ANIMATION_DURATION);
+    }
+
+    /**
+     * Start death animation (override existing method in otherPlayerCharacter)
      */
     public void startDeathAnimation() {
         alive = false;
-        // TODO: You could add a death animation state here if you want
-        // For example: deathAnimationStartTime = System.currentTimeMillis();
+        isPlayingDeathAnimation = true;
+        deathAnimationStartTime = System.currentTimeMillis();
     }
 }

@@ -1,5 +1,8 @@
 package cs.mimicry.mimicryfrontend.gameEngine;
 
+import static androidx.core.content.ContextCompat.startActivity;
+
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -15,6 +18,8 @@ import org.json.JSONObject;
 import java.net.URI;
 
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.ReceivePlayersInfo;
+import cs.mimicry.mimicryfrontend.userInterface.LoginSignup.LoginActivity;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications.NotificationsWebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.GameWebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
@@ -42,12 +47,12 @@ public class GameActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Get user info and gameId from intent
+        //Get user info and gameId from intent
         Intent intent = getIntent();
         userModel = intent.getParcelableExtra("user");
         userId = (long) userModel.getId();
 
-        // Try to get gameId from intent (if passed from lobby)
+        //Try to get gameId from intent (if passed from lobby)
         gameId = getIntent().getLongExtra("gameId", -1L);
 
         gameContext = this;
@@ -58,14 +63,14 @@ public class GameActivity extends AppCompatActivity {
         GAME_WIDTH = dm.widthPixels;
         GAME_HEIGHT = dm.heightPixels;
 
-        // Create GamePanel (but don't fully initialize until we have gameId)
+        //Create GamePanel (but don't fully initialize until we have gameId)
         gamePanel = new GamePanel(this, userId, gameId);
 
-        // Create the listener with callbacks
+        //Create the listener with callbacks
         receivePlayersInfo = new ReceivePlayersInfo(userId, new ReceivePlayersInfo.PlayerUpdateCallback() {
             @Override
             public void onPlayerPositionUpdate(Long userId, float x, float y, int direction) {
-                Log.d(TAG, "Player " + userId + " position update: (" + x + ", " + y + ")");
+                //Log.d(TAG, "Player " + userId + " position update: (" + x + ", " + y + ")");
                 if (gamePanel != null) {
                     gamePanel.updateOtherPlayerPosition(userId, x, y, direction);
                 }
@@ -96,9 +101,9 @@ public class GameActivity extends AppCompatActivity {
             @Override
             public void onGameEnded(String winnerId, JSONArray finalScores) {
                 Log.d(TAG, "Game ended. Winner: " + winnerId);
-                // Navigate to results screen or back to lobby
+                //Navigate to results screen or back to lobby
                 runOnUiThread(() -> {
-                    // Show game results
+                    //Show game results
                     Intent intent = new Intent(GameActivity.this, MainActivity.class);
                     startActivity(intent);
                     finish();
@@ -165,10 +170,10 @@ public class GameActivity extends AppCompatActivity {
 
         });
 
-        // Set the listener on the WebSocket manager
+        //Set the listener on the WebSocket manager
         GameWebSocketManager.getInstance().setGameWebSocketListener(receivePlayersInfo);
 
-        // Connect WebSocket
+        //Connect WebSocket
         connectToGame();
 
         setContentView(gamePanel);
@@ -179,20 +184,19 @@ public class GameActivity extends AppCompatActivity {
      */
     private void connectToGame() {
         if (gameId != null && gameId != -1L) {
-            // We have a gameId, connect normally
+            //We have a gameId, connect normally
             Log.d(TAG, "Connecting to game with gameId: " + gameId);
             URI serverUri = URI.create("ws://coms-3090-035.class.las.iastate.edu:8080/ws/game");
             GameWebSocketManager.getInstance().connectWebSocket(serverUri);
         } else {
-            // No gameId yet - we need to get it from the backend
+            //No gameId yet - we need to get it from the backend
             Log.d(TAG, "No gameId provided, will wait for backend to send it");
 
-            // Option 1: Connect with just userId and let backend assign us to a game
             URI serverUri = URI.create("ws://coms-3090-035.class.las.iastate.edu:8080/ws/game");
             GameWebSocketManager.getInstance().connectWebSocket(serverUri);
 
-            // The backend should send us a message with our gameId
-            // You'll need to handle this in ReceivePlayersInfo
+            //The backend should send us a message with our gameId
+            //You'll need to handle this in ReceivePlayersInfo
         }
     }
 
@@ -204,6 +208,33 @@ public class GameActivity extends AppCompatActivity {
         this.gameIdReceived = true;
 
         Log.d(TAG, "GameId received and set: " + gameId);
+    }
+
+    public static void showAlert() {
+        new AlertDialog.Builder(GameActivity.getGameContext())
+                .setTitle("Leave Game?")
+                .setMessage("Are you sure you want to leave the game and return to the main menu?")
+                .setPositiveButton("Leave", (dialog, which) -> {
+                    // Get the context as GameActivity to properly finish it
+                    Context context = GameActivity.getGameContext();
+                    if (context instanceof GameActivity) {
+                        GameActivity activity = (GameActivity) context;
+
+                        // Disconnect WebSocket
+                        GameWebSocketManager.disconnectWebSocket();
+
+                        // Navigate to MainActivity
+                        Intent intent = new Intent(activity, MainActivity.class);
+                        intent.putExtra("UserInfoToStart", userModel);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        activity.startActivity(intent);
+                        activity.finish();
+                    }
+                    dialog.dismiss();
+                })
+                .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
+                .setCancelable(true)
+                .show();
     }
 
     @Override
@@ -223,13 +254,20 @@ public class GameActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+
+        //Clean up game panel first
+        if (gamePanel != null) {
+            gamePanel.cleanup();
+        }
+
+        //Clean up listener
         if (receivePlayersInfo != null) {
             receivePlayersInfo.cleanup();
         }
-        GameWebSocketManager.disconnectWebSocket();
-    }
 
-    public Long getGameId() {
-        return gameId;
+        //Disconnect websocket (in case it wasn't already)
+        GameWebSocketManager.disconnectWebSocket();
+
+        Log.d(TAG, "GameActivity destroyed");
     }
 }

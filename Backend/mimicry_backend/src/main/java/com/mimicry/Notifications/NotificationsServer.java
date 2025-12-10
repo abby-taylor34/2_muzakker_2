@@ -407,21 +407,22 @@ public class NotificationsServer {
      * @param message The message to be broadcasted to all users.
      */
     private void broadcast(String message) throws IOException {
-        /*
-        For each session and username within it, try to find their UserNotifications and save a broadcastCopy to
-        it for specific user deletion.
-         */
-        sessionUsernameMap.forEach((session, username) -> {
+        // Fetch ALL UserNotifications with their relationships eagerly loaded
+        List<UserNotifications> allUserNotifications = userNotificationRepository.findAllWithProfileAndPlayer();
+
+        for (UserNotifications userNotifications : allUserNotifications) {
             try {
-                //get the session specific users UserNotifications list
-                UserNotifications userNotifications = userNotificationRepository.findByProfile_Player_Username(username);
-                //if the UserNotifications doesn't exist, return and exit
-                if (userNotifications == null){
-                    return;
+                // Make sure Profile and Player are loaded
+                if (userNotifications.getProfile() == null ||
+                        userNotifications.getProfile().getPlayer() == null) {
+                    log.warn("[Broadcast] Skipping UserNotifications with null profile/player: {}",
+                            userNotifications.getId());
+                    continue;
                 }
-                /*
-                Make a broadcast copy for each UserNotifications object in the sessions.
-                 */
+
+                String username = userNotifications.getProfile().getPlayer().getUsername();
+
+                // Create broadcast copy for this user
                 Notifications broadcastCopy = new Notifications();
                 broadcastCopy.setUserNotifications(userNotifications);
                 broadcastCopy.setType(NotificationsType.ADMIN_BROADCAST);
@@ -431,17 +432,24 @@ public class NotificationsServer {
                 broadcastCopy.setToUsername(username);
                 broadcastCopy.setRead(false);
 
-                /*
-                Save the copy notification to the NotificationsRepository and send the message to the
-                particular user needed.
-                 */
+                // Save the notification to database
                 notificationsRepository.save(broadcastCopy);
-                sendMessageToPArticularUser(username, broadcastCopy);
+                log.info("[Broadcast] Saved broadcast for user: {}", username);
+
+                // Send to user if they're currently online
+                Session session = usernameSessionMap.get(username);
+                if (session != null && session.isOpen()) {
+                    sendMessageToPArticularUser(username, broadcastCopy);
+                    log.info("[Broadcast] Sent live broadcast to online user: {}", username);
+                } else {
+                    log.info("[Broadcast] User {} is offline, will receive on next login", username);
+                }
             } catch (Exception e) {
-                //if there is a failure, log the error and exception
-                log.info("[Broadcast Exception] " + e.getMessage());
+                log.error("[Broadcast Exception] Failed to broadcast to user: {}", e.getMessage(), e);
             }
-        });
+        }
+
+        log.info("[Broadcast] Completed broadcasting message to all users");
     }
 
     // ------------------------------------

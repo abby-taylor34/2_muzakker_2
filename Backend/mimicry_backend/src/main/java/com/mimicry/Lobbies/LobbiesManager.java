@@ -76,6 +76,7 @@ public class LobbiesManager {
      * @param lobbyId The ID of the lobby being left.
      * @param userId  The ID of the leaving user.
      */
+    @Transactional
     public void leaveLobby(Long lobbyId, Long userId) {
         participantsRepo.findByLobbyIdAndUserId(lobbyId, userId)
                 .ifPresent(participantsRepo::delete);
