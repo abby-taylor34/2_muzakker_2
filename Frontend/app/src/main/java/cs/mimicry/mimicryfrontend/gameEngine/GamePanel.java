@@ -409,6 +409,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
             // TODO: Play death animation for your character
             // player.startDeathAnimation();
 
+
             // TODO: Play death sound
 
             // TODO: Transition camera to spectator mode or show game over screen
