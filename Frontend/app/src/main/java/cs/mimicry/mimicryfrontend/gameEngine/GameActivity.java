@@ -1,5 +1,8 @@
 package cs.mimicry.mimicryfrontend.gameEngine;
 
+import static androidx.core.content.ContextCompat.startActivity;
+
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -15,6 +18,8 @@ import org.json.JSONObject;
 import java.net.URI;
 
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.ReceivePlayersInfo;
+import cs.mimicry.mimicryfrontend.userInterface.LoginSignup.LoginActivity;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications.NotificationsWebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.GameWebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
@@ -204,6 +209,32 @@ public class GameActivity extends AppCompatActivity {
         this.gameIdReceived = true;
 
         Log.d(TAG, "GameId received and set: " + gameId);
+    }
+
+    public static void showAlert() {
+        new AlertDialog.Builder(GameActivity.getGameContext())
+                .setTitle("Leave Game?")
+                .setMessage("Are you sure you want to leave the game and return to the main menu?")
+                .setPositiveButton("Leave", (dialog, which) -> {
+                    // Get the context as GameActivity to properly finish it
+                    Context context = GameActivity.getGameContext();
+                    if (context instanceof GameActivity) {
+                        GameActivity activity = (GameActivity) context;
+
+                        // Disconnect WebSocket
+                        GameWebSocketManager.disconnectWebSocket();
+
+                        // Navigate to MainActivity
+                        Intent intent = new Intent(activity, MainActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        activity.startActivity(intent);
+                        activity.finish();
+                    }
+                    dialog.dismiss();
+                })
+                .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
+                .setCancelable(true)
+                .show();
     }
 
     @Override

@@ -6,6 +6,10 @@ package cs.mimicry.mimicryfrontend.gameEngine.inputs;
  * This is the class for touch events. Represents the calculations for the joystick mostly
  */
 
+import static androidx.core.content.ContextCompat.startActivity;
+
+import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -13,7 +17,11 @@ import android.graphics.PointF;
 import android.graphics.RectF;
 import android.view.MotionEvent;
 
+import cs.mimicry.mimicryfrontend.gameEngine.GameActivity;
 import cs.mimicry.mimicryfrontend.gameEngine.GamePanel;
+import cs.mimicry.mimicryfrontend.userInterface.LoginSignup.LoginActivity;
+import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications.NotificationsWebSocketManager;
 
 public class TouchEvents {
 
@@ -133,6 +141,7 @@ public class TouchEvents {
                     if(leaveButtonPointerId < 0){
                         leaveButtonPointerId = pointerId;
                         System.out.println("I'm making it I'm makin it");
+                        GameActivity.showAlert();
                     }
                 }
 
