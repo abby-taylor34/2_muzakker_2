@@ -28,8 +28,11 @@ import org.java_websocket.handshake.ServerHandshake;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications.NotificationModel;
@@ -57,22 +60,22 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
  *      - Remove them as a friend
  * Both viewing types can see the displayed profile's basic game statistics.
  */
-<span class="fc" id="L60">public class ProfileActivity extends AppCompatActivity implements NotificationsWebSocketListener {</span>
+<span class="fc" id="L63">public class ProfileActivity extends AppCompatActivity implements NotificationsWebSocketListener {</span>
 
     private String base_url;
     private String profile_username;
     private String ws_base_url; //
     private UserModel owner_userModel; // user object of the logged in user
-<span class="fc" id="L66">    private final String[] pfpNames = {&quot;pfp_default&quot;, &quot;pfp_1&quot;, &quot;pfp_2&quot;}; // pfp names from drawables</span>
-<span class="fc" id="L67">    private final int[] pfpIds = {R.drawable.pfp_default, R.drawable.pfp_1, R.drawable.pfp_2}; // pfp drawable ids</span>
-<span class="fc" id="L68">    private int profile_id = -1; // the id of the current profile the client is viewing</span>
-<span class="fc" id="L69">    private List&lt;ProfileFriendModel&gt; friendsList = new ArrayList&lt;ProfileFriendModel&gt;();</span>
-<span class="fc" id="L70">    private boolean isOwner = false; // if true, display the current logged in user's profile, else display</span>
+<span class="fc" id="L69">    private final String[] pfpNames = {&quot;pfp_default&quot;, &quot;pfp_1&quot;, &quot;pfp_2&quot;}; // pfp names from drawables</span>
+<span class="fc" id="L70">    private final int[] pfpIds = {R.drawable.pfp_default, R.drawable.pfp_1, R.drawable.pfp_2}; // pfp drawable ids</span>
+<span class="fc" id="L71">    private int profile_id = -1; // the id of the current profile the client is viewing</span>
+<span class="fc" id="L72">    private List&lt;ProfileFriendModel&gt; friendsList = new ArrayList&lt;ProfileFriendModel&gt;();</span>
+<span class="fc" id="L73">    private boolean isOwner = false; // if true, display the current logged in user's profile, else display</span>
     // as friend profile (Hide delete account button, search bar, and friends list)
     private ImageButton back_btn;
     private Button search, apply, notifications, delete_account, add_friend, remove_friend, change_pfp;
     private EditText search_bar, username;
-    private TextView last_online, monsters_killed, games_won, friends;
+    private TextView last_online, monsters_killed, games_won, account_age;
     private ImageView profile_picture;
     private RecyclerView friends_recycler_view;
     private FriendsListAdapter adapter;
@@ -80,48 +83,48 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
     protected void onCreate(Bundle savedInstanceState){
 
-<span class="fc" id="L83">        super.onCreate(savedInstanceState);</span>
-<span class="fc" id="L84">        setContentView(R.layout.activity_profile);</span>
+<span class="fc" id="L86">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L87">        setContentView(R.layout.activity_profile);</span>
 
-<span class="fc" id="L86">        base_url = &quot;http://coms-3090-035.class.las.iastate.edu:8080&quot;;</span>
-<span class="fc" id="L87">        ws_base_url = &quot;ws://coms-3090-035.class.las.iastate.edu:8080/notifications/&quot;;</span>
+<span class="fc" id="L89">        base_url = &quot;http://coms-3090-035.class.las.iastate.edu:8080&quot;;</span>
+<span class="fc" id="L90">        ws_base_url = &quot;ws://coms-3090-035.class.las.iastate.edu:8080/notifications/&quot;;</span>
 
         // get NotificationsWebSocketManager for this activity
-<span class="fc" id="L90">       wsManager = NotificationsWebSocketManager.getInstance();</span>
+<span class="fc" id="L93">       wsManager = NotificationsWebSocketManager.getInstance();</span>
 
-<span class="fc" id="L92">        Intent userIntent = getIntent();</span>
-<span class="pc bpc" id="L93" title="1 of 2 branches missed.">        if (userIntent != null) {</span>
-<span class="fc" id="L94">            owner_userModel = (UserModel) userIntent.getParcelableExtra(&quot;UserInfoToProfile&quot;);</span>
-<span class="pc bpc" id="L95" title="1 of 2 branches missed.">            assert owner_userModel != null;</span>
+<span class="fc" id="L95">        Intent userIntent = getIntent();</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">        if (userIntent != null) {</span>
+<span class="fc" id="L97">            owner_userModel = (UserModel) userIntent.getParcelableExtra(&quot;UserInfoToProfile&quot;);</span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">            assert owner_userModel != null;</span>
         }
 
         // Initialize ALL UI elements
-<span class="fc" id="L99">        initializeViews();</span>
+<span class="fc" id="L102">        initializeViews();</span>
 
         // Set up ALL click listeners ONCE
-<span class="fc" id="L102">        setupClickListeners();</span>
+<span class="fc" id="L105">        setupClickListeners();</span>
 
         // Load profile data (async)
-<span class="fc" id="L105">        int friendId = userIntent.getIntExtra(&quot;FriendId&quot;, -1);</span>
-<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        if (friendId != -1) {</span>
-<span class="nc" id="L107">            getProfile(friendId, owner_userModel.getId());</span>
-<span class="nc" id="L108">            getFriends(friendId);</span>
-<span class="nc" id="L109">            profile_id = friendId;</span>
+<span class="fc" id="L108">        int friendId = userIntent.getIntExtra(&quot;FriendId&quot;, -1);</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (friendId != -1) {</span>
+<span class="fc" id="L110">            getProfile(friendId, owner_userModel.getId());</span>
+<span class="fc" id="L111">            getFriends(friendId);</span>
+<span class="fc" id="L112">            profile_id = friendId;</span>
         } else {
-<span class="fc" id="L111">            getProfile(owner_userModel.getId(), owner_userModel.getId());</span>
-<span class="fc" id="L112">            getFriends(owner_userModel.getId());</span>
-<span class="fc" id="L113">            profile_id = owner_userModel.getId();</span>
+<span class="fc" id="L114">            getProfile(owner_userModel.getId(), owner_userModel.getId());</span>
+<span class="fc" id="L115">            getFriends(owner_userModel.getId());</span>
+<span class="fc" id="L116">            profile_id = owner_userModel.getId();</span>
         }
 
         // set up friendslist Recycler View
-<span class="fc" id="L117">        setupFriendsRecyclerView();</span>
+<span class="fc" id="L120">        setupFriendsRecyclerView();</span>
 
         // setup websocket manager
-<span class="fc" id="L120">        String ws_url = ws_base_url + owner_userModel.getUsername();</span>
-<span class="fc" id="L121">        NotificationsWebSocketManager.getInstance().connectWebSocket(ws_url);</span>
-<span class="fc" id="L122">        NotificationsWebSocketManager.getInstance().setWebSocketListener(ProfileActivity.this);</span>
+<span class="fc" id="L123">        String ws_url = ws_base_url + owner_userModel.getUsername();</span>
+<span class="fc" id="L124">        NotificationsWebSocketManager.getInstance().connectWebSocket(ws_url);</span>
+<span class="fc" id="L125">        NotificationsWebSocketManager.getInstance().setWebSocketListener(ProfileActivity.this);</span>
 
-<span class="fc" id="L124">    }</span>
+<span class="fc" id="L127">    }</span>
 
     /**
      * Gets all requested information for the profile via http request, and
@@ -131,59 +134,83 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
      */
     private void getProfile(int playerId, int viewerId) {
         // if no playerId is passed, then default to viewing current logged in user's profile
-<span class="pc bpc" id="L134" title="1 of 2 branches missed.">        if (playerId == -1) {</span>
-<span class="nc" id="L135">            playerId = viewerId;</span>
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">        if (playerId == -1) {</span>
+<span class="nc" id="L138">            playerId = viewerId;</span>
         }
 
-<span class="fc" id="L138">        String url = base_url + &quot;/profiles/player/&quot; + playerId + &quot;?viewerId=&quot; + viewerId;</span>
+<span class="fc" id="L141">        String url = base_url + &quot;/profiles/player/&quot; + playerId + &quot;?viewerId=&quot; + viewerId;</span>
 
-<span class="fc" id="L140">        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null,</span>
+<span class="fc" id="L143">        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null,</span>
                 response -&gt; {
-<span class="fc" id="L142">                    Log.d(&quot;PROFILE_RESPONSE&quot;, response.toString());</span>
+<span class="fc" id="L145">                    Log.d(&quot;PROFILE_RESPONSE&quot;, response.toString());</span>
 
                     try {
 
-<span class="fc" id="L146">                        JSONObject profileJson = response.getJSONObject(&quot;profile&quot;);</span>
+<span class="fc" id="L149">                        JSONObject profileJson = response.getJSONObject(&quot;profile&quot;);</span>
 
                         // Extract profile data
-<span class="fc" id="L149">                        int profileId = profileJson.getInt(&quot;id&quot;);</span>
-<span class="fc" id="L150">                        String usernameString = profileJson.getString(&quot;username&quot;);</span>
-<span class="fc" id="L151">                        profile_username = usernameString;</span>
-<span class="fc" id="L152">                        String statusString = profileJson.getString(&quot;status&quot;);</span>
-<span class="fc" id="L153">                        String lastOnlineString = profileJson.getString(&quot;lastActive&quot;);</span>
-<span class="fc" id="L154">                        int totalKills = profileJson.getInt(&quot;totalKills&quot;);</span>
-<span class="fc" id="L155">                        int totalWins = profileJson.getInt(&quot;totalGamesWon&quot;);</span>
-<span class="fc" id="L156">                        String pfpName = profileJson.optString(&quot;profilePicture&quot;, &quot;&quot;);</span>
+<span class="fc" id="L152">                        int profileId = profileJson.getInt(&quot;id&quot;);</span>
+<span class="fc" id="L153">                        String usernameString = profileJson.getString(&quot;username&quot;);</span>
+<span class="fc" id="L154">                        profile_username = usernameString;</span>
+<span class="fc" id="L155">                        String statusString = profileJson.getString(&quot;status&quot;);</span>
+<span class="fc" id="L156">                        int membershipDuration = profileJson.optInt(&quot;membershipDuration&quot;);</span>
+<span class="fc" id="L157">                        long lastOnlineString = profileJson.getLong(&quot;lastActive&quot;);</span>
+<span class="fc" id="L158">                        int totalKills = profileJson.getInt(&quot;totalKills&quot;);</span>
+<span class="fc" id="L159">                        int totalWins = profileJson.getInt(&quot;totalGamesWon&quot;);</span>
+<span class="fc" id="L160">                        String pfpName = profileJson.optString(&quot;profilePicture&quot;, &quot;&quot;);</span>
 
                         // Get ownership/friendship flags
-<span class="fc" id="L159">                        boolean isOwnerResponse = profileJson.getBoolean(&quot;owner&quot;);</span>
-<span class="fc" id="L160">                        boolean isFriendResponse = profileJson.getBoolean(&quot;friend&quot;);</span>
+<span class="fc" id="L163">                        boolean isOwnerResponse = profileJson.getBoolean(&quot;owner&quot;);</span>
+<span class="fc" id="L164">                        boolean isFriendResponse = profileJson.getBoolean(&quot;friend&quot;);</span>
 
                         // set isOwner boolean for frontend UI display logic
-<span class="fc" id="L163">                        this.isOwner = isOwnerResponse;</span>
+<span class="fc" id="L167">                        this.isOwner = isOwnerResponse;</span>
+
+                        String lastActiveText;
+<span class="fc bfc" id="L170" title="All 2 branches covered.">                        if (statusString.equals(&quot;OFFLINE&quot;)) {</span>
+<span class="fc" id="L171">                            Date lastActiveDate = new Date(lastOnlineString);</span>
+<span class="fc" id="L172">                            SimpleDateFormat sdf = new SimpleDateFormat(&quot;MMM dd, yyyy h:mm a&quot;,</span>
+<span class="fc" id="L173">                                    Locale.getDefault());</span>
+<span class="fc" id="L174">                            lastActiveText = sdf.format(lastActiveDate);</span>
+<span class="fc" id="L175">                        } else {</span>
+<span class="fc" id="L176">                            lastActiveText = &quot;Online right now!&quot;;</span>
+                        }
+
+                        // parse dates from backend
+
 
                         // set UI text for profile
-<span class="fc" id="L166">                        username.setText(usernameString);</span>
-<span class="fc" id="L167">                        last_online.setText(getString(R.string.profile_last_online) + lastOnlineString);</span>
-<span class="fc" id="L168">                        monsters_killed.setText(getString(R.string.profile_monsters_killed) + totalKills);</span>
-<span class="fc" id="L169">                        games_won.setText(getString(R.string.profile_games_won) + totalWins);</span>
+<span class="fc" id="L183">                        username.setText(usernameString);</span>
+<span class="fc" id="L184">                        last_online.setText(getString(R.string.profile_last_online) + &quot; &quot; + lastActiveText);</span>
+<span class="fc" id="L185">                        monsters_killed.setText(getString(R.string.profile_monsters_killed) + &quot; &quot; + totalKills);</span>
+<span class="fc" id="L186">                        games_won.setText(getString(R.string.profile_games_won) + &quot; &quot; + totalWins);</span>
+<span class="fc" id="L187">                        account_age.setText(&quot;Account age: &quot; + membershipDuration + &quot; days old&quot;);</span>
 
                         // logic for displaying the profile image.
-<span class="fc" id="L172">                        int pfpId = getResources().getIdentifier(pfpName, &quot;drawable&quot;, getPackageName());</span>
-<span class="fc" id="L173">                        profile_picture.setImageResource(pfpId);</span>
+<span class="fc" id="L190">                        int pfpId = getResources().getIdentifier(pfpName, &quot;drawable&quot;, getPackageName());</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">                        if (pfpId != 0) {</span>
+<span class="fc" id="L192">                            profile_picture.setImageResource(pfpId);</span>
+<span class="fc" id="L193">                            profile_picture.setTag(pfpName);</span>
+
+                        } else {
+<span class="fc" id="L196">                            profile_picture.setImageResource(R.drawable.pfp_default);</span>
+<span class="fc" id="L197">                            profile_picture.setTag(&quot;pfp_default&quot;);</span>
+
+                        }
+
 
                         // after profile information has been updated, display the correct UI
-<span class="fc" id="L176">                        setupButtonVisibility(isOwnerResponse, isFriendResponse);</span>
+<span class="fc" id="L203">                        setupButtonVisibility(isOwnerResponse, isFriendResponse);</span>
 
-<span class="nc" id="L178">                    } catch (JSONException e) {</span>
-<span class="nc" id="L179">                        Toast.makeText(this, &quot;Error parsing profile data&quot;, Toast.LENGTH_SHORT).show();</span>
-<span class="fc" id="L180">                    }</span>
-<span class="fc" id="L181">                }, error -&gt; {</span>
-<span class="nc" id="L182">                    Toast.makeText(this, &quot;Failed to fetch profile&quot;, Toast.LENGTH_SHORT).show();</span>
-<span class="nc" id="L183">        });</span>
-<span class="fc" id="L184">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+<span class="nc" id="L205">                    } catch (JSONException e) {</span>
+<span class="nc" id="L206">                        Toast.makeText(this, &quot;Error parsing profile data&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L207">                    }</span>
+<span class="fc" id="L208">                }, error -&gt; {</span>
+<span class="nc" id="L209">                    Toast.makeText(this, &quot;Failed to fetch profile&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L210">        });</span>
+<span class="fc" id="L211">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
 
-<span class="fc" id="L186">    }</span>
+<span class="fc" id="L213">    }</span>
 
     /**
      * Gets the list of friends for the requested user ID. Then calls to displayFriends()
@@ -191,60 +218,60 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
      * @param id ID of user we want to get friends list for
      */
     private void getFriends(int id) {
-<span class="fc" id="L194">        String url = base_url + &quot;/profiles/player/&quot; + id + &quot;/friends&quot;;</span>
-<span class="fc" id="L195">        JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null,</span>
+<span class="fc" id="L221">        String url = base_url + &quot;/profiles/player/&quot; + id + &quot;/friends&quot;;</span>
+<span class="fc" id="L222">        JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null,</span>
                 response -&gt; {
                     // clear current friends list for new friends list
-<span class="fc" id="L198">                    friendsList.clear();</span>
-<span class="fc" id="L199">                    Log.d(&quot;FRIENDSLIST&quot;, response.toString());</span>
+<span class="fc" id="L225">                    friendsList.clear();</span>
+<span class="fc" id="L226">                    Log.d(&quot;FRIENDSLIST&quot;, response.toString());</span>
 
                     // parse friends list information and update friendsList ArrayList
-<span class="fc bfc" id="L202" title="All 2 branches covered.">                    for (int i = 0; i &lt; response.length(); i++) {</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">                    for (int i = 0; i &lt; response.length(); i++) {</span>
                         try {
-<span class="fc" id="L204">                            JSONObject friendObj = response.getJSONObject(i);</span>
-<span class="fc" id="L205">                            String friendUsername = friendObj.getString(&quot;username&quot;);</span>
-<span class="fc" id="L206">                            int friendId = friendObj.getInt(&quot;userId&quot;);</span>
-<span class="fc" id="L207">                            String pfpName = friendObj.optString(&quot;profilePicture&quot;, &quot;&quot;);</span>
-<span class="fc" id="L208">                            Log.d(&quot;PFP_FRIEND&quot;, pfpName);</span>
-<span class="fc" id="L209">                            friendsList.add(new ProfileFriendModel(friendUsername, friendId, pfpName)); // passing in null for image, we do not have a field for profile pictures yet</span>
-<span class="nc" id="L210">                        } catch (JSONException e) {</span>
-<span class="nc" id="L211">                            throw new RuntimeException(e);</span>
-<span class="fc" id="L212">                        }</span>
+<span class="fc" id="L231">                            JSONObject friendObj = response.getJSONObject(i);</span>
+<span class="fc" id="L232">                            String friendUsername = friendObj.getString(&quot;username&quot;);</span>
+<span class="fc" id="L233">                            int friendId = friendObj.getInt(&quot;userId&quot;);</span>
+<span class="fc" id="L234">                            String pfpName = friendObj.optString(&quot;profilePicture&quot;, &quot;&quot;);</span>
+<span class="fc" id="L235">                            Log.d(&quot;PFP_FRIEND&quot;, pfpName);</span>
+<span class="fc" id="L236">                            friendsList.add(new ProfileFriendModel(friendUsername, friendId, pfpName)); // passing in null for image, we do not have a field for profile pictures yet</span>
+<span class="nc" id="L237">                        } catch (JSONException e) {</span>
+<span class="nc" id="L238">                            throw new RuntimeException(e);</span>
+<span class="fc" id="L239">                        }</span>
                     }
-<span class="fc" id="L214">                    updateFriendsList(); // update RecyclerView friends list</span>
+<span class="fc" id="L241">                    updateFriendsList(); // update RecyclerView friends list</span>
 
 
-<span class="fc" id="L217">                }, error -&gt; {</span>
-<span class="nc" id="L218">            Toast.makeText(this, &quot;Error: &quot; + error.toString(), Toast.LENGTH_SHORT).show();</span>
-<span class="nc" id="L219">        });</span>
-<span class="fc" id="L220">        VolleySingleton.getInstance(this).addToRequestQueue(req);</span>
-<span class="fc" id="L221">    }</span>
+<span class="fc" id="L244">                }, error -&gt; {</span>
+<span class="nc" id="L245">            Toast.makeText(this, &quot;Error: &quot; + error.toString(), Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L246">        });</span>
+<span class="fc" id="L247">        VolleySingleton.getInstance(this).addToRequestQueue(req);</span>
+<span class="fc" id="L248">    }</span>
 
     /**
      * Notify adapter that friends list has changed
      */
     private void updateFriendsList() {
-<span class="pc bpc" id="L227" title="1 of 2 branches missed.">        if (adapter != null) {</span>
-<span class="fc" id="L228">            adapter.notifyDataSetChanged();</span>
+<span class="pc bpc" id="L254" title="1 of 2 branches missed.">        if (adapter != null) {</span>
+<span class="fc" id="L255">            adapter.notifyDataSetChanged();</span>
         }
-<span class="fc" id="L230">    }</span>
+<span class="fc" id="L257">    }</span>
 
     /**
      * Initialize RecyclerView and adapter
      */
     private void setupFriendsRecyclerView() {
-<span class="fc" id="L236">        friends_recycler_view.setLayoutManager(new LinearLayoutManager(this));</span>
+<span class="fc" id="L263">        friends_recycler_view.setLayoutManager(new LinearLayoutManager(this));</span>
 
-<span class="fc" id="L238">        adapter = new FriendsListAdapter(friendsList, friend -&gt; {</span>
-<span class="nc bnc" id="L239" title="All 2 branches missed.">            if (!isOwner) return;</span>
-<span class="nc" id="L240">            Intent intent = new Intent(ProfileActivity.this, ProfileActivity.class);</span>
-<span class="nc" id="L241">            intent.putExtra(&quot;UserInfoToProfile&quot;, owner_userModel);</span>
-<span class="nc" id="L242">            intent.putExtra(&quot;FriendId&quot;, friend.getFriendId());</span>
-<span class="nc" id="L243">            startActivity(intent);</span>
-<span class="nc" id="L244">        });</span>
+<span class="fc" id="L265">        adapter = new FriendsListAdapter(friendsList, friend -&gt; {</span>
+<span class="pc bpc" id="L266" title="1 of 2 branches missed.">            if (!isOwner) return;</span>
+<span class="fc" id="L267">            Intent intent = new Intent(ProfileActivity.this, ProfileActivity.class);</span>
+<span class="fc" id="L268">            intent.putExtra(&quot;UserInfoToProfile&quot;, owner_userModel);</span>
+<span class="fc" id="L269">            intent.putExtra(&quot;FriendId&quot;, friend.getFriendId());</span>
+<span class="fc" id="L270">            startActivity(intent);</span>
+<span class="fc" id="L271">        });</span>
 
-<span class="fc" id="L246">        friends_recycler_view.setAdapter(adapter);</span>
-<span class="fc" id="L247">    }</span>
+<span class="fc" id="L273">        friends_recycler_view.setAdapter(adapter);</span>
+<span class="fc" id="L274">    }</span>
 
     /**
      * Used to search for profiles, and then loads the profile for information and display.
@@ -252,29 +279,29 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
      */
     private void searchProfile(String username) {
         // grab id via username
-<span class="nc" id="L255">        String url = base_url + &quot;/user/byUser/&quot; + username;</span>
-<span class="nc" id="L256">        JsonObjectRequest userRequest = new JsonObjectRequest(Request.Method.GET, url, null,</span>
+<span class="fc" id="L282">        String url = base_url + &quot;/user/byUser/&quot; + username;</span>
+<span class="fc" id="L283">        JsonObjectRequest userRequest = new JsonObjectRequest(Request.Method.GET, url, null,</span>
                 response -&gt; {
                     try {
-<span class="nc" id="L259">                        int playerId = response.getInt(&quot;id&quot;);  // get id of searched user</span>
-<span class="nc" id="L260">                        int viewerId = owner_userModel.getId(); // get id of current client's user</span>
+<span class="fc" id="L286">                        int playerId = response.getInt(&quot;id&quot;);  // get id of searched user</span>
+<span class="fc" id="L287">                        int viewerId = owner_userModel.getId(); // get id of current client's user</span>
 
                         // get the profile and display using our requested id
-<span class="nc" id="L263">                        getProfile(playerId, viewerId);</span>
-<span class="nc" id="L264">                        getFriends(playerId);</span>
+<span class="fc" id="L290">                        getProfile(playerId, viewerId);</span>
+<span class="fc" id="L291">                        getFriends(playerId);</span>
                         // keep the id of the profile we are viewing for friend/remove friend functions
-<span class="nc" id="L266">                        profile_id = playerId;</span>
+<span class="fc" id="L293">                        profile_id = playerId;</span>
 
-<span class="nc" id="L268">                    } catch (JSONException e) {</span>
-<span class="nc" id="L269">                        Toast.makeText(this, &quot;Invalid user data&quot;, Toast.LENGTH_SHORT).show();</span>
-<span class="nc" id="L270">                    }</span>
-<span class="nc" id="L271">                },</span>
+<span class="nc" id="L295">                    } catch (JSONException e) {</span>
+<span class="nc" id="L296">                        Toast.makeText(this, &quot;Invalid user data&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L297">                    }</span>
+<span class="fc" id="L298">                },</span>
                 error -&gt; {
-<span class="nc" id="L273">                    Toast.makeText(this, &quot;User not found: &quot; + username, Toast.LENGTH_SHORT).show();</span>
-<span class="nc" id="L274">                }</span>
+<span class="nc" id="L300">                    Toast.makeText(this, &quot;User not found: &quot; + username, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L301">                }</span>
         );
-<span class="nc" id="L276">        VolleySingleton.getInstance(this).addToRequestQueue(userRequest);</span>
-<span class="nc" id="L277">    }</span>
+<span class="fc" id="L303">        VolleySingleton.getInstance(this).addToRequestQueue(userRequest);</span>
+<span class="fc" id="L304">    }</span>
 
     /**
      * Method is called when add friend is clicked, takes the logged in user's id and the
@@ -284,15 +311,15 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
      */
     private void addFriend(int senderId, int receiverId) {
         // this url sends a friend request from senderId to receiverId
-<span class="nc" id="L287">        String url = base_url + &quot;/friendship/&quot; + senderId + &quot;/request/&quot; + receiverId;</span>
-<span class="nc" id="L288">        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, null,</span>
-<span class="nc" id="L289">                response -&gt; {Toast.makeText(this, &quot;Friend request sent!&quot;, Toast.LENGTH_SHORT).show();</span>
-<span class="nc" id="L290">            sendFriendRequestNotification(owner_userModel.getUsername(), profile_username);}</span>
+<span class="fc" id="L314">        String url = base_url + &quot;/friendship/&quot; + senderId + &quot;/request/&quot; + receiverId;</span>
+<span class="fc" id="L315">        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, null,</span>
+<span class="fc" id="L316">                response -&gt; {Toast.makeText(this, &quot;Friend request sent!&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L317">            sendFriendRequestNotification(owner_userModel.getUsername(), profile_username);}</span>
                 ,
-<span class="nc" id="L292">                error -&gt; Toast.makeText(this, &quot;Friend request failed&quot;, Toast.LENGTH_SHORT).show());</span>
+<span class="nc" id="L319">                error -&gt; Toast.makeText(this, &quot;Friend request failed&quot;, Toast.LENGTH_SHORT).show());</span>
 
-<span class="nc" id="L294">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
-<span class="nc" id="L295">    }</span>
+<span class="fc" id="L321">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+<span class="fc" id="L322">    }</span>
 
     /**
      *  Method is called when remove friend is clicked, takes sender id and receiver id and creates
@@ -301,15 +328,15 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
      * @param receiverId id of the receiver
      */
     private void removeFriend(int senderId, int receiverId) { // shows failed to remove friend because there is no response body, but does work.
-<span class="nc" id="L304">        String url = base_url + &quot;/friendship/&quot; + senderId + &quot;/unfriend/&quot; + receiverId;</span>
-<span class="nc" id="L305">        Log.d(&quot;REMOVE_FRIEND&quot;, &quot;Sender id: &quot; + senderId);</span>
-<span class="nc" id="L306">        Log.d(&quot;REMOVE_FRIEND&quot;, &quot;Receiver id: &quot; + receiverId);</span>
-<span class="nc" id="L307">        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, url, null,</span>
-<span class="nc" id="L308">                response -&gt; Toast.makeText(this, &quot;Removed friend&quot;, Toast.LENGTH_SHORT).show(),</span>
-<span class="nc" id="L309">                error -&gt; Toast.makeText(this, &quot;Failed to remove friend&quot;, Toast.LENGTH_SHORT).show());</span>
-<span class="nc" id="L310">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+<span class="fc" id="L331">        String url = base_url + &quot;/friendship/&quot; + senderId + &quot;/unfriend/&quot; + receiverId;</span>
+<span class="fc" id="L332">        Log.d(&quot;REMOVE_FRIEND&quot;, &quot;Sender id: &quot; + senderId);</span>
+<span class="fc" id="L333">        Log.d(&quot;REMOVE_FRIEND&quot;, &quot;Receiver id: &quot; + receiverId);</span>
+<span class="fc" id="L334">        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, url, null,</span>
+<span class="nc" id="L335">                response -&gt; Toast.makeText(this, &quot;Removed friend&quot;, Toast.LENGTH_SHORT).show(),</span>
+<span class="fc" id="L336">                error -&gt; Toast.makeText(this, &quot;Failed to remove friend&quot;, Toast.LENGTH_SHORT).show());</span>
+<span class="fc" id="L337">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
 
-<span class="nc" id="L312">    }</span>
+<span class="fc" id="L339">    }</span>
 
     /**
      * Configures visibility for owner buttons vs non-owner buttons
@@ -317,43 +344,43 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
      * @param isFriend true if profile is a friend, false if not
      */
     private void setupButtonVisibility(boolean isOwner, boolean isFriend) {
-<span class="pc bpc" id="L320" title="1 of 2 branches missed.">        if (isOwner) {</span>
+<span class="fc bfc" id="L347" title="All 2 branches covered.">        if (isOwner) {</span>
             // Show owner specific buttons
-<span class="fc" id="L322">            notifications.setVisibility(View.VISIBLE);</span>
-<span class="fc" id="L323">            delete_account.setVisibility(View.VISIBLE);</span>
-<span class="fc" id="L324">            search_bar.setVisibility(View.VISIBLE);</span>
-<span class="fc" id="L325">            search.setVisibility(View.VISIBLE);</span>
-<span class="fc" id="L326">            apply.setVisibility(View.VISIBLE);</span>
-<span class="fc" id="L327">            change_pfp.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L349">            notifications.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L350">            delete_account.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L351">            search_bar.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L352">            search.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L353">            apply.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L354">            change_pfp.setVisibility(View.VISIBLE);</span>
 
             // enable username editing for username EditText
-<span class="fc" id="L330">            username.setEnabled(true);</span>
+<span class="fc" id="L357">            username.setEnabled(true);</span>
 
             // Hide friend buttons
-<span class="fc" id="L333">            add_friend.setVisibility(View.GONE);</span>
-<span class="fc" id="L334">            remove_friend.setVisibility(View.GONE);</span>
+<span class="fc" id="L360">            add_friend.setVisibility(View.GONE);</span>
+<span class="fc" id="L361">            remove_friend.setVisibility(View.GONE);</span>
         } else {
             // Hide owner specific buttons
-<span class="nc" id="L337">            notifications.setVisibility(View.GONE);</span>
-<span class="nc" id="L338">            delete_account.setVisibility(View.GONE);</span>
-<span class="nc" id="L339">            search_bar.setVisibility(View.GONE);</span>
-<span class="nc" id="L340">            search.setVisibility(View.GONE);</span>
-<span class="nc" id="L341">            apply.setVisibility(View.GONE);</span>
-<span class="nc" id="L342">            change_pfp.setVisibility(View.GONE);</span>
+<span class="fc" id="L364">            notifications.setVisibility(View.GONE);</span>
+<span class="fc" id="L365">            delete_account.setVisibility(View.GONE);</span>
+<span class="fc" id="L366">            search_bar.setVisibility(View.GONE);</span>
+<span class="fc" id="L367">            search.setVisibility(View.GONE);</span>
+<span class="fc" id="L368">            apply.setVisibility(View.GONE);</span>
+<span class="fc" id="L369">            change_pfp.setVisibility(View.GONE);</span>
 
             // disable username editing for username EditText
-<span class="nc" id="L345">            username.setEnabled(false);</span>
+<span class="fc" id="L372">            username.setEnabled(false);</span>
 
             // show non-owner buttons (add and remove friend buttons)
-<span class="nc bnc" id="L348" title="All 2 branches missed.">            if (isFriend) {</span>
-<span class="nc" id="L349">                add_friend.setVisibility(View.GONE);</span>
-<span class="nc" id="L350">                remove_friend.setVisibility(View.VISIBLE);</span>
+<span class="fc bfc" id="L375" title="All 2 branches covered.">            if (isFriend) {</span>
+<span class="fc" id="L376">                add_friend.setVisibility(View.GONE);</span>
+<span class="fc" id="L377">                remove_friend.setVisibility(View.VISIBLE);</span>
             } else {
-<span class="nc" id="L352">                add_friend.setVisibility(View.VISIBLE);</span>
-<span class="nc" id="L353">                remove_friend.setVisibility(View.GONE);</span>
+<span class="fc" id="L379">                add_friend.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L380">                remove_friend.setVisibility(View.GONE);</span>
             }
         }
-<span class="fc" id="L356">    }</span>
+<span class="fc" id="L383">    }</span>
 
     /**
      * helper method that initializes all UI elements for display for profile
@@ -362,166 +389,166 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
          /*
         initialize UI elements
          */
-<span class="fc" id="L365">        back_btn = findViewById(R.id.profile_back_btn);</span>
-<span class="fc" id="L366">        search_bar = findViewById(R.id.profile_search_bar);</span>
-<span class="fc" id="L367">        apply = findViewById(R.id.profile_apply_btn);</span>
-<span class="fc" id="L368">        notifications = findViewById(R.id.profile_notifications_btn);</span>
-<span class="fc" id="L369">        delete_account = findViewById(R.id.profile_delete_account_btn);</span>
-<span class="fc" id="L370">        add_friend = findViewById(R.id.profile_add_friend_btn);</span>
-<span class="fc" id="L371">        remove_friend = findViewById(R.id.profile_remove_friend_btn);</span>
-<span class="fc" id="L372">        search = findViewById(R.id.profile_search_btn);</span>
-<span class="fc" id="L373">        change_pfp = findViewById(R.id.profile_change_pfp);</span>
-<span class="fc" id="L374">        username = findViewById(R.id.profile_username_edt);</span>
-<span class="fc" id="L375">        last_online = findViewById(R.id.profile_last_online);</span>
-<span class="fc" id="L376">        monsters_killed = findViewById(R.id.profile_monsters_killed);</span>
-<span class="fc" id="L377">        games_won = findViewById(R.id.profile_games_won);</span>
-<span class="fc" id="L378">        friends = findViewById(R.id.profile_friends_txt);</span>
-<span class="fc" id="L379">        profile_picture = findViewById(R.id.profile_pfp);</span>
-<span class="fc" id="L380">        friends_recycler_view = findViewById(R.id.profile_friends_recyclerview);</span>
-<span class="fc" id="L381">    }</span>
+<span class="fc" id="L392">        back_btn = findViewById(R.id.profile_back_btn);</span>
+<span class="fc" id="L393">        search_bar = findViewById(R.id.profile_search_bar);</span>
+<span class="fc" id="L394">        apply = findViewById(R.id.profile_apply_btn);</span>
+<span class="fc" id="L395">        notifications = findViewById(R.id.profile_notifications_btn);</span>
+<span class="fc" id="L396">        delete_account = findViewById(R.id.profile_delete_account_btn);</span>
+<span class="fc" id="L397">        add_friend = findViewById(R.id.profile_add_friend_btn);</span>
+<span class="fc" id="L398">        remove_friend = findViewById(R.id.profile_remove_friend_btn);</span>
+<span class="fc" id="L399">        search = findViewById(R.id.profile_search_btn);</span>
+<span class="fc" id="L400">        change_pfp = findViewById(R.id.profile_change_pfp);</span>
+<span class="fc" id="L401">        username = findViewById(R.id.profile_username_edt);</span>
+<span class="fc" id="L402">        last_online = findViewById(R.id.profile_last_online);</span>
+<span class="fc" id="L403">        monsters_killed = findViewById(R.id.profile_monsters_killed);</span>
+<span class="fc" id="L404">        games_won = findViewById(R.id.profile_games_won);</span>
+<span class="fc" id="L405">        account_age = findViewById(R.id.profile_account_age);</span>
+<span class="fc" id="L406">        profile_picture = findViewById(R.id.profile_pfp);</span>
+<span class="fc" id="L407">        friends_recycler_view = findViewById(R.id.profile_friends_recyclerview);</span>
+<span class="fc" id="L408">    }</span>
 
     /**
      * Sets up click listeners for the UI
      */
     private void setupClickListeners() {
 
-<span class="fc" id="L388">        back_btn.setOnClickListener(v -&gt; {</span>
-<span class="nc bnc" id="L389" title="All 2 branches missed.">            if (isOwner) { // user is looking at their own profile, send back to main screen</span>
-<span class="nc" id="L390">                Intent intent = new Intent(ProfileActivity.this, MainActivity.class);</span>
-<span class="nc" id="L391">                intent.putExtra(&quot;UserInfoToStart&quot;, owner_userModel);</span>
-<span class="nc" id="L392">                startActivity(intent);</span>
-<span class="nc" id="L393">            } else { // user is looking at another profile, display their own account</span>
-<span class="nc" id="L394">                getProfile(owner_userModel.getId(), owner_userModel.getId());</span>
-<span class="nc" id="L395">                getFriends(owner_userModel.getId());</span>
-<span class="nc" id="L396">                profile_id = owner_userModel.getId();</span>
+<span class="fc" id="L415">        back_btn.setOnClickListener(v -&gt; {</span>
+<span class="fc bfc" id="L416" title="All 2 branches covered.">            if (isOwner) { // user is looking at their own profile, send back to main screen</span>
+<span class="fc" id="L417">                Intent intent = new Intent(ProfileActivity.this, MainActivity.class);</span>
+<span class="fc" id="L418">                intent.putExtra(&quot;UserInfoToStart&quot;, owner_userModel);</span>
+<span class="fc" id="L419">                startActivity(intent);</span>
+<span class="fc" id="L420">            } else { // user is looking at another profile, display their own account</span>
+<span class="fc" id="L421">                getProfile(owner_userModel.getId(), owner_userModel.getId());</span>
+<span class="fc" id="L422">                getFriends(owner_userModel.getId());</span>
+<span class="fc" id="L423">                profile_id = owner_userModel.getId();</span>
             }
-<span class="nc" id="L398">        });</span>
+<span class="fc" id="L425">        });</span>
 
         // search for profile after text is inputted into search bar
-<span class="fc" id="L401">        search.setOnClickListener(v -&gt; {</span>
-<span class="nc" id="L402">            Log.d(&quot;BUTTON_CLICK&quot;, &quot;Search button clicked!&quot;);</span>
-<span class="nc" id="L403">            String searchedUsername = search_bar.getText().toString().trim();</span>
-<span class="nc bnc" id="L404" title="All 2 branches missed.">            if (!searchedUsername.isEmpty()) {</span>
-<span class="nc" id="L405">                searchProfile(searchedUsername);</span>
+<span class="fc" id="L428">        search.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L429">            Log.d(&quot;BUTTON_CLICK&quot;, &quot;Search button clicked!&quot;);</span>
+<span class="fc" id="L430">            String searchedUsername = search_bar.getText().toString().trim();</span>
+<span class="pc bpc" id="L431" title="1 of 2 branches missed.">            if (!searchedUsername.isEmpty()) {</span>
+<span class="fc" id="L432">                searchProfile(searchedUsername);</span>
             }
-<span class="nc" id="L407">        });</span>
+<span class="fc" id="L434">        });</span>
 
         // confirm friend request send, and then send friend request
-<span class="fc" id="L410">        add_friend.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L437">        add_friend.setOnClickListener(v -&gt; {</span>
 
-<span class="nc" id="L412">            new AlertDialog.Builder(this)</span>
-<span class="nc" id="L413">                    .setTitle(&quot;Add friend&quot;)</span>
-<span class="nc" id="L414">                    .setMessage(&quot;Send friend request to this user. Confirm?&quot;)</span>
-<span class="nc" id="L415">                    .setPositiveButton(&quot;Send friend request&quot;, (dialogue, which) -&gt; {</span>
-<span class="nc" id="L416">                        addFriend(owner_userModel.getId(), profile_id);</span>
-<span class="nc" id="L417">                    })</span>
-<span class="nc" id="L418">                    .setNegativeButton(&quot;Cancel&quot;, (dialogue, which) -&gt; dialogue.dismiss())</span>
-<span class="nc" id="L419">                    .setIcon(android.R.drawable.ic_dialog_alert)</span>
-<span class="nc" id="L420">                    .show();</span>
+<span class="fc" id="L439">            new AlertDialog.Builder(this)</span>
+<span class="fc" id="L440">                    .setTitle(&quot;Add friend&quot;)</span>
+<span class="fc" id="L441">                    .setMessage(&quot;Send friend request to this user. Confirm?&quot;)</span>
+<span class="fc" id="L442">                    .setPositiveButton(&quot;Send friend request&quot;, (dialogue, which) -&gt; {</span>
+<span class="fc" id="L443">                        addFriend(owner_userModel.getId(), profile_id);</span>
+<span class="fc" id="L444">                    })</span>
+<span class="pc" id="L445">                    .setNegativeButton(&quot;Cancel&quot;, (dialogue, which) -&gt; dialogue.dismiss())</span>
+<span class="fc" id="L446">                    .setIcon(android.R.drawable.ic_dialog_alert)</span>
+<span class="fc" id="L447">                    .show();</span>
 
-<span class="nc" id="L422">        });</span>
+<span class="fc" id="L449">        });</span>
 
         // confirm friend deletion, and then send DELETE request
-<span class="fc" id="L425">        remove_friend.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L452">        remove_friend.setOnClickListener(v -&gt; {</span>
 
-<span class="nc" id="L427">            new AlertDialog.Builder(this)</span>
-<span class="nc" id="L428">                    .setTitle(&quot;Remove friend&quot;)</span>
-<span class="nc" id="L429">                    .setMessage(&quot;Remove this friend from your friends list. Confirm?&quot;)</span>
-<span class="nc" id="L430">                    .setPositiveButton(&quot;Remove friend&quot;, (dialogue, which) -&gt; {</span>
-<span class="nc" id="L431">                        removeFriend(owner_userModel.getId(), profile_id);</span>
-<span class="nc" id="L432">                    })</span>
-<span class="nc" id="L433">                    .setNegativeButton(&quot;Cancel&quot;, (dialogue, which) -&gt; dialogue.dismiss())</span>
-<span class="nc" id="L434">                    .setIcon(android.R.drawable.ic_dialog_alert)</span>
-<span class="nc" id="L435">                    .show();</span>
+<span class="fc" id="L454">            new AlertDialog.Builder(this)</span>
+<span class="fc" id="L455">                    .setTitle(&quot;Remove friend&quot;)</span>
+<span class="fc" id="L456">                    .setMessage(&quot;Remove this friend from your friends list. Confirm?&quot;)</span>
+<span class="fc" id="L457">                    .setPositiveButton(&quot;Confirm remove friend&quot;, (dialogue, which) -&gt; {</span>
+<span class="fc" id="L458">                        removeFriend(owner_userModel.getId(), profile_id);</span>
+<span class="fc" id="L459">                    })</span>
+<span class="pc" id="L460">                    .setNegativeButton(&quot;Cancel&quot;, (dialogue, which) -&gt; dialogue.dismiss())</span>
+<span class="fc" id="L461">                    .setIcon(android.R.drawable.ic_dialog_alert)</span>
+<span class="fc" id="L462">                    .show();</span>
 
-<span class="nc" id="L437">        });</span>
+<span class="fc" id="L464">        });</span>
 
         // confirm for account deletion, then call to send DELETE request
-<span class="fc" id="L440">        delete_account.setOnClickListener(v -&gt; {</span>
-<span class="nc" id="L441">            new AlertDialog.Builder(this)</span>
-<span class="nc" id="L442">                    .setTitle(&quot;Delete account?&quot;)</span>
-<span class="nc" id="L443">                    .setMessage(&quot;You will permanently delete your current user account. Confirm?&quot;)</span>
-<span class="nc" id="L444">                    .setPositiveButton(&quot;Delete account&quot;, (dialogue, which) -&gt; {</span>
+<span class="fc" id="L467">        delete_account.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L468">            new AlertDialog.Builder(this)</span>
+<span class="nc" id="L469">                    .setTitle(&quot;Delete account?&quot;)</span>
+<span class="nc" id="L470">                    .setMessage(&quot;You will permanently delete your current user account. Confirm?&quot;)</span>
+<span class="nc" id="L471">                    .setPositiveButton(&quot;Delete account&quot;, (dialogue, which) -&gt; {</span>
                         try {
-<span class="nc" id="L446">                            deleteUser();</span>
-<span class="nc" id="L447">                        } catch (JSONException e) {</span>
-<span class="nc" id="L448">                            throw new RuntimeException(e);</span>
-<span class="nc" id="L449">                        }</span>
-<span class="nc" id="L450">                    })</span>
-<span class="nc" id="L451">                    .setNegativeButton(&quot;Cancel&quot;, (dialogue, which) -&gt; dialogue.dismiss())</span>
-<span class="nc" id="L452">                    .setIcon(android.R.drawable.ic_dialog_alert)</span>
-<span class="nc" id="L453">                    .show();</span>
-<span class="nc" id="L454">        });</span>
+<span class="nc" id="L473">                            deleteUser();</span>
+<span class="nc" id="L474">                        } catch (JSONException e) {</span>
+<span class="nc" id="L475">                            throw new RuntimeException(e);</span>
+<span class="nc" id="L476">                        }</span>
+<span class="nc" id="L477">                    })</span>
+<span class="nc" id="L478">                    .setNegativeButton(&quot;Cancel&quot;, (dialogue, which) -&gt; dialogue.dismiss())</span>
+<span class="nc" id="L479">                    .setIcon(android.R.drawable.ic_dialog_alert)</span>
+<span class="nc" id="L480">                    .show();</span>
+<span class="nc" id="L481">        });</span>
 
         // takes user to their notifications page
-<span class="fc" id="L457">        notifications.setOnClickListener(v -&gt; {</span>
-<span class="nc" id="L458">            Intent intent = new Intent(ProfileActivity.this, NotificationsActivity.class);</span>
-<span class="nc" id="L459">            intent.putExtra(&quot;UserInfoToNotifications&quot;, owner_userModel);</span>
-<span class="nc" id="L460">            startActivity(intent);</span>
-<span class="nc" id="L461">        });</span>
+<span class="fc" id="L484">        notifications.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L485">            Intent intent = new Intent(ProfileActivity.this, NotificationsActivity.class);</span>
+<span class="fc" id="L486">            intent.putExtra(&quot;UserInfoToNotifications&quot;, owner_userModel);</span>
+<span class="fc" id="L487">            startActivity(intent);</span>
+<span class="fc" id="L488">        });</span>
 
         // displays interface for user to change their profile picture
-<span class="fc" id="L464">        change_pfp.setOnClickListener(v -&gt; {</span>
-<span class="nc" id="L465">            displayPfpSelection();</span>
-<span class="nc" id="L466">        });</span>
+<span class="fc" id="L491">        change_pfp.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L492">            displayPfpSelection();</span>
+<span class="fc" id="L493">        });</span>
 
         // when apply is clicked,
-<span class="fc" id="L469">        apply.setOnClickListener(v -&gt; {</span>
-<span class="nc" id="L470">            String newUsername = username.getText().toString().trim();</span>
-<span class="nc bnc" id="L471" title="All 4 branches missed.">            if (newUsername.isEmpty() || newUsername.equals(owner_userModel.getUsername())) {</span>
-<span class="nc" id="L472">                Toast.makeText(this,</span>
+<span class="fc" id="L496">        apply.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L497">            String newUsername = username.getText().toString().trim();</span>
+<span class="nc bnc" id="L498" title="All 4 branches missed.">            if (newUsername.isEmpty() || newUsername.equals(owner_userModel.getUsername())) {</span>
+<span class="nc" id="L499">                Toast.makeText(this,</span>
                                 &quot;Username cannot be empty or is the same.&quot;, Toast.LENGTH_SHORT)
-<span class="nc" id="L474">                        .show();</span>
-<span class="nc" id="L475">                username.setText(owner_userModel.getUsername());</span>
+<span class="nc" id="L501">                        .show();</span>
+<span class="nc" id="L502">                username.setText(owner_userModel.getUsername());</span>
             } else {
-<span class="nc" id="L477">                new AlertDialog.Builder(this)</span>
-<span class="nc" id="L478">                        .setTitle(&quot;Change username to &quot; + newUsername + &quot;?&quot;)</span>
-<span class="nc" id="L479">                        .setMessage(&quot;Confirm your username change.&quot;)</span>
-<span class="nc" id="L480">                        .setPositiveButton(&quot;Confirm&quot;, (dialogue, which) -&gt; {</span>
-<span class="nc" id="L481">                            updateUsername(newUsername);</span>
-<span class="nc" id="L482">                        })</span>
-<span class="nc" id="L483">                        .setNegativeButton(&quot;Cancel&quot;, (dialogue, which) -&gt; dialogue.dismiss())</span>
-<span class="nc" id="L484">                        .setIcon(android.R.drawable.ic_dialog_alert)</span>
-<span class="nc" id="L485">                        .show();</span>
+<span class="nc" id="L504">                new AlertDialog.Builder(this)</span>
+<span class="nc" id="L505">                        .setTitle(&quot;Change username to &quot; + newUsername + &quot;?&quot;)</span>
+<span class="nc" id="L506">                        .setMessage(&quot;Confirm your username change.&quot;)</span>
+<span class="nc" id="L507">                        .setPositiveButton(&quot;Confirm&quot;, (dialogue, which) -&gt; {</span>
+<span class="nc" id="L508">                            updateUsername(newUsername);</span>
+<span class="nc" id="L509">                        })</span>
+<span class="nc" id="L510">                        .setNegativeButton(&quot;Cancel&quot;, (dialogue, which) -&gt; dialogue.dismiss())</span>
+<span class="nc" id="L511">                        .setIcon(android.R.drawable.ic_dialog_alert)</span>
+<span class="nc" id="L512">                        .show();</span>
             }
-<span class="nc" id="L487">        });</span>
-<span class="fc" id="L488">    }</span>
+<span class="nc" id="L514">        });</span>
+<span class="fc" id="L515">    }</span>
 
     /**
      * sends http PUT request to change a user's username.
      * @param newUsername the new username for the user
      */
     private void updateUsername(String newUsername) {
-<span class="nc" id="L495">        String url = base_url + &quot;/user/&quot; + owner_userModel.getId();</span>
+<span class="nc" id="L522">        String url = base_url + &quot;/user/&quot; + owner_userModel.getId();</span>
 
-<span class="nc" id="L497">        JSONObject jsonBody = new JSONObject();</span>
+<span class="nc" id="L524">        JSONObject jsonBody = new JSONObject();</span>
         try {
-<span class="nc" id="L499">            jsonBody.put(&quot;username&quot;, newUsername);</span>
-<span class="nc" id="L500">            jsonBody.put(&quot;email&quot;, owner_userModel.getEmail());</span>
-<span class="nc" id="L501">            jsonBody.put(&quot;password&quot;, owner_userModel.getPassword());</span>
-<span class="nc" id="L502">        } catch (JSONException e) {</span>
-<span class="nc" id="L503">            e.printStackTrace();</span>
-<span class="nc" id="L504">            return;</span>
-<span class="nc" id="L505">        }</span>
+<span class="nc" id="L526">            jsonBody.put(&quot;username&quot;, newUsername);</span>
+<span class="nc" id="L527">            jsonBody.put(&quot;email&quot;, owner_userModel.getEmail());</span>
+<span class="nc" id="L528">            jsonBody.put(&quot;password&quot;, owner_userModel.getPassword());</span>
+<span class="nc" id="L529">        } catch (JSONException e) {</span>
+<span class="nc" id="L530">            e.printStackTrace();</span>
+<span class="nc" id="L531">            return;</span>
+<span class="nc" id="L532">        }</span>
 
-<span class="nc" id="L507">        JsonObjectRequest request = new JsonObjectRequest(</span>
+<span class="nc" id="L534">        JsonObjectRequest request = new JsonObjectRequest(</span>
                 Request.Method.PUT,
                 url,
                 jsonBody,
                 response -&gt; {
-<span class="nc" id="L512">                    Toast.makeText(this, &quot;Username changed: &quot; + newUsername, Toast.LENGTH_SHORT)</span>
-<span class="nc" id="L513">                                    .show();</span>
-<span class="nc" id="L514">                    Log.d(&quot;UPDATE_USER&quot;, &quot;Response: &quot; + response);</span>
-<span class="nc" id="L515">                },</span>
+<span class="nc" id="L539">                    Toast.makeText(this, &quot;Username changed: &quot; + newUsername, Toast.LENGTH_SHORT)</span>
+<span class="nc" id="L540">                                    .show();</span>
+<span class="nc" id="L541">                    Log.d(&quot;UPDATE_USER&quot;, &quot;Response: &quot; + response);</span>
+<span class="nc" id="L542">                },</span>
                 error -&gt; {
-<span class="nc" id="L517">                    Toast.makeText(this, &quot;Username change fail.&quot; , Toast.LENGTH_SHORT)</span>
-<span class="nc" id="L518">                            .show();</span>
-<span class="nc" id="L519">                    Log.e(&quot;UPDATE_USER&quot;, &quot;Error: &quot; + error.toString());</span>
-<span class="nc" id="L520">                }</span>
+<span class="nc" id="L544">                    Toast.makeText(this, &quot;Username change fail.&quot; , Toast.LENGTH_SHORT)</span>
+<span class="nc" id="L545">                            .show();</span>
+<span class="nc" id="L546">                    Log.e(&quot;UPDATE_USER&quot;, &quot;Error: &quot; + error.toString());</span>
+<span class="nc" id="L547">                }</span>
         );
 
-<span class="nc" id="L523">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
-<span class="nc" id="L524">    }</span>
+<span class="nc" id="L550">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+<span class="nc" id="L551">    }</span>
 
     /**
      * displays a grid of current selectable pfps for user to select, along with a click listener
@@ -529,87 +556,89 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
      */
     private void displayPfpSelection() {
         // inflate the pfp grid to UI
-<span class="nc" id="L532">        AlertDialog.Builder builder = new AlertDialog.Builder(this);</span>
-<span class="nc" id="L533">        LayoutInflater inflater = getLayoutInflater();</span>
-<span class="nc" id="L534">        View dialogView = inflater.inflate(R.layout.select_pfp_grid, null);</span>
+<span class="fc" id="L559">        AlertDialog.Builder builder = new AlertDialog.Builder(this);</span>
+<span class="fc" id="L560">        LayoutInflater inflater = getLayoutInflater();</span>
+<span class="fc" id="L561">        View dialogView = inflater.inflate(R.layout.select_pfp_grid, null);</span>
 
-<span class="nc" id="L536">        GridLayout grid = dialogView.findViewById(R.id.profiles_pfp_grid);</span>
-<span class="nc" id="L537">        builder.setView(dialogView);</span>
+<span class="fc" id="L563">        GridLayout grid = dialogView.findViewById(R.id.profiles_pfp_grid);</span>
+<span class="fc" id="L564">        builder.setView(dialogView);</span>
 
-<span class="nc" id="L539">        AlertDialog dialog = builder.create();</span>
+<span class="fc" id="L566">        AlertDialog dialog = builder.create();</span>
 
         // iterate through the current pfps and add them to the grid
-<span class="nc bnc" id="L542" title="All 2 branches missed.">        for (int i = 0; i &lt; pfpIds.length; i++) {</span>
-<span class="nc" id="L543">            int pfpId = pfpIds[i];</span>
-<span class="nc" id="L544">            String pfpName = pfpNames[i];</span>
+<span class="fc bfc" id="L569" title="All 2 branches covered.">        for (int i = 0; i &lt; pfpIds.length; i++) {</span>
+<span class="fc" id="L570">            int pfpId = pfpIds[i];</span>
+<span class="fc" id="L571">            String pfpName = pfpNames[i];</span>
 
-<span class="nc" id="L546">            ImageView pfp = new ImageView(this);</span>
-<span class="nc" id="L547">            pfp.setImageResource(pfpId);</span>
+<span class="fc" id="L573">            ImageView pfp = new ImageView(this);</span>
+<span class="fc" id="L574">            pfp.setImageResource(pfpId);</span>
 
-<span class="nc" id="L549">            GridLayout.LayoutParams params = new GridLayout.LayoutParams();</span>
-<span class="nc" id="L550">            params.width = 250;</span>
-<span class="nc" id="L551">            params.height = 250;</span>
-<span class="nc" id="L552">            params.setMargins(16, 16, 16, 16);</span>
-<span class="nc" id="L553">            pfp.setLayoutParams(params);</span>
+<span class="fc" id="L576">            GridLayout.LayoutParams params = new GridLayout.LayoutParams();</span>
+<span class="fc" id="L577">            params.width = 250;</span>
+<span class="fc" id="L578">            params.height = 250;</span>
+<span class="fc" id="L579">            params.setMargins(16, 16, 16, 16);</span>
+<span class="fc" id="L580">            pfp.setLayoutParams(params);</span>
 
-<span class="nc" id="L555">            pfp.setScaleType(ImageView.ScaleType.CENTER_CROP);</span>
+<span class="fc" id="L582">            pfp.setScaleType(ImageView.ScaleType.CENTER_CROP);</span>
 
-<span class="nc" id="L557">            pfp.setTag(pfpName);</span>
+<span class="fc" id="L584">            pfp.setTag(pfpName);</span>
 
             // set click listener for selection
-<span class="nc" id="L560">            pfp.setOnClickListener(v -&gt; {</span>
-<span class="nc" id="L561">                String selectedPfp = (String) v.getTag();</span>
-<span class="nc" id="L562">                profile_picture.setImageResource(pfpId);</span>
+<span class="fc" id="L587">            pfp.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L588">                String selectedPfp = (String) v.getTag();</span>
+<span class="fc" id="L589">                profile_picture.setImageResource(pfpId);</span>
+<span class="fc" id="L590">                profile_picture.setTag(selectedPfp);</span>
+
 
                 // send PUT request to update pfp change
-<span class="nc" id="L565">                updatePfp(selectedPfp);</span>
-<span class="nc" id="L566">                dialog.dismiss();</span>
-<span class="nc" id="L567">            });</span>
-<span class="nc" id="L568">            grid.addView(pfp);</span>
+<span class="fc" id="L594">                updatePfp(selectedPfp);</span>
+<span class="fc" id="L595">                dialog.dismiss();</span>
+<span class="fc" id="L596">            });</span>
+<span class="fc" id="L597">            grid.addView(pfp);</span>
         }
-<span class="nc" id="L570">        dialog.show();</span>
+<span class="fc" id="L599">        dialog.show();</span>
 
-<span class="nc" id="L572">    }</span>
+<span class="fc" id="L601">    }</span>
 
     /**
      * sends PUT request to backend to change pfps for profile
      * @param selected the selected profile picture name
      */
     private void updatePfp(String selected) {
-<span class="nc" id="L579">        Log.d(&quot;PFP_UPDATE&quot;, selected);</span>
-<span class="nc" id="L580">        String url = base_url + &quot;/profiles/player/&quot; + owner_userModel.getId() + &quot;/profile-pic?profilePicture=&quot; +</span>
+<span class="fc" id="L608">        Log.d(&quot;PFP_UPDATE&quot;, selected);</span>
+<span class="fc" id="L609">        String url = base_url + &quot;/profiles/player/&quot; + owner_userModel.getId() + &quot;/profile-pic?profilePicture=&quot; +</span>
                 selected;
 
-<span class="nc" id="L583">        StringRequest request = new StringRequest(Request.Method.PUT, url,</span>
+<span class="fc" id="L612">        StringRequest request = new StringRequest(Request.Method.PUT, url,</span>
                 response -&gt; {
-<span class="nc" id="L585">            Log.d(&quot;PFP_UPDATE&quot;, &quot;Profile picture updated success.&quot;);</span>
-<span class="nc" id="L586">                }, error -&gt; {</span>
-<span class="nc" id="L587">            Log.e(&quot;PFP_UPDATE&quot;, &quot;Profile picture updated failure&quot;, error);</span>
-<span class="nc" id="L588">        }) {</span>
+<span class="fc" id="L614">            Log.d(&quot;PFP_UPDATE&quot;, &quot;Profile picture updated success.&quot;);</span>
+<span class="fc" id="L615">                }, error -&gt; {</span>
+<span class="nc" id="L616">            Log.e(&quot;PFP_UPDATE&quot;, &quot;Profile picture updated failure&quot;, error);</span>
+<span class="pc" id="L617">        }) {</span>
             @Override
             public byte[] getBody() {
-<span class="nc" id="L591">                return new byte[0];</span>
+<span class="fc" id="L620">                return new byte[0];</span>
             }
         };
-<span class="nc" id="L594">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
-<span class="nc" id="L595">    }</span>
+<span class="fc" id="L623">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+<span class="fc" id="L624">    }</span>
 
     /**
      * sends delete request to delete owner user's account
      */
     private void deleteUser() throws JSONException {
-<span class="nc" id="L601">        String url = &quot;http://coms-3090-035.class.las.iastate.edu:8080/user/&quot; + owner_userModel.getId();</span>
+<span class="nc" id="L630">        String url = &quot;http://coms-3090-035.class.las.iastate.edu:8080/user/&quot; + owner_userModel.getId();</span>
 
-<span class="nc" id="L603">        StringRequest deleteReq = new StringRequest(</span>
+<span class="nc" id="L632">        StringRequest deleteReq = new StringRequest(</span>
                 Request.Method.DELETE, url,
-<span class="nc" id="L605">                response -&gt; Toast.makeText(this, &quot;Successfully deleted account.&quot;, Toast.LENGTH_SHORT).show(),</span>
-<span class="nc" id="L606">                error -&gt; Toast.makeText(this, &quot;Error deleting user&quot;, Toast.LENGTH_SHORT).show()</span>
+<span class="nc" id="L634">                response -&gt; Toast.makeText(this, &quot;Successfully deleted account.&quot;, Toast.LENGTH_SHORT).show(),</span>
+<span class="nc" id="L635">                error -&gt; Toast.makeText(this, &quot;Error deleting user&quot;, Toast.LENGTH_SHORT).show()</span>
         );
-<span class="nc" id="L608">        VolleySingleton.getInstance(this).addToRequestQueue(deleteReq);</span>
+<span class="nc" id="L637">        VolleySingleton.getInstance(this).addToRequestQueue(deleteReq);</span>
 
-<span class="nc" id="L610">        Intent intent = new Intent(ProfileActivity.this, LoginActivity.class);</span>
-<span class="nc" id="L611">        startActivity(intent);</span>
-<span class="nc" id="L612">    }</span>
+<span class="nc" id="L639">        Intent intent = new Intent(ProfileActivity.this, LoginActivity.class);</span>
+<span class="nc" id="L640">        startActivity(intent);</span>
+<span class="nc" id="L641">    }</span>
 
     /*
     WEBSOCKET METHODS
@@ -624,45 +653,51 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
 
         // Construct Friend request Notification
-<span class="nc" id="L627">        NotificationModel n = new NotificationModel();</span>
-<span class="nc" id="L628">        n.setMessage(&quot;&quot;);</span>
-<span class="nc" id="L629">        n.setFromUsername(senderUsername);</span>
-<span class="nc" id="L630">        n.setToUsername(receiverUsername);</span>
+<span class="fc" id="L656">        NotificationModel n = new NotificationModel();</span>
+<span class="fc" id="L657">        n.setMessage(&quot;&quot;);</span>
+<span class="fc" id="L658">        n.setFromUsername(senderUsername);</span>
+<span class="fc" id="L659">        n.setToUsername(receiverUsername);</span>
 
         // new to and from id fields
-<span class="nc" id="L633">        n.setFromId(owner_userModel.getId());</span>
-<span class="nc" id="L634">        n.setToId(profile_id);</span>
-<span class="nc" id="L635">        n.setType(&quot;FRIEND_REQUEST&quot;);</span>
-<span class="nc" id="L636">        n.setTimestamp(&quot;&quot;);</span>
-<span class="nc" id="L637">        n.setRead(false);</span>
+<span class="fc" id="L662">        n.setFromId(owner_userModel.getId());</span>
+<span class="fc" id="L663">        n.setToId(profile_id);</span>
+<span class="fc" id="L664">        n.setType(&quot;FRIEND_REQUEST&quot;);</span>
+<span class="fc" id="L665">        n.setTimestamp(0);</span>
+<span class="fc" id="L666">        n.setRead(false);</span>
 
         // construct gson
-<span class="nc" id="L640">        Gson gson = new Gson();</span>
-<span class="nc" id="L641">        String jsonString = gson.toJson(n);</span>
+<span class="fc" id="L669">        Gson gson = new Gson();</span>
+<span class="fc" id="L670">        String jsonString = gson.toJson(n);</span>
         // send the json string to the websocket
-<span class="nc" id="L643">        wsManager.sendMessage(jsonString);</span>
-<span class="nc" id="L644">    }</span>
+<span class="fc" id="L672">        wsManager.sendMessage(jsonString);</span>
+<span class="fc" id="L673">    }</span>
 
     @Override
     public void onWebSocketOpen(ServerHandshake handshakedata) {
-<span class="fc" id="L648">        runOnUiThread(() -&gt; {</span>
-<span class="fc" id="L649">           Toast.makeText(this, &quot;Websocket connection successfully opened&quot;, Toast.LENGTH_SHORT).show();</span>
-<span class="fc" id="L650">        });</span>
-<span class="fc" id="L651">    }</span>
+<span class="fc" id="L677">        runOnUiThread(() -&gt; {</span>
+<span class="fc" id="L678">           Toast.makeText(this, &quot;Websocket connection successfully opened&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L679">        });</span>
+<span class="fc" id="L680">    }</span>
 
     @Override
     public void onWebSocketMessage(String message) {
 
-<span class="nc" id="L656">    }</span>
+<span class="fc" id="L685">    }</span>
 
     @Override
     public void onWebSocketClose(int code, String reason, boolean remote) {
 
-<span class="fc" id="L661">    }</span>
+<span class="nc" id="L690">    }</span>
 
     @Override
     public void onWebSocketError(Exception ex) {
 
-<span class="fc" id="L666">    }</span>
+<span class="nc" id="L695">    }</span>
+
+    @Override
+    protected void onDestroy() {
+<span class="fc" id="L699">        super.onDestroy();</span>
+<span class="fc" id="L700">        wsManager.disconnectWebSocket();</span>
+<span class="fc" id="L701">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

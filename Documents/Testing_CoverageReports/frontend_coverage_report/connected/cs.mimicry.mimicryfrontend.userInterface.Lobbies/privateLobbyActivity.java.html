@@ -65,7 +65,7 @@ import cs.mimicry.mimicryfrontend.userInterface.Lobbies.WaitingRoom.LobbyWaiting
 <span class="nc" id="L65">        setContentView(R.layout.activity_private_lobby);</span>
 
 <span class="nc" id="L67">        Intent userIntent = getIntent();</span>
-<span class="nc" id="L68">        userModel = (UserModel) userIntent.getParcelableExtra(&quot;UserInfoToStart&quot;);</span>
+<span class="nc" id="L68">        userModel = (UserModel) userIntent.getParcelableExtra(&quot;UserInfoToPrivateLobbies&quot;);</span>
 
 <span class="nc" id="L70">        privateLobbyJoinButton = findViewById(R.id.join_private_button);</span>
 
@@ -96,7 +96,7 @@ import cs.mimicry.mimicryfrontend.userInterface.Lobbies.WaitingRoom.LobbyWaiting
             @Override
             public void onClick(View v) {
 <span class="nc" id="L98">                Intent intent = new Intent(privateLobbyActivity.this, publicLobbyActivity.class);</span>
-<span class="nc" id="L99">                intent.putExtra(&quot;UserInfoToEdit&quot;, userModel);</span>
+<span class="nc" id="L99">                intent.putExtra(&quot;StartPageToPublicJoin&quot;, userModel);</span>
 <span class="nc" id="L100">                startActivity(intent);</span>
 <span class="nc" id="L101">            }</span>
         });

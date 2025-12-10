@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameCharacters.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.gameEngine.entities</a> &gt; <span class="el_source">GameCharacters.java</span></div><h1>GameCharacters.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.gameEngine.entities;
 
 /**
- * @author: Cole Flickinger
+ * @Author: Cole Flickinger
  * Date last Edited: 15/10/2025
  * This is for rendering of the characters from the spritesheet in the drawable
  * I'm using bitmaps here because that's what the tutorial I used tells me to do
@@ -15,15 +15,14 @@ import cs.mimicry.mimicryfrontend.gameEngine.GameActivity;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.interfaces.BitmapMethods;
 
-/**
- * Enum that contains the sprite info for non-tiles
- */
-<span class="nc" id="L21">public enum GameCharacters implements BitmapMethods {</span>
-<span class="nc" id="L22">    PLAYER(R.drawable.monkey_sprite_sheet),</span>
-<span class="nc" id="L23">    PLAYERTWO(R.drawable.caveman_sprite_sheet);</span>
+<span class="nc" id="L18">public enum GameCharacters implements BitmapMethods {</span>
+<span class="nc" id="L19">    PLAYER(R.drawable.ninja_sprite_sheet),</span>
+<span class="nc" id="L20">    OTHER_PLAYER(R.drawable.walk);</span>
+
+
     private Bitmap spriteSheet; //Default image object
 
-<span class="nc" id="L26">    private Bitmap[][] sprites = new Bitmap[7][4];</span>
+<span class="nc" id="L25">    private Bitmap[][] sprites = new Bitmap[7][4];</span>
 
     /**
      * We gather the spritesheet through a gaggle of method calls.
@@ -31,27 +30,27 @@ import cs.mimicry.mimicryfrontend.gameEngine.helpers.interfaces.BitmapMethods;
      * where we scale them up and retain their info
      * @param resourceId
      */
-<span class="nc" id="L34">    GameCharacters(int resourceId) {</span>
-<span class="nc" id="L35">        option.inScaled = false;</span>
+<span class="nc" id="L33">    GameCharacters(int resourceId) {</span>
+<span class="nc" id="L34">        option.inScaled = false;</span>
         /*
         The sprite sheet is decoded through BitmapFactory, where we need to get the context to get
         the resources in our res project folder, then we pass the resourceId to get the resourceId we want
          */
-<span class="nc" id="L40">        spriteSheet = BitmapFactory.decodeResource(GameActivity.getGameContext().getResources(), resourceId, option);</span>
+<span class="nc" id="L39">        spriteSheet = BitmapFactory.decodeResource(GameActivity.getGameContext().getResources(), resourceId, option);</span>
 
-<span class="nc bnc" id="L42" title="All 2 branches missed.">        for(int j = 0; j &lt; sprites.length; j++){</span>
-<span class="nc bnc" id="L43" title="All 2 branches missed.">            for(int i = 0; i &lt; sprites[j].length; i++){</span>
-<span class="nc" id="L44">                sprites[j][i] = getScaledMap(Bitmap.createBitmap(spriteSheet, GameConstants.Sprite.DEFAULT_SIZE * i, GameConstants.Sprite.DEFAULT_SIZE * j, GameConstants.Sprite.DEFAULT_SIZE, GameConstants.Sprite.DEFAULT_SIZE));</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        for(int j = 0; j &lt; sprites.length; j++){</span>
+<span class="nc bnc" id="L42" title="All 2 branches missed.">            for(int i = 0; i &lt; sprites[j].length; i++){</span>
+<span class="nc" id="L43">                sprites[j][i] = getScaledCharacter(Bitmap.createBitmap(spriteSheet, GameConstants.Sprite.CHARACTER_DEFAULT_SIZE * i, GameConstants.Sprite.CHARACTER_DEFAULT_SIZE * j, GameConstants.Sprite.CHARACTER_DEFAULT_SIZE, GameConstants.Sprite.CHARACTER_DEFAULT_SIZE));</span>
             }
         }
-<span class="nc" id="L47">    }</span>
+<span class="nc" id="L46">    }</span>
 
     /**
      * Getter for the sprite sheet
      * @return
      */
     public Bitmap getSpriteSheet(){
-<span class="nc" id="L54">        return spriteSheet;</span>
+<span class="nc" id="L53">        return spriteSheet;</span>
     }
 
     /**
@@ -61,7 +60,8 @@ import cs.mimicry.mimicryfrontend.gameEngine.helpers.interfaces.BitmapMethods;
      * @return
      */
     public Bitmap getSprite(int yPos, int xPos){
-<span class="nc" id="L64">        return sprites[yPos][xPos];</span>
+<span class="nc" id="L63">        return sprites[yPos][xPos];</span>
     }
 }
+
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

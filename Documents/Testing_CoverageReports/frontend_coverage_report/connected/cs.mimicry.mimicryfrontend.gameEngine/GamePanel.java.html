@@ -1,269 +1,760 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GamePanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.gameEngine</a> &gt; <span class="el_source">GamePanel.java</span></div><h1>GamePanel.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.gameEngine;
 
-/**
- * @author: Cole Flickinger
- * Date last editted: 10/25/2025
- * This is the class that acts as the manager for everything.
- * Used to draw and update the game on a canvas/surfaceView
- */
+import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_HEIGHT;
+import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_WIDTH;
 
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PointF;
+import android.graphics.RectF;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 
 import androidx.annotation.NonNull;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.HashMap;
 import java.util.Map;
-import java.util.Random;
 
 import cs.mimicry.mimicryfrontend.gameEngine.entities.Characters;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.GameCharacters;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.Player;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.Weapons;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.otherPlayerCharacter;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.MapManager;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.Coordinates;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.TouchEvents;
-import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.ReceivePlayersInfo;
-import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.SendPlayerInfo;
+import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.GameWebSocketManager;
 
-public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
-<span class="nc" id="L35">    private Paint redPaint = new Paint();</span>
-    private SurfaceHolder surfaceHolder; //Allows us to acess the surfaceHolder from other methods besides surfaceCreated
-    private float cameraX;
-    private float cameraY;
-    private float playerCameraX, playerCameraY;
-    private float player2PositionX, player2PositionY;
+public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
+    private static final String TAG = &quot;GamePanel&quot;;
+
+<span class="nc" id="L39">    private Paint redPaint = new Paint();</span>
+<span class="nc" id="L40">    private Paint debugPaint = new Paint();</span>
+    private SurfaceHolder surfaceHolder;
+
+    // World position (where you actually are in the game world)
+<span class="nc" id="L44">    private float playerWorldX = 0;</span>
+<span class="nc" id="L45">    private float playerWorldY = 0;</span>
+
+    // Camera offset (for rendering - negative of world position)
+<span class="nc" id="L48">    private float playerCameraX = 0;</span>
+<span class="nc" id="L49">    private float playerCameraY = 0;</span>
+
     protected boolean movePlayer;
     private PointF lastTouchDiff;
-<span class="nc" id="L43">    private Random rand = new Random();</span>
     private TouchEvents touchEvents;
+<span class="nc" id="L54">    private RectF attackBox = null;</span>
 
-    private float distance;
-
-    //Testing map
+    // Map
     private MapManager mapManager;
+    private Coordinates[] spawnCoords;
 
-    //PLAYER
+    // Player
     private Player player;
-    // Network players dynamically managed
-    private Map&lt;Long, otherPlayerCharacter&gt; networkPlayers;
 
-    // Network handlers
-    private SendPlayerInfo sendPlayerInfo;
-    private ReceivePlayersInfo receivePlayersInfo;
-    private Coordinates coordinates;
+    // Other players (use HashMap ONLY, remove player2, player3, player4)
+<span class="nc" id="L64">    private Map&lt;Long, otherPlayerCharacter&gt; otherPlayers = new HashMap&lt;&gt;();</span>
+
+    // IDs
+    private Long userId;
+    private Long gameId;
+    private int mySpawnIndex; // Which spawn point you got (0-3)
 
     private GameLoop gameLoop;
+<span class="nc" id="L72">    private long lastAttackTime = 0;</span>
+    private static final long ATTACK_COOLDOWN = 300; // ms
+<span class="nc" id="L74">    private boolean attackSentThisFrame = false;</span>
 
-    // Game session info
-    private Long gameId; // You'll need to pass this in from your lobby
+    public GamePanel(Context context, long userId, long gameId) {
+<span class="nc" id="L77">        super(context);</span>
+<span class="nc" id="L78">        this.userId = userId;</span>
+<span class="nc" id="L79">        this.gameId = gameId;</span>
 
-    public GamePanel(Context context) {
-<span class="nc" id="L67">        this(context, 12345L); // Default gameId, replace with actual</span>
-<span class="nc" id="L68">    }</span>
+<span class="nc" id="L81">        surfaceHolder = getHolder();</span>
+<span class="nc" id="L82">        surfaceHolder.addCallback(this);</span>
+<span class="nc" id="L83">        touchEvents = new TouchEvents(this);</span>
 
-    /**
-     * Here we run the actual game engine and initialize our variables
-     * @param context
-     */
-    public GamePanel(Context context, Long gameId) {
-<span class="nc" id="L75">        super(context);</span>
-<span class="nc" id="L76">        surfaceHolder = getHolder();</span>
-<span class="nc" id="L77">        surfaceHolder.addCallback(this); //this is the surfaceholder that we already implemented. We do it this way so it's less messy</span>
-<span class="nc" id="L78">        touchEvents = new TouchEvents(this);</span>
+<span class="nc" id="L85">        redPaint.setColor(Color.RED);</span>
+<span class="nc" id="L86">        debugPaint.setColor(Color.CYAN);</span>
+<span class="nc" id="L87">        debugPaint.setStyle(Paint.Style.STROKE);</span>
+<span class="nc" id="L88">        debugPaint.setStrokeWidth(3);</span>
 
-<span class="nc" id="L80">        redPaint.setColor(Color.RED);</span>
+<span class="nc" id="L90">        gameLoop = new GameLoop(this);</span>
+<span class="nc" id="L91">        mapManager = new MapManager(context);</span>
+<span class="nc" id="L92">        player = new Player();</span>
 
-<span class="nc" id="L82">        gameLoop = new GameLoop(this);</span>
+        // Initialize spawn coordinates
+<span class="nc" id="L95">        spawnCoords = new Coordinates[4];</span>
+<span class="nc" id="L96">        mapManager.setPlayerMapPosition(spawnCoords);</span>
 
-<span class="nc" id="L84">        mapManager = new MapManager();</span>
+        // For now, assume you're spawn 0 (bottom right)
+        // TODO: Backend should tell you which spawn you got
+<span class="nc" id="L100">        mySpawnIndex = (int)(userId % 4);</span>
+<span class="nc" id="L101">        initializePlayerAtSpawn(mySpawnIndex);</span>
 
-<span class="nc" id="L86">        player = new Player();</span>
-
-        /**
-         * Renders the game on a canvas
-         */
-<span class="nc" id="L91">        }</span>
-
-    public void render () {
-<span class="nc" id="L94">        Canvas c = surfaceHolder.lockCanvas();</span>
-<span class="nc" id="L95">        c.drawColor(Color.BLACK); //This is a temporary fix I think</span>
-
-<span class="nc" id="L97">        mapManager.draw(c);</span>
-
-        //c.drawBitmap(GameCharacters.PLAYER.getSpriteSheet(), 500, 500, null);
-        //c.drawColor(Color.BLACK);
-
-<span class="nc" id="L102">        drawPlayer(c);</span>
-
-<span class="nc" id="L104">        touchEvents.draw(c);</span>
-
-<span class="nc" id="L106">        surfaceHolder.unlockCanvasAndPost(c); //Saying take this canvas and draw it</span>
-<span class="nc" id="L107">    }</span>
+<span class="nc" id="L103">        Log.d(TAG, &quot;Player initialized at spawn &quot; + mySpawnIndex +</span>
+                &quot;: world(&quot; + playerWorldX + &quot;, &quot; + playerWorldY + &quot;)&quot;);
+<span class="nc" id="L105">    }</span>
 
     /**
-     * draws the player based on their bitmap at the time,
-     * SEE BITMAPMETHODS
-     * @param c
+     * Initialize player at their assigned spawn point
      */
-    private void drawPlayer (Canvas c){
-<span class="nc" id="L115">        c.drawBitmap(player.getGameCharType().getSprite(</span>
-<span class="nc" id="L116">                        player.getAnimationIndex(), player.getFaceDir()), //Recieving the direction the player is facing</span>
-<span class="nc" id="L117">                player.getHitbox().left, player.getHitbox().top, //Setting the hitbox</span>
-                null); //the paint which is null
-<span class="nc" id="L119">    }</span>
-
-        /**
-         * For further implementation, we use polymorphism(big word!) so we can render whatever character, npc or monster from this
-         * @param canvas
-         * @param c
-         */
-        private void drawCharacter (Canvas canvas, Characters c){
-<span class="nc" id="L127">            canvas.drawBitmap(c.getGameCharType().getSprite(</span>
-<span class="nc" id="L128">                            c.getAnimationIndex(), c.getFaceDir()),</span>
-<span class="nc" id="L129">                    c.getHitbox().left + cameraX, c.getHitbox().top + cameraY,</span>
-                    null);
-<span class="nc" id="L131">        }</span>
-
-    /**
-     * Updates all necessary objects, players, and map camera
-     * @param delta
-     */
-    public void update(double delta){
-
-<span class="nc" id="L139">        updatePlayerMove(delta);</span>
-<span class="nc" id="L140">        player.update(delta, movePlayer);</span>
-        //Can add the same thing for any characters
-
-<span class="nc" id="L143">        mapManager.setCameraValues(cameraX, cameraY);</span>
-<span class="nc" id="L144">        mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);</span>
-        //mapManager.setPlayer2PositionValues(player2PositionX, player2PositionY);
-        //System.out.println(mapManager.getCameraX());
-
-<span class="nc" id="L148">    }</span>
-
-    /**
-     * Updates the player position from our delta.
-     * We mutliply by 300 as a sort of magic number, simply multiplies the amount moved by
-     * a bunch in order to get actual results.
-     * From this, we find the angle of movement from the ratio
-     * of the point we got from our TouchEvents touchEvent method.
-     * Inside of this, we check to see if the angle that we're moving
-     * at is greater or less than in certain directions in order to see
-     * what direction the character should be facing.
-     * @param delta
-     */
-    private void updatePlayerMove(double delta){
-<span class="nc bnc" id="L162" title="All 2 branches missed.">        if(!movePlayer){</span>
-<span class="nc" id="L163">            return;</span>
+    private void initializePlayerAtSpawn(int spawnIndex) {
+<span class="nc bnc" id="L111" title="All 4 branches missed.">        if (spawnIndex &lt; 0 || spawnIndex &gt;= spawnCoords.length) {</span>
+<span class="nc" id="L112">            Log.e(TAG, &quot;Invalid spawn index: &quot; + spawnIndex);</span>
+<span class="nc" id="L113">            spawnIndex = 0;</span>
         }
-<span class="nc" id="L165">        float baseSpeed = (float)delta * 300;</span>
-        //Change in Y / Change in X
-        //Now we put it into arctan
 
-<span class="nc" id="L169">        float ratio = Math.abs(lastTouchDiff.y) / Math.abs(lastTouchDiff.x);</span>
-<span class="nc" id="L170">        double angle = Math.atan(ratio); //Returns the angle in radians</span>
+        // Set your world position to the spawn point
+<span class="nc" id="L117">        playerWorldX = spawnCoords[spawnIndex].getCoordX();</span>
+<span class="nc" id="L118">        playerWorldY = spawnCoords[spawnIndex].getCoordY();</span>
 
-<span class="nc" id="L172">        float xSpeed = (float)Math.cos(angle);</span>
-<span class="nc" id="L173">        float ySpeed = (float)Math.sin(angle);</span>
+        // Camera is negative of your world position
+        // This makes YOU appear at the center of the screen
+<span class="nc" id="L122">        playerCameraX = -playerWorldX + (GAME_WIDTH / 2);</span>
+<span class="nc" id="L123">        playerCameraY = -playerWorldY + (GAME_HEIGHT / 2);</span>
 
-<span class="nc bnc" id="L175" title="All 2 branches missed.">        if(xSpeed &gt; ySpeed){</span>
-<span class="nc bnc" id="L176" title="All 2 branches missed.">            if(lastTouchDiff.x &gt; 0){</span>
-<span class="nc" id="L177">                player.setFaceDir( GameConstants.Face_dir.RIGHT );</span>
-            } else {
-<span class="nc" id="L179">                player.setFaceDir( GameConstants.Face_dir.LEFT );</span>
+<span class="nc" id="L125">        Log.d(TAG, &quot;Camera set to: (&quot; + playerCameraX + &quot;, &quot; + playerCameraY + &quot;)&quot;);</span>
+<span class="nc" id="L126">    }</span>
+
+    /**
+     * Render the game
+     */
+    public void render() {
+<span class="nc" id="L132">        Canvas c = surfaceHolder.lockCanvas();</span>
+<span class="nc bnc" id="L133" title="All 2 branches missed.">        if (c == null) return;</span>
+
+<span class="nc" id="L135">        c.drawColor(Color.BLACK);</span>
+
+        // Draw map with camera offset
+<span class="nc" id="L138">        mapManager.draw(c);</span>
+
+        // Draw the main player (always at center of screen)
+<span class="nc" id="L141">        drawPlayer(c);</span>
+
+        // Draw all other players
+<span class="nc bnc" id="L144" title="All 2 branches missed.">        for (otherPlayerCharacter otherPlayer : otherPlayers.values()) {</span>
+<span class="nc" id="L145">            drawOtherPlayer(c, otherPlayer);</span>
+<span class="nc" id="L146">        }</span>
+
+<span class="nc" id="L148">        touchEvents.draw(c);</span>
+
+<span class="nc" id="L150">        surfaceHolder.unlockCanvasAndPost(c);</span>
+<span class="nc" id="L151">    }</span>
+
+    /**
+     * Draw the main player (you)
+     */
+    private void drawPlayer(Canvas c) {
+        // You're always drawn at the center of the screen
+<span class="nc" id="L158">        c.drawBitmap(</span>
+<span class="nc" id="L159">                player.getGameCharType().getSprite(getAniIndex(), player.getFaceDir()),</span>
+<span class="nc" id="L160">                player.getHitbox().left,</span>
+<span class="nc" id="L161">                player.getHitbox().top,</span>
+                null
+        );
+
+        // Draw weapon
+<span class="nc bnc" id="L166" title="All 2 branches missed.">        if (attackBox != null) {</span>
+<span class="nc" id="L167">            c.drawRect(attackBox, redPaint);</span>
+<span class="nc" id="L168">            drawWeapon(c);</span>
+        }
+<span class="nc" id="L170">    }</span>
+
+    /**
+     * Draw other players with camera offset applied
+     */
+    private void drawOtherPlayer(Canvas c, otherPlayerCharacter otherPlayer) {
+        // Convert world position to screen position
+<span class="nc" id="L177">        float screenX = otherPlayer.getPosX() + playerCameraX;</span>
+<span class="nc" id="L178">        float screenY = otherPlayer.getPosY() + playerCameraY;</span>
+
+        // Use attack animation if attacking
+<span class="nc bnc" id="L181" title="All 2 branches missed.">        int animIndex = otherPlayer.isCurrentlyAttacking() ? 4 : otherPlayer.getAnimationIndex();</span>
+
+<span class="nc" id="L183">        c.drawBitmap(</span>
+<span class="nc" id="L184">                otherPlayer.getGameCharType().getSprite(animIndex, otherPlayer.getFaceDir()),</span>
+                screenX,
+                screenY,
+                null
+        );
+
+        // Debug: Draw hitbox
+<span class="nc" id="L191">        RectF debugHitbox = new RectF(</span>
+                screenX,
+                screenY,
+<span class="nc" id="L194">                screenX + otherPlayer.getHitbox().width(),</span>
+<span class="nc" id="L195">                screenY + otherPlayer.getHitbox().height()</span>
+        );
+<span class="nc" id="L197">        c.drawRect(debugHitbox, debugPaint);</span>
+
+        // Draw weapon if attacking
+<span class="nc bnc" id="L200" title="All 2 branches missed.">        if (otherPlayer.isCurrentlyAttacking()) {</span>
+<span class="nc" id="L201">            drawOtherPlayerWeapon(c, otherPlayer);</span>
+        }
+<span class="nc" id="L203">    }</span>
+
+    /**
+     * Draw another player's weapon
+     */
+    private void drawOtherPlayerWeapon(Canvas c, otherPlayerCharacter player) {
+        // Get weapon hitbox in world space
+<span class="nc" id="L210">        RectF weaponBox = player.getWeaponHitbox();</span>
+
+        // Convert to screen space
+<span class="nc" id="L213">        RectF screenWeaponBox = new RectF(</span>
+                weaponBox.left + playerCameraX,
+                weaponBox.top + playerCameraY,
+                weaponBox.right + playerCameraX,
+                weaponBox.bottom + playerCameraY
+        );
+
+        // Draw weapon hitbox for debugging (yellow)
+<span class="nc" id="L221">        Paint weaponDebugPaint = new Paint();</span>
+<span class="nc" id="L222">        weaponDebugPaint.setColor(Color.YELLOW);</span>
+<span class="nc" id="L223">        weaponDebugPaint.setAlpha(150);</span>
+<span class="nc" id="L224">        c.drawRect(screenWeaponBox, weaponDebugPaint);</span>
+
+        // Save canvas state
+<span class="nc" id="L227">        c.save();</span>
+
+        // Rotate around weapon center
+<span class="nc" id="L230">        c.rotate(player.getWeaponRotation(),</span>
+<span class="nc" id="L231">                screenWeaponBox.centerX(),</span>
+<span class="nc" id="L232">                screenWeaponBox.centerY());</span>
+
+        // Get offset for weapon sprite
+<span class="nc" id="L235">        PointF offset = player.getWeaponDrawOffset();</span>
+
+        // Draw weapon sprite
+<span class="nc" id="L238">        c.drawBitmap(</span>
+<span class="nc" id="L239">                Weapons.BIG_SWORD.getWeaponImage(),</span>
+                screenWeaponBox.left + offset.x,
+                screenWeaponBox.top + offset.y,
+                null
+        );
+
+        // Restore canvas
+<span class="nc" id="L246">        c.restore();</span>
+<span class="nc" id="L247">    }</span>
+
+    /**
+     * Checks if your weapon hitbox overlaps with any other player
+     * Returns the userId of the hit player, or null if no hit
+     */
+    private Long detectPlayerHit() {
+<span class="nc bnc" id="L254" title="All 2 branches missed.">        if (attackBox == null) return null;</span>
+
+<span class="nc" id="L256">        System.out.println(&quot;I'm working&quot;);</span>
+
+        // Check collision with each other player
+<span class="nc bnc" id="L259" title="All 2 branches missed.">        for (Map.Entry&lt;Long, otherPlayerCharacter&gt; entry : otherPlayers.entrySet()) {</span>
+<span class="nc" id="L260">            Long otherPlayerId = entry.getKey();</span>
+<span class="nc" id="L261">            otherPlayerCharacter otherPlayer = entry.getValue();</span>
+
+            // Skip dead players
+            //if (!otherPlayer.isAlive()) continue;
+
+            // Get other player's world hitbox
+<span class="nc" id="L267">            RectF otherHitbox = otherPlayer.getWorldHitbox();</span>
+
+            // Convert your attack box to world coordinates
+<span class="nc" id="L270">            RectF worldAttackBox = new RectF(</span>
+                    attackBox.left - playerCameraX,
+                    attackBox.top - playerCameraY,
+                    attackBox.right - playerCameraX,
+                    attackBox.bottom - playerCameraY
+            );
+
+            // Check if weapon overlaps with player
+<span class="nc bnc" id="L278" title="All 2 branches missed.">            if (RectF.intersects(worldAttackBox, otherHitbox)) {</span>
+<span class="nc" id="L279">                Log.d(TAG, &quot;Hit detected on player: &quot; + otherPlayerId);</span>
+<span class="nc" id="L280">                return otherPlayerId;</span>
             }
+<span class="nc" id="L282">        }</span>
+
+<span class="nc" id="L284">        return null; // No hit</span>
+    }
+
+    private int getAniIndex() {
+<span class="nc bnc" id="L288" title="All 2 branches missed.">        if (touchEvents.getAttacking()) {</span>
+
+            // Only send attack once per attack animation
+<span class="nc bnc" id="L291" title="All 2 branches missed.">            if (!attackSentThisFrame) {</span>
+                // Draw all other players
+                //We need to run the sendPlayerAttack for every player
+<span class="nc" id="L294">                Long targetId = 43l;</span>
+                //otherPlayers.put(5l, new otherPlayerCharacter(new PointF(getPlayerWorldX(), getPlayerWorldY()), GameCharacters.OTHER_PLAYER));
+<span class="nc bnc" id="L296" title="All 2 branches missed.">                for (Map.Entry&lt;Long, otherPlayerCharacter&gt; entry : otherPlayers.entrySet()) {</span>
+<span class="nc" id="L297">                    targetId = entry.getKey();</span>
+<span class="nc" id="L298">                    System.out.println(entry.getKey());</span>
+<span class="nc bnc" id="L299" title="All 2 branches missed.">                    if (targetId != null) {</span>
+                        // We hit someone! Send attack with target
+<span class="nc" id="L301">                        Log.i(TAG, &quot;Attacking player: &quot; + targetId);</span>
+<span class="nc" id="L302">                        GameWebSocketManager.getInstance().sendPlayerAttack(</span>
+                                userId,
+                                targetId,
+                                gameId
+                        );
+                    }
+<span class="nc" id="L308">                }</span>
+//                Log.i(TAG, &quot;Attacking player: &quot; + targetId);
+//                GameWebSocketManager.getInstance().sendPlayerAttack(
+//                        userId,
+//                        gameId,
+//                        targetId
+//                );
+            }
+
+<span class="nc" id="L317">            return 4; // Attack animation frame</span>
         } else {
-<span class="nc bnc" id="L182" title="All 2 branches missed.">            if(lastTouchDiff.y &gt; 0){</span>
-<span class="nc" id="L183">                player.setFaceDir( GameConstants.Face_dir.DOWN);</span>
-            } else {
-<span class="nc" id="L185">                player.setFaceDir( GameConstants.Face_dir.UP);</span>
-            }
+            // Reset flag when not attacking
+<span class="nc" id="L320">            attackSentThisFrame = false;</span>
         }
 
-<span class="nc bnc" id="L189" title="All 2 branches missed.">        if(lastTouchDiff.x &lt; 0){</span>
-<span class="nc" id="L190">            xSpeed *= -1;</span>
-        }
-<span class="nc bnc" id="L192" title="All 2 branches missed.">        if(lastTouchDiff.y &lt; 0) {</span>
-<span class="nc" id="L193">            ySpeed *= -1;</span>
-        }
-
-<span class="nc" id="L196">        distance += xSpeed;</span>
-
-<span class="nc" id="L198">        playerCameraX += xSpeed * baseSpeed * -1; //The coords</span>
-<span class="nc" id="L199">        cameraX += xSpeed * baseSpeed * -1; //For tracking the top left part of the screen</span>
-        //Log.d(&quot;cameraX&quot;, &quot;&quot; + cameraX);
-        //System.out.println(baseSpeed);
-<span class="nc" id="L202">        playerCameraY += ySpeed * baseSpeed * -1; //The coords</span>
-<span class="nc" id="L203">        cameraY += ySpeed * baseSpeed * -1; //For tracking the top left part of the screen</span>
-        //System.out.println(cameraX + &quot;, &quot; + cameraY);
-
-<span class="nc" id="L206">    }</span>
-
-
-    /**
-     * See TouchEvents class
-     * @param event The motion event.
-     * @return
-     */
-    @Override
-    public boolean onTouchEvent(MotionEvent event) {
-<span class="nc" id="L216">        return touchEvents.touchEvent(event);</span>
-
+<span class="nc" id="L323">        return player.getAnimationIndex();</span>
     }
 
     /**
-     * See TouchEvents class
-     * @param holder The SurfaceHolder whose surface has changed.
-     * @param format The new {@link PixelFormat} of the surface.
-     * @param width The new width of the surface.
-     * @param height The new height of the surface.
+     * Handle another player's attack animation
      */
+    public void handleOtherPlayerAttack(Long attackerId, Long targetId) {
+<span class="nc" id="L330">        otherPlayerCharacter attacker = otherPlayers.get(attackerId);</span>
+<span class="nc bnc" id="L331" title="All 2 branches missed.">        if (attacker != null) {</span>
+            // Start their attack animation
+<span class="nc" id="L333">            attacker.startAttack();</span>
+
+<span class="nc" id="L335">            Log.d(TAG, &quot;Player &quot; + attackerId + &quot; is attacking player &quot; + targetId);</span>
+
+            // Optional: If YOU are the target, show incoming attack warning
+<span class="nc bnc" id="L338" title="All 4 branches missed.">            if (targetId != null &amp;&amp; targetId.equals(userId)) {</span>
+<span class="nc" id="L339">                Log.w(TAG, &quot;You are being attacked by player &quot; + attackerId);</span>
+                // TODO: Show &quot;incoming attack&quot; visual indicator
+            }
+        } else {
+<span class="nc" id="L343">            Log.w(TAG, &quot;Received attack for unknown player: &quot; + attackerId);</span>
+        }
+<span class="nc" id="L345">    }</span>
+
+    /**
+     * Handle attack miss event
+     */
+    public void handlePlayerAttackMiss(Long attackerId, Long targetId) {
+<span class="nc" id="L351">        Log.d(TAG, &quot;Player &quot; + attackerId + &quot; missed attack on player &quot; + targetId);</span>
+
+<span class="nc bnc" id="L353" title="All 2 branches missed.">        if (attackerId.equals(userId)) {</span>
+<span class="nc" id="L354">            Log.i(TAG, &quot;Your attack missed!&quot;);</span>
+            // TODO: Show &quot;MISS&quot; indicator on screen
+<span class="nc bnc" id="L356" title="All 2 branches missed.">        } else if (targetId.equals(userId)) {</span>
+<span class="nc" id="L357">            Log.i(TAG, &quot;Player &quot; + attackerId + &quot; missed you!&quot;);</span>
+            // TODO: Show &quot;Dodged!&quot; or visual effect
+        }
+<span class="nc" id="L360">    }</span>
+
+    /**
+     * Handle player damage event
+     */
+    public void handlePlayerDamaged(Long attackerId, Long targetId, int damage, int remainingHp) {
+        // Check if YOU were damaged
+<span class="nc bnc" id="L367" title="All 2 branches missed.">        if (targetId.equals(userId)) {</span>
+<span class="nc" id="L368">            Log.e(TAG, &quot;you took &quot; + damage + &quot; damage from player &quot; + attackerId + &quot;. HP: &quot; + remainingHp);</span>
+
+            // TODO: Update YOUR HP bar/display
+            // player.setHp(remainingHp); // If you track HP in Player class
+
+            // TODO: Visual effects for taking damage
+            // - Flash screen red
+            // - Shake camera
+            // - Show damage number floating up
+            // - Play hurt sound
+
+            // TODO: Check if you're low HP and show warning
+<span class="nc bnc" id="L380" title="All 2 branches missed.">            if (remainingHp &lt; 30) {</span>
+<span class="nc" id="L381">                Log.w(TAG, &quot;Health below 30&quot;);</span>
+                // Show low HP indicator (red border, heartbeat sound, etc.)
+            }
+
+        } else {
+            // Another player was damaged
+<span class="nc" id="L387">            otherPlayerCharacter target = otherPlayers.get(targetId);</span>
+<span class="nc bnc" id="L388" title="All 2 branches missed.">            if (target != null) {</span>
+                // Update their HP
+<span class="nc" id="L390">                target.setHp(remainingHp);</span>
+
+<span class="nc" id="L392">                Log.d(TAG, &quot;Player &quot; + targetId + &quot; took &quot; + damage + &quot; damage. HP: &quot; + remainingHp);</span>
+
+                // TODO: Show damage number floating above their head
+                // TODO: Play hit effect (blood particle, spark, etc.)
+                // TODO: Flash their sprite red briefly
+            }
+        }
+
+        // Log the attacker's success
+<span class="nc bnc" id="L401" title="All 2 branches missed.">        if (attackerId.equals(userId)) {</span>
+<span class="nc" id="L402">            Log.i(TAG, &quot;you hit player &quot; + targetId + &quot; for &quot; + damage + &quot; damage&quot;);</span>
+            // TODO: Show hit confirmation effect
+            // TODO: Play satisfying &quot;thunk&quot; sound
+            // TODO: Maybe add hit marker or damage number
+        }
+<span class="nc" id="L407">    }</span>
+    /**
+     * Handle player kill event
+     */
+    public void handlePlayerKilled(Long attackerId, Long targetId, int xpGained) {
+        // Check if YOU were killed
+<span class="nc bnc" id="L413" title="All 2 branches missed.">        if (targetId.equals(userId)) {</span>
+<span class="nc" id="L414">            Log.e(TAG, &quot;💀 YOU WERE KILLED by player &quot; + attackerId + &quot;!&quot;);</span>
+
+
+            // TODO: Show death screen
+            // - &quot;YOU DIED&quot; message
+            // - Show killer's name
+            // - Show respawn timer or spectate option
+
+            // TODO: Play death animation for your character
+            // player.startDeathAnimation();
+
+            // TODO: Play death sound
+
+            // TODO: Transition camera to spectator mode or show game over screen
+
+        }
+        // Check if YOU got the kill
+<span class="nc bnc" id="L431" title="All 2 branches missed.">        else if (attackerId.equals(userId)) {</span>
+<span class="nc" id="L432">            Log.i(TAG, &quot;🏆 YOU KILLED player &quot; + targetId + &quot;! Gained &quot; + xpGained + &quot; XP!&quot;);</span>
+
+            // TODO: Show kill notification
+            // - Big &quot;ELIMINATED!&quot; text
+            // - Show victim's name
+            // - Show XP gained
+
+            // TODO: Update your XP display
+            // player.addXp(xpGained);
+
+            // TODO: Play victory sound
+            // TODO: Show satisfying visual effect (burst of particles, etc.)
+            // TODO: Maybe show killstreak counter if applicable
+
+        }
+        // Another player killed someone else
+        else {
+<span class="nc" id="L449">            Log.d(TAG, &quot;Player &quot; + attackerId + &quot; killed player &quot; + targetId);</span>
+
+            // TODO: Show kill feed notification
+            // &quot;[Attacker] eliminated [Target]&quot;
+        }
+
+        // Handle the dead player's visual state
+<span class="nc" id="L456">        otherPlayerCharacter deadPlayer = otherPlayers.get(targetId);</span>
+<span class="nc bnc" id="L457" title="All 2 branches missed.">        if (deadPlayer != null) {</span>
+            // Mark as dead
+<span class="nc" id="L459">            deadPlayer.setAlive(false);</span>
+
+            // Option 1: Remove immediately
+            // otherPlayers.remove(targetId);
+
+            // Option 2: Show death animation then remove (RECOMMENDED)
+<span class="nc" id="L465">            deadPlayer.startDeathAnimation(); // If you have this</span>
+
+            // TODO: Schedule removal after animation completes
+            // new Handler().postDelayed(() -&gt; {
+            //     otherPlayers.remove(targetId);
+            // }, 1000); // Remove after 1 second
+
+            // Option 3: Keep as corpse/ghost (fade out, make transparent)
+            // deadPlayer.setAlpha(0.3f); // Ghost effect
+
+<span class="nc" id="L475">            Log.d(TAG, &quot;Player &quot; + targetId + &quot; is now dead&quot;);</span>
+        }
+<span class="nc" id="L477">    }</span>
+
+    private void drawWeapon(Canvas c) {
+<span class="nc" id="L480">        float rotationCenterX = attackBox.centerX();</span>
+<span class="nc" id="L481">        float rotationCenterY = attackBox.centerY();</span>
+<span class="nc" id="L482">        c.save();</span>
+<span class="nc" id="L483">        c.rotate(getWepRotation(), rotationCenterX, rotationCenterY);</span>
+<span class="nc" id="L484">        PointF offset = getWepDrawOffset();</span>
+<span class="nc" id="L485">        float drawX = attackBox.left + offset.x;</span>
+<span class="nc" id="L486">        float drawY = attackBox.top + offset.y;</span>
+<span class="nc" id="L487">        c.drawBitmap(Weapons.BIG_SWORD.getWeaponImage(), drawX, drawY, null);</span>
+<span class="nc" id="L488">        c.restore();</span>
+<span class="nc" id="L489">    }</span>
+
+    private PointF getWepDrawOffset() {
+<span class="nc bnc" id="L492" title="All 5 branches missed.">        return switch(player.getFaceDir()) {</span>
+<span class="nc" id="L493">            case GameConstants.Face_dir.UP -&gt; new PointF(0, 0);</span>
+<span class="nc" id="L494">            case GameConstants.Face_dir.DOWN -&gt; new PointF(0, 0);</span>
+            case GameConstants.Face_dir.LEFT -&gt;
+<span class="nc" id="L496">                    new PointF(Weapons.BIG_SWORD.getWidth()/2,</span>
+<span class="nc" id="L497">                            -1 * (Weapons.BIG_SWORD.getHeight() / 3));</span>
+            case GameConstants.Face_dir.RIGHT -&gt;
+<span class="nc" id="L499">                    new PointF(Weapons.BIG_SWORD.getWidth()/2,</span>
+<span class="nc" id="L500">                            -1 * (Weapons.BIG_SWORD.getHeight() / 3));</span>
+<span class="nc" id="L501">            default -&gt; new PointF(0, 0);</span>
+        };
+    }
+
+    private float getWepRotation() {
+<span class="nc bnc" id="L506" title="All 4 branches missed.">        return switch(player.getFaceDir()) {</span>
+<span class="nc" id="L507">            case GameConstants.Face_dir.RIGHT -&gt; 90;</span>
+<span class="nc" id="L508">            case GameConstants.Face_dir.DOWN -&gt; 180;</span>
+<span class="nc" id="L509">            case GameConstants.Face_dir.LEFT -&gt; 270;</span>
+<span class="nc" id="L510">            default -&gt; 0; // UP</span>
+        };
+    }
+
+    /**
+     * Update game state
+     */
+    public void update(double delta) {
+<span class="nc" id="L518">        updatePlayerMove(delta);</span>
+<span class="nc" id="L519">        player.update(delta, movePlayer);</span>
+<span class="nc" id="L520">        updateWeaponHitbox();</span>
+<span class="nc" id="L521">        mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);</span>
+<span class="nc" id="L522">    }</span>
+
+    private void updateWeaponHitbox() {
+<span class="nc" id="L525">        PointF pos = getWepPos();</span>
+<span class="nc" id="L526">        float width = getWepWidth();</span>
+<span class="nc" id="L527">        float height = getWepHeight();</span>
+<span class="nc" id="L528">        attackBox = new RectF(pos.x, pos.y, pos.x + height, pos.y + width);</span>
+<span class="nc" id="L529">    }</span>
+
+    private float getWepHeight() {
+<span class="nc bnc" id="L532" title="All 3 branches missed.">        return switch(player.getFaceDir()) {</span>
+            case GameConstants.Face_dir.LEFT, GameConstants.Face_dir.RIGHT -&gt;
+<span class="nc" id="L534">                    Weapons.BIG_SWORD.getHeight();</span>
+            case GameConstants.Face_dir.UP, GameConstants.Face_dir.DOWN -&gt;
+<span class="nc" id="L536">                    Weapons.BIG_SWORD.getWidth();</span>
+<span class="nc" id="L537">            default -&gt; throw new IllegalStateException(&quot;Unexpected value: &quot; + player.getFaceDir());</span>
+        };
+    }
+
+    private float getWepWidth() {
+<span class="nc bnc" id="L542" title="All 3 branches missed.">        return switch(player.getFaceDir()) {</span>
+            case GameConstants.Face_dir.UP, GameConstants.Face_dir.DOWN -&gt;
+<span class="nc" id="L544">                    Weapons.BIG_SWORD.getHeight();</span>
+            case GameConstants.Face_dir.LEFT, GameConstants.Face_dir.RIGHT -&gt;
+<span class="nc" id="L546">                    Weapons.BIG_SWORD.getWidth();</span>
+<span class="nc" id="L547">            default -&gt; throw new IllegalStateException(&quot;Unexpected value: &quot; + player.getFaceDir());</span>
+        };
+    }
+
+    private PointF getWepPos() {
+<span class="nc bnc" id="L552" title="All 5 branches missed.">        return switch(player.getFaceDir()) {</span>
+            case GameConstants.Face_dir.UP -&gt;
+<span class="nc" id="L554">                    new PointF(player.getHitbox().left,</span>
+<span class="nc" id="L555">                            player.getHitbox().top - Weapons.BIG_SWORD.getHeight());</span>
+            case GameConstants.Face_dir.DOWN -&gt;
+<span class="nc" id="L557">                    new PointF(player.getHitbox().left + 2.5f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER,</span>
+<span class="nc" id="L558">                            player.getHitbox().bottom);</span>
+            case GameConstants.Face_dir.LEFT -&gt;
+<span class="nc" id="L560">                    new PointF(player.getHitbox().left - Weapons.BIG_SWORD.getHeight(),</span>
+<span class="nc" id="L561">                            player.getHitbox().bottom - Weapons.BIG_SWORD.getWidth() -</span>
+                                    0.75f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER);
+            case GameConstants.Face_dir.RIGHT -&gt;
+<span class="nc" id="L564">                    new PointF(player.getHitbox().right,</span>
+<span class="nc" id="L565">                            player.getHitbox().bottom - Weapons.BIG_SWORD.getWidth() -</span>
+                                    0.75f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER);
+<span class="nc" id="L567">            default -&gt; throw new IllegalStateException(&quot;Unexpected value: &quot; + player.getFaceDir());</span>
+        };
+    }
+
+    /**
+     * Update player movement
+     */
+    private void updatePlayerMove(double delta) {
+<span class="nc bnc" id="L575" title="All 2 branches missed.">        if (!movePlayer) {</span>
+<span class="nc" id="L576">            return;</span>
+        }
+
+<span class="nc" id="L579">        float baseSpeed = (float) delta * 600;</span>
+<span class="nc" id="L580">        float ratio = Math.abs(lastTouchDiff.y) / Math.abs(lastTouchDiff.x);</span>
+<span class="nc" id="L581">        double angle = Math.atan(ratio);</span>
+
+<span class="nc" id="L583">        float xSpeed = (float) Math.cos(angle);</span>
+<span class="nc" id="L584">        float ySpeed = (float) Math.sin(angle);</span>
+
+        // Set facing direction
+<span class="nc bnc" id="L587" title="All 2 branches missed.">        if (xSpeed &gt; ySpeed) {</span>
+<span class="nc bnc" id="L588" title="All 2 branches missed.">            player.setFaceDir(lastTouchDiff.x &gt; 0 ?</span>
+<span class="nc" id="L589">                    GameConstants.Face_dir.RIGHT : GameConstants.Face_dir.LEFT);</span>
+        } else {
+<span class="nc bnc" id="L591" title="All 2 branches missed.">            player.setFaceDir(lastTouchDiff.y &gt; 0 ?</span>
+<span class="nc" id="L592">                    GameConstants.Face_dir.DOWN : GameConstants.Face_dir.UP);</span>
+        }
+
+<span class="nc bnc" id="L595" title="All 2 branches missed.">        if (lastTouchDiff.x &lt; 0) xSpeed *= -1;</span>
+<span class="nc bnc" id="L596" title="All 2 branches missed.">        if (lastTouchDiff.y &lt; 0) ySpeed *= -1;</span>
+
+<span class="nc" id="L598">        float deltaX = xSpeed * baseSpeed;</span>
+<span class="nc" id="L599">        float deltaY = ySpeed * baseSpeed;</span>
+
+        // Update world position
+<span class="nc" id="L602">        playerWorldX += deltaX;</span>
+<span class="nc" id="L603">        playerWorldY += deltaY;</span>
+
+        // Update camera (opposite direction)
+<span class="nc" id="L606">        playerCameraX -= deltaX;</span>
+<span class="nc" id="L607">        playerCameraY -= deltaY;</span>
+
+        // Send position to backend
+<span class="nc" id="L610">        GameWebSocketManager.getInstance().sendMovementUpdate(</span>
+                userId,
+                gameId,
+                playerWorldX,  // Send actual world position
+                playerWorldY,
+<span class="nc" id="L615">                player.getFaceDir()</span>
+        );
+<span class="nc" id="L617">    }</span>
+
+    // ========================================================================
+    // MULTIPLAYER METHODS
+    // ========================================================================
+
+    /**
+     * Updates the position of another player
+     */
+    public void updateOtherPlayerPosition(Long userId, float worldX, float worldY, int direction) {
+<span class="nc" id="L627">        otherPlayerCharacter player = otherPlayers.get(userId);</span>
+<span class="nc" id="L628">        System.out.println(&quot;otherPlayerCharacter id&quot;);</span>
+<span class="nc bnc" id="L629" title="All 2 branches missed.">        if (player != null) {</span>
+<span class="nc" id="L630">            System.out.println(&quot;we're making it here&quot;);</span>
+            // Store their WORLD position
+<span class="nc" id="L632">            player.setPosition(worldX, worldY);</span>
+<span class="nc" id="L633">            player.setFaceDir(direction);</span>
+
+<span class="nc" id="L635">            Log.d(TAG, &quot;Updated player &quot; + userId + &quot; to world(&quot; + worldX + &quot;, &quot; + worldY + &quot;)&quot;);</span>
+        }
+<span class="nc" id="L637">    }</span>
+
+    /**
+     * Adds a new other player to the game
+     */
+    public void addOtherPlayer(Long userId, String username) {
+<span class="nc bnc" id="L643" title="All 2 branches missed.">        if (!otherPlayers.containsKey(userId)) {</span>
+            // Create at world origin (will be updated when we receive their position)
+<span class="nc" id="L645">            otherPlayerCharacter newPlayer = new otherPlayerCharacter(</span>
+                    new PointF(0, 0),
+                    GameCharacters.OTHER_PLAYER
+            );
+<span class="nc" id="L649">            otherPlayers.put(userId, newPlayer);</span>
+<span class="nc" id="L650">            Log.d(TAG, &quot;Added player &quot; + username + &quot; (ID: &quot; + userId + &quot;)&quot;);</span>
+        }
+<span class="nc" id="L652">    }</span>
+
+    /**
+     * Removes a player who left the game
+     */
+    public void removeOtherPlayer(Long userId) {
+<span class="nc" id="L658">        otherPlayerCharacter removed = otherPlayers.remove(userId);</span>
+<span class="nc bnc" id="L659" title="All 2 branches missed.">        if (removed != null) {</span>
+<span class="nc" id="L660">            Log.d(TAG, &quot;Removed player ID: &quot; + userId);</span>
+        }
+<span class="nc" id="L662">    }</span>
+
+    /**
+     * Updates all players from a tick update
+     */
+    public void updateAllPlayers(JSONArray players) {
+        try {
+<span class="nc bnc" id="L669" title="All 2 branches missed.">            for (int i = 0; i &lt; players.length(); i++) {</span>
+<span class="nc" id="L670">                JSONObject playerObj = players.getJSONObject(i);</span>
+<span class="nc" id="L671">                Long playerId = playerObj.getLong(&quot;id&quot;);</span>
+
+                // Skip yourself
+<span class="nc bnc" id="L674" title="All 2 branches missed.">                if (playerId.equals(userId)) {</span>
+<span class="nc" id="L675">                    continue;</span>
+                }
+
+<span class="nc" id="L678">                JSONObject position = playerObj.getJSONObject(&quot;position&quot;);</span>
+<span class="nc" id="L679">                float worldX = (float) position.getDouble(&quot;x&quot;);</span>
+<span class="nc" id="L680">                float worldY = (float) position.getDouble(&quot;y&quot;);</span>
+<span class="nc" id="L681">                boolean alive = playerObj.getBoolean(&quot;alive&quot;);</span>
+
+<span class="nc" id="L683">                otherPlayerCharacter player = otherPlayers.get(playerId);</span>
+
+<span class="nc bnc" id="L685" title="All 4 branches missed.">                if (player != null &amp;&amp; alive) {</span>
+<span class="nc" id="L686">                    player.setPosition(worldX, worldY);</span>
+<span class="nc bnc" id="L687" title="All 4 branches missed.">                } else if (!alive &amp;&amp; player != null) {</span>
+<span class="nc" id="L688">                    otherPlayers.remove(playerId);</span>
+<span class="nc bnc" id="L689" title="All 4 branches missed.">                } else if (alive &amp;&amp; player == null) {</span>
+                    // Player exists but we haven't added them yet
+<span class="nc" id="L691">                    String username = playerObj.getString(&quot;username&quot;);</span>
+<span class="nc" id="L692">                    addOtherPlayer(playerId, username);</span>
+<span class="nc" id="L693">                    player = otherPlayers.get(playerId);</span>
+<span class="nc bnc" id="L694" title="All 2 branches missed.">                    if (player != null) {</span>
+<span class="nc" id="L695">                        player.setPosition(worldX, worldY);</span>
+                    }
+                }
+            }
+<span class="nc" id="L699">        } catch (Exception e) {</span>
+<span class="nc" id="L700">            Log.e(TAG, &quot;Error updating all players&quot;, e);</span>
+<span class="nc" id="L701">        }</span>
+<span class="nc" id="L702">    }</span>
+
+    // ========================================================================
+    // SURFACE CALLBACKS
+    // ========================================================================
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+<span class="nc" id="L710">        return touchEvents.touchEvent(event);</span>
+    }
+
     @Override
     public void surfaceChanged(@NonNull SurfaceHolder holder, int format, int width, int height) {
+<span class="nc" id="L715">    }</span>
 
-<span class="nc" id="L230">    }</span>
-
-    /**
-     * See TouchEventsClass
-     * @param holder The SurfaceHolder whose surface is being created.
-     */
     @Override
     public void surfaceCreated(@NonNull SurfaceHolder holder) {
-<span class="nc" id="L238">        gameLoop.startGameLoop();</span>
-<span class="nc" id="L239">    }</span>
+<span class="nc" id="L719">        gameLoop.startGameLoop();</span>
+<span class="nc" id="L720">    }</span>
 
-    /**
-     * See TouchEventsClass
-     * @param holder The SurfaceHolder whose surface is being destroyed.
-     */
     @Override
     public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
+<span class="nc" id="L724">    }</span>
 
-<span class="nc" id="L248">    }</span>
+    public void setPlayerMoveTrue(PointF lastTouchDiff) {
+<span class="nc" id="L727">        movePlayer = true;</span>
+<span class="nc" id="L728">        this.lastTouchDiff = lastTouchDiff;</span>
+<span class="nc" id="L729">    }</span>
 
-    /**
-     * Gets the points where the user clicks/touches to use
-     * @param lastTouchDiff
-     */
-    public void setPlayerMoveTrue(PointF lastTouchDiff){
-<span class="nc" id="L255">        movePlayer = true;</span>
-<span class="nc" id="L256">        this.lastTouchDiff = lastTouchDiff;</span>
-<span class="nc" id="L257">    }</span>
+    public void setPlayerMoveFalse() {
+<span class="nc" id="L732">        movePlayer = false;</span>
+<span class="nc" id="L733">        player.resetAnimation();</span>
+<span class="nc" id="L734">    }</span>
 
-    /**
-     * Sets player movement on the gamePanel to false
-     */
-    public void setPlayerMoveFalse(){
-<span class="nc" id="L263">        movePlayer = false;</span>
-<span class="nc" id="L264">        player.resetAnimation();</span>
-<span class="nc" id="L265">    }</span>
+    // ========================================================================
+    // GETTER METHODS FOR TOUCHEVENTS
+    // ========================================================================
 
+    public Long getUserId() {
+<span class="nc" id="L741">        return userId;</span>
+    }
 
+    public Long getGameId() {
+<span class="nc" id="L745">        return gameId;</span>
+    }
+
+    public float getPlayerWorldX() {
+<span class="nc" id="L749">        return playerWorldX;</span>
+    }
+
+    public float getPlayerWorldY() {
+<span class="nc" id="L753">        return playerWorldY;</span>
+    }
+
+    public Player getPlayer() {
+<span class="nc" id="L757">        return player;</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

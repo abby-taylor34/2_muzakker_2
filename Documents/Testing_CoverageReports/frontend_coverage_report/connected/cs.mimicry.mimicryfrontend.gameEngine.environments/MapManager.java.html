@@ -1,38 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MapManager.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.gameEngine.environments</a> &gt; <span class="el_source">MapManager.java</span></div><h1>MapManager.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.gameEngine.environments;
 
 /**
- * @author: Cole Flickinger
+ * @Author: Cole Flickinger
  * Date last Editted: 10/22/2025
+ *
+ * Secondary Author: Abby Taylor
+ * Date last Edited: 11/03/2025
+ * I made sure the stone golem map could be implemented correctly, figured out structure for the JSON
+ * parsing via our Tiled objects, and made some organization efforts.
  */
 
 import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_HEIGHT;
 import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_WIDTH;
 
+import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.PointF;
 import android.util.Log;
 
-import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
-/**
- * Map manager class which takes care of the rendering of the map's json object and parses in onto the map.
- */
+import java.io.InputStream;
+
+import cs.mimicry.mimicryfrontend.gameEngine.GameActivity;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.Player;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.otherPlayerCharacter;
+import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
+import cs.mimicry.mimicryfrontend.gameEngine.inputs.Coordinates;
+
 public class MapManager {
 
+    private int[][] spriteIds;
     private GameMap currentMap;
 
     private float cameraX, cameraY;
-
     private float playerCameraX, playerCameraY;
+    private float otherPlayerCameraX, otherPlayerCameraY;
 
-    private float player2PositionX, player2PositionY;
+    private Context context;
 
     /**
      * Constructor for the map manager
      */
-<span class="nc" id="L33">    public MapManager(){</span>
-<span class="nc" id="L34">        initTestMap();</span>
-<span class="nc" id="L35">    }</span>
+<span class="nc" id="L47">    public MapManager(Context context){</span>
+<span class="nc" id="L48">        this.context = context;</span>
+<span class="nc" id="L49">        initTestMap();</span>
+<span class="nc" id="L50">    }</span>
 
     /**
      * Setter for the camera values so we can render from the proper place
@@ -40,106 +55,182 @@ public class MapManager {
      * @param cameraY
      */
     public void setCameraValues(float cameraX, float cameraY){
-<span class="nc" id="L43">        this.cameraX = cameraX + (GAME_WIDTH / 2);</span>
-<span class="nc" id="L44">        this.cameraY = cameraY + (GAME_HEIGHT / 2);</span>
-<span class="nc" id="L45">    }</span>
+<span class="nc" id="L58">        this.cameraX = cameraX;</span>
+<span class="nc" id="L59">        this.cameraY = cameraY;</span>
+<span class="nc" id="L60">    }</span>
 
-    /**
-     * getter for the player's map positions
-     * @param playerCameraX
-     * @param playerCameraY
-     */
     public void setPlayerCameraValues(float playerCameraX, float playerCameraY){
-<span class="nc" id="L53">        this.playerCameraX = playerCameraX;</span>
-<span class="nc" id="L54">        this.playerCameraY = playerCameraY;</span>
-<span class="nc" id="L55">    }</span>
+<span class="nc" id="L63">        this.playerCameraX = playerCameraX + cameraX;</span>
+<span class="nc" id="L64">        this.playerCameraY = playerCameraY + cameraY;</span>
+<span class="nc" id="L65">    }</span>
 
-    /**
-     * setter for the other players map postions,
-     * looking to make dynamic soon tho
-     * @param player2PositionX
-     * @param player2PositionY
-     */
-    public void setPlayer2PositionValues(float player2PositionX, float player2PositionY){
-<span class="nc" id="L64">        this.player2PositionX = player2PositionX + GAME_WIDTH + 200;</span>
-<span class="nc" id="L65">        this.player2PositionY = player2PositionY + GAME_HEIGHT + 200;</span>
-        //System.out.println(player2PositionX + &quot;, &quot; + player2PositionY);
-<span class="nc" id="L67">    }</span>
+    public void setOtherPlayerPositionValues(float otherPlayerCameraX, float otherPlayerCameraY){
+<span class="nc" id="L68">        this.otherPlayerCameraX = otherPlayerCameraX;</span>
+<span class="nc" id="L69">        this.otherPlayerCameraY = otherPlayerCameraY;</span>
+        //System.out.println(&quot;Player2 X: &quot; + otherPlayerCameraX);
+        //System.out.println(&quot;Player 2 Y: &quot; + otherPlayerCameraY);
+<span class="nc" id="L72">    }</span>
 
-    /**
-     * I think this was from a previous idea
-     * @return
-     */
-    public PointF getPlayer2PositionValues(){
-<span class="nc" id="L74">        setPlayer2PositionValues(player2PositionX, player2PositionY);</span>
-<span class="nc" id="L75">        PointF pos = new PointF(player2PositionX, player2PositionY);</span>
-<span class="nc" id="L76">        return pos;</span>
+    public boolean canMoveHere(float x, float y){
+<span class="nc bnc" id="L75" title="All 4 branches missed.">        if (x &lt; 0 || y &lt; 0){</span>
+<span class="nc" id="L76">            return false;</span>
+        }
+<span class="nc bnc" id="L78" title="All 4 branches missed.">        if (x &gt;= getMaxWidthCurrentMap() || y &gt;= getMaxHeightCurrentMap()){</span>
+<span class="nc" id="L79">            return false;</span>
+        }
+<span class="nc" id="L81">        return true;</span>
     }
 
-    /**
-     * Getter for the cameraX
-     * @return
+    /*
+    We need to times the maxWidth getting by the map scale multiplier otherwise it will be very off, if using a scale
+    multiplier that is. In this case, it is three.
      */
+    public int getMaxWidthCurrentMap(){
+<span class="nc" id="L89">        return currentMap.getArrayWidth() * GameConstants.Sprite.DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER;</span>
+    }
+
+    public int getMaxHeightCurrentMap(){
+<span class="nc" id="L93">        return currentMap.getArrayHeight() * GameConstants.Sprite.DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER;</span>
+    }
+
     public float getCameraX() {
-<span class="nc" id="L84">        return cameraX;</span>
+<span class="nc" id="L97">        return cameraX;</span>
     }
 
-    /**
-     * Getter for the cameraY
-     * @return
-     */
     public float getCameraY() {
-<span class="nc" id="L92">        return cameraY;</span>
+<span class="nc" id="L101">        return cameraY;</span>
     }
 
     /**
      * Here we draw the map based off how we get the bitmaps from the Id's in spriteIDs and scale it accordingly
      * @param c
      */
-    public void draw(Canvas c){
-<span class="nc bnc" id="L100" title="All 2 branches missed.">        for(int j = 0; j &lt; currentMap.getArrayHeight(); j++){</span>
-<span class="nc bnc" id="L101" title="All 2 branches missed.">            for(int i = 0; i &lt; currentMap.getArrayWidth(); i++){</span>
-                //Log.d(&quot;height&quot;, &quot;&quot; + currentMap.getArrayWidth());
-<span class="nc" id="L103">                c.drawBitmap(Floor.OUTSIDE.getSprites(currentMap.getSpriteId(j,i)), i * GameConstants.Sprite.SIZE + playerCameraX, j * GameConstants.Sprite.SIZE + playerCameraY, null);</span>
+    public void draw(Canvas c) {
+<span class="nc bnc" id="L109" title="All 2 branches missed.">        if (currentMap == null) return; //safety check</span>
+
+        /*
+        This function was edited so we aren't relying on hard coding, leaving room for
+        necessary checks and inputs. We make sure the Floor object exists and if it does, intialize
+        the sprite. Then proceed with drawing the Bitmap once the sprite is intialized and set up.
+         */
+<span class="nc bnc" id="L116" title="All 2 branches missed.">        for (int j = 0; j &lt; currentMap.getArrayHeight(); j++) {</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">            for (int i = 0; i &lt; currentMap.getArrayWidth(); i++) {</span>
+<span class="nc" id="L118">                int spriteId = currentMap.getSpriteId(j, i);</span>
+<span class="nc" id="L119">                Bitmap sprite = null;</span>
+<span class="nc bnc" id="L120" title="All 2 branches missed.">                if (Floor.OUTSIDE != null) {</span>
+<span class="nc" id="L121">                    sprite = Floor.OUTSIDE.getSprites(spriteId);</span>
+                }
+
+<span class="nc bnc" id="L124" title="All 4 branches missed.">                if (sprite != null &amp;&amp; !sprite.isRecycled()) {</span>
+<span class="nc" id="L125">                    c.drawBitmap(sprite, i * GameConstants.Sprite.MAP_SIZE + playerCameraX,</span>
+                            j * GameConstants.Sprite.MAP_SIZE + playerCameraY, null);
+                } else {
+<span class="nc" id="L128">                    Log.e(&quot;MapManager&quot;, &quot;Sprite missing or recycled for ID: &quot; + spriteId);</span>
+                }
             }
         }
-<span class="nc" id="L106">    }</span>
+<span class="nc" id="L132">    }</span>
 
     /**
      * Initializes the map via a 2D array, we will likely not be doing things this way in the actual game
+     *
+     * This is currently the stone golem map as a single layer
+     *
+     * The JSON that the map came from is structered as so:
+     * &quot;layers&quot;: {
+     *     &quot;data&quot;: [ [..,..,..]],
+     *     ...
+     * }
      */
     private void initTestMap(){
-<span class="nc" id="L112">        int[][] spriteIds = {</span>
-                {454, 276, 275, 275, 190, 275, 275, 279, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 169, 232, 238, 275, 275, 275, 276, 275, 275, 297, 110, 22, 89, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 190, 276, 275, 275, 279, 275, 275, 275, 279, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 190, 279, 275, 275, 169, 233, 275, 275, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 190, 276, 277, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 88, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 235, 232, 232, 232, 260, 279, 276, 279, 275, 297, 110, 22, 23, 89, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 275, 275, 275, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 277, 275, 275, 279, 275, 257, 232, 232, 232, 238, 297, 110, 22, 88, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 190, 279, 275, 275, 169, 233, 275, 275, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 190, 276, 277, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 88, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 235, 232, 232, 232, 260, 279, 276, 279, 275, 297, 110, 22, 23, 89, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 275, 275, 275, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 277, 275, 275, 279, 275, 257, 232, 232, 232, 238, 297, 110, 22, 88, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 190, 279, 275, 275, 169, 233, 275, 275, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 190, 276, 277, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 88, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 235, 232, 232, 232, 260, 279, 276, 279, 275, 297, 110, 22, 23, 89, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 275, 275, 275, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 277, 275, 275, 279, 275, 257, 232, 232, 232, 238, 297, 110, 22, 88, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 275, 275, 275, 275, 190, 279, 275, 275, 275, 297, 110, 22, 23, 23, 88, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 275, 275, 275, 275, 190, 279, 279, 279, 279, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 169, 232, 232, 232, 232, 239, 232, 232, 232, 172, 297, 110, 22, 23, 89, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 190, 279, 275, 275, 275, 275, 275, 275, 275, 190, 297, 110, 44, 45, 45, 45, 46, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132}
-        };
+        try{
+            //convert the asset folder in main and find the file for the single layer JSON
+<span class="nc" id="L148">            InputStream is = context.getAssets().open(&quot;mapCodes/single-layer_sg_map.json&quot;);</span>
+            //find all the necessary contents and read them/close the file
+<span class="nc" id="L150">            int size = is.available();</span>
+<span class="nc" id="L151">            byte[] buffer = new byte[size];</span>
+<span class="nc" id="L152">            is.read(buffer);</span>
+<span class="nc" id="L153">            is.close();</span>
 
-        //32 wide
-        //22 tall
+            //create a new JSON string for the object
+<span class="nc" id="L156">            String jsonStr = new String(buffer, &quot;UTF-8&quot;);</span>
 
+            /*
+            For the JSON, create a new JSONObject from the string derived via the file.
+            The general structure for the JSON is outlined at the top of this function but we must enter
+            through the first part &quot;layers&quot; and find the first index which is &quot;data&quot; AKA the array needed
+             */
+<span class="nc" id="L163">            JSONObject json = new JSONObject(jsonStr);</span>
+<span class="nc" id="L164">            JSONArray layers = json.getJSONArray(&quot;layers&quot;);</span>
+<span class="nc" id="L165">            JSONObject firstLayer = layers.getJSONObject(0);</span>
+<span class="nc" id="L166">            JSONArray data = firstLayer.getJSONArray(&quot;data&quot;);</span>
 
-<span class="nc" id="L141">        currentMap = new GameMap(spriteIds);</span>
+            //make a new spriteIds 2D array
+<span class="nc" id="L169">            spriteIds = new int[data.length()][];</span>
+            //input all rows and columns
+<span class="nc bnc" id="L171" title="All 2 branches missed.">            for (int i = 0; i &lt; data.length(); i++){</span>
+<span class="nc" id="L172">                JSONArray row = data.getJSONArray(i);</span>
+<span class="nc" id="L173">                spriteIds[i] = new int[row.length()];</span>
+<span class="nc bnc" id="L174" title="All 2 branches missed.">                for (int j = 0; j &lt; row.length(); j++){</span>
+<span class="nc" id="L175">                    spriteIds[i][j] = row.getInt(j);</span>
+                }
+            }
+            //initialize currentMap with the given sprites
+<span class="nc" id="L179">            currentMap = new GameMap(spriteIds);</span>
+<span class="nc" id="L180">        } catch (Exception e) {</span>
+<span class="nc" id="L181">            throw new RuntimeException(e);</span>
+<span class="nc" id="L182">        }</span>
 
-<span class="nc" id="L143">    }</span>
+<span class="nc" id="L184">    }</span>
+
+    public PointF getWorldMapSize(){
+<span class="nc" id="L187">        return new PointF(currentMap.getArrayWidth() * GameConstants.Sprite.MAP_SIZE, currentMap.getArrayHeight() * GameConstants.Sprite.MAP_SIZE);</span>
+    }
+
+    /**
+     * Sets the players spawn coordinates
+     * @param spawnCoords
+     * @return
+     */
+    public Coordinates[] setPlayerMapPosition(Coordinates[] spawnCoords){
+<span class="nc" id="L196">        System.out.println(&quot;world map width &quot; + getWorldMapSize().x);</span>
+<span class="nc" id="L197">        System.out.println(&quot;world map height &quot; + getWorldMapSize().y);</span>
+        //float padding = GameConstants.Sprite.CHARACTER_DEFAULT_SIZE * 2;
+
+        //Should set player position in the bottom right(?)
+<span class="nc" id="L201">        spawnCoords[0]  = new Coordinates(getWorldMapSize().x - (GAME_WIDTH) , getWorldMapSize().y - (GAME_HEIGHT));</span>
+
+        //Should set player in the bottom left
+<span class="nc" id="L204">        spawnCoords[1] = new Coordinates((GAME_WIDTH/2), getWorldMapSize().y -  GAME_HEIGHT);</span>
+
+        //Should set player position in the top left
+<span class="nc" id="L207">        spawnCoords[2] = new Coordinates(GAME_WIDTH,  GAME_HEIGHT);</span>
+
+        //Should set player position in the top right
+<span class="nc" id="L210">        spawnCoords[3] = new Coordinates(getWorldMapSize().x - GAME_WIDTH,  GAME_HEIGHT);</span>
+
+<span class="nc" id="L212">        return spawnCoords;</span>
+    }
+    public PointF getPlayerMapSize(){
+<span class="nc" id="L215">        return new PointF(GAME_WIDTH, GAME_HEIGHT);</span>
+    }
+
+    public GameMap getCurrentMap(){
+<span class="nc" id="L219">        return currentMap;</span>
+    }
+
+    /**
+     * The proper call for this function is HelloWorld(&quot;System.out.println&quot;);
+     * @param hehehaha
+     */
+    public void HelloWorld(String hehehaha){
+        try{
+<span class="nc bnc" id="L228" title="All 2 branches missed.">            if(hehehaha.equals(&quot;System.out.println&quot;)){</span>
+<span class="nc" id="L229">                System.out.println(&quot;Hello World&quot;);</span>
+            }
+<span class="nc" id="L231">        } catch (Error error) {</span>
+<span class="nc" id="L232">            System.out.println(&quot;WRONG SYNTAX&quot;);</span>
+<span class="nc" id="L233">        }</span>
+<span class="nc" id="L234">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

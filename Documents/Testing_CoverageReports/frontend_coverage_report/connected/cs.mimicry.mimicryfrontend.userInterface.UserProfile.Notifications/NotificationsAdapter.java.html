@@ -8,7 +8,10 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import cs.mimicry.mimicryfrontend.R;
 
@@ -27,73 +30,77 @@ public class NotificationsAdapter extends RecyclerView.Adapter&lt;NotificationsA
      * for display.
      * @param notifications list of notifications to be displayed
      */
-<span class="nc" id="L30">    public NotificationsAdapter(List&lt;NotificationModel&gt; notifications) {</span>
-<span class="nc" id="L31">        this.notifications = notifications;</span>
-<span class="nc" id="L32">    }</span>
+<span class="fc" id="L33">    public NotificationsAdapter(List&lt;NotificationModel&gt; notifications) {</span>
+<span class="fc" id="L34">        this.notifications = notifications;</span>
+<span class="fc" id="L35">    }</span>
 
     /**
      * Sets an action listener for the adapter
      * @param listener the actionListener for this adapter
      */
     public void setOnNotificationActionListener(OnNotificationActionListener listener) {
-<span class="nc" id="L39">        this.actionListener = listener;</span>
-<span class="nc" id="L40">    }</span>
+<span class="fc" id="L42">        this.actionListener = listener;</span>
+<span class="fc" id="L43">    }</span>
 
     /**
      * adds notification to the adapter
      * @param n notification to be added
      */
     public void addNotification(NotificationModel n) {
-<span class="nc" id="L47">        notifications.add(0, n);</span>
-<span class="nc" id="L48">        notifyItemInserted(0);</span>
-<span class="nc" id="L49">    }</span>
+<span class="fc" id="L50">        notifications.add(0, n);</span>
+<span class="fc" id="L51">        notifyItemInserted(0);</span>
+<span class="fc" id="L52">    }</span>
 
     @NonNull
     @Override
     public NotificationsAdapter.NotificationsViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-<span class="nc" id="L54">        View view = LayoutInflater.from(parent.getContext())</span>
-<span class="nc" id="L55">                .inflate(R.layout.notification_notif_entry, parent, false);</span>
-<span class="nc" id="L56">        return new NotificationsViewHolder(view);</span>
+<span class="fc" id="L57">        View view = LayoutInflater.from(parent.getContext())</span>
+<span class="fc" id="L58">                .inflate(R.layout.notification_notif_entry, parent, false);</span>
+<span class="fc" id="L59">        return new NotificationsViewHolder(view);</span>
     }
 
     @Override
     public void onBindViewHolder(@NonNull NotificationsAdapter.NotificationsViewHolder holder, int position) {
 
         // sets text for notification object in the recycler view
-<span class="nc" id="L63">        NotificationModel currentNotification = notifications.get(position);</span>
-<span class="nc" id="L64">        holder.notification_message.setText(currentNotification.getMessage());</span>
-<span class="nc" id="L65">        holder.notification_timestamp.setText(currentNotification.getTimestamp());</span>
+<span class="fc" id="L66">        NotificationModel currentNotification = notifications.get(position);</span>
+<span class="fc" id="L67">        holder.notification_message.setText(currentNotification.getMessage());</span>
+<span class="fc" id="L68">        Date notificationDate = new Date(currentNotification.getTimestamp());</span>
+<span class="fc" id="L69">        SimpleDateFormat sdf = new SimpleDateFormat(&quot;MMM dd, yyyy h:mm a&quot;,</span>
+<span class="fc" id="L70">                Locale.getDefault());</span>
+<span class="fc" id="L71">        String notificiationDateString = sdf.format(notificationDate);</span>
+<span class="fc" id="L72">        holder.notification_timestamp.setText(notificiationDateString);</span>
 
         // set click listener
-<span class="nc" id="L68">        holder.itemView.setOnClickListener(v -&gt; {</span>
-<span class="nc bnc" id="L69" title="All 2 branches missed.">            if (actionListener != null) {</span>
-<span class="nc" id="L70">                actionListener.onNotificationClicked(currentNotification);</span>
+<span class="fc" id="L75">        holder.itemView.setOnClickListener(v -&gt; {</span>
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">            if (actionListener != null) {</span>
+<span class="fc" id="L77">                actionListener.onNotificationClicked(currentNotification);</span>
             }
-<span class="nc" id="L72">        });</span>
+<span class="fc" id="L79">        });</span>
 
         // set long click listener
-<span class="nc" id="L75">        holder.itemView.setOnLongClickListener(v -&gt; {</span>
-<span class="nc bnc" id="L76" title="All 2 branches missed.">            if (actionListener != null) {</span>
-<span class="nc" id="L77">                actionListener.onNotificationLongPressed(currentNotification);</span>
+<span class="fc" id="L82">        holder.itemView.setOnLongClickListener(v -&gt; {</span>
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">            if (actionListener != null) {</span>
+<span class="fc" id="L84">                actionListener.onNotificationLongPressed(currentNotification);</span>
             }
-<span class="nc" id="L79">            return true;</span>
+<span class="fc" id="L86">            return true;</span>
         });
 
-<span class="nc" id="L82">    }</span>
+<span class="fc" id="L89">    }</span>
 
     @Override
     public int getItemCount() {
-<span class="nc" id="L86">        return notifications.size();</span>
+<span class="fc" id="L93">        return notifications.size();</span>
     }
 
     static class NotificationsViewHolder extends RecyclerView.ViewHolder {
         TextView notification_message; // the textview for the notification's message
         TextView notification_timestamp; // the timestamp for the notification
         public NotificationsViewHolder(@NonNull View itemView) {
-<span class="nc" id="L93">            super(itemView);</span>
-<span class="nc" id="L94">            notification_message = itemView.findViewById(R.id.notifications_message);</span>
-<span class="nc" id="L95">            notification_timestamp = itemView.findViewById(R.id.notifications_timestamp);</span>
-<span class="nc" id="L96">        }</span>
+<span class="fc" id="L100">            super(itemView);</span>
+<span class="fc" id="L101">            notification_message = itemView.findViewById(R.id.notifications_message);</span>
+<span class="fc" id="L102">            notification_timestamp = itemView.findViewById(R.id.notifications_timestamp);</span>
+<span class="fc" id="L103">        }</span>
     }
 
 
