@@ -40,12 +40,19 @@ public class MapManager {
     private float otherPlayerCameraX, otherPlayerCameraY;
 
     private Context context;
+    private int randomMapId; //should be between 1-4
 
     /**
      * Constructor for the map manager
      */
     public MapManager(Context context){
         this.context = context;
+        /**
+         * Randomize the number and assign it to randomMapId (1-4)
+         * Use the Maps repository function (from Backend, if that is applicable, or something
+         * like it) to take that random id and fetch the mapId from it.
+         * Input the mapId into initTestMap().
+         */
         initTestMap();
     }
 
@@ -86,11 +93,11 @@ public class MapManager {
     multiplier that is. In this case, it is three.
      */
     public int getMaxWidthCurrentMap(){
-        return currentMap.getArrayWidth() * GameConstants.Sprite.DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER;
+        return currentMap.getArrayWidth() * GameConstants.Sprite.MAP_DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER;
     }
 
     public int getMaxHeightCurrentMap(){
-        return currentMap.getArrayHeight() * GameConstants.Sprite.DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER;
+        return currentMap.getArrayHeight() * GameConstants.Sprite.MAP_DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER;
     }
 
     public float getCameraX() {
@@ -103,6 +110,8 @@ public class MapManager {
 
     /**
      * Here we draw the map based off how we get the bitmaps from the Id's in spriteIDs and scale it accordingly
+     *
+     * STAYS SAME FOR RANDOMIZED MAP IMPLEMENT
      * @param c
      */
     public void draw(Canvas c) {
@@ -118,6 +127,10 @@ public class MapManager {
                 int spriteId = currentMap.getSpriteId(j, i);
                 Bitmap sprite = null;
                 if (Floor.OUTSIDE != null) {
+                    /**
+                     * Would there be a way to input the mapId into the Floor function, or a helper function
+                     * to be sure we are deriving the correct Floor object?
+                     */
                     sprite = Floor.OUTSIDE.getSprites(spriteId);
                 }
 
@@ -142,10 +155,27 @@ public class MapManager {
      *     ...
      * }
      */
-    private void initTestMap(){
+    private void initTestMap(){ //make a parameter for the mapId and then do the conditions and process as follows
         try{
             //convert the asset folder in main and find the file for the single layer JSON
-            InputStream is = context.getAssets().open("mapCodes/single-layer_sg_map.json");
+            /**
+             * BEFORE DOING THE BUFFER AND SIZE
+             * if (mapId == "SGM") {
+             * InputStream is = context.getAssests().open("mapCodes/final_single-layer_sg.json");
+             * }
+             * if (mapId == "SBM") {
+             * InputStream is = context.getAssests().open("mapCodes/final_single-layer_sabertooth.json");
+             * }
+             * if (mapId == "WPCM") {
+             * InputStream is = context.getAssests().open("mapCodes/final_waypoint_map.json");
+             * }
+             * if (mapId = "MRM"){
+             * InputStream is = context.getAssests().open("mapCodes/snow_frog_single-layer.json");
+             * }
+             *
+             * EVERYTHING ELSE CAN STAY THE SAME SINCE SIZES OF MAPS ARE READ WITHIN PROGRAMS
+             */
+            InputStream is = context.getAssets().open("mapCodes/snow_frog_single-layer.json");
             //find all the necessary contents and read them/close the file
             int size = is.available();
             byte[] buffer = new byte[size];

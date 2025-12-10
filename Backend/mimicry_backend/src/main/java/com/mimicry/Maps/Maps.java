@@ -1,9 +1,11 @@
 package com.mimicry.Maps;
 
+import com.mimicry.Game.Game;
+import com.mimicry.Game.GameSession;
 import jakarta.persistence.*;
-
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 @Entity
 @Table(name = "maps")
@@ -16,24 +18,73 @@ public class Maps {
     @Column(name = "map_name", nullable = false)
     private String name;
 
-    @ElementCollection
-    @CollectionTable(name = "map_bitmap_codes",
-            joinColumns = @JoinColumn(name = "map_id"))
-    @Column(name = "code")
-    private List<Integer> bitmapCodes = new ArrayList<>();
+    @Column(name = "map_id", nullable = false)
+    private String mapId;
 
-    //bidirectional relationship if needed for certain entities
-    // @OneToMany(mappedBy = "map", cascade = CascadeType.ALL, orphanRemoval = true)
-    // private List<YourEntity> entities = new ArrayList<>();
+    @Column(name = "width", nullable = false)
+    private int width;
+
+    @Column(name = "height", nullable = false)
+    private int height;
+
+    @Column(name = "tileset_height", nullable = false)
+    private int tilesetHeight;
+
+    @Column(name = "tileset_width", nullable = false)
+    private int tilesetWidth;
+
+    // NEW: Path to Tiled JSON file
+    @Column(name = "file_path")
+    private String filePath;
+
+    @Column(name = "tileset_path")
+    private String tilesetPath;
+
+    // NEW: Can enable/disable maps
+    @Column(name = "active")
+    private boolean active = true;
 
     public Maps() {
     }
 
-    public Maps(String name, List<Integer> bitmapCodes) {
+    public Maps(String name, String mapId, int width, int height, int tilesetWidth, int tilesetHeight, String filePath, String tilesetPath) {
         this.name = name;
-        this.bitmapCodes = bitmapCodes != null ? new ArrayList<>(bitmapCodes) : new ArrayList<>();
+        this.mapId = mapId;
+        this.width = width;
+        this.height = height;
+        this.tilesetWidth = tilesetWidth;
+        this.tilesetHeight = tilesetHeight;
+        this.filePath = filePath;
+        this.tilesetPath = tilesetPath;
+        this.active = true;
+
     }
 
+    public GameSession.Position[] getCornerSpawns(float margin) {
+        float maxX = width - 1 - margin;
+        float maxY = height - 1 - margin;
+
+        return new GameSession.Position[]{
+                new GameSession.Position(margin, margin),
+                new GameSession.Position(maxX, margin),
+                new GameSession.Position(margin, maxY),
+                new GameSession.Position(maxX, maxY)
+        };
+    }
+
+    // NEW: Get center position
+    public GameSession.Position getCenterPosition() {
+        return new GameSession.Position((width - 1) / 2.0f, (height - 1) / 2.0f);
+    }
+
+    // NEW: Get random position
+    public GameSession.Position getRandomPosition(Random rand, float margin) {
+        float x = rand.nextFloat() * (width - 2 * margin) + margin;
+        float y = rand.nextFloat() * (height - 2 * margin) + margin;
+        return new GameSession.Position(x, y);
+    }
+
+    // Existing getters/setters
     public Long getId() {
         return id;
     }
@@ -45,14 +96,77 @@ public class Maps {
     public String getName() {
         return name;
     }
+
     public void setName(String name) {
         this.name = name;
     }
-    public List<Integer> getBitmapCodes() {
-        return bitmapCodes;
+
+    // NEW: Getters and setters for new fields
+    public String getMapId() {
+        return mapId;
     }
-    public void setBitmapCodes(List<Integer> bitmapCodes) {
-        this.bitmapCodes = bitmapCodes != null ? new ArrayList<>(bitmapCodes) : new ArrayList<>();
+
+    public void setMapId(String mapId) {
+        this.mapId = mapId;
     }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public void setWidth(int width) {
+        this.width = width;
+    }
+
+    public int getHeight() {
+        return height;
+    }
+
+    public void setHeight(int height) {
+        this.height = height;
+    }
+
+    public String getFilePath() {
+        return filePath;
+    }
+
+    public void setFilePath(String filePath) {
+        this.filePath = filePath;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    public String getTilesetPath() {
+        return tilesetPath;
+    }
+
+    public void setTilesetPath(String tilesetPath) {
+        this.tilesetPath = tilesetPath;
+    }
+
+    public int getTilesetWidth() {
+        return tilesetWidth;
+    }
+
+    public void setTilesetWidth(int tilesetWidth) {
+        this.tilesetWidth = tilesetWidth;
+    }
+
+    public int getTilesetHeight() {
+        return tilesetHeight;
+    }
+
+    public void setTilesetHeight(int tilesetHeight) {
+        this.tilesetHeight = tilesetHeight;
+    }
+
+
 }
+
 
