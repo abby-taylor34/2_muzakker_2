@@ -82,6 +82,11 @@ public class GameWebSocketManager {
 
     // CORRECT format based on GameWebSocketHandler.java
     public void sendMovementUpdate(Long userId, Long gameId, float x, float y, int direction) {
+        if (webSocketClient == null || !webSocketClient.isOpen()) {
+            Log.w(TAG, "WebSocket not connected. Movement update skipped.");
+            return;
+        }
+
         try {
             JSONObject message = new JSONObject();
             message.put("action", "move");
@@ -89,7 +94,6 @@ public class GameWebSocketManager {
             message.put("gameId", gameId);
             message.put("direction", direction);
 
-            // Position as nested object
             JSONObject position = new JSONObject();
             position.put("x", x);
             position.put("y", y);
@@ -114,10 +118,7 @@ public class GameWebSocketManager {
 
     /**
      * Send player attack to server
-     *
-     * @param attackerId The ID of the attacking player
-     * @param targetId The ID of the target player
-     * @param gameId The current game ID
+     * CORRECTED to match backend expectations
      */
     public void sendPlayerAttack(Long attackerId, Long targetId, Long gameId) {
         if (webSocketClient == null || !webSocketClient.isOpen()) {
@@ -127,17 +128,27 @@ public class GameWebSocketManager {
 
         try {
             JSONObject message = new JSONObject();
-            message.put("action", "player_attack");
-            message.put("attackerId", attackerId);
-            message.put("targetId", targetId);
+
+            message.put("action", "attack");
+            message.put("userId", attackerId);
             message.put("gameId", gameId);
 
-            webSocketClient.send(message.toString());
-            Log.d(TAG, "Sent player attack: attacker=" + attackerId + ", target=" + targetId);
+            // NOTE: Backend currently ignores this and does server-side hit detection
+            System.out.println(targetId);
+            if (targetId != null) {
+                message.put("target", targetId);
+            }
+
+            String jsonString = message.toString();
+            Log.d(TAG, "attacking");
+
+            webSocketClient.send(jsonString);
+
         } catch (Exception e) {
             Log.e(TAG, "Error sending player attack", e);
         }
     }
+
 
     /**
      * Inner WebSocket Client class that handles the actual WebSocket connection
@@ -222,7 +233,7 @@ public class GameWebSocketManager {
         Log.d(TAG, "Reconnecting WebSocket...");
         disconnectWebSocket();
 
-        // Small delay to ensure clean disconnection
+        //Small delay to cleanly disconnect
         try {
             Thread.sleep(500);
         } catch (InterruptedException e) {

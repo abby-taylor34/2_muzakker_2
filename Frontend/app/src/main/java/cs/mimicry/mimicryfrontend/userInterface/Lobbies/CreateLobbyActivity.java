@@ -505,8 +505,13 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                     Log.d(TAG, "Lobby deleted successfully");
                 },
                 error -> {
-                    Toast.makeText(this, "Error deleting lobby", Toast.LENGTH_SHORT).show();
-                    Log.e(TAG, "Lobby deletion error: " + error.toString());
+                    if (error.networkResponse != null && error.networkResponse.statusCode == 404) {
+                        Toast.makeText(this, "No lobby found to delete.", Toast.LENGTH_SHORT).show();
+                        Log.w(TAG, "Lobby not found for deletion (404)");
+                    } else {
+                        Toast.makeText(this, "Lobby deletion error: " + error, Toast.LENGTH_SHORT).show();
+                        Log.e(TAG, "Lobby deletion error: " + error.toString());
+                    }
                 }
         );
 

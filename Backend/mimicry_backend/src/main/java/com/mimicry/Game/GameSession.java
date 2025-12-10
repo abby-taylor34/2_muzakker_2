@@ -1,7 +1,6 @@
 package com.mimicry.Game;
 
 import com.mimicry.LobbyParticipants.LobbyParticipants;
-import com.mimicry.Maps.Maps;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
@@ -30,9 +29,6 @@ public class GameSession {
     /** The persistent game entity this session is based on. */
     private Game game;
 
-    /** Map of the session. */
-    private Maps map;
-
     /** A map of players currently active in this session, keyed by user ID. */
     private Map<Long, Player> players = new ConcurrentHashMap<>();
 
@@ -40,7 +36,7 @@ public class GameSession {
     private Map<String, Chest> chests = new ConcurrentHashMap<>();
 
     /** A map of all monsters currently spawned in the game. */
-    private Map<String, Monster> monsters = new ConcurrentHashMap<>();
+//    private Map<String, Monster> monsters = new ConcurrentHashMap<>();
 
     /** The current phase of the game (WAITING, ACTIVE, or ENDED). */
     private GamePhase phase = GamePhase.WAITING;
@@ -107,13 +103,13 @@ public class GameSession {
     /**
      * Represents a monster entity that can be attacked by players.
      */
-    @Data
-    public static class Monster {
-        private String id;
-        private Position position;
-        private int health = 100;
-        private int xpReward = 25;
-    }
+//    @Data
+//    public static class Monster {
+//        private String id;
+//        private Position position;
+//        private int health = 100;
+//        private int xpReward = 25;
+//    }
 
     /**
      * Represents a position (x, y) in the game world.
@@ -145,7 +141,7 @@ public class GameSession {
         this.sessionService = sessionService;
         initializePlayers(lobbyPlayers);
         generateChests();
-        generateMonsters();
+//        generateMonsters();
     }
 
     // ------------------------------------------------------------------------
@@ -159,7 +155,10 @@ public class GameSession {
      * @param lobbyPlayers the list of players in the lobby
      */
     private void initializePlayers(List<LobbyParticipants> lobbyPlayers) {
-        Position[] spawns = map.getCornerSpawns(2.0f);
+        Position[] spawns = {
+                new Position(2, 2), new Position(18, 2),
+                new Position(2, 18), new Position(18, 18)
+        };
 
         for (int i = 0; i < lobbyPlayers.size(); i++) {
             var lp = lobbyPlayers.get(i);
@@ -177,7 +176,7 @@ public class GameSession {
     private void generateChests() {
         Chest main = new Chest();
         main.id = "main_" + game.getGameId();
-        main.position = map.getCenterPosition();
+        main.position = new Position(10, 10);
         main.mainChest = true;
         chests.put(main.id, main);
 
@@ -185,7 +184,7 @@ public class GameSession {
         for (int i = 0; i < 5; i++) {
             Chest chest = new Chest();
             chest.id = "chest_" + game.getGameId() + "_" + i;
-            chest.position = map.getRandomPosition(rand, 1.0f);
+            chest.position = new Position(rand.nextFloat() * 18 + 1, rand.nextFloat() * 18 + 1);
             chests.put(chest.id, chest);
         }
     }
@@ -193,15 +192,15 @@ public class GameSession {
     /**
      * Randomly generates a group of monsters in the game world.
      */
-    private void generateMonsters() {
-        Random rand = new Random();
-        for (int i = 0; i < 8; i++) {
-            Monster monster = new Monster();
-            monster.id = "monster_" + game.getGameId() + "_" + i;
-            monster.position = map.getRandomPosition(rand, 2.5f);
-            monsters.put(monster.id, monster);
-        }
-    }
+//    private void generateMonsters() {
+//        Random rand = new Random();
+//        for (int i = 0; i < 8; i++) {
+//            Monster monster = new Monster();
+//            monster.id = "monster_" + game.getGameId() + "_" + i;
+//            monster.position = new Position(rand.nextFloat() * 15 + 2.5f, rand.nextFloat() * 15 + 2.5f);
+//            monsters.put(monster.id, monster);
+//        }
+//    }
 
     // ------------------------------------------------------------------------
     // Game Logic
@@ -223,35 +222,211 @@ public class GameSession {
     }
 
     /**
-     * Handles a player attacking a monster.
+     * Handles a player attacking another player using weapon hitbox collision.
      *
-     * @param playerId the ID of the attacking player
-     * @param monsterId the ID of the monster being attacked
+     * @param attackerId the ID of the attacking player
      */
-    public void handleAttack(Long playerId, String monsterId) {
-        Player player = players.get(playerId);
-        Monster monster = monsters.get(monsterId);
+    public void handlePlayerAttack(Long attackerId) {
+        Player attacker = players.get(attackerId);
 
-        if (player == null || !player.alive || monster == null || monster.health <= 0) return;
-        if (!player.canAttack()) return;
-        if (distance(player.position, monster.position) > 2f) return;
+        // Validate attacker
+        if (attacker == null) return;
+        if (!attacker.alive) return;
+        if (!attacker.canAttack()) return;
 
-        player.lastAttackTime = System.currentTimeMillis();
-        int damage = 30;
-        monster.health = Math.max(0, monster.health - damage);
+        attacker.lastAttackTime = System.currentTimeMillis();
 
-        if (monster.health == 0) {
-            player.xp += monster.xpReward;
-            sessionService.recordMonsterKill(game.getGameId(), playerId, monster.xpReward);
+        // Broadcast swing attempt (visual feedback for all players)
+        broadcastGameEvent(Map.of(
+                "type", "player_attack",
+                "attackerId", attackerId
+        ));
+
+        boolean hitSomeone = false;
+        Long hitTargetId = null;
+
+        // Get attacker's weapon hitbox based on their position and direction
+        Rectangle attackerWeaponHitbox = getWeaponHitbox(attacker);
+
+        // Check all potential targets
+        for (Map.Entry<Long, Player> entry : players.entrySet()) {
+            Long targetId = entry.getKey();
+            Player target = entry.getValue();
+
+            // Skip self and invalid targets
+            if (targetId.equals(attackerId) || target == null || !target.alive) {
+                continue;
+            }
+
+            // Get target's character hitbox
+            Rectangle targetHitbox = getPlayerHitbox(target);
+
+            // Check if weapon hitbox intersects with target's character hitbox
+            if (rectanglesIntersect(attackerWeaponHitbox, targetHitbox)) {
+                hitSomeone = true;
+                hitTargetId = targetId;
+                int damage = 20;
+                target.hp = Math.max(0, target.hp - damage);
+
+                if (target.hp == 0) {
+                    // Target killed
+                    target.alive = false;
+                    attacker.xp += 50;
+                    sessionService.recordPlayerKill(game.getGameId(), attackerId, targetId, 50);
+
+                    broadcastGameEvent(Map.of(
+                            "type", "player_killed",
+                            "attackerId", attackerId,
+                            "targetId", targetId,
+                            "xp", 50
+                    ));
+                } else {
+                    // Target damaged but alive
+                    broadcastGameEvent(Map.of(
+                            "type", "player_damaged",
+                            "attackerId", attackerId,
+                            "targetId", targetId,
+                            "damage", damage,
+                            "remainingHp", target.hp
+                    ));
+                }
+
+                // Only hit one player per attack
+                break;
+            }
+        }
+
+        // If no one was hit, broadcast miss event
+        if (!hitSomeone) {
             broadcastGameEvent(Map.of(
-                    "type", "monster_killed", "playerId", playerId,
-                    "monsterId", monsterId, "xp", monster.xpReward
-            ));} else {
-            broadcastGameEvent(Map.of(
-                    "type", "monster_damaged", "playerId", playerId,
-                    "monsterId", monsterId, "damage", damage, "health", monster.health
+                    "type", "player_attack_miss",
+                    "attackerId", attackerId
             ));
         }
+    }
+
+    /**
+     * Helper class to represent a rectangle for collision detection.
+     */
+    private static class Rectangle {
+        float left, top, right, bottom;
+
+        Rectangle(float left, float top, float right, float bottom) {
+            this.left = left;
+            this.top = top;
+            this.right = right;
+            this.bottom = bottom;
+        }
+    }
+
+    /**
+     * Gets the weapon hitbox for a player based on their position and facing direction.
+     * This mirrors the logic from otherPlayerCharacter.java
+     *
+     * Direction mapping:
+     * 0 = DOWN
+     * 1 = UP
+     * 2 = LEFT
+     * 3 = RIGHT
+     *
+     * @param player the player wielding the weapon
+     * @return the weapon's hitbox rectangle
+     */
+    private Rectangle getWeaponHitbox(Player player) {
+        // Character dimensions based on GameConstants
+        // CHARACTER_SIZE = 64 * 8 = 512 pixels (from DEFAULT_SIZE * CHARACTER_SCALE_MULTIPLIER)
+        // But since your positions are in world coordinates (smaller scale), we need to match that
+        final float CHARACTER_SCALE = 8.0f; // CHARACTER_SCALE_MULTIPLIER
+        final float CHARACTER_SIZE = 16.0f * CHARACTER_SCALE; // 128 pixels in world scale
+
+        // Weapon dimensions (BIG_SWORD scaled)
+        // These should match your actual weapon sprite dimensions after scaling
+        // You may need to adjust these based on your actual weapon sprite size
+        final float WEAPON_WIDTH_BASE = 7.0f;  // Base weapon width
+        final float WEAPON_HEIGHT_BASE = 16.0f; // Base weapon height (sword is taller)
+        final float WEAPON_WIDTH = WEAPON_WIDTH_BASE * CHARACTER_SCALE;
+        final float WEAPON_HEIGHT = WEAPON_HEIGHT_BASE * CHARACTER_SCALE;
+
+        Rectangle characterHitbox = getPlayerHitbox(player);
+
+        // Calculate weapon position based on facing direction
+        float weaponLeft, weaponTop, weaponRight, weaponBottom;
+
+        switch (player.direction) {
+            case 1: // UP
+                weaponLeft = characterHitbox.left;
+                weaponTop = characterHitbox.top - WEAPON_HEIGHT;
+                weaponRight = weaponLeft + WEAPON_WIDTH;
+                weaponBottom = characterHitbox.top;
+                break;
+
+            case 0: // DOWN
+                weaponLeft = characterHitbox.left + 2.5f * CHARACTER_SCALE;
+                weaponTop = characterHitbox.bottom;
+                weaponRight = weaponLeft + WEAPON_WIDTH;
+                weaponBottom = weaponTop + WEAPON_HEIGHT;
+                break;
+
+            case 2: // LEFT
+                weaponLeft = characterHitbox.left - WEAPON_HEIGHT;
+                weaponTop = characterHitbox.bottom - WEAPON_WIDTH - 0.75f * CHARACTER_SCALE;
+                weaponRight = characterHitbox.left;
+                weaponBottom = weaponTop + WEAPON_WIDTH;
+                break;
+
+            case 3: // RIGHT
+                weaponLeft = characterHitbox.right;
+                weaponTop = characterHitbox.bottom - WEAPON_WIDTH - 0.75f * CHARACTER_SCALE;
+                weaponRight = weaponLeft + WEAPON_HEIGHT;
+                weaponBottom = weaponTop + WEAPON_WIDTH;
+                break;
+
+            default:
+                // Fallback to UP direction
+                weaponLeft = characterHitbox.left;
+                weaponTop = characterHitbox.top - WEAPON_HEIGHT;
+                weaponRight = weaponLeft + WEAPON_WIDTH;
+                weaponBottom = characterHitbox.top;
+                break;
+        }
+
+        return new Rectangle(weaponLeft, weaponTop, weaponRight, weaponBottom);
+    }
+
+    /**
+     * Gets the character hitbox for a player based on their position.
+     * Character size is 16 * 8 = 128 pixels in world coordinates
+     *
+     * @param player the player
+     * @return the player's character hitbox rectangle
+     */
+    private Rectangle getPlayerHitbox(Player player) {
+        // Character dimensions based on GameConstants
+        // CHARACTER_DEFAULT_SIZE = 16
+        // CHARACTER_SCALE_MULTIPLIER = 8
+        // So character size in world coordinates = 16 * 8 = 128
+        final float CHARACTER_SIZE = 16.0f * 8.0f; // 128 pixels
+
+        return new Rectangle(
+                player.position.x,
+                player.position.y,
+                player.position.x + CHARACTER_SIZE,
+                player.position.y + CHARACTER_SIZE
+        );
+    }
+
+    /**
+     * Checks if two rectangles intersect using AABB collision detection.
+     *
+     * @param a the first rectangle
+     * @param b the second rectangle
+     * @return true if the rectangles intersect, false otherwise
+     */
+    private boolean rectanglesIntersect(Rectangle a, Rectangle b) {
+        return !(a.right < b.left ||
+                a.left > b.right ||
+                a.bottom < b.top ||
+                a.top > b.bottom);
     }
 
     /**
@@ -265,7 +440,7 @@ public class GameSession {
         Chest chest = chests.get(chestId);
 
         if (player == null || !player.alive || chest == null || chest.opened) return;
-        if (distance(player.position, chest.position) > 2f) return;
+        if (distance(player.position, chest.position) > 20f) return;
 
         chest.opened = true;
         int xp = chest.mainChest ? 100 : 25;
@@ -293,7 +468,18 @@ public class GameSession {
                 "players", players.values().stream().map(Player::toMap).toList()
         ));
 
-        if (tickCount >= 3000) {
+        checkEndConditions();
+    }
+
+    /**
+     * Checks if the game should end in PvP mode.
+     * Ends the game if only one player is alive or if tickCount limit is reached.
+     */
+    private void checkEndConditions() {
+        long aliveCount = players.values().stream().filter(p -> p.alive).count();
+
+        // End the game if one or zero players are alive, or if max ticks reached
+        if (aliveCount <= 1 || tickCount >= 3000) {
             endGame();
         }
     }
@@ -309,30 +495,61 @@ public class GameSession {
     }
 
     /**
-     * Ends the current game session, determines the winner based on XP,
+     * Ends the current game session, determines the winner,
      * and broadcasts a {@code "game_ended"} event.
+     * In PvP, the winner is the last alive player (or highest XP if tie/time limit).
      */
     public void endGame() {
         phase = GamePhase.ENDED;
         endedAt = System.currentTimeMillis();
 
+        // Determine winner: last alive player or highest XP if all dead/time limit
         List<Player> rankedPlayers = players.values().stream()
                 .sorted(Comparator.comparingInt((Player p) -> p.xp).reversed())
                 .toList();
 
+        Player winner = null;
+        // Prefer last alive player
+        for (Player p : rankedPlayers) {
+            if (p.alive) {
+                winner = p;
+                break;
+            }
+        }
+        // If no alive player, fallback to XP
+        if (winner == null && !rankedPlayers.isEmpty()) {
+            winner = rankedPlayers.get(0);
+        }
+
+        // Finalize the game in session service
         sessionService.finalizeGame(game.getGameId(), rankedPlayers, tickCount);
 
+        // Broadcast the end-game event
         broadcastGameEvent(Map.of(
                 "type", "game_ended",
-                "winnerId", rankedPlayers.isEmpty() ? null : rankedPlayers.get(0).getId(),
+                "winnerId", winner == null ? null : winner.getId(),
                 "finalScores", rankedPlayers.stream()
-                        .map(p -> Map.of("playerId", p.id,
-                                "username", p.username, "xp", p.xp,
-                                "position", rankedPlayers.indexOf(p) + 1))
+                        .map(p -> Map.of(
+                                "playerId", p.id,
+                                "username", p.username,
+                                "xp", p.xp,
+                                "alive", p.alive,
+                                "position", rankedPlayers.indexOf(p) + 1
+                        ))
                         .toList()
         ));
 
         GameManager.archiveGame(game.getGameId());
+    }
+
+    public void removePlayer(Long playerId) {
+        Player removed = players.remove(playerId);
+        if (removed != null) {
+            broadcastGameEvent(Map.of(
+                    "type", "player_left",
+                    "playerId", playerId
+            ));
+        }
     }
 
     // ------------------------------------------------------------------------

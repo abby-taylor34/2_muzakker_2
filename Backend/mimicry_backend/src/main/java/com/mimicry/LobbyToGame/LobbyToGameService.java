@@ -88,14 +88,14 @@ public class LobbyToGameService {
      * @throws RuntimeException if the lobby does not exist or has fewer than 2 players.
      */
     @Transactional
-    public void startGame(Long lobbyId) {
+    public Game startGame(Long lobbyId) {
         Lobbies lobby = lobbiesRepo.findById(lobbyId)
                 .orElseThrow(() -> new IllegalArgumentException("Lobby not found: " + lobbyId));
 
         // Prevent duplicate game creation
         if (IN_GAME.equals(lobby.getStatus())) {
             log.warn("Lobby {} already in game state.", lobbyId);
-            return;
+            return null;
         }
 
         // Retrieve participants
@@ -136,5 +136,7 @@ public class LobbyToGameService {
 
         log.info("Game {} created from lobby {} with {} players.",
                 game.getGameId(), lobby.getId(), lobbyPlayers.size());
+
+        return game;
     }
 }
