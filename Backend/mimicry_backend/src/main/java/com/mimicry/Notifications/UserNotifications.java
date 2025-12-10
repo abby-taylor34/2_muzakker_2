@@ -86,5 +86,9 @@ public class UserNotifications {
     public void setProfile(Profile toProfile1) {
         this.profile = toProfile1;
     }
+
+    public Profile getProfile() {
+        return profile;
+    }
 }
 

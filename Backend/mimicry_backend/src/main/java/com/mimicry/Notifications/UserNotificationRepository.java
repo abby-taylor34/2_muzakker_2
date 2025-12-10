@@ -1,6 +1,9 @@
 package com.mimicry.Notifications;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import java.util.List;
 
 /**
  * @Author: Abby Taylor
@@ -17,5 +20,10 @@ public interface UserNotificationRepository extends JpaRepository<UserNotificati
     UserNotifications findByProfile_Player_Username(String username);
 
     void deleteByProfile_Id(Long id);
+
+    @Query("SELECT un FROM UserNotifications un " +
+            "JOIN FETCH un.profile p " +
+            "JOIN FETCH p.player")
+    List<UserNotifications> findAllWithProfileAndPlayer();
 }
 

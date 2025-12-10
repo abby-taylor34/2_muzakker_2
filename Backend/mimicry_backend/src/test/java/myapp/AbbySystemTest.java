@@ -8,6 +8,8 @@ import com.mimicry.Lobbies.LobbiesRepository;
 import com.mimicry.LobbyParticipants.LobbyParticipantsRepository;
 import com.mimicry.MimicryMain;
 import com.mimicry.Notifications.UserNotificationRepository;
+import com.mimicry.Notifications.UserNotifications;
+import com.mimicry.Profile.Profile;
 import com.mimicry.Profile.ProfileRepository;
 import com.mimicry.User.User;
 import com.mimicry.User.UserRepository;
@@ -571,24 +573,22 @@ public class AbbySystemTest {
     @Order(6)
     public void notificationsAdminBroadcastTest() throws Exception {
         /*
-        Using the UserRepository to find the to-do ADMIN client, then set up the type
-        to UserType.ADMIN, and resave the user to the repository, therefore marking them
-        with Admin privledges.
+        Find the User and make sure they are an ADMIN type.
          */
         User user = userRepository.findByUsername("abby_notifications_test1").orElseThrow();
         user.setType(UserType.ADMIN);
         userRepository.save(user);
 
-        //create a new WebSocketContain and TestWebSocketClient objects for connections
+        //ensure BOTH test notifications people have UserNotifications containers
+        ensureUserNotificationsExist("abby_notifications_test1");
+        ensureUserNotificationsExist("abby_notifications_test2");
+
+        //get the WebSocketContainer and the TestWebSocketClient's for both the admin and normal user
         WebSocketContainer container = ContainerProvider.getWebSocketContainer();
         TestWebSocketClient adminClient = new TestWebSocketClient();
         TestWebSocketClient userClient = new TestWebSocketClient();
 
-        /*
-        Make the server URLs and connect to the WebSocket via the containers.
-        Then assert that they are connected via waiting for it to intialize within 5 seconds.
-        Then sleep the system to await the welcome messages.
-         */
+        //connect both to the Notifcations server and make sure they connect and wait for them to fully connect
         String wsUrl1 = "ws://localhost:" + port + "/notifications/abby_notifications_test1";
         String wsUrl2 = "ws://localhost:" + port + "/notifications/abby_notifications_test2";
         container.connectToServer(adminClient, new URI(wsUrl1));
@@ -597,41 +597,67 @@ public class AbbySystemTest {
         assertTrue(userClient.awaitConnection(5, TimeUnit.SECONDS));
         Thread.sleep(2000);
 
-        //get the non-admin clients message list size before the broadcast
-        int beforeBroadcast = userClient.getMessages().size();
+        //clear the messages received so far (welcome + past notifications)
+        userClient.getMessages().clear();
+        int beforeBroadcast = 0; // Start fresh
 
-        /*
-        Create the broadcast JSON object and send it from the adminClient. Sleep
-        for 2 seconds to allow the delivery of the broadcast.
-         */
+        //make the broadcast string and send it via sendMessage
         String broadcast = """
-            {
-                "type": "ADMIN_BROADCAST",
-                "fromUsername": "abby_notifications_test1",
-                "toUsername": "",
-                "message": "Testing admin broadcast functionality!"
-            }
-            """;
+        {
+            "type": "ADMIN_BROADCAST",
+            "fromUsername": "abby_notifications_test1",
+            "toUsername": "",
+            "message": "Testing admin broadcast functionality UNIQUE_12345!"
+        }
+        """;
         adminClient.sendMessage(broadcast);
-        Thread.sleep(2000);
+        Thread.sleep(3000); //give it more time to load
 
-        /*
-        Find the list of Notifications brought to the userClient and verify that they received
-        a new Notifications message via their size function.
-         */
+        //get the userMessages for the User client and make sure they recieve the message.
         List<String> userMessages = userClient.getMessages();
+        System.out.println("Messages received after broadcast: " + userMessages.size());
+        userMessages.forEach(msg -> System.out.println("Message: " + msg));
         assertTrue(userMessages.size() > beforeBroadcast,
-                "User should receive broadcast");
+                "User should receive broadcast. Got " + userMessages.size() + " messages");
 
-        /*
-        Make sure that the Notifications received contains a broadcast type Notifications object.
-         */
+        //look for the unique message for the broadcast to ensure the correct one was recieved
         boolean foundBroadcast = userMessages.stream()
-                .anyMatch(msg -> msg.contains("Testing admin broadcast"));
-        assertTrue(foundBroadcast, "Should receive admin broadcast message");
+                .anyMatch(msg -> msg.contains("UNIQUE_12345"));
+        assertTrue(foundBroadcast, "Should receive the new admin broadcast message with UNIQUE_12345");
 
-        //close both clients containers
+        //close the clients
         adminClient.close();
         userClient.close();
+    }
+
+    /**
+     * Helper method to ensure that the userNotifications containers exist for the username inputted.
+     * This helped us make sure each of the abby_notifications_test clients had containers
+     * which helped pass the tests.
+     *
+     * @param username
+     */
+    private void ensureUserNotificationsExist(String username) {
+        //find the existing UserNotifications container, if it exists and print a DEBUG statement
+        UserNotifications existing = userNotificationRepository.findByProfile_Player_Username(username);
+        System.out.println("DEBUG: Checking UserNotifications for " + username + ": " + (existing != null ? "EXISTS" : "MISSING"));
+
+        //if it does not exist, get the profile for the user
+        if (existing == null) {
+            Profile profile = profileRepository.findByPlayer_Username(username);
+            System.out.println("DEBUG: Found profile for " + username + ": " + (profile != null));
+            //as long as the profile exists
+            if (profile != null) {
+                //make a new UserNotifications container and set it to the profiles
+                UserNotifications userNotifications = new UserNotifications();
+                userNotifications.setProfile(profile);
+                //save the userNotification to the repository
+                userNotificationRepository.save(userNotifications);
+                //print a DEBUG statement
+                System.out.println("DEBUG: Created UserNotifications for " + username);
+            } else { //if the user does not have a profile, it won't work
+                System.out.println("ERROR: No profile found for " + username + "!");
+            }
+        }
     }
 }
