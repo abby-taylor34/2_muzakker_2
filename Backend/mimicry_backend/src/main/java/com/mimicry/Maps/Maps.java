@@ -26,6 +26,12 @@ public class Maps {
     @Column(name = "height", nullable = false)
     private int height;
 
+    @Column(name = "tileset_height", nullable = false)
+    private int tilesetHeight;
+
+    @Column(name = "tileset_width", nullable = false)
+    private int tilesetWidth;
+
     // NEW: Path to Tiled JSON file
     @Column(name = "file_path")
     private String filePath;
@@ -48,11 +54,13 @@ public class Maps {
         this.bitmapCodes = bitmapCodes != null ? new ArrayList<>(bitmapCodes) : new ArrayList<>();
     }
 
-    public Maps(String mapId, String name, int width, int height, String filePath) {
+    public Maps(String mapId, String name, int width, int height, int tilesetWidth, int tilesetHeight, String filePath) {
         this.mapId = mapId;
         this.name = name;
         this.width = width;
         this.height = height;
+        this.tilesetWidth = tilesetWidth;
+        this.tilesetHeight = tilesetHeight;
         this.filePath = filePath;
         this.active = true;
     }

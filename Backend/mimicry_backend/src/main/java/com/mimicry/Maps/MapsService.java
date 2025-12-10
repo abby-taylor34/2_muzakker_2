@@ -29,7 +29,9 @@ public class MapsService {
 
         int width = root.get("width").asInt();
         int height = root.get("height").asInt();
-
+        /**
+         * TODO: implement the tileset width from the repository??
+         */
         JsonNode layers = root.get("layers");
         int[] tileData = null;
 

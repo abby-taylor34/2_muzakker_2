@@ -4,10 +4,7 @@ import com.mimicry.Game.GameManager;
 import com.mimicry.Game.GameSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 
@@ -33,5 +30,10 @@ public class MapsController {
         } catch (IOException e) {
             return ResponseEntity.internalServerError().build();
         }
+    }
+
+    @PostMapping("/mapImplement")
+    public void inputMapsIntoTable(){
+        Maps stone_golem = new Maps();
     }
 }
