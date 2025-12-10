@@ -342,8 +342,8 @@ public class GameSession {
         // Weapon dimensions (BIG_SWORD scaled)
         // These should match your actual weapon sprite dimensions after scaling
         // You may need to adjust these based on your actual weapon sprite size
-        final float WEAPON_WIDTH_BASE = 16.0f;  // Base weapon width
-        final float WEAPON_HEIGHT_BASE = 32.0f; // Base weapon height (sword is taller)
+        final float WEAPON_WIDTH_BASE = 7.0f;  // Base weapon width
+        final float WEAPON_HEIGHT_BASE = 16.0f; // Base weapon height (sword is taller)
         final float WEAPON_WIDTH = WEAPON_WIDTH_BASE * CHARACTER_SCALE;
         final float WEAPON_HEIGHT = WEAPON_HEIGHT_BASE * CHARACTER_SCALE;
 
