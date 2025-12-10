@@ -55,6 +55,9 @@
         <activity
             android:name=".userInterface.MainActivity"
             android:exported="false" />
+        <activity
+            android:name=".gameEngine.GameWinActivity"
+            android:exported="false"/>
     </application>
 
 </manifest>
