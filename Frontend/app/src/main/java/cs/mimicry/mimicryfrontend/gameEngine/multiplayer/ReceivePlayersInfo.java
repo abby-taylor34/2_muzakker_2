@@ -325,9 +325,11 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
     private void handlePlayerAttack(JSONObject message) {
         try {
             Long attackerId = message.getLong("attackerId");
-            Long targetId = message.getLong("targetId");
+            // targetId might not be present if it's just a swing animation
+            Long targetId = message.has("targetId") ? message.getLong("targetId") : null;
 
-            Log.d(TAG, "Player " + attackerId + " attacked player " + targetId);
+            Log.d(TAG, "Player " + attackerId + " attacked" +
+                    (targetId != null ? " player " + targetId : ""));
 
             if (callback != null) {
                 callback.onPlayerAttack(attackerId, targetId);
@@ -344,9 +346,10 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
     private void handlePlayerAttackMiss(JSONObject message) {
         try {
             Long attackerId = message.getLong("attackerId");
-            Long targetId = message.getLong("targetId");
+            // Miss events might not have targetId
+            Long targetId = message.has("targetId") ? message.getLong("targetId") : null;
 
-            Log.d(TAG, "Player " + attackerId + " missed attack on player " + targetId);
+            Log.d(TAG, "Player " + attackerId + " missed attack");
 
             if (callback != null) {
                 callback.onPlayerAttackMiss(attackerId, targetId);

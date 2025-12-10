@@ -116,7 +116,7 @@ public class GameWebSocketManager {
      * Send player attack to server
      *
      * @param attackerId The ID of the attacking player
-     * @param targetId The ID of the target player
+     * @param targetId The ID of the target player (null if no hit detected)
      * @param gameId The current game ID
      */
     public void sendPlayerAttack(Long attackerId, Long targetId, Long gameId) {
@@ -129,11 +129,16 @@ public class GameWebSocketManager {
             JSONObject message = new JSONObject();
             message.put("action", "player_attack");
             message.put("attackerId", attackerId);
-            message.put("targetId", targetId);
             message.put("gameId", gameId);
 
+            // Only include targetId if there was a hit
+            if (targetId != null) {
+                message.put("targetId", targetId);
+            }
+
             webSocketClient.send(message.toString());
-            Log.d(TAG, "Sent player attack: attacker=" + attackerId + ", target=" + targetId);
+            Log.d(TAG, "Sent player attack: attacker=" + attackerId +
+                    ", target=" + (targetId != null ? targetId : "none"));
         } catch (Exception e) {
             Log.e(TAG, "Error sending player attack", e);
         }

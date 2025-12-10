@@ -286,32 +286,20 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
 
     private int getAniIndex() {
         if (touchEvents.getAttacking()) {
-
             // Only send attack once per attack animation
             if (!attackSentThisFrame) {
-                // Draw all other players
-                //We need to run the sendPlayerAttack for every player
-                Long targetId = 43l;
-                //otherPlayers.put(5l, new otherPlayerCharacter(new PointF(getPlayerWorldX(), getPlayerWorldY()), GameCharacters.OTHER_PLAYER));
-                for (Map.Entry<Long, otherPlayerCharacter> entry : otherPlayers.entrySet()) {
-                    targetId = entry.getKey();
-                    System.out.println(entry.getKey());
-                    if (targetId != null) {
-                        // We hit someone! Send attack with target
-                        Log.i(TAG, "Attacking player: " + targetId);
-                        GameWebSocketManager.getInstance().sendPlayerAttack(
-                                userId,
-                                targetId,
-                                gameId
-                        );
-                    }
-                }
-//                Log.i(TAG, "Attacking player: " + targetId);
-//                GameWebSocketManager.getInstance().sendPlayerAttack(
-//                        userId,
-//                        gameId,
-//                        targetId
-//                );
+                attackSentThisFrame = true;
+
+                // Detect which player (if any) was hit
+                Long targetId = detectPlayerHit();
+
+                // Send attack to backend
+                Log.i(TAG, "Sending attack - Target: " + (targetId != null ? targetId : "none"));
+                GameWebSocketManager.getInstance().sendPlayerAttack(
+                        userId,
+                        targetId,  // null if no hit, or the hit player's ID
+                        gameId
+                );
             }
 
             return 4; // Attack animation frame
