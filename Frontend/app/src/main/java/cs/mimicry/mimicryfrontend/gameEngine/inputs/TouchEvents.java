@@ -142,6 +142,7 @@ public class TouchEvents {
                         leaveButtonPointerId = pointerId;
                         System.out.println("I'm making it I'm makin it");
                         GameActivity.showAlert();
+
                     }
                 }
 
