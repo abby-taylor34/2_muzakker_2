@@ -250,7 +250,7 @@ public class GameSession {
 
             if (targetId.equals(attackerId) || target == null || !target.alive) continue;
 
-            if (distance(attacker.position, target.position) <= 2f) {
+            if (distance(attacker.position, target.position) <= 20f) {
                 hitSomeone = true;
                 int damage = 20;
                 target.hp = Math.max(0, target.hp - damage);
@@ -298,7 +298,7 @@ public class GameSession {
         Chest chest = chests.get(chestId);
 
         if (player == null || !player.alive || chest == null || chest.opened) return;
-        if (distance(player.position, chest.position) > 2f) return;
+        if (distance(player.position, chest.position) > 20f) return;
 
         chest.opened = true;
         int xp = chest.mainChest ? 100 : 25;
@@ -398,6 +398,16 @@ public class GameSession {
         ));
 
         GameManager.archiveGame(game.getGameId());
+    }
+
+    public void removePlayer(Long playerId) {
+        Player removed = players.remove(playerId);
+        if (removed != null) {
+            broadcastGameEvent(Map.of(
+                    "type", "player_left",
+                    "playerId", playerId
+            ));
+        }
     }
 
     // ------------------------------------------------------------------------

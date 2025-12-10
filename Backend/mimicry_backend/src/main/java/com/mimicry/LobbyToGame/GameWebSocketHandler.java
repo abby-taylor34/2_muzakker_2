@@ -126,10 +126,12 @@ public class GameWebSocketHandler implements WebSocketHandler {
      * @param data    The data object to send.
      */
     private void sendToSession(WebSocketSession session, Object data) {
-        try {
-            session.sendMessage(new TextMessage(mapper.writeValueAsString(data)));
-        } catch (IOException e) {
-            log.error("Send error", e);
+        synchronized (session) { // ensures one send at a time
+            try {
+                session.sendMessage(new TextMessage(mapper.writeValueAsString(data)));
+            } catch (IOException e) {
+                log.error("Send error", e);
+            }
         }
     }
 
@@ -152,10 +154,28 @@ public class GameWebSocketHandler implements WebSocketHandler {
      */
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+        Long userId = sessionToUser.get(session.getId());
+        Long gameId = sessionToGame.get(session.getId());
+
         sessions.remove(session.getId());
         sessionToGame.remove(session.getId());
         sessionToUser.remove(session.getId());
+
         log.info("Game WS disconnected: {}", session.getId());
+
+        if (userId != null && gameId != null) {
+            GameSession game = GameManager.getGame(gameId);
+            if (game != null) {
+                // Remove player from the game session
+                game.removePlayer(userId);
+
+                // Broadcast to all other players that this player left
+                broadcastToGame(gameId, Map.of(
+                        "type", "player_left",
+                        "playerId", userId
+                ));
+            }
+        }
     }
 
     @Override
