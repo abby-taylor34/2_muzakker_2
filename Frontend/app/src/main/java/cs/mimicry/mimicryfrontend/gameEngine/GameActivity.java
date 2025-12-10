@@ -126,21 +126,43 @@ public class GameActivity extends AppCompatActivity {
             public void onChestOpened(Long playerId, String chestId, int xp, boolean mainChest) {
                 Log.d(TAG, "Chest " + chestId + " opened by player " + playerId);
             }
-
             @Override
             public void onPlayerAttack(Long attackerId, Long targetId) {
-                // Show attack animation
+                runOnUiThread(() -> {
+                    if (gamePanel != null) {
+                        gamePanel.handleOtherPlayerAttack(attackerId, targetId);
+                    }
+                });
+            }
+
+            @Override
+            public void onPlayerAttackMiss(Long attackerId, Long targetId) {
+                runOnUiThread(() -> {
+                    if (gamePanel != null) {
+                        gamePanel.handlePlayerAttackMiss(attackerId, targetId);
+                    }
+                });
             }
 
             @Override
             public void onPlayerDamaged(Long attackerId, Long targetId, int damage, int remainingHp) {
-                // Show damage effect, update HP bar
+                runOnUiThread(() -> {
+                    if (gamePanel != null) {
+                        gamePanel.handlePlayerDamaged(attackerId, targetId, damage, remainingHp);
+                    }
+                });
             }
 
             @Override
-            public void onPlayerKilled(Long attackerId, Long targetId, int xp) {
-                // Show death animation, display kill message
+            public void onPlayerKilled(Long attackerId, Long targetId, int xpGained) {
+                runOnUiThread(() -> {
+                    if (gamePanel != null) {
+                        gamePanel.handlePlayerKilled(attackerId, targetId, xpGained);
+                    }
+                });
             }
+
+
         });
 
         // Set the listener on the WebSocket manager
@@ -151,7 +173,6 @@ public class GameActivity extends AppCompatActivity {
 
         setContentView(gamePanel);
     }
-
     /**
      * Connects to the game WebSocket.
      * If gameId is not set, we'll wait for the backend to send it.

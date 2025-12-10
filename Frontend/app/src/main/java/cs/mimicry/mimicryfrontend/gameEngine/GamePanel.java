@@ -292,7 +292,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
                 // Draw all other players
                 //We need to run the sendPlayerAttack for every player
                 Long targetId = 43l;
-                otherPlayers.put(5l, new otherPlayerCharacter(new PointF(getPlayerWorldX(), getPlayerWorldY()), GameCharacters.OTHER_PLAYER));
+                //otherPlayers.put(5l, new otherPlayerCharacter(new PointF(getPlayerWorldX(), getPlayerWorldY()), GameCharacters.OTHER_PLAYER));
                 for (Map.Entry<Long, otherPlayerCharacter> entry : otherPlayers.entrySet()) {
                     targetId = entry.getKey();
                     System.out.println(entry.getKey());
@@ -321,6 +321,159 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         }
 
         return player.getAnimationIndex();
+    }
+
+    /**
+     * Handle another player's attack animation
+     */
+    public void handleOtherPlayerAttack(Long attackerId, Long targetId) {
+        otherPlayerCharacter attacker = otherPlayers.get(attackerId);
+        if (attacker != null) {
+            // Start their attack animation
+            attacker.startAttack();
+
+            Log.d(TAG, "Player " + attackerId + " is attacking player " + targetId);
+
+            // Optional: If YOU are the target, show incoming attack warning
+            if (targetId != null && targetId.equals(userId)) {
+                Log.w(TAG, "You are being attacked by player " + attackerId);
+                // TODO: Show "incoming attack" visual indicator
+            }
+        } else {
+            Log.w(TAG, "Received attack for unknown player: " + attackerId);
+        }
+    }
+
+    /**
+     * Handle attack miss event
+     */
+    public void handlePlayerAttackMiss(Long attackerId, Long targetId) {
+        Log.d(TAG, "Player " + attackerId + " missed attack on player " + targetId);
+
+        if (attackerId.equals(userId)) {
+            Log.i(TAG, "Your attack missed!");
+            // TODO: Show "MISS" indicator on screen
+        } else if (targetId.equals(userId)) {
+            Log.i(TAG, "Player " + attackerId + " missed you!");
+            // TODO: Show "Dodged!" or visual effect
+        }
+    }
+
+    /**
+     * Handle player damage event
+     */
+    public void handlePlayerDamaged(Long attackerId, Long targetId, int damage, int remainingHp) {
+        // Check if YOU were damaged
+        if (targetId.equals(userId)) {
+            Log.e(TAG, "you took " + damage + " damage from player " + attackerId + ". HP: " + remainingHp);
+
+            // TODO: Update YOUR HP bar/display
+            // player.setHp(remainingHp); // If you track HP in Player class
+
+            // TODO: Visual effects for taking damage
+            // - Flash screen red
+            // - Shake camera
+            // - Show damage number floating up
+            // - Play hurt sound
+
+            // TODO: Check if you're low HP and show warning
+            if (remainingHp < 30) {
+                Log.w(TAG, "Health below 30");
+                // Show low HP indicator (red border, heartbeat sound, etc.)
+            }
+
+        } else {
+            // Another player was damaged
+            otherPlayerCharacter target = otherPlayers.get(targetId);
+            if (target != null) {
+                // Update their HP
+                target.setHp(remainingHp);
+
+                Log.d(TAG, "Player " + targetId + " took " + damage + " damage. HP: " + remainingHp);
+
+                // TODO: Show damage number floating above their head
+                // TODO: Play hit effect (blood particle, spark, etc.)
+                // TODO: Flash their sprite red briefly
+            }
+        }
+
+        // Log the attacker's success
+        if (attackerId.equals(userId)) {
+            Log.i(TAG, "you hit player " + targetId + " for " + damage + " damage");
+            // TODO: Show hit confirmation effect
+            // TODO: Play satisfying "thunk" sound
+            // TODO: Maybe add hit marker or damage number
+        }
+    }
+    /**
+     * Handle player kill event
+     */
+    public void handlePlayerKilled(Long attackerId, Long targetId, int xpGained) {
+        // Check if YOU were killed
+        if (targetId.equals(userId)) {
+            Log.e(TAG, "💀 YOU WERE KILLED by player " + attackerId + "!");
+
+
+            // TODO: Show death screen
+            // - "YOU DIED" message
+            // - Show killer's name
+            // - Show respawn timer or spectate option
+
+            // TODO: Play death animation for your character
+            // player.startDeathAnimation();
+
+            // TODO: Play death sound
+
+            // TODO: Transition camera to spectator mode or show game over screen
+
+        }
+        // Check if YOU got the kill
+        else if (attackerId.equals(userId)) {
+            Log.i(TAG, "🏆 YOU KILLED player " + targetId + "! Gained " + xpGained + " XP!");
+
+            // TODO: Show kill notification
+            // - Big "ELIMINATED!" text
+            // - Show victim's name
+            // - Show XP gained
+
+            // TODO: Update your XP display
+            // player.addXp(xpGained);
+
+            // TODO: Play victory sound
+            // TODO: Show satisfying visual effect (burst of particles, etc.)
+            // TODO: Maybe show killstreak counter if applicable
+
+        }
+        // Another player killed someone else
+        else {
+            Log.d(TAG, "Player " + attackerId + " killed player " + targetId);
+
+            // TODO: Show kill feed notification
+            // "[Attacker] eliminated [Target]"
+        }
+
+        // Handle the dead player's visual state
+        otherPlayerCharacter deadPlayer = otherPlayers.get(targetId);
+        if (deadPlayer != null) {
+            // Mark as dead
+            deadPlayer.setAlive(false);
+
+            // Option 1: Remove immediately
+            // otherPlayers.remove(targetId);
+
+            // Option 2: Show death animation then remove (RECOMMENDED)
+            deadPlayer.startDeathAnimation(); // If you have this
+
+            // TODO: Schedule removal after animation completes
+            // new Handler().postDelayed(() -> {
+            //     otherPlayers.remove(targetId);
+            // }, 1000); // Remove after 1 second
+
+            // Option 3: Keep as corpse/ghost (fade out, make transparent)
+            // deadPlayer.setAlpha(0.3f); // Ghost effect
+
+            Log.d(TAG, "Player " + targetId + " is now dead");
+        }
     }
 
     private void drawWeapon(Canvas c) {
@@ -576,89 +729,6 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
     public void setPlayerMoveFalse() {
         movePlayer = false;
         player.resetAnimation();
-    }
-
-    /**
-     * Handle another player's attack
-     */
-    public void handleOtherPlayerAttack(Long userId, int direction) {
-        otherPlayerCharacter player = otherPlayers.get(userId);
-        if (player != null) {
-            player.setFaceDir(direction);
-            player.startAttack();
-
-            Log.d(TAG, "Player " + userId + " started attack animation in direction: " + direction);
-        } else {
-            Log.w(TAG, "Received attack for unknown player: " + userId);
-        }
-    }
-
-    /**
-     * Handle player damage event
-     */
-    public void handlePlayerDamaged(Long attackerId, Long targetId, int damage, int remainingHp) {
-        // Check if YOU were damaged
-        if (targetId.equals(userId)) {
-            Log.w(TAG, "YOU took " + damage + " damage! HP: " + remainingHp);
-            // TODO: Update YOUR HP display
-            // TODO: Show damage indicator on your screen
-            // TODO: Play hurt sound/animation
-            // TODO: Flash screen red
-        } else {
-            // Another player was damaged
-            otherPlayerCharacter target = otherPlayers.get(targetId);
-            if (target != null) {
-                // Update their HP
-                target.setHp(remainingHp);
-
-                Log.d(TAG, "Player " + targetId + " took " + damage + " damage. HP: " + remainingHp);
-                // TODO: Show damage number above their head
-                // TODO: Play hit effect
-            }
-        }
-
-        // Log the attacker
-        if (attackerId.equals(userId)) {
-            Log.i(TAG, "YOU hit player " + targetId + " for " + damage + " damage!");
-            // TODO: Show hit confirmation
-        }
-    }
-
-    /**
-     * Handle player kill event
-     */
-    public void handlePlayerKilled(Long attackerId, Long targetId, int xpGained) {
-        // Check if YOU were killed
-        if (targetId.equals(userId)) {
-            Log.e(TAG, "YOU WERE KILLED by player " + attackerId + "!");
-            // TODO: Show death screen
-            // TODO: Play death animation
-            // TODO: Disable controls
-        }
-        // Check if YOU got the kill
-        else if (attackerId.equals(userId)) {
-            Log.i(TAG, "YOU KILLED player " + targetId + "! Gained " + xpGained + " XP!");
-            // TODO: Show kill notification
-            // TODO: Play victory sound
-            // TODO: Update your XP display
-        }
-        // Another player killed someone else
-        else {
-            Log.d(TAG, "Player " + attackerId + " killed player " + targetId);
-        }
-
-        // Remove dead player from rendering (or show death animation)
-        otherPlayerCharacter deadPlayer = otherPlayers.get(targetId);
-        if (deadPlayer != null) {
-            // Option 1: Remove immediately
-            // otherPlayers.remove(targetId);
-
-            // Option 2: Show death animation then remove
-            // deadPlayer.startDeathAnimation();
-            // Remove after animation completes
-
-            Log.d(TAG, "Player " + targetId + " is now dead");
-        }
     }
 
     // ========================================================================

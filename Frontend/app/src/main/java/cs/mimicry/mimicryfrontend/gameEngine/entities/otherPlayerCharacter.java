@@ -11,9 +11,10 @@ public class otherPlayerCharacter extends Characters {
     private long attackStartTime = 0;
     private static final long ATTACK_DURATION = 300; // ms (same as your attack animation)
 
-    // HP tracking
+    // HP and alive tracking
     private int hp = 100;
     private int maxHp = 100;
+    private boolean alive = true; // Add explicit alive flag (separate from HP check)
 
     public otherPlayerCharacter(PointF pos, GameCharacters gameCharTypes){
         super(pos, GameCharacters.OTHER_PLAYER);
@@ -27,6 +28,10 @@ public class otherPlayerCharacter extends Characters {
     private void updateMove(double delta) {
         // Movement logic if needed
     }
+
+    // ========================================================================
+    // ATTACK METHODS
+    // ========================================================================
 
     /**
      * Start an attack animation
@@ -144,6 +149,10 @@ public class otherPlayerCharacter extends Characters {
         };
     }
 
+    // ========================================================================
+    // POSITION METHODS
+    // ========================================================================
+
     /**
      * Updates position and hitbox together to maintain consistency
      */
@@ -193,6 +202,10 @@ public class otherPlayerCharacter extends Characters {
         return hitbox.top;
     }
 
+    // ========================================================================
+    // HEALTH & ALIVE METHODS
+    // ========================================================================
+
     /**
      * Get current HP
      */
@@ -201,23 +214,94 @@ public class otherPlayerCharacter extends Characters {
     }
 
     /**
-     * Set HP
+     * Set HP (clamped between 0 and maxHp)
      */
     public void setHp(int hp) {
         this.hp = Math.max(0, Math.min(hp, maxHp));
+
+        // Automatically mark as dead if HP reaches 0
+        if (this.hp == 0) {
+            this.alive = false;
+        }
     }
 
     /**
-     * Take damage
+     * Take damage (alternative to setHp)
      */
     public void takeDamage(int damage) {
-        this.hp = Math.max(0, hp - damage);
+        setHp(hp - damage);
+    }
+
+    /**
+     * Heal player
+     */
+    public void heal(int amount) {
+        setHp(hp + amount);
+    }
+
+    /**
+     * Get max HP
+     */
+    public int getMaxHp() {
+        return maxHp;
     }
 
     /**
      * Check if alive
      */
     public boolean isAlive() {
-        return hp > 0;
+        return alive;
+    }
+
+    /**
+     * Set alive state (called when backend confirms player death)
+     */
+    public void setAlive(boolean alive) {
+        this.alive = alive;
+
+        // If marked as dead, set HP to 0
+        if (!alive) {
+            this.hp = 0;
+        }
+    }
+
+    /**
+     * Kill this player (set HP to 0 and alive to false)
+     */
+    public void kill() {
+        this.hp = 0;
+        this.alive = false;
+    }
+
+    /**
+     * Respawn player (reset HP and alive status)
+     */
+    public void respawn() {
+        this.hp = maxHp;
+        this.alive = true;
+    }
+
+    // ========================================================================
+    // ANIMATION HELPERS
+    // ========================================================================
+
+    /**
+     * Get the animation index for rendering
+     * Returns attack frame if attacking, otherwise normal animation
+     */
+    public int getAnimationIndex() {
+        if (isCurrentlyAttacking()) {
+            return 4; // Attack animation frame
+        }
+        return super.getAnimationIndex();
+    }
+
+    /**
+     * Start death animation (optional - for visual effects)
+     */
+    public void startDeathAnimation() {
+        alive = false;
+        // TODO: You could add a death animation state here if you want
+        // For example: deathAnimationStartTime = System.currentTimeMillis();
     }
 }
