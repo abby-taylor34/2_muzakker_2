@@ -170,8 +170,10 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                 // Create new player data if doesn't exist
                 String username = message.optString("username", "Player" + userId);
                 playerData = new OtherPlayerData(x, y, direction, username);
-                otherPlayersData.put(userId, playerData);
-                System.out.println("Player created");
+                if (callback != null) {
+                    callback.onPlayerJoined(userId, username);
+                }
+                Log.d(TAG, "New player joined: " + username + " (ID: " + userId + ")");
             }
 
             // Notify callback

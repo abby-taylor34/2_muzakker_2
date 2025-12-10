@@ -625,7 +625,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
      */
     public void updateOtherPlayerPosition(Long userId, float worldX, float worldY, int direction) {
         otherPlayerCharacter player = otherPlayers.get(userId);
+        System.out.println("otherPlayerCharacter id");
         if (player != null) {
+            System.out.println("we're making it here");
             // Store their WORLD position
             player.setPosition(worldX, worldY);
             player.setFaceDir(direction);
