@@ -3,7 +3,9 @@ package cs.mimicry.mimicryfrontend.gameEngine;
 import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_HEIGHT;
 import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_WIDTH;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -13,6 +15,7 @@ import android.util.Log;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
@@ -31,7 +34,9 @@ import cs.mimicry.mimicryfrontend.gameEngine.environments.MapManager;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.Coordinates;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.TouchEvents;
+import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.DeathNotificationManager;
 import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.GameWebSocketManager;
+import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
 public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
     private static final String TAG = "GamePanel";
@@ -72,6 +77,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
     private long lastAttackTime = 0;
     private static final long ATTACK_COOLDOWN = 300; // ms
     private boolean attackSentThisFrame = false;
+    private DeathNotificationManager notificationManager;
 
     public GamePanel(Context context, long userId, long gameId) {
         super(context);
@@ -99,6 +105,8 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         // TODO: Backend should tell you which spawn you got
         mySpawnIndex = (int)(userId % 4);
         initializePlayerAtSpawn(mySpawnIndex);
+
+        notificationManager = new DeathNotificationManager(GAME_WIDTH, GAME_HEIGHT);
 
         Log.d(TAG, "Player initialized at spawn " + mySpawnIndex +
                 ": world(" + playerWorldX + ", " + playerWorldY + ")");
@@ -137,6 +145,10 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         // Draw map with camera offset
         mapManager.draw(c);
 
+        //Draw notification manager
+        notificationManager.draw(c);
+
+
         // Draw the main player (always at center of screen)
         drawPlayer(c);
 
@@ -173,6 +185,11 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
      * Draw other players with camera offset applied
      */
     private void drawOtherPlayer(Canvas c, otherPlayerCharacter otherPlayer) {
+        // Skip drawing dead players
+        if (!otherPlayer.isAlive()) {
+            return;
+        }
+
         // Convert world position to screen position
         float screenX = otherPlayer.getPosX() + playerCameraX;
         float screenY = otherPlayer.getPosY() + playerCameraY;
@@ -180,21 +197,30 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         // Use attack animation if attacking
         int animIndex = otherPlayer.isCurrentlyAttacking() ? 4 : otherPlayer.getAnimationIndex();
 
+        // Apply alpha for death fade
+        Paint alphaPaint = null;
+        if (otherPlayer.getDeathAlpha() < 1.0f) {
+            alphaPaint = new Paint();
+            alphaPaint.setAlpha((int)(255 * otherPlayer.getDeathAlpha()));
+        }
+
         c.drawBitmap(
                 otherPlayer.getGameCharType().getSprite(animIndex, otherPlayer.getFaceDir()),
                 screenX,
                 screenY,
-                null
+                alphaPaint
         );
 
-        // Debug: Draw hitbox
-        RectF debugHitbox = new RectF(
-                screenX,
-                screenY,
-                screenX + otherPlayer.getHitbox().width(),
-                screenY + otherPlayer.getHitbox().height()
-        );
-        c.drawRect(debugHitbox, debugPaint);
+        // Debug: Draw hitbox (only if alive)
+        if (otherPlayer.isAlive()) {
+            RectF debugHitbox = new RectF(
+                    screenX,
+                    screenY,
+                    screenX + otherPlayer.getHitbox().width(),
+                    screenY + otherPlayer.getHitbox().height()
+            );
+            c.drawRect(debugHitbox, debugPaint);
+        }
 
         // Draw weapon if attacking
         if (otherPlayer.isCurrentlyAttacking()) {
@@ -392,6 +418,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
             // TODO: Maybe add hit marker or damage number
         }
     }
+
     /**
      * Handle player kill event
      */
@@ -400,46 +427,66 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         if (targetId.equals(userId)) {
             Log.e(TAG, "You were killed by player " + attackerId + "!");
 
+            // Get killer's name (or use ID if no name available)
+            String killerName = "Player " + attackerId;
+            otherPlayerCharacter killer = otherPlayers.get(attackerId);
+            if (killer != null) {
+                // If you store username in otherPlayerCharacter, use it
+                // killerName = killer.getUsername();
+            }
 
-            // TODO: Show death screen
-            // - "YOU DIED" message
-            // - Show killer's name
-            // - Show respawn timer or spectate option
+            // Show death screen with countdown to return to lobby
+            notificationManager.showYouDied(killerName);
 
-            // TODO: Play death animation for your character
-            // player.startDeathAnimation();
+            // Disable player controls during death
+            movePlayer = false;
 
-
-            // TODO: Play death sound
-
-            // TODO: Transition camera to spectator mode or show game over screen
-
+            // The update() method will automatically call returnToMainActivity()
+            // when countdown reaches 0
         }
         // Check if YOU got the kill
         else if (attackerId.equals(userId)) {
             Log.i(TAG, "YOU KILLED player " + targetId + "! Gained " + xpGained + " XP!");
 
-            otherPlayers.get(targetId);
+            // Get victim's name
+            String victimName = "Player " + targetId;
+            otherPlayerCharacter victim = otherPlayers.get(targetId);
+            if (victim != null) {
+                // victimName = victim.getUsername();
+            }
 
-            // TODO: Show kill notification
-            // - Big "ELIMINATED!" text
-            // - Show victim's name
-            // - Show XP gained
+            // Show kill notification
+            notificationManager.showKillNotification(victimName, xpGained);
+
+            // Add to kill feed
+            notificationManager.addKillFeedEntry("You eliminated " + victimName, 0);
 
             // TODO: Update your XP display
             // player.addXp(xpGained);
 
             // TODO: Play victory sound
-            // TODO: Show satisfying visual effect (burst of particles, etc.)
-            // TODO: Maybe show killstreak counter if applicable
-
+            // soundManager.playKillSound();
         }
         // Another player killed someone else
         else {
             Log.d(TAG, "Player " + attackerId + " killed player " + targetId);
 
-            // TODO: Show kill feed notification
-            // "[Attacker] eliminated [Target]"
+            // Get names
+            String attackerName = "Player " + attackerId;
+            String victimName = "Player " + targetId;
+
+            otherPlayerCharacter attacker = otherPlayers.get(attackerId);
+            otherPlayerCharacter victim = otherPlayers.get(targetId);
+
+            if (attacker != null) {
+                // attackerName = attacker.getUsername();
+            }
+            if (victim != null) {
+                // victimName = victim.getUsername();
+            }
+
+            // Show in kill feed
+            notificationManager.addKillFeedEntry(attackerName, victimName);
         }
 
         // Handle the dead player's visual state
@@ -448,19 +495,14 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
             // Mark as dead
             deadPlayer.setAlive(false);
 
-            // Option 1: Remove immediately
-            otherPlayers.remove(targetId);
+            // Start death animation (fade out)
+            deadPlayer.startDeathAnimation();
 
-            // Option 2: Show death animation then remove (RECOMMENDED)
-            deadPlayer.startDeathAnimation(); // If you have this
-
-            // TODO: Schedule removal after animation completes
-            // new Handler().postDelayed(() -> {
-            //     otherPlayers.remove(targetId);
-            // }, 1000); // Remove after 1 second
-
-            // Option 3: Keep as corpse/ghost (fade out, make transparent)
-            // deadPlayer.setAlpha(0.3f); // Ghost effect
+            // Remove after a short delay to show death animation
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                otherPlayers.remove(targetId);
+                Log.d(TAG, "Removed dead player " + targetId + " from game");
+            }, 1000); // 1 second delay
 
             Log.d(TAG, "Player " + targetId + " is now dead");
         }
@@ -508,7 +550,36 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         updatePlayerMove(delta);
         player.update(delta, movePlayer);
         updateWeaponHitbox();
+        notificationManager.update(delta);
+        if (notificationManager.shouldReturnToLobby()) {
+            returnToMainActivity();
+        }
         mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);
+    }
+
+    /**
+     * Return to main activity (lobby)
+     */
+    private void returnToMainActivity() {
+        Activity activity = (Activity) getContext();
+        if (activity != null) {
+            activity.runOnUiThread(() -> {
+                // Disconnect from game websocket
+                GameWebSocketManager.disconnectWebSocket();
+
+                // Create intent to return to MainActivity
+                Intent intent = new Intent(getContext(), MainActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+
+                // Optional: Pass back user data
+                if (GameActivity.userModel != null) {
+                    intent.putExtra("user", GameActivity.userModel);
+                }
+
+                activity.startActivity(intent);
+                activity.finish();
+            });
+        }
     }
 
     private void updateWeaponHitbox() {
