@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReceivePlayersInfo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.gameEngine.multiplayer</a> &gt; <span class="el_source">ReceivePlayersInfo.java</span></div><h1>ReceivePlayersInfo.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.gameEngine.multiplayer;
 
-import android.graphics.PointF;
-
+import android.util.Log;
 import org.java_websocket.handshake.ServerHandshake;
 import org.json.JSONObject;
 import org.json.JSONArray;
@@ -9,272 +8,473 @@ import org.json.JSONArray;
 import java.util.HashMap;
 import java.util.Map;
 
-import cs.mimicry.mimicryfrontend.gameEngine.entities.GameCharacters;
-import cs.mimicry.mimicryfrontend.gameEngine.entities.otherPlayerCharacter;
+public class ReceivePlayersInfo implements GameWebSocketListener {
 
-public class ReceivePlayersInfo implements WebSocketListener {
-
+    private static final String TAG = &quot;ReceivePlayersInfo&quot;;
     private Long currentUserId;
     private Map&lt;Long, OtherPlayerData&gt; otherPlayersData;
 
     // Callback interface to notify GamePanel of updates
     public interface PlayerUpdateCallback {
         void onPlayerPositionUpdate(Long userId, float x, float y, int direction);
-        void onPlayerJoined(Long userId, String characterDecal);
+        void onPlayerJoined(Long userId, String username);
         void onPlayerLeft(Long userId);
+        void onGameStarted();
+        void onGameEnded(String winnerId, JSONArray finalScores);
+        void onTickUpdate(JSONArray players);
+        void onMonsterKilled(Long playerId, String monsterId, int xp);
+        void onMonsterDamaged(Long playerId, String monsterId, int damage, int health);
+        void onChestOpened(Long playerId, String chestId, int xp, boolean mainChest);
+
+        // New player attack callbacks
+        void onPlayerAttack(Long attackerId, Long targetId);
+        void onPlayerAttackMiss(Long attackerId, Long targetId);
+        void onPlayerDamaged(Long attackerId, Long targetId, int damage, int remainingHp);
+        void onPlayerKilled(Long attackerId, Long targetId, int xp);
     }
 
     private PlayerUpdateCallback callback;
 
-    // Inner class to store player data before creating character objects
+    // Inner class to store player data
     public static class OtherPlayerData {
         public float x;
         public float y;
         public int direction;
-        public String characterDecal;
+        public String username;
+        public int hp;
+        public int xp;
+        public boolean alive;
 
-<span class="nc" id="L36">        public OtherPlayerData(float x, float y, int direction, String characterDecal) {</span>
-<span class="nc" id="L37">            this.x = x;</span>
-<span class="nc" id="L38">            this.y = y;</span>
-<span class="nc" id="L39">            this.direction = direction;</span>
-<span class="nc" id="L40">            this.characterDecal = characterDecal;</span>
-<span class="nc" id="L41">        }</span>
+<span class="nc" id="L48">        public OtherPlayerData(float x, float y, int direction, String username) {</span>
+<span class="nc" id="L49">            this.x = x;</span>
+<span class="nc" id="L50">            this.y = y;</span>
+<span class="nc" id="L51">            this.direction = direction;</span>
+<span class="nc" id="L52">            this.username = username;</span>
+<span class="nc" id="L53">            this.hp = 100;</span>
+<span class="nc" id="L54">            this.xp = 0;</span>
+<span class="nc" id="L55">            this.alive = true;</span>
+<span class="nc" id="L56">        }</span>
     }
 
-<span class="nc" id="L44">    public ReceivePlayersInfo(Long currentUserId, PlayerUpdateCallback callback) {</span>
-<span class="nc" id="L45">        this.currentUserId = currentUserId;</span>
-<span class="nc" id="L46">        this.otherPlayersData = new HashMap&lt;&gt;();</span>
-<span class="nc" id="L47">        this.callback = callback;</span>
-<span class="nc" id="L48">    }</span>
+<span class="nc" id="L59">    public ReceivePlayersInfo(Long currentUserId, PlayerUpdateCallback callback) {</span>
+<span class="nc" id="L60">        this.currentUserId = currentUserId;</span>
+<span class="nc" id="L61">        this.otherPlayersData = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L62">        this.callback = callback;</span>
+<span class="nc" id="L63">    }</span>
 
     /**
      * Get data for a specific player
      */
     public OtherPlayerData getPlayerData(Long userId) {
-<span class="nc" id="L54">        return otherPlayersData.get(userId);</span>
+<span class="nc" id="L69">        return otherPlayersData.get(userId);</span>
     }
 
     /**
      * Get all other players' data
      */
     public Map&lt;Long, OtherPlayerData&gt; getAllPlayersData() {
-<span class="nc" id="L61">        return otherPlayersData;</span>
+<span class="nc" id="L76">        return otherPlayersData;</span>
     }
 
     @Override
     public void onWebSocketOpen(ServerHandshake handshakedata) {
-<span class="nc" id="L66">        System.out.println(&quot;WebSocket opened - ready to receive player updates&quot;);</span>
-<span class="nc" id="L67">    }</span>
+<span class="nc" id="L81">        Log.d(TAG, &quot;WebSocket opened - ready to receive game updates&quot;);</span>
+<span class="nc" id="L82">    }</span>
 
     @Override
     public void onWebSocketMessage(String message) {
         try {
-<span class="nc" id="L72">            JSONObject jsonMessage = new JSONObject(message);</span>
-<span class="nc" id="L73">            String messageType = jsonMessage.optString(&quot;type&quot;, &quot;&quot;);</span>
+<span class="nc" id="L87">            JSONObject jsonMessage = new JSONObject(message);</span>
+<span class="nc" id="L88">            String messageType = jsonMessage.optString(&quot;type&quot;, &quot;&quot;);</span>
 
-<span class="nc bnc" id="L75" title="All 5 branches missed.">            switch (messageType) {</span>
-                case &quot;MOVEMENT_UPDATE&quot;:
-<span class="nc" id="L77">                    handleMovementUpdate(jsonMessage);</span>
-<span class="nc" id="L78">                    break;</span>
+<span class="nc" id="L90">            Log.d(TAG, &quot;Received message type: &quot; + messageType);</span>
 
-                case &quot;PLAYER_JOINED&quot;:
-<span class="nc" id="L81">                    handlePlayerJoined(jsonMessage);</span>
-<span class="nc" id="L82">                    break;</span>
+<span class="nc bnc" id="L92" title="All 12 branches missed.">            switch (messageType) {</span>
+                case &quot;player_moved&quot;:
+<span class="nc" id="L94">                    handleMovementUpdate(jsonMessage);</span>
+<span class="nc" id="L95">                    break;</span>
 
-                case &quot;PLAYER_LEFT&quot;:
-<span class="nc" id="L85">                    handlePlayerLeft(jsonMessage);</span>
-<span class="nc" id="L86">                    break;</span>
+                case &quot;game_started&quot;:
+<span class="nc" id="L98">                    handleGameStarted();</span>
+<span class="nc" id="L99">                    break;</span>
 
-                case &quot;GAME_STATE&quot;:
-<span class="nc" id="L89">                    handleGameState(jsonMessage);</span>
-<span class="nc" id="L90">                    break;</span>
+                case &quot;game_ended&quot;:
+<span class="nc" id="L102">                    handleGameEnded(jsonMessage);</span>
+<span class="nc" id="L103">                    break;</span>
+
+                case &quot;tick_update&quot;:
+<span class="nc" id="L106">                    handleTickUpdate(jsonMessage);</span>
+<span class="nc" id="L107">                    break;</span>
+
+                case &quot;monster_killed&quot;:
+<span class="nc" id="L110">                    handleMonsterKilled(jsonMessage);</span>
+<span class="nc" id="L111">                    break;</span>
+
+                case &quot;monster_damaged&quot;:
+<span class="nc" id="L114">                    handleMonsterDamaged(jsonMessage);</span>
+<span class="nc" id="L115">                    break;</span>
+
+                case &quot;player_attack&quot;:
+<span class="nc" id="L118">                    handlePlayerAttack(jsonMessage);</span>
+<span class="nc" id="L119">                    break;</span>
+
+                case &quot;player_attack_miss&quot;:
+<span class="nc" id="L122">                    handlePlayerAttackMiss(jsonMessage);</span>
+<span class="nc" id="L123">                    break;</span>
+
+                case &quot;player_damaged&quot;:
+<span class="nc" id="L126">                    handlePlayerDamaged(jsonMessage);</span>
+<span class="nc" id="L127">                    break;</span>
+
+                case &quot;player_killed&quot;:
+<span class="nc" id="L130">                    handlePlayerKilled(jsonMessage);</span>
+<span class="nc" id="L131">                    break;</span>
+
+                case &quot;chest_opened&quot;:
+<span class="nc" id="L134">                    handleChestOpened(jsonMessage);</span>
+<span class="nc" id="L135">                    break;</span>
 
                 default:
-<span class="nc" id="L93">                    System.out.println(&quot;Unknown message type: &quot; + messageType);</span>
+<span class="nc" id="L138">                    Log.w(TAG, &quot;Unknown message type: &quot; + messageType);</span>
                     break;
             }
-<span class="nc" id="L96">        } catch (Exception e) {</span>
-<span class="nc" id="L97">            System.err.println(&quot;Error parsing WebSocket message: &quot; + e.getMessage());</span>
-<span class="nc" id="L98">            e.printStackTrace();</span>
-<span class="nc" id="L99">        }</span>
-<span class="nc" id="L100">    }</span>
+<span class="nc" id="L141">        } catch (Exception e) {</span>
+<span class="nc" id="L142">            Log.e(TAG, &quot;Error parsing WebSocket message&quot;, e);</span>
+<span class="nc" id="L143">        }</span>
+<span class="nc" id="L144">    }</span>
 
     /**
      * Handle movement updates from other players
      */
     private void handleMovementUpdate(JSONObject message) {
         try {
-<span class="nc" id="L107">            Long userId = message.getLong(&quot;userId&quot;);</span>
+<span class="nc" id="L151">            Long userId = message.getLong(&quot;playerId&quot;);</span>
 
             // Don't process our own movement updates
-<span class="nc bnc" id="L110" title="All 2 branches missed.">            if (userId.equals(currentUserId)) {</span>
-<span class="nc" id="L111">                return;</span>
+<span class="nc bnc" id="L154" title="All 2 branches missed.">            if (userId.equals(currentUserId)) {</span>
+<span class="nc" id="L155">                return;</span>
             }
 
-<span class="nc" id="L114">            JSONObject position = message.getJSONObject(&quot;position&quot;);</span>
-<span class="nc" id="L115">            float x = (float) position.getDouble(&quot;x&quot;);</span>
-<span class="nc" id="L116">            float y = (float) position.getDouble(&quot;y&quot;);</span>
-<span class="nc" id="L117">            int direction = message.getInt(&quot;direction&quot;);</span>
+<span class="nc" id="L158">            JSONObject position = message.getJSONObject(&quot;position&quot;);</span>
+<span class="nc" id="L159">            float x = (float) position.getDouble(&quot;x&quot;);</span>
+<span class="nc" id="L160">            float y = (float) position.getDouble(&quot;y&quot;);</span>
+<span class="nc" id="L161">            int direction = message.getInt(&quot;direction&quot;);</span>
 
             // Update player data
-<span class="nc" id="L120">            OtherPlayerData playerData = otherPlayersData.get(userId);</span>
-<span class="nc bnc" id="L121" title="All 2 branches missed.">            if (playerData != null) {</span>
-<span class="nc" id="L122">                playerData.x = x;</span>
-<span class="nc" id="L123">                playerData.y = y;</span>
-<span class="nc" id="L124">                playerData.direction = direction;</span>
+<span class="nc" id="L164">            OtherPlayerData playerData = otherPlayersData.get(userId);</span>
+<span class="nc bnc" id="L165" title="All 2 branches missed.">            if (playerData != null) {</span>
+<span class="nc" id="L166">                playerData.x = x;</span>
+<span class="nc" id="L167">                playerData.y = y;</span>
+<span class="nc" id="L168">                playerData.direction = direction;</span>
             } else {
                 // Create new player data if doesn't exist
-<span class="nc" id="L127">                String decal = message.optString(&quot;characterDecal&quot;, &quot;default&quot;);</span>
-<span class="nc" id="L128">                playerData = new OtherPlayerData(x, y, direction, decal);</span>
-<span class="nc" id="L129">                otherPlayersData.put(userId, playerData);</span>
+<span class="nc" id="L171">                String username = message.optString(&quot;username&quot;, &quot;Player&quot; + userId);</span>
+<span class="nc" id="L172">                playerData = new OtherPlayerData(x, y, direction, username);</span>
+<span class="nc bnc" id="L173" title="All 2 branches missed.">                if (callback != null) {</span>
+<span class="nc" id="L174">                    callback.onPlayerJoined(userId, username);</span>
+                }
+<span class="nc" id="L176">                otherPlayersData.put(userId, playerData);</span>
+<span class="nc" id="L177">                Log.d(TAG, &quot;New player joined: &quot; + username + &quot; (ID: &quot; + userId + &quot;)&quot;);</span>
             }
 
             // Notify callback
-<span class="nc bnc" id="L133" title="All 2 branches missed.">            if (callback != null) {</span>
-<span class="nc" id="L134">                callback.onPlayerPositionUpdate(userId, x, y, direction);</span>
+<span class="nc bnc" id="L181" title="All 2 branches missed.">            if (callback != null) {</span>
+<span class="nc" id="L182">                callback.onPlayerPositionUpdate(userId, x, y, direction);</span>
             }
 
-<span class="nc" id="L137">            System.out.println(&quot;Player &quot; + userId + &quot; moved to: (&quot; + x + &quot;, &quot; + y + &quot;)&quot;);</span>
+<span class="nc" id="L185">            Log.d(TAG, &quot;Player &quot; + userId + &quot; moved to: (&quot; + x + &quot;, &quot; + y + &quot;)&quot;);</span>
 
-<span class="nc" id="L139">        } catch (Exception e) {</span>
-<span class="nc" id="L140">            System.err.println(&quot;Error handling movement update: &quot; + e.getMessage());</span>
-<span class="nc" id="L141">            e.printStackTrace();</span>
-<span class="nc" id="L142">        }</span>
-<span class="nc" id="L143">    }</span>
+<span class="nc" id="L187">        } catch (Exception e) {</span>
+<span class="nc" id="L188">            Log.e(TAG, &quot;Error handling movement update&quot;, e);</span>
+<span class="nc" id="L189">        }</span>
+<span class="nc" id="L190">    }</span>
 
     /**
-     * Handle new player joining the game
+     * Handle game started event
      */
-    private void handlePlayerJoined(JSONObject message) {
-        try {
-<span class="nc" id="L150">            Long userId = message.getLong(&quot;userId&quot;);</span>
-
-            // Don't add ourselves
-<span class="nc bnc" id="L153" title="All 2 branches missed.">            if (userId.equals(currentUserId)) {</span>
-<span class="nc" id="L154">                return;</span>
-            }
-
-<span class="nc" id="L157">            String characterDecal = message.optString(&quot;characterDecal&quot;, &quot;default&quot;);</span>
-
-<span class="nc" id="L159">            float x = 0, y = 0;</span>
-<span class="nc" id="L160">            int direction = 0;</span>
-
-<span class="nc bnc" id="L162" title="All 2 branches missed.">            if (message.has(&quot;position&quot;)) {</span>
-<span class="nc" id="L163">                JSONObject position = message.getJSONObject(&quot;position&quot;);</span>
-<span class="nc" id="L164">                x = (float) position.getDouble(&quot;x&quot;);</span>
-<span class="nc" id="L165">                y = (float) position.getDouble(&quot;y&quot;);</span>
-            }
-
-<span class="nc bnc" id="L168" title="All 2 branches missed.">            if (message.has(&quot;direction&quot;)) {</span>
-<span class="nc" id="L169">                direction = message.getInt(&quot;direction&quot;);</span>
-            }
-
-            // Store player data
-<span class="nc" id="L173">            OtherPlayerData playerData = new OtherPlayerData(x, y, direction, characterDecal);</span>
-<span class="nc" id="L174">            otherPlayersData.put(userId, playerData);</span>
-
-            // Notify callback
-<span class="nc bnc" id="L177" title="All 2 branches missed.">            if (callback != null) {</span>
-<span class="nc" id="L178">                callback.onPlayerJoined(userId, characterDecal);</span>
-            }
-
-<span class="nc" id="L181">            System.out.println(&quot;Player &quot; + userId + &quot; joined with character: &quot; + characterDecal);</span>
-
-<span class="nc" id="L183">        } catch (Exception e) {</span>
-<span class="nc" id="L184">            System.err.println(&quot;Error handling player joined: &quot; + e.getMessage());</span>
-<span class="nc" id="L185">            e.printStackTrace();</span>
-<span class="nc" id="L186">        }</span>
-<span class="nc" id="L187">    }</span>
+    private void handleGameStarted() {
+<span class="nc" id="L196">        Log.d(TAG, &quot;Game has started!&quot;);</span>
+<span class="nc bnc" id="L197" title="All 2 branches missed.">        if (callback != null) {</span>
+<span class="nc" id="L198">            callback.onGameStarted();</span>
+        }
+<span class="nc" id="L200">    }</span>
 
     /**
-     * Handle player leaving the game
+     * Handle game ended event
      */
-    private void handlePlayerLeft(JSONObject message) {
+    private void handleGameEnded(JSONObject message) {
         try {
-<span class="nc" id="L194">            Long userId = message.getLong(&quot;userId&quot;);</span>
+<span class="nc" id="L207">            String winnerId = message.optString(&quot;winnerId&quot;, null);</span>
+<span class="nc" id="L208">            JSONArray finalScores = message.optJSONArray(&quot;finalScores&quot;);</span>
 
-            // Remove player data
-<span class="nc" id="L197">            otherPlayersData.remove(userId);</span>
+<span class="nc" id="L210">            Log.d(TAG, &quot;Game ended. Winner: &quot; + winnerId);</span>
 
-            // Notify callback
-<span class="nc bnc" id="L200" title="All 2 branches missed.">            if (callback != null) {</span>
-<span class="nc" id="L201">                callback.onPlayerLeft(userId);</span>
+<span class="nc bnc" id="L212" title="All 2 branches missed.">            if (callback != null) {</span>
+<span class="nc" id="L213">                callback.onGameEnded(winnerId, finalScores);</span>
             }
 
-<span class="nc" id="L204">            System.out.println(&quot;Player &quot; + userId + &quot; left the game&quot;);</span>
+            // Clear player data
+<span class="nc" id="L217">            otherPlayersData.clear();</span>
 
-<span class="nc" id="L206">        } catch (Exception e) {</span>
-<span class="nc" id="L207">            System.err.println(&quot;Error handling player left: &quot; + e.getMessage());</span>
-<span class="nc" id="L208">            e.printStackTrace();</span>
-<span class="nc" id="L209">        }</span>
-<span class="nc" id="L210">    }</span>
+<span class="nc" id="L219">        } catch (Exception e) {</span>
+<span class="nc" id="L220">            Log.e(TAG, &quot;Error handling game ended&quot;, e);</span>
+<span class="nc" id="L221">        }</span>
+<span class="nc" id="L222">    }</span>
 
     /**
-     * Handle initial game state with all current players
+     * Handle tick updates with all player positions
      */
-    private void handleGameState(JSONObject message) {
+    private void handleTickUpdate(JSONObject message) {
         try {
-<span class="nc" id="L217">            JSONArray players = message.getJSONArray(&quot;players&quot;);</span>
+<span class="nc" id="L229">            int tick = message.getInt(&quot;tick&quot;);</span>
+<span class="nc" id="L230">            JSONArray players = message.getJSONArray(&quot;players&quot;);</span>
 
-<span class="nc bnc" id="L219" title="All 2 branches missed.">            for (int i = 0; i &lt; players.length(); i++) {</span>
-<span class="nc" id="L220">                JSONObject playerData = players.getJSONObject(i);</span>
-<span class="nc" id="L221">                Long userId = playerData.getLong(&quot;userId&quot;);</span>
+            // Update all players' data
+<span class="nc bnc" id="L233" title="All 2 branches missed.">            for (int i = 0; i &lt; players.length(); i++) {</span>
+<span class="nc" id="L234">                JSONObject playerObj = players.getJSONObject(i);</span>
+<span class="nc" id="L235">                Long userId = playerObj.getLong(&quot;id&quot;);</span>
 
                 // Skip current user
-<span class="nc bnc" id="L224" title="All 2 branches missed.">                if (userId.equals(currentUserId)) {</span>
-<span class="nc" id="L225">                    continue;</span>
+<span class="nc bnc" id="L238" title="All 2 branches missed.">                if (userId.equals(currentUserId)) {</span>
+<span class="nc" id="L239">                    continue;</span>
                 }
 
-<span class="nc" id="L228">                String characterDecal = playerData.optString(&quot;characterDecal&quot;, &quot;default&quot;);</span>
-<span class="nc" id="L229">                float x = 0, y = 0;</span>
-<span class="nc" id="L230">                int direction = 0;</span>
+<span class="nc" id="L242">                String username = playerObj.getString(&quot;username&quot;);</span>
+<span class="nc" id="L243">                JSONObject position = playerObj.getJSONObject(&quot;position&quot;);</span>
+<span class="nc" id="L244">                float x = (float) position.getDouble(&quot;x&quot;);</span>
+<span class="nc" id="L245">                float y = (float) position.getDouble(&quot;y&quot;);</span>
+<span class="nc" id="L246">                int hp = playerObj.getInt(&quot;hp&quot;);</span>
+<span class="nc" id="L247">                int xp = playerObj.getInt(&quot;xp&quot;);</span>
+<span class="nc" id="L248">                boolean alive = playerObj.getBoolean(&quot;alive&quot;);</span>
 
-<span class="nc bnc" id="L232" title="All 2 branches missed.">                if (playerData.has(&quot;position&quot;)) {</span>
-<span class="nc" id="L233">                    JSONObject position = playerData.getJSONObject(&quot;position&quot;);</span>
-<span class="nc" id="L234">                    x = (float) position.getDouble(&quot;x&quot;);</span>
-<span class="nc" id="L235">                    y = (float) position.getDouble(&quot;y&quot;);</span>
+<span class="nc" id="L250">                OtherPlayerData playerData = otherPlayersData.get(userId);</span>
+<span class="nc bnc" id="L251" title="All 2 branches missed.">                if (playerData == null) {</span>
+<span class="nc" id="L252">                    playerData = new OtherPlayerData(x, y, 0, username);</span>
+<span class="nc" id="L253">                    otherPlayersData.put(userId, playerData);</span>
                 }
 
-<span class="nc bnc" id="L238" title="All 2 branches missed.">                if (playerData.has(&quot;direction&quot;)) {</span>
-<span class="nc" id="L239">                    direction = playerData.getInt(&quot;direction&quot;);</span>
-                }
-
-                // Store player data
-<span class="nc" id="L243">                OtherPlayerData data = new OtherPlayerData(x, y, direction, characterDecal);</span>
-<span class="nc" id="L244">                otherPlayersData.put(userId, data);</span>
-
-                // Notify callback
-<span class="nc bnc" id="L247" title="All 2 branches missed.">                if (callback != null) {</span>
-<span class="nc" id="L248">                    callback.onPlayerJoined(userId, characterDecal);</span>
-                }
-
-<span class="nc" id="L251">                System.out.println(&quot;Loaded player &quot; + userId + &quot; at (&quot; + x + &quot;, &quot; + y + &quot;)&quot;);</span>
+<span class="nc" id="L256">                playerData.x = x;</span>
+<span class="nc" id="L257">                playerData.y = y;</span>
+<span class="nc" id="L258">                playerData.hp = hp;</span>
+<span class="nc" id="L259">                playerData.xp = xp;</span>
+<span class="nc" id="L260">                playerData.alive = alive;</span>
             }
 
-<span class="nc" id="L254">        } catch (Exception e) {</span>
-<span class="nc" id="L255">            System.err.println(&quot;Error handling game state: &quot; + e.getMessage());</span>
-<span class="nc" id="L256">            e.printStackTrace();</span>
-<span class="nc" id="L257">        }</span>
-<span class="nc" id="L258">    }</span>
+            // Notify callback
+<span class="nc bnc" id="L264" title="All 2 branches missed.">            if (callback != null) {</span>
+<span class="nc" id="L265">                callback.onTickUpdate(players);</span>
+            }
+
+<span class="nc" id="L268">        } catch (Exception e) {</span>
+<span class="nc" id="L269">            Log.e(TAG, &quot;Error handling tick update&quot;, e);</span>
+<span class="nc" id="L270">        }</span>
+<span class="nc" id="L271">    }</span>
+
+    /**
+     * Handle monster killed event
+     */
+    private void handleMonsterKilled(JSONObject message) {
+        try {
+<span class="nc" id="L278">            Long playerId = message.getLong(&quot;playerId&quot;);</span>
+<span class="nc" id="L279">            String monsterId = message.getString(&quot;monsterId&quot;);</span>
+<span class="nc" id="L280">            int xp = message.getInt(&quot;xp&quot;);</span>
+
+<span class="nc" id="L282">            Log.d(TAG, &quot;Player &quot; + playerId + &quot; killed monster &quot; + monsterId + &quot; for &quot; + xp + &quot; XP&quot;);</span>
+
+            // Update player XP if it's another player
+<span class="nc bnc" id="L285" title="All 2 branches missed.">            if (!playerId.equals(currentUserId)) {</span>
+<span class="nc" id="L286">                OtherPlayerData playerData = otherPlayersData.get(playerId);</span>
+<span class="nc bnc" id="L287" title="All 2 branches missed.">                if (playerData != null) {</span>
+<span class="nc" id="L288">                    playerData.xp += xp;</span>
+                }
+            }
+
+<span class="nc bnc" id="L292" title="All 2 branches missed.">            if (callback != null) {</span>
+<span class="nc" id="L293">                callback.onMonsterKilled(playerId, monsterId, xp);</span>
+            }
+
+<span class="nc" id="L296">        } catch (Exception e) {</span>
+<span class="nc" id="L297">            Log.e(TAG, &quot;Error handling monster killed&quot;, e);</span>
+<span class="nc" id="L298">        }</span>
+<span class="nc" id="L299">    }</span>
+
+    /**
+     * Handle monster damaged event
+     */
+    private void handleMonsterDamaged(JSONObject message) {
+        try {
+<span class="nc" id="L306">            Long playerId = message.getLong(&quot;playerId&quot;);</span>
+<span class="nc" id="L307">            String monsterId = message.getString(&quot;monsterId&quot;);</span>
+<span class="nc" id="L308">            int damage = message.getInt(&quot;damage&quot;);</span>
+<span class="nc" id="L309">            int health = message.getInt(&quot;health&quot;);</span>
+
+<span class="nc" id="L311">            Log.d(TAG, &quot;Player &quot; + playerId + &quot; damaged monster &quot; + monsterId);</span>
+
+<span class="nc bnc" id="L313" title="All 2 branches missed.">            if (callback != null) {</span>
+<span class="nc" id="L314">                callback.onMonsterDamaged(playerId, monsterId, damage, health);</span>
+            }
+
+<span class="nc" id="L317">        } catch (Exception e) {</span>
+<span class="nc" id="L318">            Log.e(TAG, &quot;Error handling monster damaged&quot;, e);</span>
+<span class="nc" id="L319">        }</span>
+<span class="nc" id="L320">    }</span>
+
+    /**
+     * Handle player attack event (swing attempt, hit or miss)
+     */
+    private void handlePlayerAttack(JSONObject message) {
+        try {
+<span class="nc" id="L327">            Long attackerId = message.getLong(&quot;attackerId&quot;);</span>
+<span class="nc" id="L328">            Long targetId = message.getLong(&quot;targetId&quot;);</span>
+
+<span class="nc" id="L330">            Log.d(TAG, &quot;Player &quot; + attackerId + &quot; attacked player &quot; + targetId);</span>
+
+<span class="nc bnc" id="L332" title="All 2 branches missed.">            if (callback != null) {</span>
+<span class="nc" id="L333">                callback.onPlayerAttack(attackerId, targetId);</span>
+            }
+
+<span class="nc" id="L336">        } catch (Exception e) {</span>
+<span class="nc" id="L337">            Log.e(TAG, &quot;Error handling player attack&quot;, e);</span>
+<span class="nc" id="L338">        }</span>
+<span class="nc" id="L339">    }</span>
+
+    /**
+     * Handle player attack miss event
+     */
+    private void handlePlayerAttackMiss(JSONObject message) {
+        try {
+<span class="nc" id="L346">            Long attackerId = message.getLong(&quot;attackerId&quot;);</span>
+<span class="nc" id="L347">            Long targetId = message.getLong(&quot;targetId&quot;);</span>
+
+<span class="nc" id="L349">            Log.d(TAG, &quot;Player &quot; + attackerId + &quot; missed attack on player &quot; + targetId);</span>
+
+<span class="nc bnc" id="L351" title="All 2 branches missed.">            if (callback != null) {</span>
+<span class="nc" id="L352">                callback.onPlayerAttackMiss(attackerId, targetId);</span>
+            }
+
+<span class="nc" id="L355">        } catch (Exception e) {</span>
+<span class="nc" id="L356">            Log.e(TAG, &quot;Error handling player attack miss&quot;, e);</span>
+<span class="nc" id="L357">        }</span>
+<span class="nc" id="L358">    }</span>
+
+    /**
+     * Handle player damaged event
+     */
+    private void handlePlayerDamaged(JSONObject message) {
+        try {
+<span class="nc" id="L365">            Long attackerId = message.getLong(&quot;attackerId&quot;);</span>
+<span class="nc" id="L366">            Long targetId = message.getLong(&quot;targetId&quot;);</span>
+<span class="nc" id="L367">            int damage = message.getInt(&quot;damage&quot;);</span>
+<span class="nc" id="L368">            int remainingHp = message.getInt(&quot;remainingHp&quot;);</span>
+
+<span class="nc" id="L370">            Log.d(TAG, &quot;Player &quot; + targetId + &quot; took &quot; + damage + &quot; damage from player &quot; +</span>
+                    attackerId + &quot; (HP remaining: &quot; + remainingHp + &quot;)&quot;);
+
+            // Update player HP
+<span class="nc bnc" id="L374" title="All 2 branches missed.">            if (!targetId.equals(currentUserId)) {</span>
+<span class="nc" id="L375">                OtherPlayerData playerData = otherPlayersData.get(targetId);</span>
+<span class="nc bnc" id="L376" title="All 2 branches missed.">                if (playerData != null) {</span>
+<span class="nc" id="L377">                    playerData.hp = remainingHp;</span>
+                }
+            }
+
+<span class="nc bnc" id="L381" title="All 2 branches missed.">            if (callback != null) {</span>
+<span class="nc" id="L382">                callback.onPlayerDamaged(attackerId, targetId, damage, remainingHp);</span>
+            }
+
+<span class="nc" id="L385">        } catch (Exception e) {</span>
+<span class="nc" id="L386">            Log.e(TAG, &quot;Error handling player damaged&quot;, e);</span>
+<span class="nc" id="L387">        }</span>
+<span class="nc" id="L388">    }</span>
+
+    /**
+     * Handle player killed event
+     */
+    private void handlePlayerKilled(JSONObject message) {
+        try {
+<span class="nc" id="L395">            Long attackerId = message.getLong(&quot;attackerId&quot;);</span>
+<span class="nc" id="L396">            Long targetId = message.getLong(&quot;targetId&quot;);</span>
+<span class="nc" id="L397">            int xp = message.getInt(&quot;xp&quot;);</span>
+
+<span class="nc" id="L399">            Log.d(TAG, &quot;Player &quot; + attackerId + &quot; killed player &quot; + targetId + &quot; for &quot; + xp + &quot; XP&quot;);</span>
+
+            // Update attacker XP if it's another player
+<span class="nc bnc" id="L402" title="All 2 branches missed.">            if (!attackerId.equals(currentUserId)) {</span>
+<span class="nc" id="L403">                OtherPlayerData attackerData = otherPlayersData.get(attackerId);</span>
+<span class="nc bnc" id="L404" title="All 2 branches missed.">                if (attackerData != null) {</span>
+<span class="nc" id="L405">                    attackerData.xp += xp;</span>
+                }
+            }
+
+            // Update target status
+<span class="nc bnc" id="L410" title="All 2 branches missed.">            if (!targetId.equals(currentUserId)) {</span>
+<span class="nc" id="L411">                OtherPlayerData targetData = otherPlayersData.get(targetId);</span>
+<span class="nc bnc" id="L412" title="All 2 branches missed.">                if (targetData != null) {</span>
+<span class="nc" id="L413">                    targetData.alive = false;</span>
+<span class="nc" id="L414">                    targetData.hp = 0;</span>
+                }
+            }
+
+<span class="nc bnc" id="L418" title="All 2 branches missed.">            if (callback != null) {</span>
+<span class="nc" id="L419">                callback.onPlayerKilled(attackerId, targetId, xp);</span>
+            }
+
+<span class="nc" id="L422">        } catch (Exception e) {</span>
+<span class="nc" id="L423">            Log.e(TAG, &quot;Error handling player killed&quot;, e);</span>
+<span class="nc" id="L424">        }</span>
+<span class="nc" id="L425">    }</span>
+
+    /**
+     * Handle chest opened event
+     */
+    private void handleChestOpened(JSONObject message) {
+        try {
+<span class="nc" id="L432">            Long playerId = message.getLong(&quot;playerId&quot;);</span>
+<span class="nc" id="L433">            String chestId = message.getString(&quot;chestId&quot;);</span>
+<span class="nc" id="L434">            int xp = message.getInt(&quot;xp&quot;);</span>
+<span class="nc" id="L435">            boolean mainChest = message.getBoolean(&quot;mainChest&quot;);</span>
+
+<span class="nc" id="L437">            Log.d(TAG, &quot;Player &quot; + playerId + &quot; opened chest &quot; + chestId + &quot; (&quot; +</span>
+<span class="nc bnc" id="L438" title="All 2 branches missed.">                    (mainChest ? &quot;MAIN&quot; : &quot;regular&quot;) + &quot;) for &quot; + xp + &quot; XP&quot;);</span>
+
+            // Update player XP if it's another player
+<span class="nc bnc" id="L441" title="All 2 branches missed.">            if (!playerId.equals(currentUserId)) {</span>
+<span class="nc" id="L442">                OtherPlayerData playerData = otherPlayersData.get(playerId);</span>
+<span class="nc bnc" id="L443" title="All 2 branches missed.">                if (playerData != null) {</span>
+<span class="nc" id="L444">                    playerData.xp += xp;</span>
+                }
+            }
+
+<span class="nc bnc" id="L448" title="All 2 branches missed.">            if (callback != null) {</span>
+<span class="nc" id="L449">                callback.onChestOpened(playerId, chestId, xp, mainChest);</span>
+            }
+
+<span class="nc" id="L452">        } catch (Exception e) {</span>
+<span class="nc" id="L453">            Log.e(TAG, &quot;Error handling chest opened&quot;, e);</span>
+<span class="nc" id="L454">        }</span>
+<span class="nc" id="L455">    }</span>
 
     @Override
     public void onWebSocketClose(int code, String reason, boolean remote) {
-<span class="nc" id="L262">        System.out.println(&quot;WebSocket closed: &quot; + reason);</span>
-<span class="nc" id="L263">        otherPlayersData.clear();</span>
-<span class="nc" id="L264">    }</span>
+<span class="nc" id="L459">        Log.d(TAG, &quot;WebSocket closed: &quot; + reason);</span>
+<span class="nc" id="L460">        otherPlayersData.clear();</span>
+<span class="nc" id="L461">    }</span>
 
     @Override
     public void onWebSocketError(Exception ex) {
-<span class="nc" id="L268">        System.err.println(&quot;WebSocket error: &quot; + ex.getMessage());</span>
-<span class="nc" id="L269">        ex.printStackTrace();</span>
-<span class="nc" id="L270">    }</span>
+<span class="nc" id="L465">        Log.e(TAG, &quot;WebSocket error&quot;, ex);</span>
+<span class="nc" id="L466">    }</span>
 
     /**
      * Clean up resources
      */
     public void cleanup() {
-<span class="nc" id="L276">        otherPlayersData.clear();</span>
-<span class="nc" id="L277">        callback = null;</span>
-<span class="nc" id="L278">    }</span>
+<span class="nc" id="L472">        otherPlayersData.clear();</span>
+<span class="nc" id="L473">        callback = null;</span>
+<span class="nc" id="L474">    }</span>
+
+    public void fart(){
+<span class="nc" id="L477">        System.out.println(&quot;fart&quot;);</span>
+<span class="nc" id="L478">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

@@ -1,103 +1,308 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>otherPlayerCharacter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.gameEngine.entities</a> &gt; <span class="el_source">otherPlayerCharacter.java</span></div><h1>otherPlayerCharacter.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.gameEngine.entities;
 
 import android.graphics.PointF;
+import android.graphics.RectF;
+import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 
-/**
- * Class for the other players in the game
- */
 public class otherPlayerCharacter extends Characters {
 
-    private float targetX;
-    private float targetY;
-    private int targetDirection;
-    private Long userId;
+    // Attack state
+<span class="nc" id="L10">    private boolean isAttacking = false;</span>
+<span class="nc" id="L11">    private long attackStartTime = 0;</span>
+    private static final long ATTACK_DURATION = 300; // ms (same as your attack animation)
+
+    // HP and alive tracking
+<span class="nc" id="L15">    private int hp = 100;</span>
+<span class="nc" id="L16">    private int maxHp = 100;</span>
+<span class="nc" id="L17">    private boolean alive = true; // Add explicit alive flag (separate from HP check)</span>
+
+    public otherPlayerCharacter(PointF pos, GameCharacters gameCharTypes){
+<span class="nc" id="L20">        super(pos, GameCharacters.OTHER_PLAYER);</span>
+<span class="nc" id="L21">    }</span>
+
+    public void update(double delta){
+<span class="nc" id="L24">        updateMove(delta);</span>
+<span class="nc" id="L25">        updateAnimation();</span>
+<span class="nc" id="L26">    }</span>
+
+    private void updateMove(double delta) {
+        // Movement logic if needed
+<span class="nc" id="L30">    }</span>
+
+    // ========================================================================
+    // ATTACK METHODS
+    // ========================================================================
 
     /**
-     * gathers userID information
-     * @param pos
-     * @param gameCharTypes
-     * @param userId
+     * Start an attack animation
      */
-    public otherPlayerCharacter(PointF pos, GameCharacters gameCharTypes, Long userId) {
-<span class="nc" id="L22">        super(pos, gameCharTypes);</span>
-<span class="nc" id="L23">        this.userId = userId;</span>
-<span class="nc" id="L24">        this.targetX = pos.x;</span>
-<span class="nc" id="L25">        this.targetY = pos.y;</span>
-<span class="nc" id="L26">        this.targetDirection = 0;</span>
-<span class="nc" id="L27">    }</span>
+    public void startAttack() {
+<span class="nc" id="L40">        isAttacking = true;</span>
+<span class="nc" id="L41">        attackStartTime = System.currentTimeMillis();</span>
+<span class="nc" id="L42">    }</span>
 
     /**
-     * Updates position from websocket data
+     * Check if player is currently attacking
+     * Automatically clears after ATTACK_DURATION
      */
-    public void updateFromNetwork(float x, float y, int direction) {
-<span class="nc" id="L33">        this.targetX = x;</span>
-<span class="nc" id="L34">        this.targetY = y;</span>
-<span class="nc" id="L35">        this.targetDirection = direction;</span>
-<span class="nc" id="L36">        setFaceDir(direction);</span>
-<span class="nc" id="L37">    }</span>
+    public boolean isCurrentlyAttacking() {
+<span class="nc bnc" id="L49" title="All 2 branches missed.">        if (!isAttacking) return false;</span>
+
+<span class="nc" id="L51">        long elapsed = System.currentTimeMillis() - attackStartTime;</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">        if (elapsed &gt; ATTACK_DURATION) {</span>
+<span class="nc" id="L53">            isAttacking = false;</span>
+<span class="nc" id="L54">            return false;</span>
+        }
+<span class="nc" id="L56">        return true;</span>
+    }
 
     /**
-     * Set position directly (for teleporting/spawning)
+     * Get the weapon hitbox for this player (in world coordinates)
+     */
+    public RectF getWeaponHitbox() {
+<span class="nc" id="L63">        PointF pos = getWeaponPosition();</span>
+<span class="nc" id="L64">        float width = getWeaponWidth();</span>
+<span class="nc" id="L65">        float height = getWeaponHeight();</span>
+
+<span class="nc" id="L67">        return new RectF(pos.x, pos.y, pos.x + width, pos.y + height);</span>
+    }
+
+    /**
+     * Calculate weapon position based on facing direction
+     */
+    private PointF getWeaponPosition() {
+<span class="nc" id="L74">        float weaponHeight = Weapons.BIG_SWORD.getHeight();</span>
+<span class="nc" id="L75">        float weaponWidth = Weapons.BIG_SWORD.getWidth();</span>
+
+<span class="nc bnc" id="L77" title="All 5 branches missed.">        return switch(faceDir) {</span>
+            case GameConstants.Face_dir.UP -&gt;
+<span class="nc" id="L79">                    new PointF(hitbox.left, hitbox.top - weaponHeight);</span>
+
+            case GameConstants.Face_dir.DOWN -&gt;
+<span class="nc" id="L82">                    new PointF(hitbox.left + 2.5f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER,</span>
+                            hitbox.bottom);
+
+            case GameConstants.Face_dir.LEFT -&gt;
+<span class="nc" id="L86">                    new PointF(hitbox.left - weaponHeight,</span>
+                            hitbox.bottom - weaponWidth - 0.75f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER);
+
+            case GameConstants.Face_dir.RIGHT -&gt;
+<span class="nc" id="L90">                    new PointF(hitbox.right,</span>
+                            hitbox.bottom - weaponWidth - 0.75f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER);
+
+<span class="nc" id="L93">            default -&gt; new PointF(hitbox.left, hitbox.top);</span>
+        };
+    }
+
+    /**
+     * Get weapon width based on direction
+     */
+    private float getWeaponWidth() {
+<span class="nc bnc" id="L101" title="All 3 branches missed.">        return switch(faceDir) {</span>
+            case GameConstants.Face_dir.UP, GameConstants.Face_dir.DOWN -&gt;
+<span class="nc" id="L103">                    Weapons.BIG_SWORD.getHeight();</span>
+            case GameConstants.Face_dir.LEFT, GameConstants.Face_dir.RIGHT -&gt;
+<span class="nc" id="L105">                    Weapons.BIG_SWORD.getWidth();</span>
+<span class="nc" id="L106">            default -&gt; Weapons.BIG_SWORD.getWidth();</span>
+        };
+    }
+
+    /**
+     * Get weapon height based on direction
+     */
+    private float getWeaponHeight() {
+<span class="nc bnc" id="L114" title="All 3 branches missed.">        return switch(faceDir) {</span>
+            case GameConstants.Face_dir.LEFT, GameConstants.Face_dir.RIGHT -&gt;
+<span class="nc" id="L116">                    Weapons.BIG_SWORD.getHeight();</span>
+            case GameConstants.Face_dir.UP, GameConstants.Face_dir.DOWN -&gt;
+<span class="nc" id="L118">                    Weapons.BIG_SWORD.getWidth();</span>
+<span class="nc" id="L119">            default -&gt; Weapons.BIG_SWORD.getHeight();</span>
+        };
+    }
+
+    /**
+     * Get weapon rotation angle for rendering
+     */
+    public float getWeaponRotation() {
+<span class="nc bnc" id="L127" title="All 4 branches missed.">        return switch(faceDir) {</span>
+<span class="nc" id="L128">            case GameConstants.Face_dir.RIGHT -&gt; 90;</span>
+<span class="nc" id="L129">            case GameConstants.Face_dir.DOWN -&gt; 180;</span>
+<span class="nc" id="L130">            case GameConstants.Face_dir.LEFT -&gt; 270;</span>
+<span class="nc" id="L131">            default -&gt; 0; // UP</span>
+        };
+    }
+
+    /**
+     * Get weapon draw offset for fine-tuning sprite position
+     */
+    public PointF getWeaponDrawOffset() {
+<span class="nc bnc" id="L139" title="All 5 branches missed.">        return switch(faceDir) {</span>
+<span class="nc" id="L140">            case GameConstants.Face_dir.UP -&gt; new PointF(0, 0);</span>
+<span class="nc" id="L141">            case GameConstants.Face_dir.DOWN -&gt; new PointF(0, 0);</span>
+            case GameConstants.Face_dir.LEFT -&gt;
+<span class="nc" id="L143">                    new PointF(Weapons.BIG_SWORD.getWidth()/2,</span>
+<span class="nc" id="L144">                            -1 * (Weapons.BIG_SWORD.getHeight() / 3));</span>
+            case GameConstants.Face_dir.RIGHT -&gt;
+<span class="nc" id="L146">                    new PointF(Weapons.BIG_SWORD.getWidth()/2,</span>
+<span class="nc" id="L147">                            -1 * (Weapons.BIG_SWORD.getHeight() / 3));</span>
+<span class="nc" id="L148">            default -&gt; new PointF(0, 0);</span>
+        };
+    }
+
+    // ========================================================================
+    // POSITION METHODS
+    // ========================================================================
+
+    /**
+     * Updates position and hitbox together to maintain consistency
      */
     public void setPosition(float x, float y) {
-<span class="nc" id="L43">        this.targetX = x;</span>
-<span class="nc" id="L44">        this.targetY = y;</span>
-        // Update hitbox position if needed
-<span class="nc bnc" id="L46" title="All 2 branches missed.">        if (getHitbox() != null) {</span>
-<span class="nc" id="L47">            float offsetX = x - getHitbox().left;</span>
-<span class="nc" id="L48">            float offsetY = y - getHitbox().top;</span>
-<span class="nc" id="L49">            getHitbox().offset(offsetX, offsetY);</span>
-        }
-<span class="nc" id="L51">    }</span>
+<span class="nc" id="L160">        float width = hitbox.width();</span>
+<span class="nc" id="L161">        float height = hitbox.height();</span>
+<span class="nc" id="L162">        hitbox.set(x, y, x + width, y + height);</span>
+<span class="nc" id="L163">    }</span>
 
     /**
-     * updates the players accordingly
-     * @param delta
+     * Updates position using PointF
      */
-    public void update(double delta) {
-        // Interpolate towards target position for smooth movement
-<span class="nc" id="L59">        smoothMove(delta);</span>
-<span class="nc" id="L60">        updateMove(delta);</span>
-<span class="nc" id="L61">        updateAnimation();</span>
-<span class="nc" id="L62">    }</span>
+    public void setPosition(PointF pos) {
+<span class="nc" id="L169">        setPosition(pos.x, pos.y);</span>
+<span class="nc" id="L170">    }</span>
 
     /**
-     * Smooth interpolation to target position
+     * Get the world-space hitbox (without camera offset)
      */
-    private void smoothMove(double delta) {
-<span class="nc bnc" id="L68" title="All 2 branches missed.">        if (getHitbox() == null) return;</span>
-
-<span class="nc" id="L70">        float currentX = getHitbox().left;</span>
-<span class="nc" id="L71">        float currentY = getHitbox().top;</span>
-
-<span class="nc" id="L73">        float dx = targetX - currentX;</span>
-<span class="nc" id="L74">        float dy = targetY - currentY;</span>
-
-        // Interpolation factor (adjust for smoother/snappier movement)
-<span class="nc" id="L77">        float lerpFactor = (float)(delta * 5.0); // Adjust multiplier as needed</span>
-
-<span class="nc bnc" id="L79" title="All 4 branches missed.">        if (Math.abs(dx) &gt; 0.5f || Math.abs(dy) &gt; 0.5f) {</span>
-<span class="nc" id="L80">            float moveX = dx * lerpFactor;</span>
-<span class="nc" id="L81">            float moveY = dy * lerpFactor;</span>
-<span class="nc" id="L82">            getHitbox().offset(moveX, moveY);</span>
-        }
-<span class="nc" id="L84">    }</span>
-
-    /**
-     * Will become new reciever of the other players movement
-     * @param delta
-     */
-    private void updateMove(double delta) {
-        // Additional movement logic if needed
-        // The network position updates are handled in smoothMove()
-<span class="nc" id="L93">    }</span>
-
-    /**
-     * Getter for the userID
-     * @return
-     */
-    public Long getUserId() {
-<span class="nc" id="L100">        return userId;</span>
+    public RectF getWorldHitbox() {
+<span class="nc" id="L176">        return new RectF(hitbox);</span>
     }
+
+    /**
+     * Get the screen-space hitbox (with camera offset applied)
+     */
+    public RectF getScreenHitbox(float cameraX, float cameraY) {
+<span class="nc" id="L183">        return new RectF(</span>
+                hitbox.left + cameraX,
+                hitbox.top + cameraY,
+                hitbox.right + cameraX,
+                hitbox.bottom + cameraY
+        );
+    }
+
+    /**
+     * Get position X
+     */
+    public float getPosX() {
+<span class="nc" id="L195">        return hitbox.left;</span>
+    }
+
+    /**
+     * Get position Y
+     */
+    public float getPosY() {
+<span class="nc" id="L202">        return hitbox.top;</span>
+    }
+
+    // ========================================================================
+    // HEALTH &amp; ALIVE METHODS
+    // ========================================================================
+
+    /**
+     * Get current HP
+     */
+    public int getHp() {
+<span class="nc" id="L213">        return hp;</span>
+    }
+
+    /**
+     * Set HP (clamped between 0 and maxHp)
+     */
+    public void setHp(int hp) {
+<span class="nc" id="L220">        this.hp = Math.max(0, Math.min(hp, maxHp));</span>
+
+        // Automatically mark as dead if HP reaches 0
+<span class="nc bnc" id="L223" title="All 2 branches missed.">        if (this.hp == 0) {</span>
+<span class="nc" id="L224">            this.alive = false;</span>
+        }
+<span class="nc" id="L226">    }</span>
+
+    /**
+     * Take damage (alternative to setHp)
+     */
+    public void takeDamage(int damage) {
+<span class="nc" id="L232">        setHp(hp - damage);</span>
+<span class="nc" id="L233">    }</span>
+
+    /**
+     * Heal player
+     */
+    public void heal(int amount) {
+<span class="nc" id="L239">        setHp(hp + amount);</span>
+<span class="nc" id="L240">    }</span>
+
+    /**
+     * Get max HP
+     */
+    public int getMaxHp() {
+<span class="nc" id="L246">        return maxHp;</span>
+    }
+
+    /**
+     * Check if alive
+     */
+    public boolean isAlive() {
+<span class="nc" id="L253">        return alive;</span>
+    }
+
+    /**
+     * Set alive state (called when backend confirms player death)
+     */
+    public void setAlive(boolean alive) {
+<span class="nc" id="L260">        this.alive = alive;</span>
+
+        // If marked as dead, set HP to 0
+<span class="nc bnc" id="L263" title="All 2 branches missed.">        if (!alive) {</span>
+<span class="nc" id="L264">            this.hp = 0;</span>
+        }
+<span class="nc" id="L266">    }</span>
+
+    /**
+     * Kill this player (set HP to 0 and alive to false)
+     */
+    public void kill() {
+<span class="nc" id="L272">        this.hp = 0;</span>
+<span class="nc" id="L273">        this.alive = false;</span>
+<span class="nc" id="L274">    }</span>
+
+    /**
+     * Respawn player (reset HP and alive status)
+     */
+    public void respawn() {
+<span class="nc" id="L280">        this.hp = maxHp;</span>
+<span class="nc" id="L281">        this.alive = true;</span>
+<span class="nc" id="L282">    }</span>
+
+    // ========================================================================
+    // ANIMATION HELPERS
+    // ========================================================================
+
+    /**
+     * Get the animation index for rendering
+     * Returns attack frame if attacking, otherwise normal animation
+     */
+    public int getAnimationIndex() {
+<span class="nc bnc" id="L293" title="All 2 branches missed.">        if (isCurrentlyAttacking()) {</span>
+<span class="nc" id="L294">            return 4; // Attack animation frame</span>
+        }
+<span class="nc" id="L296">        return super.getAnimationIndex();</span>
+    }
+
+    /**
+     * Start death animation (optional - for visual effects)
+     */
+    public void startDeathAnimation() {
+<span class="nc" id="L303">        alive = false;</span>
+        // TODO: You could add a death animation state here if you want
+        // For example: deathAnimationStartTime = System.currentTimeMillis();
+<span class="nc" id="L306">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

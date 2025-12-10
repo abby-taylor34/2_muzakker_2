@@ -1,15 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MainActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.userInterface</a> &gt; <span class="el_source">MainActivity.java</span></div><h1>MainActivity.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.userInterface;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 
+import com.android.volley.Request;
+import com.android.volley.toolbox.StringRequest;
+
 import cs.mimicry.mimicryfrontend.R;
+import cs.mimicry.mimicryfrontend.userInterface.LoginSignup.LoginActivity;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications.NotificationsWebSocketManager;
 import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
 import cs.mimicry.mimicryfrontend.userInterface.Lobbies.CreateLobbyActivity;
 import cs.mimicry.mimicryfrontend.userInterface.Lobbies.publicLobbyActivity;
@@ -19,13 +26,15 @@ import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Profile.ProfileActiv
 /**
  * Activity of the main screen where the game is coming from
  */
-<span class="fc" id="L22">public class MainActivity extends AppCompatActivity {</span>
+<span class="fc" id="L29">public class MainActivity extends AppCompatActivity {</span>
 
     private Button start_button;
     private Button bestiary_button;
 
     private Button my_account_button;
     private Button create_lobby_button;
+
+    private Button logout_button;
 
     /**
      *
@@ -36,35 +45,37 @@ import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Profile.ProfileActiv
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-<span class="fc" id="L39">        super.onCreate(savedInstanceState);</span>
-<span class="fc" id="L40">        EdgeToEdge.enable(this);</span>
-<span class="fc" id="L41">        setContentView(R.layout.activity_main);</span>
-<span class="fc" id="L42">        Intent userIntent = getIntent();</span>
-<span class="fc" id="L43">        UserModel userModel = (UserModel) userIntent.getParcelableExtra(&quot;UserInfoToStart&quot;);</span>
+<span class="fc" id="L48">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L49">        EdgeToEdge.enable(this);</span>
+<span class="fc" id="L50">        setContentView(R.layout.activity_main);</span>
+<span class="fc" id="L51">        Intent userIntent = getIntent();</span>
+<span class="fc" id="L52">        UserModel userModel = (UserModel) userIntent.getParcelableExtra(&quot;UserInfoToStart&quot;);</span>
         //setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
 
-<span class="fc" id="L46">        start_button = findViewById(R.id.start_button_main);</span>
+<span class="fc" id="L55">        start_button = findViewById(R.id.start_button_main);</span>
 
-<span class="fc" id="L48">        bestiary_button = findViewById(R.id.bestiary_button);</span>
+<span class="fc" id="L57">        bestiary_button = findViewById(R.id.bestiary_button);</span>
 
-<span class="fc" id="L50">        my_account_button = findViewById(R.id.my_account_btn);</span>
+<span class="fc" id="L59">        my_account_button = findViewById(R.id.my_account_btn);</span>
 
-<span class="fc" id="L52">        create_lobby_button = findViewById(R.id.create_lobby_button);</span>
+<span class="fc" id="L61">        create_lobby_button = findViewById(R.id.create_lobby_button);</span>
 
-<span class="fc" id="L54">        start_button.setOnClickListener(new View.OnClickListener() {</span>
+<span class="fc" id="L63">        logout_button = findViewById(R.id.logout_button);</span>
+
+<span class="fc" id="L65">        start_button.setOnClickListener(new View.OnClickListener() {</span>
             /**
              * Sends the info over to publicLobbyActivity
              * @param v The view that was clicked.
              */
             @Override
             public void onClick(View v) {
-<span class="nc" id="L61">                Intent intent = new Intent(MainActivity.this, publicLobbyActivity.class);</span>
-<span class="nc" id="L62">                intent.putExtra(&quot;StartPageToPublicJoin&quot;, userModel);</span>
-<span class="nc" id="L63">                startActivity(intent);</span>
-<span class="nc" id="L64">            }</span>
+<span class="nc" id="L72">                Intent intent = new Intent(MainActivity.this, publicLobbyActivity.class);</span>
+<span class="nc" id="L73">                intent.putExtra(&quot;StartPageToPublicJoin&quot;, userModel);</span>
+<span class="nc" id="L74">                startActivity(intent);</span>
+<span class="nc" id="L75">            }</span>
         });
 
-<span class="fc" id="L67">        my_account_button.setOnClickListener(new View.OnClickListener() {</span>
+<span class="fc" id="L78">        my_account_button.setOnClickListener(new View.OnClickListener() {</span>
 
             /**
              * Sets the view over to ProfileActivity
@@ -73,13 +84,13 @@ import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Profile.ProfileActiv
             @Override
             public void onClick(View v) {
                 //start_button.setText(user.getUsername()); //For testing
-<span class="fc" id="L76">                Intent intent = new Intent(MainActivity.this, ProfileActivity.class);</span>
-<span class="fc" id="L77">                intent.putExtra(&quot;UserInfoToProfile&quot;, userModel); //Here we get the user info so that we don't have</span>
-<span class="fc" id="L78">                startActivity(intent);                         //to continuously call get functions for user info</span>
-<span class="fc" id="L79">            }</span>
+<span class="fc" id="L87">                Intent intent = new Intent(MainActivity.this, ProfileActivity.class);</span>
+<span class="fc" id="L88">                intent.putExtra(&quot;UserInfoToProfile&quot;, userModel); //Here we get the user info so that we don't have</span>
+<span class="fc" id="L89">                startActivity(intent);                         //to continuously call get functions for user info</span>
+<span class="fc" id="L90">            }</span>
         });
 
-<span class="fc" id="L82">        bestiary_button.setOnClickListener(new View.OnClickListener() {</span>
+<span class="fc" id="L93">        bestiary_button.setOnClickListener(new View.OnClickListener() {</span>
 
             /**
              * Sets profile over to Bestiary
@@ -87,27 +98,72 @@ import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Profile.ProfileActiv
              */
             @Override
             public void onClick(View v) {
-<span class="fc" id="L90">                Intent userIntent = getIntent();</span>
-<span class="fc" id="L91">                UserModel userModel = (UserModel) userIntent.getParcelableExtra(&quot;UserInfoToStart&quot;);</span>
-<span class="fc" id="L92">                Intent intent = new Intent(MainActivity.this, BestiaryActivity.class);</span>
-<span class="fc" id="L93">                intent.putExtra(&quot;UserInfoToBestiary&quot;, userModel);</span>
-<span class="fc" id="L94">                startActivity(intent);</span>
-<span class="fc" id="L95">            }</span>
+<span class="fc" id="L101">                Intent userIntent = getIntent();</span>
+<span class="fc" id="L102">                UserModel userModel = (UserModel) userIntent.getParcelableExtra(&quot;UserInfoToStart&quot;);</span>
+<span class="fc" id="L103">                Intent intent = new Intent(MainActivity.this, BestiaryActivity.class);</span>
+<span class="fc" id="L104">                intent.putExtra(&quot;UserInfoToBestiary&quot;, userModel);</span>
+<span class="fc" id="L105">                startActivity(intent);</span>
+<span class="fc" id="L106">            }</span>
         });
 
-<span class="fc" id="L98">        create_lobby_button.setOnClickListener(new View.OnClickListener() {</span>
+<span class="fc" id="L109">        create_lobby_button.setOnClickListener(new View.OnClickListener() {</span>
             /**
              * Sets the view over to CreateLobbyActivity
              * @param v The view that was clicked.
              */
             @Override
             public void onClick(View v) {
-<span class="fc" id="L105">                Intent intent = new Intent(MainActivity.this, CreateLobbyActivity.class);</span>
-<span class="fc" id="L106">                intent.putExtra(&quot;startPageToCreateLobby&quot;, userModel);</span>
-<span class="fc" id="L107">                startActivity(intent);</span>
-<span class="fc" id="L108">            }</span>
+<span class="fc" id="L116">                Intent intent = new Intent(MainActivity.this, CreateLobbyActivity.class);</span>
+<span class="fc" id="L117">                intent.putExtra(&quot;startPageToCreateLobby&quot;, userModel);</span>
+<span class="fc" id="L118">                startActivity(intent);</span>
+<span class="fc" id="L119">            }</span>
         });
 
-<span class="fc" id="L111">    }</span>
+        // button to send user back to login screen
+<span class="fc" id="L123">        logout_button.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L124">            new AlertDialog.Builder(this)</span>
+<span class="fc" id="L125">                    .setTitle(&quot;Logout?&quot;)</span>
+<span class="fc" id="L126">                    .setMessage(&quot;Return to login.&quot;)</span>
+<span class="fc" id="L127">                    .setPositiveButton(&quot;Logout&quot;, (dialog, which) -&gt; {</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">                        if (userModel != null) {</span>
+<span class="fc" id="L129">                            updateUserStatus(userModel);</span>
+                        }
+<span class="fc" id="L131">                        NotificationsWebSocketManager.getInstance().resetNotificationsWebSocketManager();</span>
+<span class="fc" id="L132">                        Intent intent = new Intent(MainActivity.this, LoginActivity.class);</span>
+<span class="fc" id="L133">                        startActivity(intent);</span>
+<span class="fc" id="L134">                    })</span>
+<span class="pc" id="L135">                    .setNegativeButton(&quot;Cancel&quot;, (dialog, which) -&gt; dialog.dismiss())</span>
+<span class="fc" id="L136">                    .show();</span>
+
+<span class="fc" id="L138">        });</span>
+
+<span class="fc" id="L140">    }</span>
+
+    /**
+     * Called when user logs out, sets status to OFFLINE
+     * @param user logged out user
+     */
+    private void updateUserStatus(UserModel user) {
+<span class="fc" id="L147">        String url = &quot;http://coms-3090-035.class.las.iastate.edu:8080/profiles/player/&quot;</span>
+<span class="fc" id="L148">                + user.getId() + &quot;/activity-status?status=OFFLINE&quot;;</span>
+
+<span class="fc" id="L150">        StringRequest putRequest = new StringRequest(</span>
+                Request.Method.PUT,
+                url,
+                response -&gt; {
+<span class="fc" id="L154">                    Log.d(&quot;StatusUpdate&quot;, &quot;Status updated to: offline&quot;);</span>
+<span class="fc" id="L155">                },</span>
+                error -&gt; {
+<span class="nc" id="L157">                    Log.e(&quot;StatusUpdate&quot;, &quot;Error updating status: &quot; + error.toString());</span>
+<span class="nc" id="L158">                }</span>
+<span class="fc" id="L159">        ) {</span>
+            @Override
+            public String getBodyContentType() {
+<span class="nc" id="L162">                return &quot;application/json; charset=utf-8&quot;;  // Not required but clean</span>
+            }
+        };
+
+<span class="fc" id="L166">        VolleySingleton.getInstance(this).addToRequestQueue(putRequest);</span>
+<span class="fc" id="L167">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

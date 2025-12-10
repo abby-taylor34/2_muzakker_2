@@ -1,0 +1,14 @@
+{ "columns":6,
+ "image":"final_waypoint_tileset.png",
+ "imageheight":256,
+ "imagewidth":384,
+ "margin":0,
+ "name":"file_waypoint_tileset_try2",
+ "spacing":0,
+ "tilecount":24,
+ "tiledversion":"1.11.2",
+ "tileheight":64,
+ "tilewidth":64,
+ "type":"tileset",
+ "version":"1.10"
+}

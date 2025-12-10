@@ -48,7 +48,9 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
     private static final String TAG = &quot;LobbyWaitingRoom&quot;;
     private static final String BASE_URL = &quot;http://coms-3090-035.class.las.iastate.edu:8080&quot;;
     //private static final String BASE_URL = &quot;http://localhost:8080&quot;;
-    private static final String WS_URL = &quot;ws://coms-3090-035.class.las.iastate.edu:8080/ws/lobby&quot;;
+    private static final String WS_URL_LOBBY = &quot;ws://coms-3090-035.class.las.iastate.edu:8080/ws/lobby&quot;;
+
+    private static final String WS_URL_GAME = &quot;ws://coms-3090-035.class.las.iastate.edu:8080/ws/game&quot;;
     //private static final String WS_URL = &quot;ws://10.0.2.2:8080&quot;;
 
 
@@ -66,13 +68,15 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
     //Data
     private UserModel currentUserModel;
     private LobbyInfo lobbyInfo;
-<span class="fc" id="L69">    private List&lt;Participant&gt; playersList = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L71">    private List&lt;Participant&gt; playersList = new ArrayList&lt;&gt;();</span>
     private PlayersAdapter playersAdapter;
-<span class="fc" id="L71">    private boolean isReady = false;</span>
-<span class="fc" id="L72">    private boolean isOwner = false;</span>
+<span class="fc" id="L73">    private boolean isReady = false;</span>
+<span class="fc" id="L74">    private boolean isOwner = false;</span>
     private long myParticipantId;
-<span class="fc" id="L74">    private boolean hasJoinedSession = false;</span>
-<span class="fc" id="L75">    private boolean isLeaving = false;</span>
+<span class="fc" id="L76">    private boolean hasJoinedSession = false;</span>
+<span class="fc" id="L77">    private boolean isLeaving = false;</span>
+
+    private long gameId;
 
 
     /**
@@ -85,105 +89,107 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-<span class="fc" id="L88">        super.onCreate(savedInstanceState);</span>
-<span class="fc" id="L89">        setContentView(R.layout.activity_lobby_waiting_room);</span>
+<span class="fc" id="L92">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L93">        setContentView(R.layout.activity_lobby_waiting_room);</span>
 
 
         //Set listener BEFORE any operations
-<span class="fc" id="L93">        LobbyWebSocketManager.getInstance().setWebSocketListener(this);</span>
+<span class="fc" id="L97">        LobbyWebSocketManager.getInstance().setWebSocketListener(this);</span>
 
 
-<span class="fc" id="L96">        Intent intent = getIntent();</span>
-<span class="fc" id="L97">        currentUserModel = intent.getParcelableExtra(&quot;user&quot;);</span>
-<span class="fc" id="L98">        System.out.println(currentUserModel.getId());</span>
-<span class="fc" id="L99">        lobbyInfo = intent.getParcelableExtra(&quot;lobbyInfo&quot;);</span>
+<span class="fc" id="L100">        Intent intent = getIntent();</span>
+<span class="fc" id="L101">        currentUserModel = intent.getParcelableExtra(&quot;user&quot;);</span>
+<span class="fc" id="L102">        System.out.println(currentUserModel.getId());</span>
+<span class="fc" id="L103">        lobbyInfo = intent.getParcelableExtra(&quot;lobbyInfo&quot;);</span>
 
 
-<span class="pc bpc" id="L102" title="2 of 4 branches missed.">        if (currentUserModel == null || lobbyInfo == null) {</span>
-<span class="nc" id="L103">            Toast.makeText(this, &quot;Error loading lobby&quot;, Toast.LENGTH_SHORT).show();</span>
-<span class="nc" id="L104">            finish();</span>
-<span class="nc" id="L105">            return;</span>
+<span class="pc bpc" id="L106" title="2 of 4 branches missed.">        if (currentUserModel == null || lobbyInfo == null) {</span>
+<span class="nc" id="L107">            Toast.makeText(this, &quot;Error loading lobby&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L108">            finish();</span>
+<span class="nc" id="L109">            return;</span>
         }
 
 
-<span class="fc" id="L109">        isOwner = lobbyInfo.getOwnerId().equals((long) currentUserModel.getId());</span>
+<span class="fc" id="L113">        isOwner = lobbyInfo.getOwnerId().equals((long) currentUserModel.getId());</span>
 
 
-<span class="fc" id="L112">        initializeViews();</span>
-<span class="fc" id="L113">        setupRecyclerView();</span>
-<span class="fc" id="L114">        updateLobbyInfo();</span>
+<span class="fc" id="L116">        initializeViews();</span>
+<span class="fc" id="L117">        setupRecyclerView();</span>
+<span class="fc" id="L118">        updateLobbyInfo();</span>
 
 
         // Check WebSocket connection state
-<span class="pc bpc" id="L118" title="1 of 2 branches missed.">        if (LobbyWebSocketManager.getInstance().isConnected()) {</span>
-<span class="fc" id="L119">            Log.d(TAG, &quot;WebSocket already connected from previous activity&quot;);</span>
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">        if (LobbyWebSocketManager.getInstance().isConnected()) {</span>
+<span class="fc" id="L123">            Log.d(TAG, &quot;WebSocket already connected from previous activity&quot;);</span>
             // Load participants first, then we'll already be in the session
-<span class="fc" id="L121">            loadParticipantsFromBackend();</span>
+<span class="fc" id="L125">            loadParticipantsFromBackend();</span>
             //joinLobbySession();
-<span class="fc" id="L123">            System.out.println(&quot;The person should be joined now&quot;);</span>
+<span class="fc" id="L127">            System.out.println(&quot;The person should be joined now&quot;);</span>
         } else {
             // Need to connect and join
-<span class="nc" id="L126">            connectAndJoinLobby();</span>
+<span class="nc" id="L130">            connectAndJoinLobby();</span>
         }
-<span class="fc" id="L128">    }</span>
+<span class="fc" id="L132">    }</span>
 
 
     /**
      * Helper method to initialize views from xml file
      */
     private void initializeViews() {
-<span class="fc" id="L135">        lobbyNameText = findViewById(R.id.lobby_name_text);</span>
-<span class="fc" id="L136">        lobbyCodeText = findViewById(R.id.lobby_code_text);</span>
-<span class="fc" id="L137">        playerCountText = findViewById(R.id.player_count_text);</span>
-<span class="fc" id="L138">        statusText = findViewById(R.id.status_text);</span>
-<span class="fc" id="L139">        playersRecyclerView = findViewById(R.id.players_recycler_view);</span>
-<span class="fc" id="L140">        readyButton = findViewById(R.id.ready_button);</span>
-<span class="fc" id="L141">        startGameButton = findViewById(R.id.start_game_button);</span>
-<span class="fc" id="L142">        leaveLobbyButton = findViewById(R.id.leave_lobby_button);</span>
+<span class="fc" id="L139">        lobbyNameText = findViewById(R.id.lobby_name_text);</span>
+<span class="fc" id="L140">        lobbyCodeText = findViewById(R.id.lobby_code_text);</span>
+<span class="fc" id="L141">        playerCountText = findViewById(R.id.player_count_text);</span>
+<span class="fc" id="L142">        statusText = findViewById(R.id.status_text);</span>
+<span class="fc" id="L143">        playersRecyclerView = findViewById(R.id.players_recycler_view);</span>
+<span class="fc" id="L144">        readyButton = findViewById(R.id.ready_button);</span>
+<span class="fc" id="L145">        startGameButton = findViewById(R.id.start_game_button);</span>
+<span class="fc" id="L146">        leaveLobbyButton = findViewById(R.id.leave_lobby_button);</span>
 
 
-<span class="pc" id="L145">        readyButton.setOnClickListener(v -&gt; toggleReady());</span>
-<span class="pc" id="L146">        startGameButton.setOnClickListener(v -&gt; startGame());</span>
-<span class="pc" id="L147">        leaveLobbyButton.setOnClickListener(v -&gt; leaveLobby());</span>
+<span class="pc" id="L149">        readyButton.setOnClickListener(v -&gt; toggleReady());</span>
+<span class="pc" id="L150">        startGameButton.setOnClickListener(v -&gt; startGame());</span>
+<span class="pc" id="L151">        leaveLobbyButton.setOnClickListener(v -&gt; leaveLobby());</span>
 
 
         // Owner controls
-<span class="fc" id="L151">        startGameButton.setEnabled(false); // Enable when all ready</span>
-<span class="pc bpc" id="L152" title="1 of 2 branches missed.">        startGameButton.setVisibility(isOwner ? Button.VISIBLE : Button.GONE);</span>
+        //startGameButton.setEnabled(false); // Enable when all ready
+<span class="pc bpc" id="L156" title="1 of 2 branches missed.">        startGameButton.setVisibility(isOwner ? Button.VISIBLE : Button.GONE);</span>
+<span class="fc" id="L157">        startGameButton.setEnabled(isOwner);</span>
+<span class="fc" id="L158">        System.out.println(&quot;Is Owner: &quot; + isOwner);</span>
 
 
-<span class="fc" id="L155">        statusText.setText(&quot;This needs to become dynamic&quot;);</span>
-<span class="fc" id="L156">    }</span>
+<span class="fc" id="L161">        statusText.setText(&quot;This needs to become dynamic&quot;);</span>
+<span class="fc" id="L162">    }</span>
 
 
     /**
      * Helper method that calls to helper class that is able to set up and update the recycler view
      */
     private void setupRecyclerView() {
-<span class="fc" id="L163">        playersAdapter = new PlayersAdapter(playersList, currentUserModel.getId());</span>
-<span class="fc" id="L164">        playersRecyclerView.setLayoutManager(new LinearLayoutManager(this));</span>
-<span class="fc" id="L165">        playersRecyclerView.setAdapter(playersAdapter);</span>
-<span class="fc" id="L166">    }</span>
+<span class="fc" id="L169">        playersAdapter = new PlayersAdapter(playersList, currentUserModel.getId());</span>
+<span class="fc" id="L170">        playersRecyclerView.setLayoutManager(new LinearLayoutManager(this));</span>
+<span class="fc" id="L171">        playersRecyclerView.setAdapter(playersAdapter);</span>
+<span class="fc" id="L172">    }</span>
 
 
     /**
      * Call from the websocket that updates the player count in the lobby object
      */
     private void updateLobbyInfo() {
-<span class="fc" id="L173">        lobbyNameText.setText(lobbyInfo.getName());</span>
-<span class="fc" id="L174">        lobbyCodeText.setText(&quot;Lobby Code: &quot; + lobbyInfo.getLobbyCode());</span>
-<span class="fc" id="L175">        updatePlayerCount();</span>
-<span class="fc" id="L176">    }</span>
+<span class="fc" id="L179">        lobbyNameText.setText(lobbyInfo.getName());</span>
+<span class="fc" id="L180">        lobbyCodeText.setText(&quot;Lobby Code: &quot; + lobbyInfo.getLobbyCode());</span>
+<span class="fc" id="L181">        updatePlayerCount();</span>
+<span class="fc" id="L182">    }</span>
 
 
     /**
      * Updates the player count in the lobby
      */
     private void updatePlayerCount() {
-<span class="fc bfc" id="L183" title="All 2 branches covered.">        int current = playersList.size() &gt; 0 ? playersList.size() : lobbyInfo.getCurrentPlayers();</span>
-<span class="fc" id="L184">        int max = lobbyInfo.getMaxPlayers();</span>
-<span class="fc" id="L185">        playerCountText.setText(&quot;Players: &quot; + current + &quot;/&quot; + max);</span>
-<span class="fc" id="L186">    }</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        int current = playersList.size() &gt; 0 ? playersList.size() : lobbyInfo.getCurrentPlayers();</span>
+<span class="fc" id="L190">        int max = lobbyInfo.getMaxPlayers();</span>
+<span class="fc" id="L191">        playerCountText.setText(&quot;Players: &quot; + current + &quot;/&quot; + max);</span>
+<span class="fc" id="L192">    }</span>
 
 
     /**
@@ -191,43 +197,43 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
      */
     private void connectAndJoinLobby() {
         try {
-<span class="nc" id="L194">            URI serverUri = new URI(WS_URL);</span>
-<span class="nc" id="L195">            LobbyWebSocketManager.getInstance().connectWebSocket(serverUri);</span>
-<span class="nc" id="L196">            joinLobbySession();</span>
-<span class="nc" id="L197">            Log.d(TAG, &quot;Connecting to WebSocket...&quot;);</span>
-<span class="nc" id="L198">        } catch (URISyntaxException e) {</span>
-<span class="nc" id="L199">            Log.e(TAG, &quot;Invalid WebSocket URL&quot;, e);</span>
-<span class="nc" id="L200">            Toast.makeText(this, &quot;Connection error&quot;, Toast.LENGTH_SHORT).show();</span>
-<span class="nc" id="L201">            finish();</span>
-<span class="nc" id="L202">        }</span>
-<span class="nc" id="L203">    }</span>
+<span class="nc" id="L200">            URI serverUri = new URI(WS_URL_LOBBY);</span>
+<span class="nc" id="L201">            LobbyWebSocketManager.getInstance().connectWebSocket(serverUri);</span>
+<span class="nc" id="L202">            joinLobbySession();</span>
+<span class="nc" id="L203">            Log.d(TAG, &quot;Connecting to WebSocket...&quot;);</span>
+<span class="nc" id="L204">        } catch (URISyntaxException e) {</span>
+<span class="nc" id="L205">            Log.e(TAG, &quot;Invalid WebSocket URL&quot;, e);</span>
+<span class="nc" id="L206">            Toast.makeText(this, &quot;Connection error&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L207">            finish();</span>
+<span class="nc" id="L208">        }</span>
+<span class="nc" id="L209">    }</span>
 
 
     /**
      * Join the lobby session via WebSocket
      */
     private void joinLobbySession() {
-<span class="nc bnc" id="L210" title="All 2 branches missed.">        if (hasJoinedSession) {</span>
-<span class="nc" id="L211">            Log.d(TAG, &quot;Already joined session&quot;);</span>
-<span class="nc" id="L212">            return;</span>
+<span class="nc bnc" id="L216" title="All 2 branches missed.">        if (hasJoinedSession) {</span>
+<span class="nc" id="L217">            Log.d(TAG, &quot;Already joined session&quot;);</span>
+<span class="nc" id="L218">            return;</span>
         }
 
 
-<span class="nc" id="L216">        LobbyWebSocketManager.getInstance().sendJoinLobby(</span>
-<span class="nc" id="L217">                (long) currentUserModel.getId(),</span>
-<span class="nc" id="L218">                lobbyInfo.getLobbyCode()</span>
+<span class="nc" id="L222">        LobbyWebSocketManager.getInstance().sendJoinLobby(</span>
+<span class="nc" id="L223">                (long) currentUserModel.getId(),</span>
+<span class="nc" id="L224">                lobbyInfo.getLobbyCode()</span>
         );
 
 
-<span class="nc" id="L222">        System.out.println(&quot;Is this working?&quot;);</span>
+<span class="nc" id="L228">        System.out.println(&quot;Is this working?&quot;);</span>
 
 
-<span class="nc" id="L225">        Log.d(TAG, &quot;Joining lobby session - userId: &quot; + currentUserModel.getId() +</span>
-<span class="nc" id="L226">                &quot;, lobbyCode: &quot; + lobbyInfo.getLobbyCode());</span>
+<span class="nc" id="L231">        Log.d(TAG, &quot;Joining lobby session - userId: &quot; + currentUserModel.getId() +</span>
+<span class="nc" id="L232">                &quot;, lobbyCode: &quot; + lobbyInfo.getLobbyCode());</span>
 
 
-<span class="nc" id="L229">        hasJoinedSession = true;</span>
-<span class="nc" id="L230">    }</span>
+<span class="nc" id="L235">        hasJoinedSession = true;</span>
+<span class="nc" id="L236">    }</span>
 
 
     /**
@@ -235,214 +241,218 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
      * Called once on startup to get initial state
      */
     private void loadParticipantsFromBackend() {
-<span class="fc" id="L238">        String url = BASE_URL + &quot;/api/lobby-participants/lobby/&quot; + lobbyInfo.getId();</span>
+<span class="fc" id="L244">        String url = BASE_URL + &quot;/api/lobby-participants/lobby/&quot; + lobbyInfo.getId();</span>
 
 
-<span class="fc" id="L241">        JsonObjectRequest request = new JsonObjectRequest(</span>
+<span class="fc" id="L247">        JsonObjectRequest request = new JsonObjectRequest(</span>
                 Request.Method.GET,
                 url,
                 null,
                 response -&gt; {
                     try {
-<span class="fc" id="L247">                        Log.d(TAG, &quot;HTTP: Received participants response: &quot; + response.toString());</span>
+<span class="fc" id="L253">                        Log.d(TAG, &quot;HTTP: Received participants response: &quot; + response.toString());</span>
 
 
-<span class="fc" id="L250">                        JSONArray participantsArray = response.getJSONArray(&quot;participants&quot;);</span>
-<span class="fc" id="L251">                        playersList.clear();</span>
+<span class="fc" id="L256">                        JSONArray participantsArray = response.getJSONArray(&quot;participants&quot;);</span>
+<span class="fc" id="L257">                        playersList.clear();</span>
 
 
-<span class="fc bfc" id="L254" title="All 2 branches covered.">                        for (int i = 0; i &lt; participantsArray.length(); i++) {</span>
-<span class="fc" id="L255">                            JSONObject participantJson = participantsArray.getJSONObject(i);</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">                        for (int i = 0; i &lt; participantsArray.length(); i++) {</span>
+<span class="fc" id="L261">                            JSONObject participantJson = participantsArray.getJSONObject(i);</span>
 
 
-<span class="fc" id="L258">                            Log.d(TAG, &quot;Raw participant JSON: &quot; + participantJson.toString());</span>
+<span class="fc" id="L264">                            Log.d(TAG, &quot;Raw participant JSON: &quot; + participantJson.toString());</span>
 
 
-<span class="fc" id="L261">                            Participant player = new Participant();</span>
-<span class="fc" id="L262">                            player.participantId = participantJson.getLong(&quot;participantId&quot;);</span>
+<span class="fc" id="L267">                            Participant player = new Participant();</span>
+<span class="fc" id="L268">                            player.participantId = participantJson.getLong(&quot;participantId&quot;);</span>
                             //myParticipantId = player.participantId;
-<span class="fc" id="L264">                            player.participantUserId = participantJson.getLong(&quot;userId&quot;);</span>
-<span class="fc" id="L265">                            System.out.println(player.participantUserId);</span>
-<span class="fc" id="L266">                            player.username = participantJson.getString(&quot;username&quot;);</span>
-<span class="fc" id="L267">                            player.ready = participantJson.getBoolean(&quot;ready&quot;);</span>
-<span class="fc" id="L268">                            player.isOwner = participantJson.getBoolean(&quot;isOwner&quot;);</span>
-<span class="fc" id="L269">                            player.characterDecal = participantJson.optString(&quot;characterDecal&quot;, null);</span>
+<span class="fc" id="L270">                            player.participantUserId = participantJson.getLong(&quot;userId&quot;);</span>
+<span class="fc" id="L271">                            System.out.println(player.participantUserId);</span>
+<span class="fc" id="L272">                            player.username = participantJson.getString(&quot;username&quot;);</span>
+<span class="fc" id="L273">                            player.ready = participantJson.getBoolean(&quot;ready&quot;);</span>
+<span class="fc" id="L274">                            player.isOwner = participantJson.getBoolean(&quot;isOwner&quot;);</span>
+<span class="fc" id="L275">                            player.characterDecal = participantJson.optString(&quot;characterDecal&quot;, null);</span>
 
 
-<span class="fc" id="L272">                            playersList.add(player);</span>
-<span class="fc" id="L273">                            Log.d(TAG, &quot;HTTP: Added player: &quot; + player.username +</span>
+<span class="fc" id="L278">                            playersList.add(player);</span>
+<span class="fc" id="L279">                            Log.d(TAG, &quot;HTTP: Added player: &quot; + player.username +</span>
                                     &quot; (Participant ID: &quot; + player.participantId +
                                     &quot;, User ID: &quot; + player.participantUserId + &quot;)&quot;);
 
 
                             // Store our own participant ID and ready state
-<span class="pc bpc" id="L279" title="1 of 2 branches missed.">                            if (player.participantUserId.equals((long) currentUserModel.getId())) {</span>
-<span class="fc" id="L280">                                myParticipantId = player.participantUserId;</span>
-<span class="fc" id="L281">                                isReady = player.ready;</span>
-<span class="fc" id="L282">                                updateReadyButtonState();</span>
-<span class="fc" id="L283">                                Log.d(TAG, &quot;Found my participant record - ID: &quot; + myParticipantId +</span>
+<span class="pc bpc" id="L285" title="1 of 2 branches missed.">                            if (player.participantUserId.equals((long) currentUserModel.getId())) {</span>
+<span class="fc" id="L286">                                myParticipantId = player.participantUserId;</span>
+<span class="fc" id="L287">                                isReady = player.ready;</span>
+<span class="fc" id="L288">                                updateReadyButtonState();</span>
+<span class="fc" id="L289">                                Log.d(TAG, &quot;Found my participant record - ID: &quot; + myParticipantId +</span>
                                         &quot;, User ID: &quot; + player.participantUserId);
                             }
                         }
 
 
-<span class="fc" id="L289">                        playersAdapter.notifyDataSetChanged();</span>
-<span class="fc" id="L290">                        updatePlayerCount();</span>
-<span class="fc" id="L291">                        checkIfAllPlayersReady();</span>
+<span class="fc" id="L295">                        playersAdapter.notifyDataSetChanged();</span>
+<span class="fc" id="L296">                        updatePlayerCount();</span>
+
+                        //checkIfAllPlayersReady(); //NEED TO UNCOMMENT LATER IN PRODUCTION
 
 
-<span class="fc" id="L294">                        Log.d(TAG, &quot;Loaded &quot; + playersList.size() + &quot; participants&quot;);</span>
+<span class="fc" id="L301">                        Log.d(TAG, &quot;Loaded &quot; + playersList.size() + &quot; participants&quot;);</span>
 
 
-<span class="nc" id="L297">                    } catch (JSONException e) {</span>
-<span class="nc" id="L298">                        Log.e(TAG, &quot;Error parsing participants&quot;, e);</span>
-<span class="nc" id="L299">                        Toast.makeText(this, &quot;Error loading players&quot;, Toast.LENGTH_SHORT).show();</span>
-<span class="fc" id="L300">                    }</span>
-<span class="fc" id="L301">                },</span>
+<span class="nc" id="L304">                    } catch (JSONException e) {</span>
+<span class="nc" id="L305">                        Log.e(TAG, &quot;Error parsing participants&quot;, e);</span>
+<span class="nc" id="L306">                        Toast.makeText(this, &quot;Error loading players&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L307">                    }</span>
+<span class="fc" id="L308">                },</span>
                 error -&gt; {
-<span class="nc" id="L303">                    Log.e(TAG, &quot;Error loading participants: &quot; + error.getMessage());</span>
-<span class="nc bnc" id="L304" title="All 2 branches missed.">                    if (error.networkResponse != null) {</span>
-<span class="nc" id="L305">                        Log.e(TAG, &quot;Status code: &quot; + error.networkResponse.statusCode);</span>
+<span class="nc" id="L310">                    Log.e(TAG, &quot;Error loading participants: &quot; + error.getMessage());</span>
+<span class="nc bnc" id="L311" title="All 2 branches missed.">                    if (error.networkResponse != null) {</span>
+<span class="nc" id="L312">                        Log.e(TAG, &quot;Status code: &quot; + error.networkResponse.statusCode);</span>
                     }
-<span class="nc" id="L307">                    Toast.makeText(this, &quot;Could not load players&quot;, Toast.LENGTH_SHORT).show();</span>
-<span class="nc" id="L308">                }</span>
+<span class="nc" id="L314">                    Toast.makeText(this, &quot;Could not load players&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L315">                }</span>
         );
 
 
-<span class="fc" id="L312">        Volley.newRequestQueue(this).add(request);</span>
-<span class="fc" id="L313">    }</span>
+<span class="fc" id="L319">        Volley.newRequestQueue(this).add(request);</span>
+<span class="fc" id="L320">    }</span>
 
 
     /**
      * Toggle ready status via WebSocket only
      */
     private void toggleReady() {
-<span class="nc bnc" id="L320" title="All 2 branches missed.">        if (!LobbyWebSocketManager.getInstance().isConnected()) {</span>
-<span class="nc" id="L321">            Toast.makeText(this, &quot;Error: Not connected to lobby&quot;, Toast.LENGTH_SHORT).show();</span>
-<span class="nc" id="L322">            return;</span>
+<span class="nc bnc" id="L327" title="All 2 branches missed.">        if (!LobbyWebSocketManager.getInstance().isConnected()) {</span>
+<span class="nc" id="L328">            Toast.makeText(this, &quot;Error: Not connected to lobby&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L329">            return;</span>
         }
 
 
-<span class="nc bnc" id="L326" title="All 2 branches missed.">        boolean newReadyState = !isReady;</span>
+<span class="nc bnc" id="L333" title="All 2 branches missed.">        boolean newReadyState = !isReady;</span>
 
 
         // Send via WebSocket with USER ID, not participant ID
-<span class="nc" id="L330">        LobbyWebSocketManager.getInstance().sendReadyStatus(</span>
-<span class="nc" id="L331">                (long) currentUserModel.getId(),  //Need to use the userID</span>
+<span class="nc" id="L337">        LobbyWebSocketManager.getInstance().sendReadyStatus(</span>
+<span class="nc" id="L338">                (long) currentUserModel.getId(),  //Need to use the userID</span>
                 newReadyState
         );
-<span class="nc" id="L334">        System.out.println(&quot;UserID = &quot; + (long) currentUserModel.getId());</span>
+<span class="nc" id="L341">        System.out.println(&quot;UserID = &quot; + (long) currentUserModel.getId());</span>
 
 
         // Optimistically update local state
-<span class="nc" id="L338">        isReady = newReadyState;</span>
-<span class="nc" id="L339">        updateReadyButtonState();</span>
+<span class="nc" id="L345">        isReady = newReadyState;</span>
+<span class="nc" id="L346">        updateReadyButtonState();</span>
 
 
         // Update local player list
-<span class="nc bnc" id="L343" title="All 2 branches missed.">        for (Participant player : playersList) {</span>
-<span class="nc bnc" id="L344" title="All 2 branches missed.">            if (player.participantUserId != null &amp;&amp;</span>
-<span class="nc bnc" id="L345" title="All 2 branches missed.">                    player.participantUserId.equals((long) currentUserModel.getId())) {</span>
-<span class="nc" id="L346">                player.ready = isReady;</span>
-<span class="nc" id="L347">                playersAdapter.notifyDataSetChanged();</span>
-<span class="nc" id="L348">                break;</span>
+<span class="nc bnc" id="L350" title="All 2 branches missed.">        for (Participant player : playersList) {</span>
+<span class="nc bnc" id="L351" title="All 2 branches missed.">            if (player.participantUserId != null) {</span>
+<span class="nc" id="L352">                player.ready = isReady;</span>
+<span class="nc" id="L353">                playersAdapter.notifyDataSetChanged();</span>
+<span class="nc" id="L354">                break;</span>
             }
-<span class="nc" id="L350">        }</span>
+<span class="nc" id="L356">        }</span>
 
 
-<span class="nc" id="L353">        Log.d(TAG, &quot;Toggled ready status to: &quot; + newReadyState);</span>
-<span class="nc" id="L354">    }</span>
+<span class="nc" id="L359">        Log.d(TAG, &quot;Toggled ready status to: &quot; + newReadyState);</span>
+<span class="nc" id="L360">    }</span>
 
 
     /**
      * Sets the ready button to match whatever state the lobby participants are in
      */
     private void updateReadyButtonState() {
-<span class="pc bpc" id="L361" title="1 of 2 branches missed.">        readyButton.setText(isReady ? &quot;Not Ready&quot; : &quot;Ready&quot;);</span>
-<span class="fc" id="L362">        readyButton.setBackgroundColor(getResources().getColor(</span>
-<span class="pc bpc" id="L363" title="1 of 2 branches missed.">                isReady ? android.R.color.holo_orange_dark : android.R.color.holo_green_dark</span>
+<span class="pc bpc" id="L367" title="1 of 2 branches missed.">        readyButton.setText(isReady ? &quot;Not Ready&quot; : &quot;Ready&quot;);</span>
+<span class="fc" id="L368">        readyButton.setBackgroundColor(getResources().getColor(</span>
+<span class="pc bpc" id="L369" title="1 of 2 branches missed.">                isReady ? android.R.color.holo_orange_dark : android.R.color.holo_green_dark</span>
         ));
-<span class="fc" id="L365">    }</span>
+<span class="fc" id="L371">    }</span>
 
 
     /**
      * Used to initialize the lobbyToGame service as described but not yet implemented in the backend
      */
     private void startGame() {
-<span class="nc bnc" id="L372" title="All 2 branches missed.">        if (!isOwner) {</span>
-<span class="nc" id="L373">            Toast.makeText(this, &quot;Only the owner can start the game&quot;, Toast.LENGTH_SHORT).show();</span>
-<span class="nc" id="L374">            return;</span>
+<span class="nc" id="L378">        System.out.println(&quot;Start button: I'm working&quot;);</span>
+<span class="nc bnc" id="L379" title="All 2 branches missed.">        if (!isOwner) {</span>
+<span class="nc" id="L380">            Toast.makeText(this, &quot;Only the owner can start the game&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L381">            return;</span>
         }
 
 
         // Check if all players are ready
-<span class="nc" id="L379">        boolean allReady = true;</span>
-<span class="nc bnc" id="L380" title="All 2 branches missed.">        for (Participant player : playersList) {</span>
-<span class="nc bnc" id="L381" title="All 2 branches missed.">            if (!player.ready) {</span>
-<span class="nc" id="L382">                allReady = false;</span>
-<span class="nc" id="L383">                break;</span>
+<span class="nc" id="L386">        boolean allReady = true;</span>
+<span class="nc bnc" id="L387" title="All 2 branches missed.">        for (Participant player : playersList) {</span>
+<span class="nc bnc" id="L388" title="All 2 branches missed.">            if (!player.ready) {</span>
+<span class="nc" id="L389">                allReady = false;</span>
+<span class="nc" id="L390">                Log.d(TAG, &quot;Not all players are ready!&quot;);</span>
+<span class="nc" id="L391">                Toast.makeText(this, &quot;Not all players are ready!&quot;, Toast.LENGTH_SHORT);</span>
+<span class="nc" id="L392">                break;</span>
             }
-<span class="nc" id="L385">        }</span>
+<span class="nc" id="L394">        }</span>
 
 
-<span class="nc bnc" id="L388" title="All 2 branches missed.">        if (!allReady) {</span>
-<span class="nc" id="L389">            Toast.makeText(this, &quot;Not all players are ready&quot;, Toast.LENGTH_SHORT).show();</span>
-<span class="nc" id="L390">            return;</span>
+<span class="nc bnc" id="L397" title="All 2 branches missed.">        if (!allReady) {</span>
+<span class="nc" id="L398">            Toast.makeText(this, &quot;Not all players are ready&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L399">            return;</span>
         }
 
 
-<span class="nc bnc" id="L394" title="All 2 branches missed.">        if (playersList.size() &lt; 2) {</span>
-<span class="nc" id="L395">            Toast.makeText(this, &quot;Need at least 2 players to start&quot;, Toast.LENGTH_SHORT).show();</span>
-<span class="nc" id="L396">            return;</span>
-        }
+//        if (playersList.size() &lt; 2) {
+//            Toast.makeText(this, &quot;Need at least 2 players to start&quot;, Toast.LENGTH_SHORT).show();
+//            return;
+//        }
 
 
         // Send start game message via WebSocket
-<span class="nc" id="L401">        LobbyWebSocketManager.getInstance().sendStartGame((long) currentUserModel.getId());</span>
+<span class="nc" id="L410">        System.out.println(&quot;Joining Game&quot;);</span>
+<span class="nc" id="L411">        LobbyWebSocketManager.getInstance().sendStartGame((long) currentUserModel.getId());</span>
 
 
-<span class="nc" id="L404">        statusText.setText(&quot;Status: Starting game...&quot;);</span>
-<span class="nc" id="L405">        startGameButton.setEnabled(false);</span>
+<span class="nc" id="L414">        statusText.setText(&quot;Status: Starting game...&quot;);</span>
+<span class="nc" id="L415">        startGameButton.setEnabled(false);</span>
 
 
-<span class="nc" id="L408">        Log.d(TAG, &quot;Start game request sent&quot;);</span>
-<span class="nc" id="L409">    }</span>
+<span class="nc" id="L418">        Log.d(TAG, &quot;Start game request sent&quot;);</span>
+<span class="nc" id="L419">    }</span>
 
 
     /**
      * Leave lobby via WebSocket only
      */
     private void leaveLobby() {
-<span class="nc bnc" id="L416" title="All 2 branches missed.">        if (isLeaving) {</span>
-<span class="nc" id="L417">            Log.d(TAG, &quot;Already leaving, ignoring duplicate call&quot;);</span>
-<span class="nc" id="L418">            return;</span>
+<span class="nc bnc" id="L426" title="All 2 branches missed.">        if (isLeaving) {</span>
+<span class="nc" id="L427">            Log.d(TAG, &quot;Already leaving, ignoring duplicate call&quot;);</span>
+<span class="nc" id="L428">            return;</span>
         }
 
 
-<span class="nc" id="L422">        isLeaving = true;</span>
+<span class="nc" id="L432">        isLeaving = true;</span>
 
 
         // Send WebSocket leave message - backend handles database cleanup
-<span class="nc" id="L426">        LobbyWebSocketManager.getInstance().sendLeaveLobby((long) currentUserModel.getId());</span>
+<span class="nc" id="L436">        LobbyWebSocketManager.getInstance().sendLeaveLobby((long) currentUserModel.getId());</span>
 
 
-<span class="nc" id="L429">        Toast.makeText(this, &quot;Leaving lobby...&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L439">        Toast.makeText(this, &quot;Leaving lobby...&quot;, Toast.LENGTH_SHORT).show();</span>
 
 
-<span class="nc" id="L432">        Log.d(TAG, &quot;Leave lobby request sent&quot;);</span>
+<span class="nc" id="L442">        Log.d(TAG, &quot;Leave lobby request sent&quot;);</span>
 
 
         // Disconnect and finish after short delay to allow message to send
-<span class="nc" id="L436">        new android.os.Handler().postDelayed(() -&gt; {</span>
-<span class="nc" id="L437">            LobbyWebSocketManager.disconnectWebSocket();</span>
-<span class="nc" id="L438">            finish();</span>
-<span class="nc" id="L439">        }, 500);</span>
-<span class="nc" id="L440">        Intent intent = new Intent(this, MainActivity.class);</span>
-<span class="nc" id="L441">        intent.putExtra(&quot;UserInfoToStart&quot;, currentUserModel);</span>
-<span class="nc" id="L442">        intent.putExtra(&quot;lobbyInfo&quot;, lobbyInfo);</span>
-<span class="nc" id="L443">        startActivity(intent);</span>
-<span class="nc" id="L444">        finish();</span>
-<span class="nc" id="L445">    }</span>
+<span class="nc" id="L446">        new android.os.Handler().postDelayed(() -&gt; {</span>
+<span class="nc" id="L447">            LobbyWebSocketManager.disconnectWebSocket();</span>
+<span class="nc" id="L448">            finish();</span>
+<span class="nc" id="L449">        }, 500);</span>
+<span class="nc" id="L450">        Intent intent = new Intent(this, MainActivity.class);</span>
+<span class="nc" id="L451">        intent.putExtra(&quot;UserInfoToStart&quot;, currentUserModel);</span>
+<span class="nc" id="L452">        intent.putExtra(&quot;lobbyInfo&quot;, lobbyInfo);</span>
+<span class="nc" id="L453">        startActivity(intent);</span>
+<span class="nc" id="L454">        finish();</span>
+<span class="nc" id="L455">    }</span>
 
 
     // WEBSOCKET LISTENING METHODS
@@ -454,15 +464,15 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
      */
     @Override
     public void onWebSocketOpen(ServerHandshake handshakedata) {
-<span class="nc" id="L457">        runOnUiThread(() -&gt; {</span>
-<span class="nc" id="L458">            Log.d(TAG, &quot;WebSocket connected&quot;);</span>
-<span class="nc" id="L459">            statusText.setText(&quot;Status: Connected&quot;);</span>
+<span class="nc" id="L467">        runOnUiThread(() -&gt; {</span>
+<span class="nc" id="L468">            Log.d(TAG, &quot;WebSocket connected&quot;);</span>
+<span class="nc" id="L469">            statusText.setText(&quot;Status: Connected&quot;);</span>
 
 
             // Join the lobby session
-<span class="nc" id="L463">            joinLobbySession();</span>
-<span class="nc" id="L464">        });</span>
-<span class="nc" id="L465">    }</span>
+<span class="nc" id="L473">            joinLobbySession();</span>
+<span class="nc" id="L474">        });</span>
+<span class="nc" id="L475">    }</span>
 
 
     /**
@@ -471,345 +481,376 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
      */
     @Override
     public void onWebSocketMessage(String message) {
-<span class="fc" id="L474">        runOnUiThread(() -&gt; {</span>
+<span class="fc" id="L484">        runOnUiThread(() -&gt; {</span>
             try {
-<span class="fc" id="L476">                Log.d(TAG, &quot;Received: &quot; + message);</span>
-<span class="fc" id="L477">                JSONObject json = new JSONObject(message);</span>
-<span class="fc" id="L478">                String type = json.getString(&quot;type&quot;);</span>
+<span class="fc" id="L486">                Log.d(TAG, &quot;Received: &quot; + message);</span>
+<span class="fc" id="L487">                JSONObject json = new JSONObject(message);</span>
+<span class="fc" id="L488">                String type = json.getString(&quot;type&quot;);</span>
 
 
-<span class="pc bpc" id="L481" title="12 of 13 branches missed.">                switch (type) {</span>
+<span class="pc bpc" id="L491" title="12 of 14 branches missed.">                switch (type) {</span>
                     case &quot;join_success&quot;:
                         //System.out.println(&quot;join success in switch &quot; + json);
-<span class="fc" id="L484">                        handleJoinSuccess(json);</span>
-<span class="fc" id="L485">                        break;</span>
+<span class="fc" id="L494">                        handleJoinSuccess(json);</span>
+<span class="fc" id="L495">                        break;</span>
                     case &quot;lobby_state&quot;:
-<span class="nc" id="L487">                        handleLobbyState(json);</span>
-<span class="nc" id="L488">                        break;</span>
+<span class="fc" id="L497">                        handleLobbyState(json);</span>
+<span class="fc" id="L498">                        break;</span>
                     case &quot;player_joined&quot;:
-<span class="nc" id="L490">                        handlePlayerJoined(json);</span>
-<span class="nc" id="L491">                        break;</span>
+<span class="nc" id="L500">                        handlePlayerJoined(json);</span>
+<span class="nc" id="L501">                        break;</span>
                     case &quot;player_left&quot;:
-<span class="nc" id="L493">                        handlePlayerLeft(json);</span>
-<span class="nc" id="L494">                        break;</span>
+<span class="nc" id="L503">                        handlePlayerLeft(json);</span>
+<span class="nc" id="L504">                        break;</span>
                     case &quot;player_ready&quot;:
-<span class="nc" id="L496">                        handlePlayerReady(json);</span>
-<span class="nc" id="L497">                        break;</span>
+<span class="nc" id="L506">                        handlePlayerReady(json);</span>
+<span class="nc" id="L507">                        break;</span>
                     case &quot;all_players_ready&quot;:
-<span class="nc" id="L499">                        handleAllPlayersReady();</span>
-<span class="nc" id="L500">                        break;</span>
+<span class="nc" id="L509">                        handleAllPlayersReady();</span>
+<span class="nc" id="L510">                        break;</span>
                     case &quot;character_changed&quot;:
-<span class="nc" id="L502">                        handleCharacterChanged(json);</span>
-<span class="nc" id="L503">                        break;</span>
+<span class="nc" id="L512">                        handleCharacterChanged(json);</span>
+<span class="nc" id="L513">                        break;</span>
                     case &quot;owner_changed&quot;:
-<span class="nc" id="L505">                        handleOwnerChanged(json);</span>
-<span class="nc" id="L506">                        break;</span>
+<span class="nc" id="L515">                        handleOwnerChanged(json);</span>
+<span class="nc" id="L516">                        break;</span>
                     case &quot;start_success&quot;:
-
+<span class="nc" id="L518">                        System.out.println(&quot;Start success: &quot; + message);</span>
+                        // Check if gameId is included here
+<span class="nc bnc" id="L520" title="All 2 branches missed.">                        if (json.has(&quot;gameId&quot;)) {</span>
+<span class="nc" id="L521">                            gameId = json.getLong(&quot;gameId&quot;);</span>
+<span class="nc" id="L522">                            Log.d(TAG, &quot;Received gameId from start_success: &quot; + gameId);</span>
+                        }
+                        //Log.d(TAG, &quot;No gameId&quot;);
+                        break;
 
                     case &quot;game_starting&quot;:
-<span class="nc" id="L511">                        handleGameStart();</span>
-<span class="nc" id="L512">                        break;</span>
+<span class="nc" id="L528">                        System.out.println(&quot;Game starting message: &quot; + message);</span>
+                        // THIS IS WHERE YOU SHOULD RECEIVE THE GAMEID
+<span class="nc bnc" id="L530" title="All 2 branches missed.">                        if (json.has(&quot;gameId&quot;)) {</span>
+<span class="nc" id="L531">                            gameId = json.getLong(&quot;gameId&quot;);</span>
+<span class="nc" id="L532">                            Log.d(TAG, &quot;Received gameId: &quot; + gameId);</span>
+                        } else {
+<span class="nc" id="L534">                            Log.e(TAG, &quot;ERROR: game_starting message missing gameId!&quot;);</span>
+                        }
+<span class="nc" id="L536">                        handleGameStart();</span>
+<span class="nc" id="L537">                        break;</span>
                     case &quot;lobby_deleted&quot;:
-<span class="nc" id="L514">                        handleLobbyDeleted();</span>
-<span class="nc" id="L515">                        break;</span>
+<span class="nc" id="L539">                        handleLobbyDeleted();</span>
+<span class="nc" id="L540">                        break;</span>
                     case &quot;leave_success&quot;:
-<span class="nc" id="L517">                        handleLeaveSuccess();</span>
-<span class="nc" id="L518">                        break;</span>
+<span class="nc" id="L542">                        handleLeaveSuccess();</span>
+<span class="nc" id="L543">                        break;</span>
                     case &quot;error&quot;:
-<span class="nc" id="L520">                        handleError(json);</span>
-<span class="nc" id="L521">                        break;</span>
+<span class="nc" id="L545">                        handleError(json);</span>
+<span class="nc" id="L546">                        break;</span>
                     default:
-<span class="nc" id="L523">                        System.out.println(&quot;Hello this isn't working&quot;);</span>
-<span class="nc" id="L524">                        Log.w(TAG, &quot;Unknown message type: &quot; + type);</span>
+                        //System.out.println(&quot;Hello this isn't working&quot;);
+<span class="nc" id="L549">                        Log.w(TAG, &quot;Unknown message type: &quot; + type);</span>
                 }
-<span class="nc" id="L526">            } catch (JSONException e) {</span>
-<span class="nc" id="L527">                Log.e(TAG, &quot;Error parsing message&quot;, e);</span>
-<span class="fc" id="L528">            }</span>
-<span class="fc" id="L529">        });</span>
-<span class="fc" id="L530">    }</span>
+<span class="nc" id="L551">            } catch (JSONException | URISyntaxException e) {</span>
+<span class="nc" id="L552">                Log.e(TAG, &quot;Error parsing message&quot;, e);</span>
+<span class="fc" id="L553">            }</span>
+<span class="fc" id="L554">        });</span>
+<span class="fc" id="L555">    }</span>
 
 
     /**
      * Handle successful join confirmation
      */
     private void handleJoinSuccess(JSONObject json) throws JSONException {
-<span class="fc" id="L537">        Long lobbyId = json.getLong(&quot;lobbyId&quot;);</span>
-<span class="fc" id="L538">        Log.d(TAG, &quot;Join success confirmed - lobbyId: &quot; + lobbyId);</span>
+<span class="fc" id="L562">        Long lobbyId = json.getLong(&quot;lobbyId&quot;);</span>
+<span class="fc" id="L563">        Log.d(TAG, &quot;Join success confirmed - lobbyId: &quot; + lobbyId);</span>
 
 
-<span class="fc" id="L541">        statusText.setText(&quot;Status: In Lobby&quot;);</span>
+<span class="fc" id="L566">        statusText.setText(&quot;Status: In Lobby&quot;);</span>
 
 
         // Load participants now that we're confirmed in the session
-<span class="fc" id="L545">        loadParticipantsFromBackend();</span>
-<span class="fc" id="L546">    }</span>
+<span class="fc" id="L570">        loadParticipantsFromBackend();</span>
+<span class="fc" id="L571">    }</span>
 
 
     /**
      * Handle lobby state broadcast
      */
     private void handleLobbyState(JSONObject json) throws JSONException {
-<span class="nc" id="L553">        Log.d(TAG, &quot;Lobby state update received&quot;);</span>
+<span class="fc" id="L578">        Log.d(TAG, &quot;Lobby state update received&quot;);</span>
 
 
         // Could update lobby metadata here if needed
-<span class="nc" id="L557">        String status = json.optString(&quot;status&quot;, &quot;WAITING&quot;);</span>
-<span class="nc" id="L558">        statusText.setText(&quot;Status: &quot; + status);</span>
+<span class="fc" id="L582">        String status = json.optString(&quot;status&quot;, &quot;WAITING&quot;);</span>
+<span class="fc" id="L583">        statusText.setText(&quot;Status: &quot; + status);</span>
 
 
         // Refresh participant list to ensure consistency
-<span class="nc" id="L562">        loadParticipantsFromBackend();</span>
-<span class="nc" id="L563">    }</span>
+<span class="fc" id="L587">        loadParticipantsFromBackend();</span>
+<span class="fc" id="L588">    }</span>
 
 
     /**
      * Handle new player joining
      */
     private void handlePlayerJoined(JSONObject json) throws JSONException {
-<span class="nc" id="L570">        String username = json.getString(&quot;username&quot;);</span>
-<span class="nc" id="L571">        Long userId = json.getLong(&quot;userId&quot;);</span>
-<span class="nc" id="L572">        Long participantId = json.optLong(&quot;participantId&quot;, -1L);</span>
+<span class="nc" id="L595">        String username = json.getString(&quot;username&quot;);</span>
+<span class="nc" id="L596">        Long userId = json.getLong(&quot;userId&quot;);</span>
+<span class="nc" id="L597">        Long participantId = json.optLong(&quot;participantId&quot;, -1L);</span>
 
 
-<span class="nc" id="L575">        Log.d(TAG, &quot;Player joined: &quot; + username + &quot; (userId: &quot; + userId +</span>
+<span class="nc" id="L600">        Log.d(TAG, &quot;Player joined: &quot; + username + &quot; (userId: &quot; + userId +</span>
                 &quot;, participantId: &quot; + participantId + &quot;)&quot;);
 
 
-<span class="nc" id="L579">        Toast.makeText(this, username + &quot; joined the lobby&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L604">        Toast.makeText(this, username + &quot; joined the lobby&quot;, Toast.LENGTH_SHORT).show();</span>
 
 
         // Reload to get complete participant data
-<span class="nc" id="L583">        loadParticipantsFromBackend();</span>
-<span class="nc" id="L584">    }</span>
+<span class="nc" id="L608">        loadParticipantsFromBackend();</span>
+<span class="nc" id="L609">    }</span>
 
 
     /**
      * Handle player leaving
      */
     private void handlePlayerLeft(JSONObject json) throws JSONException {
-<span class="nc" id="L591">        Long userId = json.getLong(&quot;userId&quot;);</span>
-<span class="nc" id="L592">        String username = json.optString(&quot;username&quot;, &quot;Player&quot;);</span>
+<span class="nc" id="L616">        Long userId = json.getLong(&quot;userId&quot;);</span>
+<span class="nc" id="L617">        String username = json.optString(&quot;username&quot;, &quot;Player&quot;);</span>
 
 
-<span class="nc" id="L595">        Log.d(TAG, &quot;Player left: &quot; + username + &quot; (userId: &quot; + userId + &quot;)&quot;);</span>
+<span class="nc" id="L620">        Log.d(TAG, &quot;Player left: &quot; + username + &quot; (userId: &quot; + userId + &quot;)&quot;);</span>
 
 
         // Remove by user ID
-<span class="nc" id="L599">        boolean removed = false;</span>
-<span class="nc bnc" id="L600" title="All 2 branches missed.">        for (int i = 0; i &lt; playersList.size(); i++) {</span>
-<span class="nc bnc" id="L601" title="All 2 branches missed.">            if (playersList.get(i).participantUserId.equals(userId)) {</span>
-<span class="nc" id="L602">                playersList.remove(i);</span>
-<span class="nc" id="L603">                playersAdapter.notifyItemRemoved(i);</span>
-<span class="nc" id="L604">                removed = true;</span>
-<span class="nc" id="L605">                break;</span>
+<span class="nc" id="L624">        boolean removed = false;</span>
+<span class="nc bnc" id="L625" title="All 2 branches missed.">        for (int i = 0; i &lt; playersList.size(); i++) {</span>
+<span class="nc bnc" id="L626" title="All 2 branches missed.">            if (playersList.get(i).participantUserId.equals(userId)) {</span>
+<span class="nc" id="L627">                playersList.remove(i);</span>
+<span class="nc" id="L628">                playersAdapter.notifyItemRemoved(i);</span>
+<span class="nc" id="L629">                removed = true;</span>
+<span class="nc" id="L630">                break;</span>
             }
         }
 
 
-<span class="nc bnc" id="L610" title="All 2 branches missed.">        if (removed) {</span>
-<span class="nc" id="L611">            updatePlayerCount();</span>
-<span class="nc" id="L612">            checkIfAllPlayersReady();</span>
-<span class="nc" id="L613">            Toast.makeText(this, username + &quot; left the lobby&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc bnc" id="L635" title="All 2 branches missed.">        if (removed) {</span>
+<span class="nc" id="L636">            updatePlayerCount();</span>
+            //checkIfAllPlayersReady();
+<span class="nc" id="L638">            Toast.makeText(this, username + &quot; left the lobby&quot;, Toast.LENGTH_SHORT).show();</span>
         }
-<span class="nc" id="L615">    }</span>
+<span class="nc" id="L640">    }</span>
 
 
     /**
      * Handle player ready status change
      */
     private void handlePlayerReady(JSONObject json) throws JSONException {
-<span class="nc" id="L622">        Long participantId = json.getLong(&quot;userId&quot;);</span>
-<span class="nc" id="L623">        boolean ready = json.getBoolean(&quot;ready&quot;);</span>
+<span class="nc" id="L647">        Long participantId = json.getLong(&quot;userId&quot;);</span>
+<span class="nc" id="L648">        boolean ready = json.getBoolean(&quot;ready&quot;);</span>
 
 
-<span class="nc" id="L626">        Log.d(TAG, &quot;Player ready update - participantId: &quot; + participantId + &quot;, ready: &quot; + ready);</span>
+<span class="nc" id="L651">        Log.d(TAG, &quot;Player ready update - participantId: &quot; + participantId + &quot;, ready: &quot; + ready);</span>
 
 
         // Update by participant ID
-<span class="nc" id="L630">        boolean found = false;</span>
-<span class="nc bnc" id="L631" title="All 2 branches missed.">        for (int i = 0; i &lt; playersList.size(); i++) {</span>
-<span class="nc bnc" id="L632" title="All 2 branches missed.">            if (playersList.get(i).participantUserId.equals(participantId)) {</span>
-<span class="nc" id="L633">                playersList.get(i).ready = ready;</span>
-<span class="nc" id="L634">                playersAdapter.notifyItemChanged(i);</span>
-<span class="nc" id="L635">                found = true;</span>
-<span class="nc" id="L636">                Log.d(TAG, &quot;Updated player at position &quot; + i);</span>
-<span class="nc" id="L637">                break;</span>
+<span class="nc" id="L655">        boolean found = false;</span>
+<span class="nc bnc" id="L656" title="All 2 branches missed.">        for (int i = 0; i &lt; playersList.size(); i++) {</span>
+<span class="nc bnc" id="L657" title="All 2 branches missed.">            if (playersList.get(i).participantUserId.equals(participantId)) {</span>
+<span class="nc" id="L658">                playersList.get(i).ready = ready;</span>
+<span class="nc" id="L659">                playersAdapter.notifyItemChanged(i);</span>
+<span class="nc" id="L660">                found = true;</span>
+<span class="nc" id="L661">                Log.d(TAG, &quot;Updated player at position &quot; + i);</span>
+<span class="nc" id="L662">                break;</span>
             }
         }
 
 
-<span class="nc bnc" id="L642" title="All 2 branches missed.">        if (!found) {</span>
-<span class="nc" id="L643">            Log.w(TAG, &quot;Could not find player with participantId: &quot; + participantId);</span>
+<span class="nc bnc" id="L667" title="All 2 branches missed.">        if (!found) {</span>
+<span class="nc" id="L668">            Log.w(TAG, &quot;Could not find player with participantId: &quot; + participantId);</span>
         }
 
 
         // Update our own ready state if this is us
-<span class="nc bnc" id="L648" title="All 2 branches missed.">        if (participantId.equals(myParticipantId)) {</span>
-<span class="nc" id="L649">            isReady = ready;</span>
-<span class="nc" id="L650">            updateReadyButtonState();</span>
+<span class="nc bnc" id="L673" title="All 2 branches missed.">        if (participantId.equals(myParticipantId)) {</span>
+<span class="nc" id="L674">            isReady = ready;</span>
+<span class="nc" id="L675">            updateReadyButtonState();</span>
         }
 
 
-<span class="nc" id="L654">        checkIfAllPlayersReady();</span>
-<span class="nc" id="L655">    }</span>
+        //checkIfAllPlayersReady();
+<span class="nc" id="L680">    }</span>
 
 
     /**
      * Handle character selection change
      */
     private void handleCharacterChanged(JSONObject json) throws JSONException {
-<span class="nc" id="L662">        Long userId = json.getLong(&quot;userId&quot;);</span>
-<span class="nc" id="L663">        String character = json.getString(&quot;character&quot;);</span>
+<span class="nc" id="L687">        Long userId = json.getLong(&quot;userId&quot;);</span>
+<span class="nc" id="L688">        String character = json.getString(&quot;character&quot;);</span>
 
 
-<span class="nc" id="L666">        Log.d(TAG, &quot;Character changed - userId: &quot; + userId + &quot;, character: &quot; + character);</span>
+<span class="nc" id="L691">        Log.d(TAG, &quot;Character changed - userId: &quot; + userId + &quot;, character: &quot; + character);</span>
 
 
         // Update by user ID
-<span class="nc bnc" id="L670" title="All 2 branches missed.">        for (int i = 0; i &lt; playersList.size(); i++) {</span>
-<span class="nc bnc" id="L671" title="All 2 branches missed.">            if (playersList.get(i).participantUserId.equals(userId)) {</span>
-<span class="nc" id="L672">                playersList.get(i).characterDecal = character;</span>
-<span class="nc" id="L673">                playersAdapter.notifyItemChanged(i);</span>
-<span class="nc" id="L674">                break;</span>
+<span class="nc bnc" id="L695" title="All 2 branches missed.">        for (int i = 0; i &lt; playersList.size(); i++) {</span>
+<span class="nc bnc" id="L696" title="All 2 branches missed.">            if (playersList.get(i).participantUserId.equals(userId)) {</span>
+<span class="nc" id="L697">                playersList.get(i).characterDecal = character;</span>
+<span class="nc" id="L698">                playersAdapter.notifyItemChanged(i);</span>
+<span class="nc" id="L699">                break;</span>
             }
         }
-<span class="nc" id="L677">    }</span>
+<span class="nc" id="L702">    }</span>
 
 
     /**
      * Check if all players are ready and update UI
      */
     private void checkIfAllPlayersReady() {
-<span class="pc bpc" id="L684" title="2 of 4 branches missed.">        if (playersList.isEmpty() || playersList.size() &lt; 2) {</span>
-<span class="pc bpc" id="L685" title="1 of 2 branches missed.">            if (isOwner) {</span>
-<span class="fc" id="L686">                startGameButton.setEnabled(false);</span>
+<span class="nc bnc" id="L709" title="All 4 branches missed.">        if (playersList.isEmpty() || playersList.size() &lt; 2) {</span>
+<span class="nc bnc" id="L710" title="All 2 branches missed.">            if (isOwner) {</span>
+<span class="nc" id="L711">                startGameButton.setEnabled(false);</span>
             }
-<span class="fc" id="L688">            return;</span>
+<span class="nc" id="L713">            return;</span>
         }
 
 
-<span class="nc" id="L692">        boolean allReady = true;</span>
-<span class="nc bnc" id="L693" title="All 2 branches missed.">        for (Participant player : playersList) {</span>
-<span class="nc bnc" id="L694" title="All 2 branches missed.">            if (!player.ready) {</span>
-<span class="nc" id="L695">                allReady = false;</span>
-<span class="nc" id="L696">                break;</span>
+<span class="nc" id="L717">        boolean allReady = true;</span>
+<span class="nc bnc" id="L718" title="All 2 branches missed.">        for (Participant player : playersList) {</span>
+<span class="nc bnc" id="L719" title="All 2 branches missed.">            if (!player.ready) {</span>
+<span class="nc" id="L720">                allReady = false;</span>
+<span class="nc" id="L721">                break;</span>
             }
-<span class="nc" id="L698">        }</span>
+<span class="nc" id="L723">        }</span>
 
 
-<span class="nc bnc" id="L701" title="All 2 branches missed.">        if (allReady) {</span>
-<span class="nc" id="L702">            handleAllPlayersReady();</span>
-<span class="nc bnc" id="L703" title="All 2 branches missed.">        } else if (isOwner) {</span>
-<span class="nc" id="L704">            startGameButton.setEnabled(false);</span>
+<span class="nc bnc" id="L726" title="All 2 branches missed.">        if (allReady) {</span>
+<span class="nc" id="L727">            handleAllPlayersReady();</span>
+<span class="nc bnc" id="L728" title="All 2 branches missed.">        } else if (isOwner) {</span>
+<span class="nc" id="L729">            startGameButton.setEnabled(false);</span>
         }
-<span class="nc" id="L706">    }</span>
+<span class="nc" id="L731">    }</span>
 
 
     /**
      * Handle all players ready notification
      */
     private void handleAllPlayersReady() {
-<span class="nc" id="L713">        statusText.setText(&quot;Status: All players ready!&quot;);</span>
+<span class="nc" id="L738">        statusText.setText(&quot;Status: All players ready!&quot;);</span>
 
 
-<span class="nc bnc" id="L716" title="All 2 branches missed.">        if (isOwner) {</span>
-<span class="nc" id="L717">            startGameButton.setEnabled(true);</span>
-<span class="nc" id="L718">            Toast.makeText(this, &quot;All players ready! You can start the game.&quot;,</span>
-<span class="nc" id="L719">                    Toast.LENGTH_SHORT).show();</span>
+<span class="nc bnc" id="L741" title="All 2 branches missed.">        if (isOwner) {</span>
+<span class="nc" id="L742">            startGameButton.setEnabled(true);</span>
+<span class="nc" id="L743">            Toast.makeText(this, &quot;All players ready! You can start the game.&quot;,</span>
+<span class="nc" id="L744">                    Toast.LENGTH_SHORT).show();</span>
         } else {
-<span class="nc" id="L721">            Toast.makeText(this, &quot;All players ready! Waiting for owner to start.&quot;,</span>
-<span class="nc" id="L722">                    Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L746">            Toast.makeText(this, &quot;All players ready! Waiting for owner to start.&quot;,</span>
+<span class="nc" id="L747">                    Toast.LENGTH_SHORT).show();</span>
         }
-<span class="nc" id="L724">    }</span>
+<span class="nc" id="L749">    }</span>
 
 
     /**
      * Handle ownership transfer
      */
     private void handleOwnerChanged(JSONObject json) throws JSONException {
-<span class="nc" id="L731">        Long newOwnerId = json.getLong(&quot;newOwnerId&quot;);</span>
-<span class="nc" id="L732">        String newOwnerName = json.getString(&quot;newOwnerName&quot;);</span>
+<span class="nc" id="L756">        Long newOwnerId = json.getLong(&quot;newOwnerId&quot;);</span>
+<span class="nc" id="L757">        String newOwnerName = json.getString(&quot;newOwnerName&quot;);</span>
 
 
-<span class="nc" id="L735">        Log.d(TAG, &quot;Owner changed to: &quot; + newOwnerName + &quot; (userId: &quot; + newOwnerId + &quot;)&quot;);</span>
+<span class="nc" id="L760">        Log.d(TAG, &quot;Owner changed to: &quot; + newOwnerName + &quot; (userId: &quot; + newOwnerId + &quot;)&quot;);</span>
 
 
-<span class="nc" id="L738">        lobbyInfo.setOwnerId(newOwnerId);</span>
-<span class="nc" id="L739">        isOwner = newOwnerId.equals((long) currentUserModel.getId());</span>
+<span class="nc" id="L763">        lobbyInfo.setOwnerId(newOwnerId);</span>
+<span class="nc" id="L764">        isOwner = newOwnerId.equals((long) currentUserModel.getId());</span>
 
 
         // Update owner status in players list by userId
-<span class="nc bnc" id="L743" title="All 2 branches missed.">        for (Participant player : playersList) {</span>
-<span class="nc" id="L744">            player.isOwner = player.participantUserId.equals(newOwnerId);</span>
-<span class="nc" id="L745">        }</span>
-<span class="nc" id="L746">        playersAdapter.notifyDataSetChanged();</span>
+<span class="nc bnc" id="L768" title="All 2 branches missed.">        for (Participant player : playersList) {</span>
+<span class="nc" id="L769">            player.isOwner = player.participantUserId.equals(newOwnerId);</span>
+<span class="nc" id="L770">        }</span>
+<span class="nc" id="L771">        playersAdapter.notifyDataSetChanged();</span>
 
 
         // Update UI for owner controls
-<span class="nc bnc" id="L750" title="All 2 branches missed.">        startGameButton.setVisibility(isOwner ? Button.VISIBLE : Button.GONE);</span>
-<span class="nc" id="L751">        checkIfAllPlayersReady(); // Re-evaluate start button enabled state</span>
+<span class="nc bnc" id="L775" title="All 2 branches missed.">        startGameButton.setVisibility(isOwner ? Button.VISIBLE : Button.GONE);</span>
+        //checkIfAllPlayersReady(); // Re-evaluate start button enabled state
 
 
-<span class="nc" id="L754">        Toast.makeText(this, newOwnerName + &quot; is now the lobby owner&quot;,</span>
-<span class="nc" id="L755">                Toast.LENGTH_LONG).show();</span>
-<span class="nc" id="L756">    }</span>
+<span class="nc" id="L779">        Toast.makeText(this, newOwnerName + &quot; is now the lobby owner&quot;,</span>
+<span class="nc" id="L780">                Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L781">    }</span>
 
 
     /**
      * Handle game start
      */
-    private void handleGameStart() {
-<span class="nc" id="L763">        Log.d(TAG, &quot;Game starting!&quot;);</span>
-<span class="nc" id="L764">        Toast.makeText(this, &quot;Game is starting!&quot;, Toast.LENGTH_SHORT).show();</span>
+    private void handleGameStart() throws URISyntaxException {
+<span class="nc" id="L788">        Log.d(TAG, &quot;Game starting!&quot;);</span>
 
+        // Verify we have a valid gameId
+<span class="nc bnc" id="L791" title="All 2 branches missed.">        if (gameId &lt;= 0) {</span>
+<span class="nc" id="L792">            Log.e(TAG, &quot;ERROR: Invalid gameId when starting game: &quot; + gameId);</span>
+<span class="nc" id="L793">            Toast.makeText(this, &quot;Error: Could not get game ID&quot;, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L794">            return;</span>
+        }
+<span class="nc" id="L796">        System.out.println(&quot;gameId: &quot; + gameId);</span>
 
-        // Navigate to game activity
-<span class="nc" id="L768">        Intent gameIntent = new Intent(this, GameActivity.class);</span>
-<span class="nc" id="L769">        gameIntent.putExtra(&quot;user&quot;, currentUserModel);</span>
-<span class="nc" id="L770">        gameIntent.putExtra(&quot;lobbyInfo&quot;, lobbyInfo);</span>
-<span class="nc" id="L771">        startActivity(gameIntent);</span>
-<span class="nc" id="L772">        finish();</span>
-<span class="nc" id="L773">    }</span>
+<span class="nc" id="L798">        Toast.makeText(this, &quot;Game is starting! Game ID: &quot; + gameId, Toast.LENGTH_SHORT).show();</span>
+
+        // Don't reconnect the WebSocket here - the GameActivity will handle that
+        // Just disconnect from the lobby WebSocket
+<span class="nc" id="L802">        LobbyWebSocketManager.disconnectWebSocket();</span>
+
+        // Navigate to game activity with the gameId
+<span class="nc" id="L805">        Intent gameIntent = new Intent(LobbyWaitingRoomActivity.this, GameActivity.class);</span>
+<span class="nc" id="L806">        gameIntent.putExtra(&quot;user&quot;, currentUserModel);</span>
+<span class="nc" id="L807">        gameIntent.putExtra(&quot;lobbyInfo&quot;, lobbyInfo);</span>
+<span class="nc" id="L808">        gameIntent.putExtra(&quot;gameId&quot;, gameId);  // ← This is the critical line!</span>
+
+<span class="nc" id="L810">        Log.d(TAG, &quot;Starting GameActivity with gameId: &quot; + gameId);</span>
+
+<span class="nc" id="L812">        startActivity(gameIntent);</span>
+<span class="nc" id="L813">        finish();</span>
+<span class="nc" id="L814">    }</span>
 
 
     /**
      * Handle lobby deletion
      */
     private void handleLobbyDeleted() {
-<span class="nc" id="L780">        Toast.makeText(this, &quot;The lobby was deleted&quot;,</span>
-<span class="nc" id="L781">                Toast.LENGTH_LONG).show();</span>
-<span class="nc" id="L782">        LobbyWebSocketManager.disconnectWebSocket();</span>
-<span class="nc" id="L783">        finish();</span>
-<span class="nc" id="L784">    }</span>
+<span class="nc" id="L821">        Toast.makeText(this, &quot;The lobby was deleted&quot;,</span>
+<span class="nc" id="L822">                Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L823">        LobbyWebSocketManager.disconnectWebSocket();</span>
+<span class="nc" id="L824">        finish();</span>
+<span class="nc" id="L825">    }</span>
 
 
     /**
      * Handle successful leave confirmation
      */
     private void handleLeaveSuccess() {
-<span class="nc" id="L791">        Log.d(TAG, &quot;Leave confirmed by server&quot;);</span>
+<span class="nc" id="L832">        Log.d(TAG, &quot;Leave confirmed by server&quot;);</span>
         // Will disconnect and finish via the delayed handler in leaveLobby()
-<span class="nc" id="L793">    }</span>
+<span class="nc" id="L834">    }</span>
 
 
     /**
      * Handle error messages
      */
     private void handleError(JSONObject json) throws JSONException {
-<span class="nc" id="L800">        String errorMessage = json.getString(&quot;message&quot;);</span>
-<span class="nc" id="L801">        Toast.makeText(this, &quot;Error: &quot; + errorMessage, Toast.LENGTH_LONG).show();</span>
-<span class="nc" id="L802">        Log.e(TAG, &quot;Server error: &quot; + errorMessage);</span>
+<span class="nc" id="L841">        String errorMessage = json.getString(&quot;message&quot;);</span>
+<span class="nc" id="L842">        Toast.makeText(this, &quot;Error: &quot; + errorMessage, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L843">        Log.e(TAG, &quot;Server error: &quot; + errorMessage);</span>
 
 
         // Handle specific errors
-<span class="nc bnc" id="L806" title="All 2 branches missed.">        if (errorMessage.contains(&quot;Not in a lobby&quot;) ||</span>
-<span class="nc bnc" id="L807" title="All 2 branches missed.">                errorMessage.contains(&quot;Lobby not found&quot;)) {</span>
+<span class="nc bnc" id="L847" title="All 2 branches missed.">        if (errorMessage.contains(&quot;Not in a lobby&quot;) ||</span>
+<span class="nc bnc" id="L848" title="All 2 branches missed.">                errorMessage.contains(&quot;Lobby not found&quot;)) {</span>
             // We're not in the lobby anymore
-<span class="nc" id="L809">            LobbyWebSocketManager.disconnectWebSocket();</span>
-<span class="nc" id="L810">            finish();</span>
+<span class="nc" id="L850">            LobbyWebSocketManager.disconnectWebSocket();</span>
+<span class="nc" id="L851">            finish();</span>
         }
-<span class="nc" id="L812">    }</span>
+<span class="nc" id="L853">    }</span>
 
 
     /**
@@ -821,20 +862,20 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
      */
     @Override
     public void onWebSocketClose(int code, String reason, boolean remote) {
-<span class="nc" id="L824">        runOnUiThread(() -&gt; {</span>
-<span class="nc" id="L825">            Log.d(TAG, &quot;WebSocket closed: &quot; + reason);</span>
+<span class="nc" id="L865">        runOnUiThread(() -&gt; {</span>
+<span class="nc" id="L866">            Log.d(TAG, &quot;WebSocket closed: &quot; + reason);</span>
 
 
-<span class="nc bnc" id="L828" title="All 4 branches missed.">            if (!isLeaving &amp;&amp; !isFinishing()) {</span>
-<span class="nc" id="L829">                statusText.setText(&quot;Status: Disconnected&quot;);</span>
-<span class="nc" id="L830">                Toast.makeText(this, &quot;Connection lost&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc bnc" id="L869" title="All 4 branches missed.">            if (!isLeaving &amp;&amp; !isFinishing()) {</span>
+<span class="nc" id="L870">                statusText.setText(&quot;Status: Disconnected&quot;);</span>
+<span class="nc" id="L871">                Toast.makeText(this, &quot;Connection lost&quot;, Toast.LENGTH_SHORT).show();</span>
 
 
                 // Could attempt reconnection here
                 // For now, just notify user
             }
-<span class="nc" id="L836">        });</span>
-<span class="nc" id="L837">    }</span>
+<span class="nc" id="L877">        });</span>
+<span class="nc" id="L878">    }</span>
 
 
     /**
@@ -843,16 +884,16 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
      */
     @Override
     public void onWebSocketError(Exception ex) {
-<span class="nc" id="L846">        runOnUiThread(() -&gt; {</span>
-<span class="nc" id="L847">            Log.e(TAG, &quot;WebSocket error&quot;, ex);</span>
+<span class="nc" id="L887">        runOnUiThread(() -&gt; {</span>
+<span class="nc" id="L888">            Log.e(TAG, &quot;WebSocket error&quot;, ex);</span>
 
 
-<span class="nc bnc" id="L850" title="All 4 branches missed.">            if (!isLeaving &amp;&amp; !isFinishing()) {</span>
-<span class="nc" id="L851">                Toast.makeText(this, &quot;Connection error: &quot; + ex.getMessage(),</span>
-<span class="nc" id="L852">                        Toast.LENGTH_LONG).show();</span>
+<span class="nc bnc" id="L891" title="All 4 branches missed.">            if (!isLeaving &amp;&amp; !isFinishing()) {</span>
+<span class="nc" id="L892">                Toast.makeText(this, &quot;Connection error: &quot; + ex.getMessage(),</span>
+<span class="nc" id="L893">                        Toast.LENGTH_LONG).show();</span>
             }
-<span class="nc" id="L854">        });</span>
-<span class="nc" id="L855">    }</span>
+<span class="nc" id="L895">        });</span>
+<span class="nc" id="L896">    }</span>
 
 
     /**
@@ -863,20 +904,20 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
 
 
         // Clean up listener if we're the current listener
-<span class="fc" id="L866">        super.onDestroy();</span>
-<span class="pc bpc" id="L867" title="1 of 2 branches missed.">        if (LobbyWebSocketManager.getInstance() != null) {</span>
-<span class="fc" id="L868">            LobbyWebSocketManager.getInstance().setWebSocketListener(null);</span>
+<span class="fc" id="L907">        super.onDestroy();</span>
+<span class="pc bpc" id="L908" title="1 of 2 branches missed.">        if (LobbyWebSocketManager.getInstance() != null) {</span>
+<span class="fc" id="L909">            LobbyWebSocketManager.getInstance().setWebSocketListener(null);</span>
         }
 
 
-<span class="fc" id="L872">        Log.d(TAG, &quot;Activity destroyed&quot;);</span>
-<span class="fc" id="L873">    }</span>
+<span class="fc" id="L913">        Log.d(TAG, &quot;Activity destroyed&quot;);</span>
+<span class="fc" id="L914">    }</span>
 
 
     /**
      * Inner class representing a participant in the lobby
      */
-<span class="fc" id="L879">    public static class Participant {</span>
+<span class="fc" id="L920">    public static class Participant {</span>
         public Long participantId;       //The participant record ID
         public Long participantUserId;   //The actual user ID
 

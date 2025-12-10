@@ -1,36 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TouchEvents.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">cs.mimicry.mimicryfrontend.gameEngine.inputs</a> &gt; <span class="el_source">TouchEvents.java</span></div><h1>TouchEvents.java</h1><pre class="source lang-java linenums">package cs.mimicry.mimicryfrontend.gameEngine.inputs;
 
-
 /**
- * @author: Cole Flickinger
+ * @Author: Cole Flickinger
  * Date last edited: 10/15/2025
  * This is the class for touch events. Represents the calculations for the joystick mostly
  */
-
 
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PointF;
+import android.graphics.RectF;
 import android.view.MotionEvent;
-
 
 import cs.mimicry.mimicryfrontend.gameEngine.GamePanel;
 
-/**
- * Class for the on touch events of the game
- */
 public class TouchEvents {
 
-
     private GamePanel gamePanel;
-<span class="nc" id="L27">    private float xCenter = 250, yCenter = 700, radius = 100;</span>
+
+<span class="nc" id="L22">    private final PointF joystickCenterPosition = new PointF(250,800);</span>
+<span class="nc" id="L23">    private final PointF attackButtonCenter = new PointF(1850, 800);</span>
+<span class="nc" id="L24">    private final RectF leaveButton = new RectF(1850, 50, 1950, 150);</span>
+<span class="nc" id="L25">    private final float radius = 100;</span>
     private Paint circlePaint, yellowPaint;
-
-
-    private float touchX, touchY;
     private boolean touchDown;
 
+    //For Multitouch
+<span class="nc" id="L30">    private int joystickPointerId = -1;</span>
+
+<span class="nc" id="L32">    private int attackButtonPointerId = -1;</span>
+    public boolean attacking;
 
     /**
      * Constructor for the touch events
@@ -46,21 +46,44 @@ public class TouchEvents {
 <span class="nc" id="L46">        yellowPaint.setColor(Color.YELLOW);</span>
 <span class="nc" id="L47">    }</span>
 
-
     /**
      * Draws the circle and line every update
      * @param c
      */
     public void draw(Canvas c){
-<span class="nc" id="L55">        c.drawCircle(xCenter, yCenter, radius, circlePaint);</span>
-<span class="nc bnc" id="L56" title="All 2 branches missed.">        if(touchDown){</span>
-<span class="nc" id="L57">            c.drawLine(xCenter, yCenter, touchX, touchY, yellowPaint);</span>
-<span class="nc" id="L58">            c.drawLine(xCenter, yCenter, touchX, yCenter, yellowPaint);</span>
-<span class="nc" id="L59">            c.drawLine(touchX, touchY, touchX, yCenter, yellowPaint);</span>
+<span class="nc" id="L54">        c.drawCircle(joystickCenterPosition.x, joystickCenterPosition.y, radius, circlePaint);</span>
+<span class="nc" id="L55">        c.drawCircle(attackButtonCenter.x, attackButtonCenter.y, radius, circlePaint);</span>
+<span class="nc" id="L56">        c.drawRect(leaveButton, yellowPaint);</span>
+
+//        if(touchDown){
+//            c.drawLine(xCenter, yCenter, touchX, touchY, yellowPaint);
+//            c.drawLine(xCenter, yCenter, touchX, yCenter, yellowPaint);
+//            c.drawLine(touchX, touchY, touchX, yCenter, yellowPaint);
+//        }
+
+
+
+<span class="nc" id="L66">    }</span>
+
+
+    private boolean isInsideRadius(PointF center, PointF eventPos){
+<span class="nc" id="L70">        float a = Math.abs(eventPos.x - center.x); //Remember Pythagorean theorem lol</span>
+<span class="nc" id="L71">        float b = Math.abs(eventPos.y - center.y);</span>
+<span class="nc" id="L72">        float c = (float)Math.hypot(a,b);</span>
+<span class="nc bnc" id="L73" title="All 2 branches missed.">        return c &lt;= radius;</span>
+    }
+    private boolean checkInsideAttackButton(PointF eventPos){
+<span class="nc" id="L76">        return isInsideRadius(attackButtonCenter, eventPos);</span>
+    }
+
+    private boolean checkInsideJoystick(PointF eventPos, int pointerId){
+<span class="nc bnc" id="L80" title="All 2 branches missed.">        if(isInsideRadius(joystickCenterPosition, eventPos)){</span>
+<span class="nc" id="L81">            touchDown = true;</span>
+<span class="nc" id="L82">            joystickPointerId = pointerId;</span>
+<span class="nc" id="L83">            return true;</span>
         }
-
-<span class="nc" id="L62">    }</span>
-
+<span class="nc" id="L85">        return false;</span>
+    }
 
     /**
      * Function that tracks the direction that the mouse from the center of the joystick
@@ -68,34 +91,88 @@ public class TouchEvents {
      * @return
      */
     public boolean touchEvent(MotionEvent event){
-<span class="nc bnc" id="L71" title="All 4 branches missed.">        switch (event.getAction()){</span>
-            case MotionEvent.ACTION_DOWN:
-<span class="nc" id="L73">                float x = event.getX(); //Gets the mouse's click coordinates</span>
-<span class="nc" id="L74">                float y = event.getY();</span>
-<span class="nc" id="L75">                float a = Math.abs(x - xCenter); //Remember Pythagorean theorem lol</span>
-<span class="nc" id="L76">                float b = Math.abs(y - yCenter);</span>
-<span class="nc" id="L77">                float c = (float)Math.hypot(a,b);</span>
-<span class="nc bnc" id="L78" title="All 2 branches missed.">                if(c &lt;= radius){ //Only activates if the joystick is pressed outside of the circles radius</span>
-<span class="nc" id="L79">                    touchDown = true;</span>
-<span class="nc" id="L80">                    touchX = x;</span>
-<span class="nc" id="L81">                    touchY = y;</span>
+<span class="nc" id="L94">        final int action = event.getActionMasked();</span>
+<span class="nc" id="L95">        final int actionIndex = event.getActionIndex();</span>
+<span class="nc" id="L96">        final int pointerId = event.getPointerId(actionIndex);</span>
+
+//        System.out.println(&quot;Action: &quot; + action);
+//        System.out.println(&quot;actionIndex: &quot; + actionIndex);
+//        System.out.println(&quot;pointerId: &quot; + pointerId);
+//        System.out.println(&quot;-------------------&quot;);
+
+<span class="nc bnc" id="L103" title="All 4 branches missed.">        switch (action){</span>
+            case MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN:
+//                System.out.println(&quot;Action: &quot; + action);
+//                System.out.println(&quot;actionIndex: &quot; + actionIndex);
+//                System.out.println(&quot;pointerId: &quot; + pointerId);
+//                System.out.println(&quot;-------------------&quot;);
+<span class="nc" id="L109">                float x = event.getX(); //Gets the mouse's click coordinates</span>
+<span class="nc" id="L110">                float y = event.getY();</span>
+
+<span class="nc" id="L112">                PointF eventPos = new PointF(event.getX(actionIndex),event.getY(actionIndex));</span>
+
+<span class="nc" id="L114">                float a = Math.abs(x - joystickCenterPosition.x); //Remember Pythagorean theorem lol</span>
+<span class="nc" id="L115">                float b = Math.abs(y - joystickCenterPosition.y);</span>
+<span class="nc" id="L116">                float c = (float)Math.hypot(a,b);</span>
+
+<span class="nc bnc" id="L118" title="All 2 branches missed.">                if(checkInsideJoystick(eventPos, pointerId)){ //Only activates if the joystick is pressed outside of the circles radius</span>
+<span class="nc" id="L119">                    touchDown = true;</span>
+<span class="nc bnc" id="L120" title="All 2 branches missed.">                } else if (checkInsideAttackButton(eventPos)){</span>
+<span class="nc bnc" id="L121" title="All 2 branches missed.">                    if(attackButtonPointerId &lt; 0){</span>
+<span class="nc" id="L122">                        setAttacking(true);</span>
+<span class="nc" id="L123">                        attackButtonPointerId = pointerId;</span>
+                    }
                 }
+
                 break;
             case MotionEvent.ACTION_MOVE:
-<span class="nc bnc" id="L85" title="All 2 branches missed.">                if(touchDown){ //This part gets the where the mouse clicks and sends that information to the gamePanel</span>
-<span class="nc" id="L86">                    touchX = event.getX();</span>
-<span class="nc" id="L87">                    touchY = event.getY();</span>
-<span class="nc" id="L88">                    float xDiff = touchX - xCenter;</span>
-<span class="nc" id="L89">                    float yDiff = touchY - yCenter;</span>
-<span class="nc" id="L90">                    gamePanel.setPlayerMoveTrue(new PointF(xDiff, yDiff));</span>
-<span class="nc" id="L91">                }</span>
+
+<span class="nc bnc" id="L130" title="All 2 branches missed.">                for(int i = 0; i &lt; event.getPointerCount(); i++){</span>
+<span class="nc bnc" id="L131" title="All 2 branches missed.">                    if(touchDown){</span>
+<span class="nc bnc" id="L132" title="All 2 branches missed.">                        if(event.getPointerId(i) == joystickPointerId){</span>
+<span class="nc" id="L133">                            float xDiff = event.getX(i) - joystickCenterPosition.x;</span>
+<span class="nc" id="L134">                            float yDiff = event.getY(i) - joystickCenterPosition.y;</span>
+<span class="nc" id="L135">                            gamePanel.setPlayerMoveTrue(new PointF(xDiff, yDiff));</span>
+                        }
+                    }
+                }
+
+<span class="nc" id="L140">                break;</span>
+
+            case MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP: //If we aren't clicking/touching the screen anymore, we don't want to more
+//                System.out.println(&quot;Action: &quot; + action);
+//                System.out.println(&quot;actionIndex: &quot; + actionIndex);
+//                System.out.println(&quot;pointerId: &quot; + pointerId);
+//                System.out.println(&quot;-------------------&quot;);
+
+<span class="nc bnc" id="L148" title="All 2 branches missed.">                if(pointerId == joystickPointerId){</span>
+<span class="nc" id="L149">                    resetJoystickButton();</span>
+                }
+<span class="nc bnc" id="L151" title="All 2 branches missed.">                if(pointerId == attackButtonPointerId){</span>
+<span class="nc" id="L152">                    setAttacking(false);</span>
+<span class="nc" id="L153">                    attackButtonPointerId = -1;</span>
+                }
+
                 break;
-            case MotionEvent.ACTION_UP: //If we aren't clicking/touching the screen anymore, we don't want to more
-<span class="nc" id="L94">                touchDown = false;</span>
-<span class="nc" id="L95">                gamePanel.setPlayerMoveFalse();</span>
-                break;
+
         }
-<span class="nc" id="L98">        return true;</span>
+<span class="nc" id="L159">        return true;</span>
+
     }
+
+    private void setAttacking(boolean attacking) {
+<span class="nc" id="L164">        this.attacking = attacking;</span>
+<span class="nc" id="L165">    }</span>
+
+    public boolean getAttacking(){
+        //System.out.println(attacking);
+<span class="nc" id="L169">        return attacking;</span>
+    }
+
+    private void resetJoystickButton(){
+<span class="nc" id="L173">        touchDown = false;</span>
+<span class="nc" id="L174">        gamePanel.setPlayerMoveFalse();</span>
+<span class="nc" id="L175">        joystickPointerId = -1;</span>
+<span class="nc" id="L176">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>

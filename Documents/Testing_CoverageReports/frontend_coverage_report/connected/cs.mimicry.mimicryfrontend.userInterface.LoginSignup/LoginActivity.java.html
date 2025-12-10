@@ -13,6 +13,7 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 
 import org.json.JSONException;
@@ -23,11 +24,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
+import cs.mimicry.mimicryfrontend.userInterface.VolleySingleton;
 
 /**
  * For the logging in and retreival of user data via the database
  */
-<span class="fc" id="L30">public class LoginActivity extends AppCompatActivity {</span>
+<span class="fc" id="L32">public class LoginActivity extends AppCompatActivity {</span>
 
     public UserModel userModelInfo;
     private EditText usernameEditText;  // define username edittext variable
@@ -46,17 +48,17 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-<span class="fc" id="L49">            super.onCreate(savedInstanceState);</span>
-<span class="fc" id="L50">            setContentView(R.layout.activity_login_page);            // link to Login activity XML</span>
+<span class="fc" id="L51">            super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L52">            setContentView(R.layout.activity_login_page);            // link to Login activity XML</span>
 
             /* initialize UI elements */
-<span class="fc" id="L53">            usernameEditText = findViewById(R.id.login_username_edt);</span>
-<span class="fc" id="L54">            passwordEditText = findViewById(R.id.login_password_edt);</span>
-<span class="fc" id="L55">            loginButton = findViewById(R.id.login_login_btn);    // link to login button in the Login activity XML</span>
-<span class="fc" id="L56">            signupButton = findViewById(R.id.login_signup_btn);  // link to signup button in the Login activity XML</span>
-<span class="fc" id="L57">            testText = findViewById(R.id.testText);</span>
+<span class="fc" id="L55">            usernameEditText = findViewById(R.id.login_username_edt);</span>
+<span class="fc" id="L56">            passwordEditText = findViewById(R.id.login_password_edt);</span>
+<span class="fc" id="L57">            loginButton = findViewById(R.id.login_login_btn);    // link to login button in the Login activity XML</span>
+<span class="fc" id="L58">            signupButton = findViewById(R.id.login_signup_btn);  // link to signup button in the Login activity XML</span>
+<span class="fc" id="L59">            testText = findViewById(R.id.testText);</span>
 
-<span class="fc" id="L59">            loginButton.setOnClickListener(new View.OnClickListener() {</span>
+<span class="fc" id="L61">            loginButton.setOnClickListener(new View.OnClickListener() {</span>
                 /**
                  * Calls to the loginUser method in order to get the HTTP call for the user
                  * @param v The view that was clicked.
@@ -64,25 +66,25 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
                 @Override
                 public void onClick(View v) {
                     try {
-<span class="fc" id="L67">                        loginUser();</span>
-<span class="nc" id="L68">                    } catch (JSONException e) {</span>
-<span class="nc" id="L69">                        throw new RuntimeException(e);</span>
-<span class="fc" id="L70">                    }</span>
-<span class="fc" id="L71">                }</span>
+<span class="fc" id="L69">                        loginUser();</span>
+<span class="nc" id="L70">                    } catch (JSONException e) {</span>
+<span class="nc" id="L71">                        throw new RuntimeException(e);</span>
+<span class="fc" id="L72">                    }</span>
+<span class="fc" id="L73">                }</span>
             });
 
-<span class="fc" id="L74">            signupButton.setOnClickListener(new View.OnClickListener() {</span>
+<span class="fc" id="L76">            signupButton.setOnClickListener(new View.OnClickListener() {</span>
                 /**
                  * Sets the view to SignUpActivity
                  * @param v The view that was clicked.
                  */
                     @Override
                     public void onClick(View v) {
-<span class="fc" id="L81">                        Intent intent = new Intent(LoginActivity.this, SignupActivity.class);</span>
-<span class="fc" id="L82">                        startActivity(intent);</span>
-<span class="fc" id="L83">                    }</span>
+<span class="fc" id="L83">                        Intent intent = new Intent(LoginActivity.this, SignupActivity.class);</span>
+<span class="fc" id="L84">                        startActivity(intent);</span>
+<span class="fc" id="L85">                    }</span>
             });
-<span class="fc" id="L85">    }</span>
+<span class="fc" id="L87">    }</span>
 
     /**
      * Gets the user info via a HTTP Request  and passes those into a parcelable known as User
@@ -90,63 +92,81 @@ import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
      */
     void loginUser() throws JSONException {
         //String email = .getText().toString().trim();
-<span class="fc" id="L93">        String username = usernameEditText.getText().toString().trim();</span>
-<span class="fc" id="L94">        String password = passwordEditText.getText().toString().trim();</span>
+<span class="fc" id="L95">        String username = usernameEditText.getText().toString().trim();</span>
+<span class="fc" id="L96">        String password = passwordEditText.getText().toString().trim();</span>
 
 
         // To check if the user is missing fields for signup
-<span class="pc bpc" id="L98" title="2 of 4 branches missed.">        if (/*email.isEmpty() ||*/ username.isEmpty() || password.isEmpty()) {</span>
-<span class="nc" id="L99">            Toast.makeText(this, &quot;Missing fields&quot;, Toast.LENGTH_SHORT).show();</span>
-<span class="nc" id="L100">            return;</span>
+<span class="pc bpc" id="L100" title="2 of 4 branches missed.">        if (/*email.isEmpty() ||*/ username.isEmpty() || password.isEmpty()) {</span>
+<span class="nc" id="L101">            Toast.makeText(this, &quot;Missing fields&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L102">            return;</span>
         }
 
-//        String url = getString(R.string.base_url) + &quot;/user/byUser/&quot; + username;
-<span class="fc" id="L104">        String url = &quot;http://coms-3090-035.class.las.iastate.edu:8080&quot; + &quot;/user/byUser/&quot; + username;</span>
-        //String url = &quot;http://coms-3090-035.class.las.iastate.edu:8080/user/14&quot;;
-        //String url = &quot;http://localhost:8080/user/byUser/&quot; + username;
-<span class="fc" id="L107">        JsonObjectRequest stringRequest = new JsonObjectRequest(Request.Method.GET, url, null,</span>
-<span class="fc" id="L108">                new Response.Listener&lt;JSONObject&gt;() {</span>
-                    @Override
-                    public void onResponse(JSONObject response) {
-                        //handling the successful JSON object response here
-                        try {
-<span class="fc" id="L113">                            String checkUser = response.getString(&quot;username&quot;);</span>
-<span class="fc" id="L114">                            String checkPass = response.getString(&quot;password&quot;);</span>
-<span class="fc" id="L115">                            String email = response.getString(&quot;email&quot;);</span>
-<span class="fc" id="L116">                            int id = response.getInt(&quot;id&quot;);</span>
-<span class="fc" id="L117">                            int times_user_changes = response.getInt(&quot;times_user_changes&quot;);</span>
-<span class="fc" id="L118">                            boolean is_admin = response.optBoolean(&quot;is_admin&quot;);</span>
-<span class="pc bpc" id="L119" title="1 of 2 branches missed.">                            if(checkUser.equals(username)){</span>
-<span class="pc bpc" id="L120" title="1 of 2 branches missed.">                                if(checkPass.equals(password)){</span>
-<span class="fc" id="L121">                                    userModelInfo = new UserModel(id, username, email, password, times_user_changes, is_admin, &quot;&quot;);</span>
-<span class="fc" id="L122">                                    Intent intent = new Intent(LoginActivity.this, MainActivity.class);</span>
-<span class="fc" id="L123">                                    intent.putExtra(&quot;UserInfoToStart&quot;, userModelInfo);</span>
-<span class="fc" id="L124">                                    startActivity(intent);</span>
-<span class="fc" id="L125">                                } else {</span>
-<span class="nc" id="L126">                                    testText.setText(&quot;Error, password incorrect&quot;);</span>
-                                }
-                            } else {
-<span class="nc" id="L129">                                testText.setText(&quot;Error, username not found&quot;);</span>
+<span class="fc" id="L105">        String url = &quot;http://coms-3090-035.class.las.iastate.edu:8080&quot; + &quot;/user/byUser/&quot; + username;</span>
+<span class="fc" id="L106">        JsonObjectRequest stringRequest = new JsonObjectRequest(Request.Method.GET, url, null,</span>
+                response -&gt; {
+                    //handling the successful JSON object response here
+                    try {
+<span class="fc" id="L110">                        String checkUser = response.getString(&quot;username&quot;);</span>
+<span class="fc" id="L111">                        String checkPass = response.getString(&quot;password&quot;);</span>
+<span class="fc" id="L112">                        String email = response.getString(&quot;email&quot;);</span>
+<span class="fc" id="L113">                        int id = response.getInt(&quot;id&quot;);</span>
+<span class="fc" id="L114">                        int times_user_changes = response.getInt(&quot;times_user_changes&quot;);</span>
+<span class="fc" id="L115">                        boolean is_admin = response.optBoolean(&quot;is_admin&quot;);</span>
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">                        if(checkUser.equals(username)){</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">                            if(checkPass.equals(password)){</span>
+<span class="fc" id="L118">                                updateUserStatus(id);</span>
+<span class="fc" id="L119">                                userModelInfo = new UserModel(id, username, email, password, times_user_changes, is_admin, &quot;&quot;);</span>
+<span class="fc" id="L120">                                Intent intent = new Intent(LoginActivity.this, MainActivity.class);</span>
+<span class="fc" id="L121">                                intent.putExtra(&quot;UserInfoToStart&quot;, userModelInfo);</span>
+<span class="fc" id="L122">                                startActivity(intent);</span>
+<span class="fc" id="L123">                            } else {</span>
+<span class="nc" id="L124">                                testText.setText(&quot;Error, password incorrect&quot;);</span>
                             }
+                        } else {
+<span class="nc" id="L127">                            testText.setText(&quot;Error, username not found&quot;);</span>
+                        }
 
 
 
-<span class="nc" id="L134">                        } catch (JSONException e) {</span>
-<span class="nc" id="L135">                            e.printStackTrace();</span>
-<span class="fc" id="L136">                        }</span>
-<span class="fc" id="L137">                    }</span>
-<span class="fc" id="L138">                }, new Response.ErrorListener() {</span>
+<span class="nc" id="L132">                    } catch (JSONException e) {</span>
+<span class="nc" id="L133">                        e.printStackTrace();</span>
+<span class="fc" id="L134">                    }</span>
+<span class="fc" id="L135">                }, error -&gt; {</span>
+                    // Handle errors that occur due to Volley
+<span class="fc" id="L137">                    testText.setText(&quot;Error: &quot; + error.getMessage());</span>
+<span class="fc" id="L138">                    Log.e(&quot;Volley&quot;, &quot;Error: &quot; + error.getMessage());</span>
+<span class="fc" id="L139">                });</span>
+<span class="fc" id="L140">        Volley.newRequestQueue(this).add(stringRequest);</span>
+
+<span class="fc" id="L142">    }</span>
+
+    /**
+     * Called when user successfully logs in, updates user status to online with a successful login
+     * @param playerId
+     */
+    private void updateUserStatus(int playerId) {
+<span class="fc" id="L149">        String url = &quot;http://coms-3090-035.class.las.iastate.edu:8080/profiles/player/&quot;</span>
+                + playerId + &quot;/activity-status?status=ONLINE&quot;;
+
+<span class="fc" id="L152">        StringRequest putRequest = new StringRequest(</span>
+                Request.Method.PUT,
+                url,
+                response -&gt; {
+<span class="fc" id="L156">                    Log.d(&quot;StatusUpdate&quot;, &quot;Status updated to: online&quot;);</span>
+<span class="fc" id="L157">                },</span>
+                error -&gt; {
+<span class="nc" id="L159">                    Log.e(&quot;StatusUpdate&quot;, &quot;Error updating status: &quot; + error.toString());</span>
+<span class="nc" id="L160">                }</span>
+<span class="fc" id="L161">        ) {</span>
             @Override
-            public void onErrorResponse(VolleyError error) {
-                // Handle errors that occur due to Volley
-<span class="fc" id="L142">                testText.setText(&quot;Error: &quot; + error.getMessage());</span>
-<span class="fc" id="L143">                Log.e(&quot;Volley&quot;, &quot;Error: &quot; + error.getMessage());</span>
-<span class="fc" id="L144">            }</span>
+            public String getBodyContentType() {
+<span class="nc" id="L164">                return &quot;application/json; charset=utf-8&quot;;  // Not required but clean</span>
+            }
+        };
 
+<span class="fc" id="L168">        VolleySingleton.getInstance(this).addToRequestQueue(putRequest);</span>
+<span class="fc" id="L169">    }</span>
 
-        });
-<span class="fc" id="L148">        Volley.newRequestQueue(this).add(stringRequest);</span>
-
-<span class="fc" id="L150">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.12.3</div></body></html>
