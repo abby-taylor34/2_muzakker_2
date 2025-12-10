@@ -36,7 +36,7 @@ public class GameSession {
     private Map<String, Chest> chests = new ConcurrentHashMap<>();
 
     /** A map of all monsters currently spawned in the game. */
-    private Map<String, Monster> monsters = new ConcurrentHashMap<>();
+//    private Map<String, Monster> monsters = new ConcurrentHashMap<>();
 
     /** The current phase of the game (WAITING, ACTIVE, or ENDED). */
     private GamePhase phase = GamePhase.WAITING;
@@ -103,13 +103,13 @@ public class GameSession {
     /**
      * Represents a monster entity that can be attacked by players.
      */
-    @Data
-    public static class Monster {
-        private String id;
-        private Position position;
-        private int health = 100;
-        private int xpReward = 25;
-    }
+//    @Data
+//    public static class Monster {
+//        private String id;
+//        private Position position;
+//        private int health = 100;
+//        private int xpReward = 25;
+//    }
 
     /**
      * Represents a position (x, y) in the game world.
@@ -141,7 +141,7 @@ public class GameSession {
         this.sessionService = sessionService;
         initializePlayers(lobbyPlayers);
         generateChests();
-        generateMonsters();
+//        generateMonsters();
     }
 
     // ------------------------------------------------------------------------
@@ -192,15 +192,15 @@ public class GameSession {
     /**
      * Randomly generates a group of monsters in the game world.
      */
-    private void generateMonsters() {
-        Random rand = new Random();
-        for (int i = 0; i < 8; i++) {
-            Monster monster = new Monster();
-            monster.id = "monster_" + game.getGameId() + "_" + i;
-            monster.position = new Position(rand.nextFloat() * 15 + 2.5f, rand.nextFloat() * 15 + 2.5f);
-            monsters.put(monster.id, monster);
-        }
-    }
+//    private void generateMonsters() {
+//        Random rand = new Random();
+//        for (int i = 0; i < 8; i++) {
+//            Monster monster = new Monster();
+//            monster.id = "monster_" + game.getGameId() + "_" + i;
+//            monster.position = new Position(rand.nextFloat() * 15 + 2.5f, rand.nextFloat() * 15 + 2.5f);
+//            monsters.put(monster.id, monster);
+//        }
+//    }
 
     // ------------------------------------------------------------------------
     // Game Logic
@@ -224,32 +224,66 @@ public class GameSession {
     /**
      * Handles a player attacking a monster.
      *
-     * @param playerId the ID of the attacking player
-     * @param monsterId the ID of the monster being attacked
+     * @param attackerId the ID of the attacking player
      */
-    public void handleAttack(Long playerId, String monsterId) {
-        Player player = players.get(playerId);
-        Monster monster = monsters.get(monsterId);
+    public void handlePlayerAttack(Long attackerId) {
+        Player attacker = players.get(attackerId);
 
-        if (player == null || !player.alive || monster == null || monster.health <= 0) return;
-        if (!player.canAttack()) return;
-        if (distance(player.position, monster.position) > 2f) return;
+        // Just some conditionals to ensure the attacker has the ability to hit
+        if (attacker == null) return;
+        if (!attacker.alive) return;
+        if (!attacker.canAttack()) return;
 
-        player.lastAttackTime = System.currentTimeMillis();
-        int damage = 30;
-        monster.health = Math.max(0, monster.health - damage);
+        attacker.lastAttackTime = System.currentTimeMillis();
 
-        if (monster.health == 0) {
-            player.xp += monster.xpReward;
-            sessionService.recordMonsterKill(game.getGameId(), playerId, monster.xpReward);
-            broadcastGameEvent(Map.of(
-                    "type", "monster_killed", "playerId", playerId,
-                    "monsterId", monsterId, "xp", monster.xpReward
-            ));} else {
-            broadcastGameEvent(Map.of(
-                    "type", "monster_damaged", "playerId", playerId,
-                    "monsterId", monsterId, "damage", damage, "health", monster.health
-            ));
+        // Broadcasts swing attempt, whether hitting or not
+        broadcastGameEvent(Map.of(
+                "type", "player_attack",
+                "attackerId", attackerId
+        ));
+
+        boolean hitSomeone = false;
+
+        for (Map.Entry<Long, Player> entry : players.entrySet()) {
+            Long targetId = entry.getKey();
+            Player target = entry.getValue();
+
+            if (targetId.equals(attackerId) || target == null || !target.alive) continue;
+
+            if (distance(attacker.position, target.position) <= 20f) {
+                hitSomeone = true;
+                int damage = 20;
+                target.hp = Math.max(0, target.hp - damage);
+
+                if (target.hp == 0) {
+                    target.alive = false;
+                    attacker.xp += 50;
+                    sessionService.recordPlayerKill(game.getGameId(), attackerId, targetId, 50);
+
+                    broadcastGameEvent(Map.of(
+                            "type", "player_killed",
+                            "attackerId", attackerId,
+                            "targetId", targetId,
+                            "xp", 50
+                            ));
+                } else {
+                    broadcastGameEvent(Map.of(
+                            "type", "player_damaged",
+                            "attackerId", attackerId,
+                            "targetId", targetId,
+                            "damage", damage,
+                            "remainingHp", target.hp
+                    ));
+                }
+            }
+
+            if (!hitSomeone) {
+                broadcastGameEvent(Map.of(
+                        "type", "player_attack_miss",
+                        "attackerId", attackerId
+                ));
+            }
+
         }
     }
 
@@ -264,7 +298,7 @@ public class GameSession {
         Chest chest = chests.get(chestId);
 
         if (player == null || !player.alive || chest == null || chest.opened) return;
-        if (distance(player.position, chest.position) > 2f) return;
+        if (distance(player.position, chest.position) > 20f) return;
 
         chest.opened = true;
         int xp = chest.mainChest ? 100 : 25;
@@ -292,7 +326,18 @@ public class GameSession {
                 "players", players.values().stream().map(Player::toMap).toList()
         ));
 
-        if (tickCount >= 3000) {
+        checkEndConditions();
+    }
+
+    /**
+     * Checks if the game should end in PvP mode.
+     * Ends the game if only one player is alive or if tickCount limit is reached.
+     */
+    private void checkEndConditions() {
+        long aliveCount = players.values().stream().filter(p -> p.alive).count();
+
+        // End the game if one or zero players are alive, or if max ticks reached
+        if (aliveCount <= 1 || tickCount >= 3000) {
             endGame();
         }
     }
@@ -308,30 +353,61 @@ public class GameSession {
     }
 
     /**
-     * Ends the current game session, determines the winner based on XP,
+     * Ends the current game session, determines the winner,
      * and broadcasts a {@code "game_ended"} event.
+     * In PvP, the winner is the last alive player (or highest XP if tie/time limit).
      */
     public void endGame() {
         phase = GamePhase.ENDED;
         endedAt = System.currentTimeMillis();
 
+        // Determine winner: last alive player or highest XP if all dead/time limit
         List<Player> rankedPlayers = players.values().stream()
                 .sorted(Comparator.comparingInt((Player p) -> p.xp).reversed())
                 .toList();
 
+        Player winner = null;
+        // Prefer last alive player
+        for (Player p : rankedPlayers) {
+            if (p.alive) {
+                winner = p;
+                break;
+            }
+        }
+        // If no alive player, fallback to XP
+        if (winner == null && !rankedPlayers.isEmpty()) {
+            winner = rankedPlayers.get(0);
+        }
+
+        // Finalize the game in session service
         sessionService.finalizeGame(game.getGameId(), rankedPlayers, tickCount);
 
+        // Broadcast the end-game event
         broadcastGameEvent(Map.of(
                 "type", "game_ended",
-                "winnerId", rankedPlayers.isEmpty() ? null : rankedPlayers.get(0).getId(),
+                "winnerId", winner == null ? null : winner.getId(),
                 "finalScores", rankedPlayers.stream()
-                        .map(p -> Map.of("playerId", p.id,
-                                "username", p.username, "xp", p.xp,
-                                "position", rankedPlayers.indexOf(p) + 1))
+                        .map(p -> Map.of(
+                                "playerId", p.id,
+                                "username", p.username,
+                                "xp", p.xp,
+                                "alive", p.alive,
+                                "position", rankedPlayers.indexOf(p) + 1
+                        ))
                         .toList()
         ));
 
         GameManager.archiveGame(game.getGameId());
+    }
+
+    public void removePlayer(Long playerId) {
+        Player removed = players.remove(playerId);
+        if (removed != null) {
+            broadcastGameEvent(Map.of(
+                    "type", "player_left",
+                    "playerId", playerId
+            ));
+        }
     }
 
     // ------------------------------------------------------------------------
