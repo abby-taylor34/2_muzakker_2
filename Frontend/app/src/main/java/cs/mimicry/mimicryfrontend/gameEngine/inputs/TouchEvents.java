@@ -21,7 +21,7 @@ public class TouchEvents {
 
     private final PointF joystickCenterPosition = new PointF(250,800);
     private final PointF attackButtonCenter = new PointF(1850, 800);
-    private final PointF leaveButtonCenter = new PointF(2050, 50);
+    private final PointF leaveButtonCenter = new PointF(1850, 100);
     private final float radius = 100;
     private final float radius2 = 65;
     private Paint circlePaint, yellowPaint;
@@ -132,6 +132,7 @@ public class TouchEvents {
                 } else if (checkInsideLeaveGame(eventPos)){
                     if(leaveButtonPointerId < 0){
                         leaveButtonPointerId = pointerId;
+                        System.out.println("I'm making it I'm makin it");
                     }
                 }
 
@@ -162,6 +163,9 @@ public class TouchEvents {
                 if(pointerId == attackButtonPointerId){
                     setAttacking(false);
                     attackButtonPointerId = -1;
+                }
+                if(pointerId == leaveButtonPointerId){
+                    leaveButtonPointerId = -1;
                 }
 
                 break;
