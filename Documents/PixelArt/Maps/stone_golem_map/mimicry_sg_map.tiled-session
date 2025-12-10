@@ -3,10 +3,9 @@
         "height": 4300,
         "width": 2
     },
-    "activeFile": "final_multi-layer_sg.tmx",
+    "activeFile": "",
     "expandedProjectPaths": [
     ],
-    "file.lastUsedOpenFilter": "All Files (*)",
     "fileStates": {
         "/Users/Downloads/2_muzakker_2-main-Documents-PixelArt-Maps-stone_golem_map/Documents/PixelArt/Maps/stone_golem_map/sg_map_textures/new_sg_map_textures.tsx": {
             "scaleInDock": 1
@@ -31,7 +30,7 @@
             "selectedLayer": 0,
             "viewCenter": {
                 "x": 4824.707846410685,
-                "y": 4298.8313856427385
+                "y": 4307.178631051753
             }
         },
         "final_sg_tileset.tsx": {
@@ -43,8 +42,8 @@
             "scale": 0.08,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 4312.5,
-                "y": 4212.5
+                "x": 4100,
+                "y": 4100
             }
         },
         "sg_map_textures/final_tileset.tmx": {
@@ -56,32 +55,16 @@
             }
         },
         "sg_map_textures/new_sg_map_textures.tsx": {
-            "dynamicWrapping": true,
+            "dynamicWrapping": false,
             "scaleInDock": 1,
             "scaleInEditor": 1.12
         },
         "sg_map_textures/sg_map_1.tmx": {
-            "scale": 0.05,
-            "selectedLayer": 3,
-            "viewCenter": {
-                "x": 5140,
-                "y": 5660
-            }
-        },
-        "sg_map_textures/sg_map_2.tmx": {
-            "scale": 0.1125,
+            "scale": 0.7793,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 4942.222222222222,
-                "y": 6142.222222222223
-            }
-        },
-        "sg_map_textures/sg_map_3.tmx": {
-            "scale": 0.0821044921875,
-            "selectedLayer": 0,
-            "viewCenter": {
-                "x": 4518.632173654475,
-                "y": 4153.2441272673195
+                "x": 846.9138970871295,
+                "y": 7929.552162196843
             }
         },
         "sg_map_textures/sg_map_textures.tsx": {
@@ -90,38 +73,27 @@
             "scaleInEditor": 1.12
         }
     },
-    "last.exportedFilePath": "/Users/abbytaylormac/Desktop/git_repos/git_309_repo/2_muzakker_2/Documents/PixelArt/Maps/stone_golem_map",
-    "last.externalTilesetPath": "/Users/abbytaylormac/Desktop/git_repos/git_309_repo/2_muzakker_2/Documents/PixelArt/Maps/stone_golem_map",
-    "last.imagePath": "/Users/abbytaylormac/Desktop/git_repos/git_309_repo/2_muzakker_2/Documents/PixelArt/Maps/stone_golem_map",
+    "last.imagePath": "/Users/abbytaylormac/Desktop/mimicry_pixelart/sg_map_textures/pond",
     "map.height": 128,
-    "map.lastUsedExportFilter": "JSON map files (*.tmj *.json)",
     "map.lastUsedFormat": "tmx",
     "map.tileHeight": 64,
     "map.tileWidth": 64,
     "map.width": 128,
     "openFiles": [
-        "final_sg_tileset.tsx",
-        "final_single-layer_sg.tmx",
-        "final_multi-layer_sg.tmx"
     ],
     "project": "mimicry_sg_map.tiled-project",
     "recentFiles": [
-        "final_sg_tileset.tsx",
-        "final_single-layer_sg.tmx",
         "final_multi-layer_sg.tmx",
+        "final_single-layer_sg.tmx",
+        "final_sg_tileset.tsx",
         "sg_map_textures/sg_map_1.tmx",
         "sg_map_textures/final_tileset.tmx",
         "/Users/abbytaylormac/Downloads/2_muzakker_2-main-Documents-PixelArt-Maps-stone_golem_map/Documents/PixelArt/Maps/stone_golem_map/sg_map_textures/new_sg_map_textures.tsx",
         "sg_map_textures/sg_map_2.tmx",
         "sg_map_textures/new_sg_map_textures.tsx",
-        "sg_map_textures/sg_map_3.tmx",
+        "sg_map_textures/sg_map_1.tmx",
         "sg_map_textures/sg_map_textures.tsx"
     ],
-    "tileset.lastUsedFilter": "All Files (*)",
     "tileset.lastUsedFormat": "tsx",
-    "tileset.tileSize": {
-        "height": 64,
-        "width": 64
-    },
-    "tileset.type": 0
+    "tileset.type": 1
 }

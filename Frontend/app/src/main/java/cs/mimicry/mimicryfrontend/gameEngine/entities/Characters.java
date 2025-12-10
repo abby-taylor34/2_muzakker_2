@@ -2,6 +2,7 @@ package cs.mimicry.mimicryfrontend.gameEngine.entities;
 
 import android.graphics.PointF;
 import android.util.Log;
+import static cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants.Sprite.DEFAULT_SIZE;
 
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 
@@ -14,7 +15,7 @@ public abstract class Characters extends Entity{
     protected int faceDir = GameConstants.Face_dir.DOWN;
     protected final GameCharacters gameCharType;
     public Characters(PointF pos, GameCharacters gameCharType){
-        super(pos, 1, 1);
+        super(pos, DEFAULT_SIZE * 2, DEFAULT_SIZE * 2);
         this.gameCharType = gameCharType;
     }
 

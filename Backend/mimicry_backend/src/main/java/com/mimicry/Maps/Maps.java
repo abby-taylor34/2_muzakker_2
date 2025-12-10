@@ -136,8 +136,13 @@ public class Maps {
     public void setActive(boolean active) {
         this.active = active;
     }
+<<<<<<< HEAD
 
     public void remove(Long gameId) {
         // TBD
     }
 }
+=======
+}
+
+>>>>>>> main

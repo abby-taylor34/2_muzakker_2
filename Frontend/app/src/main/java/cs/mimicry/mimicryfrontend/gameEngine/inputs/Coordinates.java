@@ -1,34 +1,31 @@
-package cs.mimicry.mimicryfrontend.gameEngine.inputs;
 
+package cs.mimicry.mimicryfrontend.gameEngine.inputs;
 import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_HEIGHT;
 import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_WIDTH;
 
 /**
- * Small class that effectively is only a PointF for now. Will eventually hold on event logic and possible spawn point reciever for players and monster
+ * This class will ideally be just an easier way to determine the coordinates of SET things,
+ * updating an object like this for player movement might be difficult.
  */
 public class Coordinates {
-
-    /**
-     * Object for the Coordinates
-     */
-    public Coordinates(){
+    private float x;
+    private float y;
+    public Coordinates(float x, float y){
+        this.x = x;
+        this.y = y;
+    }
+    public float getCoordX(){
+        return x;
+    }
+    public float getCoordY(){
+        return y;
     }
 
-    /**
-     * Getter for the x coord
-     * @param cameraX
-     * @return
-     */
-    public float getCoordX(float cameraX){
-        return cameraX - (GAME_WIDTH /2);
+    public void setCoordX(float x){
+        this.x = x;
     }
 
-    /**
-     * Getter for the y coord
-     * @param cameraY
-     * @return
-     */
-    public float getCoordY(float cameraY){
-        return cameraY - (GAME_HEIGHT /2);
+    public void setCoordY(float cameraY){
+        this.y = cameraY;
     }
 }

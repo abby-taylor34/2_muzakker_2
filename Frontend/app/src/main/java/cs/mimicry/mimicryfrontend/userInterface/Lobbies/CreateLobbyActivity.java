@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 
 
@@ -106,9 +107,6 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
         createPublicLobby = findViewById(R.id.create_public_button);
         createLobbyBackButton = findViewById(R.id.create_lobby_back_button);
         deleteLobby = findViewById(R.id.create_lobby_delete_button);
-
-
-
 
         createPrivateLobby.setOnClickListener(v -> createLobby(true));
         createPublicLobby.setOnClickListener(v -> createLobby(false));

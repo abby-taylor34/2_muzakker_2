@@ -1,0 +1,174 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > GameResponse</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.mimicry.Game</a>
+</div>
+
+<h1>Coverage Summary for Class: GameResponse (com.mimicry.Game)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">GameResponse</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (9/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    87.5%
+  </span>
+  <span class="absValue">
+    (7/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (23/23)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.mimicry.Game;
+&nbsp;
+&nbsp;import com.fasterxml.jackson.annotation.JsonInclude;
+&nbsp;import com.mimicry.GameParticipants.GameParticipantResponse;
+&nbsp;import com.mimicry.User.User;
+&nbsp;
+&nbsp;import java.time.format.DateTimeFormatter;
+&nbsp;import java.util.List;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;/**
+&nbsp; * DTO representing a simplified view of a Game for REST responses.
+&nbsp; */
+&nbsp;@JsonInclude(JsonInclude.Include.NON_NULL)
+<b class="fc">&nbsp;public class GameResponse {</b>
+&nbsp;
+&nbsp;    private Long gameId;
+&nbsp;    private String startTime;
+&nbsp;    private String endTime;
+&nbsp;    private String status;
+&nbsp;    private Long winnerId;
+&nbsp;    private Long lobbyId;
+&nbsp;    private Integer durationSeconds;
+&nbsp;    private List&lt;GameParticipantResponse&gt; participants;
+&nbsp;
+&nbsp;    public static GameResponse fromEntity(Game game) {
+<b class="fc">&nbsp;        GameResponse dto = new GameResponse();</b>
+&nbsp;
+<b class="fc">&nbsp;        dto.gameId = game.getGameId();</b>
+<b class="fc">&nbsp;        dto.status = game.getStatus().name();</b>
+<b class="fc">&nbsp;        dto.winnerId = game.getWinner() != null ? game.getWinner().getId() : null;</b>
+<b class="fc">&nbsp;        dto.lobbyId = game.getLobbyId().getId();</b>
+<b class="fc">&nbsp;        dto.durationSeconds = game.getDurationSeconds();</b>
+&nbsp;
+<b class="fc">&nbsp;        DateTimeFormatter fmt = DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd HH:mm:ss&quot;);</b>
+<b class="fc">&nbsp;        dto.startTime = game.getStartTime() != null ? game.getStartTime().format(fmt) : null;</b>
+<b class="fc">&nbsp;        dto.endTime = game.getEndTime() != null ? game.getEndTime().format(fmt) : null;</b>
+&nbsp;
+&nbsp;        // map each participant to GameParticipantResponse
+<b class="pc">&nbsp;        dto.participants = game.getParticipants() != null</b>
+<b class="fc">&nbsp;                ? game.getParticipants().stream()</b>
+<b class="fc">&nbsp;                .map(GameParticipantResponse::fromEntity)</b>
+<b class="fc">&nbsp;                .collect(Collectors.toList())</b>
+<b class="fc">&nbsp;                : null;</b>
+&nbsp;
+<b class="fc">&nbsp;        return dto;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Getters
+<b class="fc">&nbsp;    public Long getGameId() { return gameId; }</b>
+<b class="fc">&nbsp;    public String getStartTime() { return startTime; }</b>
+<b class="fc">&nbsp;    public String getEndTime() { return endTime; }</b>
+<b class="fc">&nbsp;    public String getStatus() { return status; }</b>
+<b class="fc">&nbsp;    public Long getLobbyId() { return lobbyId; }</b>
+<b class="fc">&nbsp;    public Integer getDurationSeconds() { return durationSeconds; }</b>
+<b class="fc">&nbsp;    public List&lt;GameParticipantResponse&gt; getParticipants() { return participants; }</b>
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-07 00:37</div>
+</div>
+</body>
+</html>

@@ -11,7 +11,7 @@ public class NotificationModel {
     private int id; // id of the notification
     private int fromId; // the id of the sender
     private int toId; // the id of the receiver
-    private String timestamp; // timestamp of the notification
+    private long timestamp; // timestamp of the notification
     private String type; // the type of the notification
     private boolean read; // boolean if the notification has been read or not
 
@@ -41,8 +41,8 @@ public class NotificationModel {
     public void setFromId(int id) { this.fromId = id; }
     public int getToId() { return toId; }
     public void setToId(int id) { this.toId = id; }
-    public String getTimestamp() { return timestamp; }
-    public void setTimestamp(String timestamp) { this.timestamp = timestamp; }
+    public long getTimestamp() { return timestamp; }
+    public void setTimestamp(long timestamp) { this.timestamp = timestamp; }
     public String getType() {
         return type;
     }

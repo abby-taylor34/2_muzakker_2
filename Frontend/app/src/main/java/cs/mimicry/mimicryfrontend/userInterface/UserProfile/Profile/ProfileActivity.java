@@ -28,8 +28,11 @@ import org.java_websocket.handshake.ServerHandshake;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications.NotificationModel;
@@ -72,7 +75,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
     private ImageButton back_btn;
     private Button search, apply, notifications, delete_account, add_friend, remove_friend, change_pfp;
     private EditText search_bar, username;
-    private TextView last_online, monsters_killed, games_won, friends;
+    private TextView last_online, monsters_killed, games_won, account_age;
     private ImageView profile_picture;
     private RecyclerView friends_recycler_view;
     private FriendsListAdapter adapter;
@@ -150,7 +153,8 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                         String usernameString = profileJson.getString("username");
                         profile_username = usernameString;
                         String statusString = profileJson.getString("status");
-                        String lastOnlineString = profileJson.getString("lastActive");
+                        int membershipDuration = profileJson.optInt("membershipDuration");
+                        long lastOnlineString = profileJson.getLong("lastActive");
                         int totalKills = profileJson.getInt("totalKills");
                         int totalWins = profileJson.getInt("totalGamesWon");
                         String pfpName = profileJson.optString("profilePicture", "");
@@ -162,18 +166,36 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                         // set isOwner boolean for frontend UI display logic
                         this.isOwner = isOwnerResponse;
 
+                        String lastActiveText;
+                        if (statusString.equals("OFFLINE")) {
+                            Date lastActiveDate = new Date(lastOnlineString);
+                            SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy h:mm a",
+                                    Locale.getDefault());
+                            lastActiveText = sdf.format(lastActiveDate);
+                        } else {
+                            lastActiveText = "Online right now!";
+                        }
+
+                        // parse dates from backend
+
+
                         // set UI text for profile
                         username.setText(usernameString);
-                        last_online.setText(getString(R.string.profile_last_online) + lastOnlineString);
-                        monsters_killed.setText(getString(R.string.profile_monsters_killed) + totalKills);
-                        games_won.setText(getString(R.string.profile_games_won) + totalWins);
+                        last_online.setText(getString(R.string.profile_last_online) + " " + lastActiveText);
+                        monsters_killed.setText(getString(R.string.profile_monsters_killed) + " " + totalKills);
+                        games_won.setText(getString(R.string.profile_games_won) + " " + totalWins);
+                        account_age.setText("Account age: " + membershipDuration + " days old");
 
                         // logic for displaying the profile image.
                         int pfpId = getResources().getIdentifier(pfpName, "drawable", getPackageName());
                         if (pfpId != 0) {
                             profile_picture.setImageResource(pfpId);
+                            profile_picture.setTag(pfpName);
+
                         } else {
                             profile_picture.setImageResource(R.drawable.pfp_default);
+                            profile_picture.setTag("pfp_default");
+
                         }
 
 
@@ -380,7 +402,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         last_online = findViewById(R.id.profile_last_online);
         monsters_killed = findViewById(R.id.profile_monsters_killed);
         games_won = findViewById(R.id.profile_games_won);
-        friends = findViewById(R.id.profile_friends_txt);
+        account_age = findViewById(R.id.profile_account_age);
         profile_picture = findViewById(R.id.profile_pfp);
         friends_recycler_view = findViewById(R.id.profile_friends_recyclerview);
     }
@@ -432,7 +454,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             new AlertDialog.Builder(this)
                     .setTitle("Remove friend")
                     .setMessage("Remove this friend from your friends list. Confirm?")
-                    .setPositiveButton("Remove friend", (dialogue, which) -> {
+                    .setPositiveButton("Confirm remove friend", (dialogue, which) -> {
                         removeFriend(owner_userModel.getId(), profile_id);
                     })
                     .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
@@ -565,6 +587,8 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             pfp.setOnClickListener(v -> {
                 String selectedPfp = (String) v.getTag();
                 profile_picture.setImageResource(pfpId);
+                profile_picture.setTag(selectedPfp);
+
 
                 // send PUT request to update pfp change
                 updatePfp(selectedPfp);
@@ -638,7 +662,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         n.setFromId(owner_userModel.getId());
         n.setToId(profile_id);
         n.setType("FRIEND_REQUEST");
-        n.setTimestamp("");
+        n.setTimestamp(0);
         n.setRead(false);
 
         // construct gson

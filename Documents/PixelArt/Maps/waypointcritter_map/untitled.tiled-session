@@ -1,0 +1,80 @@
+{
+    "Map/SizeTest": {
+        "height": 4300,
+        "width": 2
+    },
+    "activeFile": "final_waypoint_map.tmx",
+    "expandedProjectPaths": [
+    ],
+    "file.lastUsedOpenFilter": "All Files (*)",
+    "fileStates": {
+        "file_waypoint_tileset_try2.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "final_waypoint_map.tmx": {
+            "scale": 0.22,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 1831.8181818181815,
+                "y": 1422.727272727273
+            }
+        },
+        "final_waypoint_tileset.tmx": {
+            "scale": 1.89,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 183.5978835978836,
+                "y": 166.13756613756615
+            }
+        },
+        "final_waypoint_tileset.tsx": {
+            "dynamicWrapping": true,
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "waypoint_1.tmx": {
+            "scale": 0.23,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 1730.4347826086953,
+                "y": 1447.8260869565217
+            }
+        },
+        "waypoint_tileset1.tsx": {
+            "dynamicWrapping": true,
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        }
+    },
+    "last.exportedFilePath": "/Users/abbytaylormac/Desktop/git_repos/git_309_repo/2_muzakker_2/Documents/PixelArt/Maps/abby_waypoint",
+    "last.imagePath": "/Users/abbytaylormac/Desktop/git_repos/git_309_repo/2_muzakker_2/Documents/PixelArt/Maps/abby_waypoint",
+    "lastUsedTilesetExportFilter": "JSON tileset files (*.tsj *.json)",
+    "map.height": 45,
+    "map.lastUsedExportFilter": "JSON map files (*.tmj *.json)",
+    "map.lastUsedFormat": "tmx",
+    "map.tileHeight": 64,
+    "map.tileWidth": 64,
+    "map.width": 45,
+    "openFiles": [
+        "final_waypoint_tileset.tmx",
+        "final_waypoint_map.tmx",
+        "file_waypoint_tileset_try2.tsx"
+    ],
+    "project": "untitled.tiled-project",
+    "recentFiles": [
+        "final_waypoint_tileset.tmx",
+        "file_waypoint_tileset_try2.tsx",
+        "final_waypoint_map.tmx",
+        "waypoint_tileset1.tsx",
+        "waypoint_1.tmx",
+        "final_waypoint_tileset.tsx"
+    ],
+    "tileset.lastUsedFormat": "tsx",
+    "tileset.tileSize": {
+        "height": 64,
+        "width": 64
+    },
+    "tileset.type": 0
+}

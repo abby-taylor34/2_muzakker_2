@@ -1,8 +1,13 @@
 package cs.mimicry.mimicryfrontend.gameEngine.environments;
 
 /**
- * @author: Cole Flickinger
+ * @Author: Cole Flickinger
  * Date last Editted: 10/22/2025
+ *
+ * Secondary Author: Abby Taylor
+ * Date last Edited: 11/03/2025
+ * I made sure the stone golem map could be implemented correctly, figured out structure for the JSON
+ * parsing via our Tiled objects, and made some organization efforts.
  */
 
 import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_HEIGHT;
@@ -19,21 +24,20 @@ import org.json.JSONObject;
 
 import java.io.InputStream;
 
+import cs.mimicry.mimicryfrontend.gameEngine.GameActivity;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.Player;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.otherPlayerCharacter;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
+import cs.mimicry.mimicryfrontend.gameEngine.inputs.Coordinates;
 
-/**
- * Map manager class which takes care of the rendering of the map's json object and parses in onto the map.
- */
 public class MapManager {
 
     private int[][] spriteIds;
     private GameMap currentMap;
 
     private float cameraX, cameraY;
-
     private float playerCameraX, playerCameraY;
-
-    private float player2PositionX, player2PositionY;
+    private float otherPlayerCameraX, otherPlayerCameraY;
 
     private Context context;
 
@@ -51,54 +55,48 @@ public class MapManager {
      * @param cameraY
      */
     public void setCameraValues(float cameraX, float cameraY){
-        this.cameraX = cameraX + (GAME_WIDTH / 2);
-        this.cameraY = cameraY + (GAME_HEIGHT / 2);
+        this.cameraX = cameraX;
+        this.cameraY = cameraY;
     }
 
-    /**
-     * getter for the player's map positions
-     * @param playerCameraX
-     * @param playerCameraY
-     */
     public void setPlayerCameraValues(float playerCameraX, float playerCameraY){
-        this.playerCameraX = playerCameraX;
-        this.playerCameraY = playerCameraY;
+        this.playerCameraX = playerCameraX + cameraX;
+        this.playerCameraY = playerCameraY + cameraY;
     }
 
-    /**
-     * setter for the other players map postions,
-     * looking to make dynamic soon tho
-     * @param player2PositionX
-     * @param player2PositionY
-     */
-    public void setPlayer2PositionValues(float player2PositionX, float player2PositionY){
-        this.player2PositionX = player2PositionX + GAME_WIDTH + 200;
-        this.player2PositionY = player2PositionY + GAME_HEIGHT + 200;
-        //System.out.println(player2PositionX + ", " + player2PositionY);
+    public void setOtherPlayerPositionValues(float otherPlayerCameraX, float otherPlayerCameraY){
+        this.otherPlayerCameraX = otherPlayerCameraX;
+        this.otherPlayerCameraY = otherPlayerCameraY;
+        //System.out.println("Player2 X: " + otherPlayerCameraX);
+        //System.out.println("Player 2 Y: " + otherPlayerCameraY);
     }
 
-    /**
-     * I think this was from a previous idea
-     * @return
-     */
-    public PointF getPlayer2PositionValues(){
-        setPlayer2PositionValues(player2PositionX, player2PositionY);
-        PointF pos = new PointF(player2PositionX, player2PositionY);
-        return pos;
+    public boolean canMoveHere(float x, float y){
+        if (x < 0 || y < 0){
+            return false;
+        }
+        if (x >= getMaxWidthCurrentMap() || y >= getMaxHeightCurrentMap()){
+            return false;
+        }
+        return true;
     }
 
-    /**
-     * Getter for the cameraX
-     * @return
+    /*
+    We need to times the maxWidth getting by the map scale multiplier otherwise it will be very off, if using a scale
+    multiplier that is. In this case, it is three.
      */
+    public int getMaxWidthCurrentMap(){
+        return currentMap.getArrayWidth() * GameConstants.Sprite.DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER;
+    }
+
+    public int getMaxHeightCurrentMap(){
+        return currentMap.getArrayHeight() * GameConstants.Sprite.DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER;
+    }
+
     public float getCameraX() {
         return cameraX;
     }
 
-    /**
-     * Getter for the cameraY
-     * @return
-     */
     public float getCameraY() {
         return cameraY;
     }
@@ -107,17 +105,25 @@ public class MapManager {
      * Here we draw the map based off how we get the bitmaps from the Id's in spriteIDs and scale it accordingly
      * @param c
      */
-    public void draw(Canvas c){
-        for(int j = 0; j < currentMap.getArrayHeight(); j++){
-            for(int i = 0; i < currentMap.getArrayWidth(); i++){
+    public void draw(Canvas c) {
+        if (currentMap == null) return; //safety check
+
+        /*
+        This function was edited so we aren't relying on hard coding, leaving room for
+        necessary checks and inputs. We make sure the Floor object exists and if it does, intialize
+        the sprite. Then proceed with drawing the Bitmap once the sprite is intialized and set up.
+         */
+        for (int j = 0; j < currentMap.getArrayHeight(); j++) {
+            for (int i = 0; i < currentMap.getArrayWidth(); i++) {
                 int spriteId = currentMap.getSpriteId(j, i);
                 Bitmap sprite = null;
-                if (Floor.OUTSIDE != null){
+                if (Floor.OUTSIDE != null) {
                     sprite = Floor.OUTSIDE.getSprites(spriteId);
                 }
 
-                if (sprite != null && !sprite.isRecycled()){
-                    c.drawBitmap(sprite, i * GameConstants.Sprite.MAP_SIZE + cameraX, j * GameConstants.Sprite.MAP_SIZE + cameraY, null);
+                if (sprite != null && !sprite.isRecycled()) {
+                    c.drawBitmap(sprite, i * GameConstants.Sprite.MAP_SIZE + playerCameraX,
+                            j * GameConstants.Sprite.MAP_SIZE + playerCameraY, null);
                 } else {
                     Log.e("MapManager", "Sprite missing or recycled for ID: " + spriteId);
                 }
@@ -127,26 +133,41 @@ public class MapManager {
 
     /**
      * Initializes the map via a 2D array, we will likely not be doing things this way in the actual game
+     *
+     * This is currently the stone golem map as a single layer
+     *
+     * The JSON that the map came from is structered as so:
+     * "layers": {
+     *     "data": [ [..,..,..]],
+     *     ...
+     * }
      */
     private void initTestMap(){
-        try {
-            InputStream is = context.getAssets().open("mapCodes/final_single-layer_sabertooth.json");
-
+        try{
+            //convert the asset folder in main and find the file for the single layer JSON
+            InputStream is = context.getAssets().open("mapCodes/single-layer_sg_map.json");
+            //find all the necessary contents and read them/close the file
             int size = is.available();
             byte[] buffer = new byte[size];
-
             is.read(buffer);
             is.close();
 
+            //create a new JSON string for the object
             String jsonStr = new String(buffer, "UTF-8");
 
+            /*
+            For the JSON, create a new JSONObject from the string derived via the file.
+            The general structure for the JSON is outlined at the top of this function but we must enter
+            through the first part "layers" and find the first index which is "data" AKA the array needed
+             */
             JSONObject json = new JSONObject(jsonStr);
             JSONArray layers = json.getJSONArray("layers");
             JSONObject firstLayer = layers.getJSONObject(0);
             JSONArray data = firstLayer.getJSONArray("data");
 
+            //make a new spriteIds 2D array
             spriteIds = new int[data.length()][];
-
+            //input all rows and columns
             for (int i = 0; i < data.length(); i++){
                 JSONArray row = data.getJSONArray(i);
                 spriteIds[i] = new int[row.length()];
@@ -154,10 +175,61 @@ public class MapManager {
                     spriteIds[i][j] = row.getInt(j);
                 }
             }
-
+            //initialize currentMap with the given sprites
             currentMap = new GameMap(spriteIds);
-        } catch (Exception e){
+        } catch (Exception e) {
             throw new RuntimeException(e);
+        }
+
+    }
+
+    public PointF getWorldMapSize(){
+        return new PointF(currentMap.getArrayWidth() * GameConstants.Sprite.MAP_SIZE, currentMap.getArrayHeight() * GameConstants.Sprite.MAP_SIZE);
+    }
+
+    /**
+     * Sets the players spawn coordinates
+     * @param spawnCoords
+     * @return
+     */
+    public Coordinates[] setPlayerMapPosition(Coordinates[] spawnCoords){
+        System.out.println("world map width " + getWorldMapSize().x);
+        System.out.println("world map height " + getWorldMapSize().y);
+        //float padding = GameConstants.Sprite.CHARACTER_DEFAULT_SIZE * 2;
+
+        //Should set player position in the bottom right(?)
+        spawnCoords[0]  = new Coordinates(getWorldMapSize().x - (GAME_WIDTH) , getWorldMapSize().y - (GAME_HEIGHT));
+
+        //Should set player in the bottom left
+        spawnCoords[1] = new Coordinates((GAME_WIDTH/2), getWorldMapSize().y -  GAME_HEIGHT);
+
+        //Should set player position in the top left
+        spawnCoords[2] = new Coordinates(GAME_WIDTH,  GAME_HEIGHT);
+
+        //Should set player position in the top right
+        spawnCoords[3] = new Coordinates(getWorldMapSize().x - GAME_WIDTH,  GAME_HEIGHT);
+
+        return spawnCoords;
+    }
+    public PointF getPlayerMapSize(){
+        return new PointF(GAME_WIDTH, GAME_HEIGHT);
+    }
+
+    public GameMap getCurrentMap(){
+        return currentMap;
+    }
+
+    /**
+     * The proper call for this function is HelloWorld("System.out.println");
+     * @param hehehaha
+     */
+    public void HelloWorld(String hehehaha){
+        try{
+            if(hehehaha.equals("System.out.println")){
+                System.out.println("Hello World");
+            }
+        } catch (Error error) {
+            System.out.println("WRONG SYNTAX");
         }
     }
 }

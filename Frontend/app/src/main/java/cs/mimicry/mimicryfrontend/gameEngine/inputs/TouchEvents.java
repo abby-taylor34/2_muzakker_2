@@ -1,36 +1,36 @@
 package cs.mimicry.mimicryfrontend.gameEngine.inputs;
 
-
 /**
- * @author: Cole Flickinger
+ * @Author: Cole Flickinger
  * Date last edited: 10/15/2025
  * This is the class for touch events. Represents the calculations for the joystick mostly
  */
-
 
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PointF;
+import android.graphics.RectF;
 import android.view.MotionEvent;
-
 
 import cs.mimicry.mimicryfrontend.gameEngine.GamePanel;
 
-/**
- * Class for the on touch events of the game
- */
 public class TouchEvents {
 
-
     private GamePanel gamePanel;
-    private float xCenter = 250, yCenter = 700, radius = 100;
+
+    private final PointF joystickCenterPosition = new PointF(250,800);
+    private final PointF attackButtonCenter = new PointF(1850, 800);
+    private final RectF leaveButton = new RectF(1850, 50, 1950, 150);
+    private final float radius = 100;
     private Paint circlePaint, yellowPaint;
-
-
-    private float touchX, touchY;
     private boolean touchDown;
 
+    //For Multitouch
+    private int joystickPointerId = -1;
+
+    private int attackButtonPointerId = -1;
+    public boolean attacking;
 
     /**
      * Constructor for the touch events
@@ -46,21 +46,44 @@ public class TouchEvents {
         yellowPaint.setColor(Color.YELLOW);
     }
 
-
     /**
      * Draws the circle and line every update
      * @param c
      */
     public void draw(Canvas c){
-        c.drawCircle(xCenter, yCenter, radius, circlePaint);
-        if(touchDown){
-            c.drawLine(xCenter, yCenter, touchX, touchY, yellowPaint);
-            c.drawLine(xCenter, yCenter, touchX, yCenter, yellowPaint);
-            c.drawLine(touchX, touchY, touchX, yCenter, yellowPaint);
-        }
+        c.drawCircle(joystickCenterPosition.x, joystickCenterPosition.y, radius, circlePaint);
+        c.drawCircle(attackButtonCenter.x, attackButtonCenter.y, radius, circlePaint);
+        c.drawRect(leaveButton, yellowPaint);
+
+//        if(touchDown){
+//            c.drawLine(xCenter, yCenter, touchX, touchY, yellowPaint);
+//            c.drawLine(xCenter, yCenter, touchX, yCenter, yellowPaint);
+//            c.drawLine(touchX, touchY, touchX, yCenter, yellowPaint);
+//        }
+
+
 
     }
 
+
+    private boolean isInsideRadius(PointF center, PointF eventPos){
+        float a = Math.abs(eventPos.x - center.x); //Remember Pythagorean theorem lol
+        float b = Math.abs(eventPos.y - center.y);
+        float c = (float)Math.hypot(a,b);
+        return c <= radius;
+    }
+    private boolean checkInsideAttackButton(PointF eventPos){
+        return isInsideRadius(attackButtonCenter, eventPos);
+    }
+
+    private boolean checkInsideJoystick(PointF eventPos, int pointerId){
+        if(isInsideRadius(joystickCenterPosition, eventPos)){
+            touchDown = true;
+            joystickPointerId = pointerId;
+            return true;
+        }
+        return false;
+    }
 
     /**
      * Function that tracks the direction that the mouse from the center of the joystick
@@ -68,33 +91,87 @@ public class TouchEvents {
      * @return
      */
     public boolean touchEvent(MotionEvent event){
-        switch (event.getAction()){
-            case MotionEvent.ACTION_DOWN:
+        final int action = event.getActionMasked();
+        final int actionIndex = event.getActionIndex();
+        final int pointerId = event.getPointerId(actionIndex);
+
+//        System.out.println("Action: " + action);
+//        System.out.println("actionIndex: " + actionIndex);
+//        System.out.println("pointerId: " + pointerId);
+//        System.out.println("-------------------");
+
+        switch (action){
+            case MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN:
+//                System.out.println("Action: " + action);
+//                System.out.println("actionIndex: " + actionIndex);
+//                System.out.println("pointerId: " + pointerId);
+//                System.out.println("-------------------");
                 float x = event.getX(); //Gets the mouse's click coordinates
                 float y = event.getY();
-                float a = Math.abs(x - xCenter); //Remember Pythagorean theorem lol
-                float b = Math.abs(y - yCenter);
+
+                PointF eventPos = new PointF(event.getX(actionIndex),event.getY(actionIndex));
+
+                float a = Math.abs(x - joystickCenterPosition.x); //Remember Pythagorean theorem lol
+                float b = Math.abs(y - joystickCenterPosition.y);
                 float c = (float)Math.hypot(a,b);
-                if(c <= radius){ //Only activates if the joystick is pressed outside of the circles radius
+
+                if(checkInsideJoystick(eventPos, pointerId)){ //Only activates if the joystick is pressed outside of the circles radius
                     touchDown = true;
-                    touchX = x;
-                    touchY = y;
+                } else if (checkInsideAttackButton(eventPos)){
+                    if(attackButtonPointerId < 0){
+                        setAttacking(true);
+                        attackButtonPointerId = pointerId;
+                    }
                 }
+
                 break;
             case MotionEvent.ACTION_MOVE:
-                if(touchDown){ //This part gets the where the mouse clicks and sends that information to the gamePanel
-                    touchX = event.getX();
-                    touchY = event.getY();
-                    float xDiff = touchX - xCenter;
-                    float yDiff = touchY - yCenter;
-                    gamePanel.setPlayerMoveTrue(new PointF(xDiff, yDiff));
+
+                for(int i = 0; i < event.getPointerCount(); i++){
+                    if(touchDown){
+                        if(event.getPointerId(i) == joystickPointerId){
+                            float xDiff = event.getX(i) - joystickCenterPosition.x;
+                            float yDiff = event.getY(i) - joystickCenterPosition.y;
+                            gamePanel.setPlayerMoveTrue(new PointF(xDiff, yDiff));
+                        }
+                    }
                 }
+
                 break;
-            case MotionEvent.ACTION_UP: //If we aren't clicking/touching the screen anymore, we don't want to more
-                touchDown = false;
-                gamePanel.setPlayerMoveFalse();
+
+            case MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP: //If we aren't clicking/touching the screen anymore, we don't want to more
+//                System.out.println("Action: " + action);
+//                System.out.println("actionIndex: " + actionIndex);
+//                System.out.println("pointerId: " + pointerId);
+//                System.out.println("-------------------");
+
+                if(pointerId == joystickPointerId){
+                    resetJoystickButton();
+                }
+                if(pointerId == attackButtonPointerId){
+                    setAttacking(false);
+                    attackButtonPointerId = -1;
+                }
+
                 break;
+
         }
         return true;
+
+    }
+
+    private void setAttacking(boolean attacking) {
+        this.attacking = attacking;
+    }
+
+    public boolean getAttacking(){
+        //System.out.println(attacking);
+        return attacking;
+    }
+
+    private void resetJoystickButton(){
+        touchDown = false;
+        gamePanel.setPlayerMoveFalse();
+        joystickPointerId = -1;
     }
 }
