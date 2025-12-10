@@ -128,7 +128,7 @@ public class DeathNotificationManager {
      * Check if countdown has finished
      */
     public boolean shouldReturnToLobby() {
-        return deathScreen != null && deathScreen.returnSeconds <= 0;
+        return false;
     }
 
 
@@ -255,6 +255,26 @@ public class DeathNotificationManager {
             canvas.drawText(String.valueOf(deathScreen.returnSeconds),
                     centerX, centerY + 150, countdownPaint);
         }
+    }
+    // Add these methods to DeathNotificationManager.java
+
+    /**
+     * Show spectator mode notification (replaces death screen)
+     */
+    public void showSpectatorDeath(String killerName) {
+        // Show brief death message
+        showKillNotification("Killed by " + killerName, 0);
+
+        // Add to kill feed
+        addKillFeedEntry("You were eliminated by " + killerName, 0);
+    }
+
+    /**
+     * Show spectator mode indicator
+     */
+    public void showSpectatorMode() {
+        // This could display a persistent "SPECTATING" message
+        // For now, it's handled in GamePanel's drawPlayer() method
     }
 
     // Inner classes
