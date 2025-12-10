@@ -261,7 +261,7 @@ public class GameSession {
             }
 
             // Check if within attack range
-            if (distance(attacker.position, target.position) <= 20f) {
+            if (distance(attacker.position, target.position) <= 500f) {
                 hitSomeone = true;
                 hitTargetId = targetId;
                 int damage = 20;
