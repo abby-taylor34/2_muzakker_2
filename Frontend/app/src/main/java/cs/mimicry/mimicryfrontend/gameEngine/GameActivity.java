@@ -225,6 +225,7 @@ public class GameActivity extends AppCompatActivity {
 
                         // Navigate to MainActivity
                         Intent intent = new Intent(activity, MainActivity.class);
+                        intent.putExtra("UserInfoToStart", userModel);
                         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
                         activity.startActivity(intent);
                         activity.finish();
