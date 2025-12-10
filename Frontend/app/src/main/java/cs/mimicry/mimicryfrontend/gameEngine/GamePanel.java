@@ -169,8 +169,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         );
 
         // Draw weapon
-        if (attackBox != null) {
-            c.drawRect(attackBox, redPaint);
+        if (attackBox != null && touchEvents.getAttacking()) {
             drawWeapon(c);
         }
     }
