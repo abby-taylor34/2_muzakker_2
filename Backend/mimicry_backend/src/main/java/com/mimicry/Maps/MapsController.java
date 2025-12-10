@@ -34,6 +34,6 @@ public class MapsController {
 
     @PostMapping("/mapImplement")
     public void inputMapsIntoTable(){
-        Maps stone_golem = new Maps();
+        Maps stone_golem = new Maps("SGM", "Stone Golem Map", 128, 128, 21, 2,  );
     }
 }
