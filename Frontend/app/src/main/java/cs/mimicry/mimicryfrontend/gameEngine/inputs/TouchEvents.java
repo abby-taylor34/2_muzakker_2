@@ -6,6 +6,10 @@ package cs.mimicry.mimicryfrontend.gameEngine.inputs;
  * This is the class for touch events. Represents the calculations for the joystick mostly
  */
 
+import static androidx.core.content.ContextCompat.startActivity;
+
+import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -13,7 +17,11 @@ import android.graphics.PointF;
 import android.graphics.RectF;
 import android.view.MotionEvent;
 
+import cs.mimicry.mimicryfrontend.gameEngine.GameActivity;
 import cs.mimicry.mimicryfrontend.gameEngine.GamePanel;
+import cs.mimicry.mimicryfrontend.userInterface.LoginSignup.LoginActivity;
+import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
+import cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications.NotificationsWebSocketManager;
 
 public class TouchEvents {
 
@@ -21,8 +29,9 @@ public class TouchEvents {
 
     private final PointF joystickCenterPosition = new PointF(250,800);
     private final PointF attackButtonCenter = new PointF(1850, 800);
-    private final RectF leaveButton = new RectF(1850, 50, 1950, 150);
+    private final PointF leaveButtonCenter = new PointF(1850, 100);
     private final float radius = 100;
+    private final float radius2 = 65;
     private Paint circlePaint, yellowPaint;
     private boolean touchDown;
 
@@ -30,6 +39,8 @@ public class TouchEvents {
     private int joystickPointerId = -1;
 
     private int attackButtonPointerId = -1;
+
+    private int leaveButtonPointerId = -1;
     public boolean attacking;
 
     /**
@@ -53,7 +64,7 @@ public class TouchEvents {
     public void draw(Canvas c){
         c.drawCircle(joystickCenterPosition.x, joystickCenterPosition.y, radius, circlePaint);
         c.drawCircle(attackButtonCenter.x, attackButtonCenter.y, radius, circlePaint);
-        c.drawRect(leaveButton, yellowPaint);
+        c.drawCircle(leaveButtonCenter.x, leaveButtonCenter.y, radius2, circlePaint);
 
 //        if(touchDown){
 //            c.drawLine(xCenter, yCenter, touchX, touchY, yellowPaint);
@@ -74,6 +85,10 @@ public class TouchEvents {
     }
     private boolean checkInsideAttackButton(PointF eventPos){
         return isInsideRadius(attackButtonCenter, eventPos);
+    }
+
+    private boolean checkInsideLeaveGame(PointF eventPos){
+        return isInsideRadius(leaveButtonCenter, eventPos);
     }
 
     private boolean checkInsideJoystick(PointF eventPos, int pointerId){
@@ -122,6 +137,13 @@ public class TouchEvents {
                         setAttacking(true);
                         attackButtonPointerId = pointerId;
                     }
+                } else if (checkInsideLeaveGame(eventPos)){
+                    if(leaveButtonPointerId < 0){
+                        leaveButtonPointerId = pointerId;
+                        System.out.println("I'm making it I'm makin it");
+                        GameActivity.showAlert();
+
+                    }
                 }
 
                 break;
@@ -151,6 +173,9 @@ public class TouchEvents {
                 if(pointerId == attackButtonPointerId){
                     setAttacking(false);
                     attackButtonPointerId = -1;
+                }
+                if(pointerId == leaveButtonPointerId){
+                    leaveButtonPointerId = -1;
                 }
 
                 break;
