@@ -134,6 +134,21 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                     handleChestOpened(jsonMessage);
                     break;
 
+                case "player_left":
+                    try {
+                        Long userId = jsonMessage.getLong("playerId");
+                        otherPlayersData.remove(userId);
+
+                        if (callback != null) {
+                            callback.onPlayerLeft(userId);
+                        }
+
+                        Log.d(TAG, "Player left: " + userId);
+                    } catch (Exception e) {
+                        Log.e(TAG, "Error handling player_left message", e);
+                    }
+                    break;
+
                 default:
                     Log.w(TAG, "Unknown message type: " + messageType);
                     break;
