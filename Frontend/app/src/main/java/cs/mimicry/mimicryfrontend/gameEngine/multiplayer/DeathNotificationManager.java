@@ -13,19 +13,11 @@ import java.util.List;
  * Manages death notifications, kill feeds, and respawn timers
  */
 public class DeathNotificationManager {
-
-    // Kill feed notifications (top right corner)
     private List<KillFeedEntry> killFeed = new ArrayList<>();
     private static final int MAX_KILL_FEED_ENTRIES = 5;
     private static final long KILL_FEED_DURATION = 5000; // 5 seconds
-
-    // Center screen notifications (YOU DIED, ELIMINATED!, etc.)
     private CenterNotification centerNotification = null;
-
-    // Death screen overlay
     private DeathScreen deathScreen = null;
-
-    // Paints
     private Paint killFeedPaint;
     private Paint killFeedBackgroundPaint;
     private Paint centerTextPaint;
@@ -43,19 +35,19 @@ public class DeathNotificationManager {
     }
 
     private void initializePaints() {
-        // Kill feed text
+        //Kill feed text
         killFeedPaint = new Paint();
         killFeedPaint.setColor(Color.WHITE);
         killFeedPaint.setTextSize(32);
         killFeedPaint.setAntiAlias(true);
         killFeedPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
 
-        // Kill feed background
+        //Kill feed background
         killFeedBackgroundPaint = new Paint();
         killFeedBackgroundPaint.setColor(Color.argb(180, 0, 0, 0));
         killFeedBackgroundPaint.setStyle(Paint.Style.FILL);
 
-        // Center notification text
+        //Center notification text
         centerTextPaint = new Paint();
         centerTextPaint.setColor(Color.RED);
         centerTextPaint.setTextSize(120);
@@ -63,12 +55,12 @@ public class DeathNotificationManager {
         centerTextPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         centerTextPaint.setTextAlign(Paint.Align.CENTER);
 
-        // Death overlay
+        //Death overlay
         deathOverlayPaint = new Paint();
         deathOverlayPaint.setColor(Color.argb(150, 0, 0, 0));
         deathOverlayPaint.setStyle(Paint.Style.FILL);
 
-        // Respawn timer
+        //Respawn timer
         respawnTimerPaint = new Paint();
         respawnTimerPaint.setColor(Color.WHITE);
         respawnTimerPaint.setTextSize(48);
@@ -76,12 +68,10 @@ public class DeathNotificationManager {
         respawnTimerPaint.setTextAlign(Paint.Align.CENTER);
     }
 
-    // ========================================================================
-    // PUBLIC API
-    // ========================================================================
+    //PUBLIC API
 
     /**
-     * Show "YOU DIED" screen
+     * This method shows the "YOU DIED" screen
      */
     public void showYouDied(String killerName) {
         centerNotification = new CenterNotification("YOU DIED", Color.RED, 2000);
@@ -89,7 +79,7 @@ public class DeathNotificationManager {
     }
 
     /**
-     * Show "ELIMINATED!" notification
+     * This method shows the "ELIMINATED!" notification
      */
     public void showKillNotification(String victimName, int xpGained) {
         centerNotification = new CenterNotification("ELIMINATED!", Color.argb(255, 255, 215, 0), 2000);
@@ -98,7 +88,7 @@ public class DeathNotificationManager {
     }
 
     /**
-     * Add entry to kill feed (top right)
+     * Add entry to kill feed in the top right
      */
     public void addKillFeedEntry(String attackerName, String victimName) {
         killFeed.add(0, new KillFeedEntry(attackerName + " eliminated " + victimName));
@@ -141,12 +131,11 @@ public class DeathNotificationManager {
         return deathScreen != null && deathScreen.returnSeconds <= 0;
     }
 
-    // ========================================================================
-    // UPDATE & DRAW
-    // ========================================================================
+
+    // Update and drawing methods
 
     public void update(double delta) {
-        // Update kill feed entries
+        //Update the kill feed entries
         Iterator<KillFeedEntry> iterator = killFeed.iterator();
         while (iterator.hasNext()) {
             KillFeedEntry entry = iterator.next();
@@ -156,7 +145,7 @@ public class DeathNotificationManager {
             }
         }
 
-        // Update center notification
+        //Update the center notification
         if (centerNotification != null) {
             centerNotification.update();
             if (centerNotification.isExpired()) {
@@ -164,19 +153,19 @@ public class DeathNotificationManager {
             }
         }
 
-        // Update death screen
+        //Update the death screen
         if (deathScreen != null) {
             deathScreen.update();
         }
     }
 
     public void draw(Canvas canvas) {
-        // Draw death screen overlay (if dead)
+        //Draw the death screen overlay (if dead)
         if (deathScreen != null) {
             drawDeathScreen(canvas);
         }
 
-        // Draw center notification
+        //Draw the center notification
         if (centerNotification != null) {
             drawCenterNotification(canvas);
         }
@@ -186,11 +175,11 @@ public class DeathNotificationManager {
     }
 
     private void drawKillFeed(Canvas canvas) {
-        float x = screenWidth - 20; // Right edge
-        float y = 50; // Top of screen
+        float x = screenWidth - 20;
+        float y = 50;
 
         for (KillFeedEntry entry : killFeed) {
-            // Calculate alpha based on age
+            //Calculate alpha based on age of the display
             int alpha = (int)(255 * entry.getAlphaRatio());
 
             // Measure text
@@ -268,9 +257,7 @@ public class DeathNotificationManager {
         }
     }
 
-    // ========================================================================
-    // INNER CLASSES
-    // ========================================================================
+    // Inner classes
 
     private static class KillFeedEntry {
         String message;

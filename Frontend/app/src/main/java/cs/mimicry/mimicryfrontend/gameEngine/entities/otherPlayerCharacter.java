@@ -31,12 +31,10 @@ public class otherPlayerCharacter extends Characters {
     }
 
     private void updateMove(double delta) {
-        // Movement logic if needed
+        // Movement logic not implemented cause we don't need it
     }
 
-    // ========================================================================
-    // ATTACK METHODS
-    // ========================================================================
+    //Attack methods
 
     /**
      * Start an attack animation
@@ -154,9 +152,7 @@ public class otherPlayerCharacter extends Characters {
         };
     }
 
-    // ========================================================================
-    // POSITION METHODS
-    // ========================================================================
+    //Position methods
 
     /**
      * Updates position and hitbox together to maintain consistency
@@ -207,9 +203,7 @@ public class otherPlayerCharacter extends Characters {
         return hitbox.top;
     }
 
-    // ========================================================================
-    // HEALTH & ALIVE METHODS
-    // ========================================================================
+    // Health and player info
 
     /**
      * Get current HP
@@ -228,20 +222,6 @@ public class otherPlayerCharacter extends Characters {
         if (this.hp == 0) {
             this.alive = false;
         }
-    }
-
-    /**
-     * Take damage (alternative to setHp)
-     */
-    public void takeDamage(int damage) {
-        setHp(hp - damage);
-    }
-
-    /**
-     * Heal player
-     */
-    public void heal(int amount) {
-        setHp(hp + amount);
     }
 
     /**
@@ -270,25 +250,7 @@ public class otherPlayerCharacter extends Characters {
         }
     }
 
-    /**
-     * Kill this player (set HP to 0 and alive to false)
-     */
-    public void kill() {
-        this.hp = 0;
-        this.alive = false;
-    }
-
-    /**
-     * Respawn player (reset HP and alive status)
-     */
-    public void respawn() {
-        this.hp = maxHp;
-        this.alive = true;
-    }
-
-    // ========================================================================
-    // ANIMATION HELPERS
-    // ========================================================================
+    //Animation Helpers
 
     /**
      * Get the animation index for rendering
