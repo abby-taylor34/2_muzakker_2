@@ -173,6 +173,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                 if (callback != null) {
                     callback.onPlayerJoined(userId, username);
                 }
+                otherPlayersData.put(userId, playerData);
                 Log.d(TAG, "New player joined: " + username + " (ID: " + userId + ")");
             }
 
