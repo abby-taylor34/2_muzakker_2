@@ -472,4 +472,8 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
         otherPlayersData.clear();
         callback = null;
     }
+
+    public void fart(){
+        System.out.println("fart");
+    }
 }
