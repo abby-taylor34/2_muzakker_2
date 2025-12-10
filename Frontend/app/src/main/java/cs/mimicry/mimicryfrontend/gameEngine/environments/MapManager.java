@@ -40,12 +40,19 @@ public class MapManager {
     private float otherPlayerCameraX, otherPlayerCameraY;
 
     private Context context;
+    private int randomMapId; //should be between 1-4
 
     /**
      * Constructor for the map manager
      */
     public MapManager(Context context){
         this.context = context;
+        /**
+         * Randomize the number and assign it to randomMapId (1-4)
+         * Use the Maps repository function (from Backend, if that is applicable, or something
+         * like it) to take that random id and fetch the mapId from it.
+         * Input the mapId into initTestMap().
+         */
         initTestMap();
     }
 
@@ -120,6 +127,10 @@ public class MapManager {
                 int spriteId = currentMap.getSpriteId(j, i);
                 Bitmap sprite = null;
                 if (Floor.OUTSIDE != null) {
+                    /**
+                     * Would there be a way to input the mapId into the Floor function, or a helper function
+                     * to be sure we are deriving the correct Floor object?
+                     */
                     sprite = Floor.OUTSIDE.getSprites(spriteId);
                 }
 
@@ -144,7 +155,7 @@ public class MapManager {
      *     ...
      * }
      */
-    private void initTestMap(){
+    private void initTestMap(){ //make a parameter for the mapId and then do the conditions and process as follows
         try{
             //convert the asset folder in main and find the file for the single layer JSON
             /**
@@ -155,11 +166,16 @@ public class MapManager {
              * if (mapId == "SBM") {
              * InputStream is = context.getAssests().open("mapCodes/final_single-layer_sabertooth.json");
              * }
-             * and so on...
+             * if (mapId == "WPCM") {
+             * InputStream is = context.getAssests().open("mapCodes/final_waypoint_map.json");
+             * }
+             * if (mapId = "MRM"){
+             * InputStream is = context.getAssests().open("mapCodes/snow_frog_single-layer.json");
+             * }
              *
              * EVERYTHING ELSE CAN STAY THE SAME SINCE SIZES OF MAPS ARE READ WITHIN PROGRAMS
              */
-            InputStream is = context.getAssets().open("mapCodes/final_single-layer_sg.json");
+            InputStream is = context.getAssets().open("mapCodes/snow_frog_single-layer.json");
             //find all the necessary contents and read them/close the file
             int size = is.available();
             byte[] buffer = new byte[size];

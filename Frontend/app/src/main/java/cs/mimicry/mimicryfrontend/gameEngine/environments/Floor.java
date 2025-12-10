@@ -22,7 +22,6 @@ import cs.mimicry.mimicryfrontend.gameEngine.helpers.interfaces.BitmapMethods;
  * by already scaling and containing the sprites from the tileSet
  */
 public enum Floor implements BitmapMethods {
-    //the stone golem tileset is located in drawables and is 21x2
     //if (mapId == __){
     /**
      * if (mapId == SGM) {
@@ -38,7 +37,21 @@ public enum Floor implements BitmapMethods {
      *     OUTSIDE(R.drawable.tileset, 12, 3)
      * }
      */
-    OUTSIDE(R.drawable.final_sg_tileset,21,2);
+
+    /**
+     * Floor instance helper (??):
+     * void helper(String mapId){
+     *     String drawableStatement;
+     *     int tilesetWidth;
+     *     int tilesetHeight;
+     *     if (mapId == __){
+     *         drawableStatement = R.drawable.final_snow_tileset;
+     *         tilesetWidth = 12;
+     *         tilesetHeight = 3;
+     *     }
+     * }
+     */
+    OUTSIDE(R.drawable.final_snow_tileset,12,3);
     private Bitmap[] sprites;
 
 
