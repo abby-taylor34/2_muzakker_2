@@ -21,8 +21,9 @@ public class TouchEvents {
 
     private final PointF joystickCenterPosition = new PointF(250,800);
     private final PointF attackButtonCenter = new PointF(1850, 800);
-    private final RectF leaveButton = new RectF(1850, 50, 1950, 150);
+    private final PointF leaveButtonCenter = new PointF(2050, 50);
     private final float radius = 100;
+    private final float radius2 = 65;
     private Paint circlePaint, yellowPaint;
     private boolean touchDown;
 
@@ -53,7 +54,7 @@ public class TouchEvents {
     public void draw(Canvas c){
         c.drawCircle(joystickCenterPosition.x, joystickCenterPosition.y, radius, circlePaint);
         c.drawCircle(attackButtonCenter.x, attackButtonCenter.y, radius, circlePaint);
-        c.drawRect(leaveButton, yellowPaint);
+        c.drawCircle(leaveButtonCenter.x, leaveButtonCenter.y, radius2, circlePaint);
 
 //        if(touchDown){
 //            c.drawLine(xCenter, yCenter, touchX, touchY, yellowPaint);
