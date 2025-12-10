@@ -250,39 +250,39 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
      * Checks if your weapon hitbox overlaps with any other player
      * Returns the userId of the hit player, or null if no hit
      */
-    private Long detectPlayerHit() {
-        if (attackBox == null) return null;
-
-        System.out.println("I'm working");
-
-        // Check collision with each other player
-        for (Map.Entry<Long, otherPlayerCharacter> entry : otherPlayers.entrySet()) {
-            Long otherPlayerId = entry.getKey();
-            otherPlayerCharacter otherPlayer = entry.getValue();
-
-            // Skip dead players
-            //if (!otherPlayer.isAlive()) continue;
-
-            // Get other player's world hitbox
-            RectF otherHitbox = otherPlayer.getWorldHitbox();
-
-            // Convert your attack box to world coordinates
-            RectF worldAttackBox = new RectF(
-                    attackBox.left - playerCameraX,
-                    attackBox.top - playerCameraY,
-                    attackBox.right - playerCameraX,
-                    attackBox.bottom - playerCameraY
-            );
-
-            // Check if weapon overlaps with player
-            if (RectF.intersects(worldAttackBox, otherHitbox)) {
-                Log.d(TAG, "Hit detected on player: " + otherPlayerId);
-                return otherPlayerId;
-            }
-        }
-
-        return null; // No hit
-    }
+//    private Long detectPlayerHit() {
+//        if (attackBox == null) return null;
+//
+//        System.out.println("I'm working");
+//
+//        // Check collision with each other player
+//        for (Map.Entry<Long, otherPlayerCharacter> entry : otherPlayers.entrySet()) {
+//            Long otherPlayerId = entry.getKey();
+//            otherPlayerCharacter otherPlayer = entry.getValue();
+//
+//            // Skip dead players
+//            //if (!otherPlayer.isAlive()) continue;
+//
+//            // Get other player's world hitbox
+//            RectF otherHitbox = otherPlayer.getWorldHitbox();
+//
+//            // Convert your attack box to world coordinates
+//            RectF worldAttackBox = new RectF(
+//                    attackBox.left - playerCameraX,
+//                    attackBox.top - playerCameraY,
+//                    attackBox.right - playerCameraX,
+//                    attackBox.bottom - playerCameraY
+//            );
+//
+//            // Check if weapon overlaps with player
+//            if (RectF.intersects(worldAttackBox, otherHitbox)) {
+//                Log.d(TAG, "Hit detected on player: " + otherPlayerId);
+//                return otherPlayerId;
+//            }
+//        }
+//
+//        return null; // No hit
+//    }
 
     private int getAniIndex() {
         if (touchEvents.getAttacking()) {
@@ -291,15 +291,17 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
                 attackSentThisFrame = true;
 
                 // Detect which player (if any) was hit
-                Long targetId = detectPlayerHit();
-
-                // Send attack to backend
-                Log.i(TAG, "Sending attack - Target: " + (targetId != null ? targetId : "none"));
-                GameWebSocketManager.getInstance().sendPlayerAttack(
-                        userId,
-                        targetId,  // null if no hit, or the hit player's ID
-                        gameId
-                );
+                for (Map.Entry<Long, otherPlayerCharacter> entry : otherPlayers.entrySet()) {
+                    Long targetId = entry.getKey();
+                    // ... sends attack for EVERY player
+                    // Send attack to backend
+                    Log.i(TAG, "Sending attack - Target: " + (targetId != null ? targetId : "none"));
+                    GameWebSocketManager.getInstance().sendPlayerAttack(
+                            userId,
+                            targetId,  // null if no hit, or the hit player's ID
+                            gameId
+                    );
+                }
             }
 
             return 4; // Attack animation frame
