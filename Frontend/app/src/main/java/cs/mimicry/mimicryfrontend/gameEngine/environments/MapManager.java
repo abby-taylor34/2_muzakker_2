@@ -8,9 +8,16 @@ package cs.mimicry.mimicryfrontend.gameEngine.environments;
 import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_HEIGHT;
 import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_WIDTH;
 
+import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.PointF;
 import android.util.Log;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.InputStream;
 
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 
@@ -19,6 +26,7 @@ import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
  */
 public class MapManager {
 
+    private int[][] spriteIds;
     private GameMap currentMap;
 
     private float cameraX, cameraY;
@@ -27,10 +35,13 @@ public class MapManager {
 
     private float player2PositionX, player2PositionY;
 
+    private Context context;
+
     /**
      * Constructor for the map manager
      */
-    public MapManager(){
+    public MapManager(Context context){
+        this.context = context;
         initTestMap();
     }
 
@@ -99,8 +110,17 @@ public class MapManager {
     public void draw(Canvas c){
         for(int j = 0; j < currentMap.getArrayHeight(); j++){
             for(int i = 0; i < currentMap.getArrayWidth(); i++){
-                //Log.d("height", "" + currentMap.getArrayWidth());
-                c.drawBitmap(Floor.OUTSIDE.getSprites(currentMap.getSpriteId(j,i)), i * GameConstants.Sprite.SIZE + playerCameraX, j * GameConstants.Sprite.SIZE + playerCameraY, null);
+                int spriteId = currentMap.getSpriteId(j, i);
+                Bitmap sprite = null;
+                if (Floor.OUTSIDE != null){
+                    sprite = Floor.OUTSIDE.getSprites(spriteId);
+                }
+
+                if (sprite != null && !sprite.isRecycled()){
+                    c.drawBitmap(sprite, i * GameConstants.Sprite.MAP_SIZE + cameraX, j * GameConstants.Sprite.MAP_SIZE + cameraY, null);
+                } else {
+                    Log.e("MapManager", "Sprite missing or recycled for ID: " + spriteId);
+                }
             }
         }
     }
@@ -109,36 +129,35 @@ public class MapManager {
      * Initializes the map via a 2D array, we will likely not be doing things this way in the actual game
      */
     private void initTestMap(){
-        int[][] spriteIds = {
-                {454, 276, 275, 275, 190, 275, 275, 279, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 169, 232, 238, 275, 275, 275, 276, 275, 275, 297, 110, 22, 89, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 190, 276, 275, 275, 279, 275, 275, 275, 279, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 190, 279, 275, 275, 169, 233, 275, 275, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 190, 276, 277, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 88, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 235, 232, 232, 232, 260, 279, 276, 279, 275, 297, 110, 22, 23, 89, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 275, 275, 275, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 277, 275, 275, 279, 275, 257, 232, 232, 232, 238, 297, 110, 22, 88, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 190, 279, 275, 275, 169, 233, 275, 275, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 190, 276, 277, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 88, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 235, 232, 232, 232, 260, 279, 276, 279, 275, 297, 110, 22, 23, 89, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 275, 275, 275, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 277, 275, 275, 279, 275, 257, 232, 232, 232, 238, 297, 110, 22, 88, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 190, 279, 275, 275, 169, 233, 275, 275, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 190, 276, 277, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 88, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 235, 232, 232, 232, 260, 279, 276, 279, 275, 297, 110, 22, 23, 89, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 275, 275, 275, 275, 190, 279, 279, 279, 275, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 277, 275, 275, 279, 275, 257, 232, 232, 232, 238, 297, 110, 22, 88, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 275, 275, 275, 275, 190, 279, 275, 275, 275, 297, 110, 22, 23, 23, 88, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 275, 275, 275, 275, 275, 190, 279, 279, 279, 279, 297, 110, 22, 23, 23, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 169, 232, 232, 232, 232, 239, 232, 232, 232, 172, 297, 110, 22, 23, 89, 23, 24, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132},
-                {454, 190, 279, 275, 275, 275, 275, 275, 275, 275, 190, 297, 110, 44, 45, 45, 45, 46, 110, 132, 275, 275, 275, 297, 110, 0, 1, 1, 1, 2, 110, 132}
-        };
+        try {
+            InputStream is = context.getAssets().open("mapCodes/final_single-layer_sabertooth.json");
 
-        //32 wide
-        //22 tall
+            int size = is.available();
+            byte[] buffer = new byte[size];
 
+            is.read(buffer);
+            is.close();
 
-        currentMap = new GameMap(spriteIds);
+            String jsonStr = new String(buffer, "UTF-8");
 
+            JSONObject json = new JSONObject(jsonStr);
+            JSONArray layers = json.getJSONArray("layers");
+            JSONObject firstLayer = layers.getJSONObject(0);
+            JSONArray data = firstLayer.getJSONArray("data");
+
+            spriteIds = new int[data.length()][];
+
+            for (int i = 0; i < data.length(); i++){
+                JSONArray row = data.getJSONArray(i);
+                spriteIds[i] = new int[row.length()];
+                for (int j = 0; j < row.length(); j++){
+                    spriteIds[i][j] = row.getInt(j);
+                }
+            }
+
+            currentMap = new GameMap(spriteIds);
+        } catch (Exception e){
+            throw new RuntimeException(e);
+        }
     }
 }

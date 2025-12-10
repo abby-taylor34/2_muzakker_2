@@ -81,7 +81,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
 
         gameLoop = new GameLoop(this);
 
-        mapManager = new MapManager();
+        mapManager = new MapManager(context);
 
         player = new Player();
 

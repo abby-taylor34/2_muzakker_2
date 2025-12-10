@@ -21,7 +21,7 @@ public interface BitmapMethods {
      * @return
      */
     default Bitmap getScaledMap(Bitmap bitmap){
-        return Bitmap.createScaledBitmap(bitmap, bitmap.getWidth() * GameConstants.Sprite.SIZE, bitmap.getHeight() * GameConstants.Sprite.SIZE, false);
+        return Bitmap.createScaledBitmap(bitmap, bitmap.getWidth() * GameConstants.Sprite.MAP_SCALE_MULTIPLIER, bitmap.getHeight() * GameConstants.Sprite.MAP_SCALE_MULTIPLIER, false);
     }
 
 
@@ -31,6 +31,6 @@ public interface BitmapMethods {
      * @return
      */
     default Bitmap getScaledCharacter(Bitmap bitmap){
-        return Bitmap.createScaledBitmap(bitmap, bitmap.getWidth() * GameConstants.Sprite.SIZE, bitmap.getHeight() * GameConstants.Sprite.SIZE, false);
+        return Bitmap.createScaledBitmap(bitmap, bitmap.getWidth() * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER, bitmap.getHeight() * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER, false);
     }
 }

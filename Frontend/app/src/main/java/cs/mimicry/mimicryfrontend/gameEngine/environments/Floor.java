@@ -23,7 +23,22 @@ import cs.mimicry.mimicryfrontend.gameEngine.helpers.interfaces.BitmapMethods;
  */
 public enum Floor implements BitmapMethods {
     //the stone golem tileset is located in drawables and is 21x2
-    OUTSIDE(R.drawable.tilesetfloor,22,26);
+    //if (mapId == __){
+    /**
+     * if (mapId == SGM) {
+     *     OUTSIDE(R.drawable.final_sg_tileset, 21, 2)
+     *  }
+     * if (mapId == SBM) {
+     *      OUTSIDE(R.drawable.final_sabertpoth_tileset_v2, 10, 2)
+     * }
+     * if (mapId == WPCM){
+     *     OUTSIDE(R.drawable.tileset, 6, 4)
+     * }
+     * if (mapID == MFM){
+     *     OUTSIDE(R.drawable.tileset, 12, 3)
+     * }
+     */
+    OUTSIDE(R.drawable.final_sabertooth_tileset_v2,10,2);
     private Bitmap[] sprites;
 
 
@@ -41,7 +56,7 @@ public enum Floor implements BitmapMethods {
         for(int j = 0; j < tilesInHeight; j++){
             for(int i = 0; i < tilesInWidth; i++){
                 int index = j * tilesInWidth + i;
-                sprites[index] = getScaledMap(Bitmap.createBitmap(spriteSheet, GameConstants.Sprite.DEFAULT_SIZE * i, GameConstants.Sprite.DEFAULT_SIZE * j, GameConstants.Sprite.DEFAULT_SIZE, GameConstants.Sprite.DEFAULT_SIZE));
+                sprites[index] = getScaledMap(Bitmap.createBitmap(spriteSheet, GameConstants.Sprite.MAP_DEFAULT_SIZE * i, GameConstants.Sprite.MAP_DEFAULT_SIZE * j, GameConstants.Sprite.MAP_DEFAULT_SIZE, GameConstants.Sprite.MAP_DEFAULT_SIZE));
             }
         }
     }
