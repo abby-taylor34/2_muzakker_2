@@ -18,22 +18,22 @@ public class MapsController {
     @Autowired
     private MapsRepository mapsRepository;
 
-    @GetMapping("/{gameId}/map")
-    public ResponseEntity<ParsedMapData> getGameMap(@PathVariable Long gameId) {
-        try {
-            GameSession session = GameManager.getGame(gameId);
-            if (session == null) {
-                return ResponseEntity.notFound().build();
-            }
-
-            Maps map = session.getMap();
-            ParsedMapData mapData = mapService.getMapDataForFrontend(map);
-
-            return ResponseEntity.ok(mapData);
-        } catch (IOException e) {
-            return ResponseEntity.internalServerError().build();
-        }
-    }
+//    @GetMapping("/{gameId}/map")
+//    public ResponseEntity<ParsedMapData> getGameMap(@PathVariable Long gameId) {
+//        try {
+//            GameSession session = GameManager.getGame(gameId);
+//            if (session == null) {
+//                return ResponseEntity.notFound().build();
+//            }
+//
+//            Maps map = session.getMap();
+//            ParsedMapData mapData = mapService.getMapDataForFrontend(map);
+//
+//            return ResponseEntity.ok(mapData);
+//        } catch (IOException e) {
+//            return ResponseEntity.internalServerError().build();
+//        }
+//    }
 
     @PostMapping("/mapImplement")
     public ResponseEntity<String> inputMapsIntoTable(){
