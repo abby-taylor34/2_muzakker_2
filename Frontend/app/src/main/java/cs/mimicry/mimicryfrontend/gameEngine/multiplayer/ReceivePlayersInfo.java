@@ -90,7 +90,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
             Log.d(TAG, "Received message type: " + messageType);
 
             switch (messageType) {
-                case "MOVEMENT_UPDATE":
+                case "player_moved":
                     handleMovementUpdate(jsonMessage);
                     break;
 
