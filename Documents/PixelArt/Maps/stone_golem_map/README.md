@@ -24,7 +24,7 @@ The tmx files are as follows:
 The json files are as follows: 
 
     multi-layer_sg_map.json - the JSON formatting for the multi-layer map
-    single-layer_sg_map.json - the JSON formatting for the single-layer map
+    final_single-layer_sg.json - the JSON formatting for the single-layer map
 
 The current textures I used are a little disorganized in the sg_map_textures directory. 
 
