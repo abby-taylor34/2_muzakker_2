@@ -398,7 +398,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
     public void handlePlayerKilled(Long attackerId, Long targetId, int xpGained) {
         // Check if YOU were killed
         if (targetId.equals(userId)) {
-            Log.e(TAG, "💀 YOU WERE KILLED by player " + attackerId + "!");
+            Log.e(TAG, "You were killed by player " + attackerId + "!");
 
 
             // TODO: Show death screen
@@ -416,7 +416,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         }
         // Check if YOU got the kill
         else if (attackerId.equals(userId)) {
-            Log.i(TAG, "🏆 YOU KILLED player " + targetId + "! Gained " + xpGained + " XP!");
+            Log.i(TAG, "YOU KILLED player " + targetId + "! Gained " + xpGained + " XP!");
+
+            otherPlayers.get(targetId);
 
             // TODO: Show kill notification
             // - Big "ELIMINATED!" text
@@ -446,7 +448,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
             deadPlayer.setAlive(false);
 
             // Option 1: Remove immediately
-            // otherPlayers.remove(targetId);
+            otherPlayers.remove(targetId);
 
             // Option 2: Show death animation then remove (RECOMMENDED)
             deadPlayer.startDeathAnimation(); // If you have this
