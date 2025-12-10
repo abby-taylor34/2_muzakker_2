@@ -171,6 +171,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                 String username = message.optString("username", "Player" + userId);
                 playerData = new OtherPlayerData(x, y, direction, username);
                 otherPlayersData.put(userId, playerData);
+                System.out.println("Player created");
             }
 
             // Notify callback
