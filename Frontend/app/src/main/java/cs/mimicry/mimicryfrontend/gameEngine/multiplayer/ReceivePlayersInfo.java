@@ -149,12 +149,32 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                     }
                     break;
 
+                case "error":
+                    handleError(jsonMessage);
+                    break;
+
                 default:
                     Log.w(TAG, "Unknown message type: " + messageType);
                     break;
             }
         } catch (Exception e) {
             Log.e(TAG, "Error parsing WebSocket message", e);
+        }
+    }
+
+    private void handleError(JSONObject message) {
+        try {
+            String errorMessage = message.optString("message", "Unknown error");
+
+            Log.e(TAG, "==========================================");
+            Log.e(TAG, "BACKEND ERROR: " + errorMessage);
+            Log.e(TAG, "Full message: " + message.toString());
+            Log.e(TAG, "==========================================");
+
+            // This tells you EXACTLY what the backend didn't like
+
+        } catch (Exception e) {
+            Log.e(TAG, "Error handling error message", e);
         }
     }
 

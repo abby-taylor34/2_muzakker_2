@@ -118,10 +118,7 @@ public class GameWebSocketManager {
 
     /**
      * Send player attack to server
-     *
-     * @param attackerId The ID of the attacking player
-     * @param targetId The ID of the target player (null if no hit detected)
-     * @param gameId The current game ID
+     * CORRECTED to match backend expectations
      */
     public void sendPlayerAttack(Long attackerId, Long targetId, Long gameId) {
         if (webSocketClient == null || !webSocketClient.isOpen()) {
@@ -131,18 +128,31 @@ public class GameWebSocketManager {
 
         try {
             JSONObject message = new JSONObject();
-            message.put("action", "player_attack");
-            message.put("attackerId", attackerId);
+
+            // Backend expects "attack" action
+            message.put("action", "attack");
+
+            // Backend expects "userId" not "attackerId"
+            message.put("userId", attackerId);
+
             message.put("gameId", gameId);
 
-            // Only include targetId if there was a hit
+            // Backend expects "target" not "targetId"
+            // NOTE: Backend currently ignores this and does server-side hit detection
+            targetId = 4l;
             if (targetId != null) {
-                message.put("targetId", targetId);
+                message.put("target", targetId);
             }
 
-            webSocketClient.send(message.toString());
-            Log.d(TAG, "Sent player attack: attacker=" + attackerId +
-                    ", target=" + (targetId != null ? targetId : "none"));
+            String jsonString = message.toString();
+
+            Log.d(TAG, "==========================================");
+            Log.d(TAG, "SENDING ATTACK MESSAGE:");
+            Log.d(TAG, jsonString);
+            Log.d(TAG, "==========================================");
+
+            webSocketClient.send(jsonString);
+
         } catch (Exception e) {
             Log.e(TAG, "Error sending player attack", e);
         }
