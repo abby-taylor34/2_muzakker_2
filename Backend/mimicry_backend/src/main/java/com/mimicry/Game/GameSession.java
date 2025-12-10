@@ -224,62 +224,66 @@ public class GameSession {
     /**
      * Handles a player attacking a monster.
      *
-     * @param targetId the ID of the attacking player
-     * @param attackerId the ID of the player being attacked
+     * @param attackerId the ID of the attacking player
      */
-    public void handlePlayerAttack(Long attackerId, Long targetId) {
+    public void handlePlayerAttack(Long attackerId) {
         Player attacker = players.get(attackerId);
-        Player target = players.get(targetId);
 
         // Just some conditionals to ensure the attacker has the ability to hit
         if (attacker == null) return;
         if (!attacker.alive) return;
         if (!attacker.canAttack()) return;
 
+        attacker.lastAttackTime = System.currentTimeMillis();
+
         // Broadcasts swing attempt, whether hitting or not
         broadcastGameEvent(Map.of(
                 "type", "player_attack",
-                "attackerId", attackerId,
-                "targetId", targetId
+                "attackerId", attackerId
         ));
 
-        attacker.lastAttackTime = System.currentTimeMillis();
+        boolean hitSomeone = false;
 
-        // Handles hits only if target exists AND in range
-        if (target == null || !target.alive) return;
+        for (Map.Entry<Long, Player> entry : players.entrySet()) {
+            Long targetId = entry.getKey();
+            Player target = entry.getValue();
 
-        if (distance(attacker.position, target.position) > 2f) {
-            // Out of range... swing misses
-            broadcastGameEvent(Map.of(
-                    "type", "player_attack_miss",
-                    "attackerId", attackerId,
-                    "targetId", targetId
-            ));
-            return;
-        }
+            if (targetId.equals(attackerId) || target == null || !target.alive) continue;
 
-        int damage = 20;
-        target.hp = Math.max(0, target.hp - damage);
+            if (distance(attacker.position, target.position) <= 2f) {
+                hitSomeone = true;
+                int damage = 20;
+                target.hp = Math.max(0, target.hp - damage);
 
-        if (target.hp == 0) {
-            target.alive = false;
-            attacker.xp += 50;
-            sessionService.recordPlayerKill(game.getGameId(), attackerId, targetId, 50);
+                if (target.hp == 0) {
+                    target.alive = false;
+                    attacker.xp += 50;
+                    sessionService.recordPlayerKill(game.getGameId(), attackerId, targetId, 50);
 
-            broadcastGameEvent(Map.of(
-                    "type", "player_killed",
-                    "attackerId", attackerId,
-                    "targetId", targetId,
-                    "xp", 50
-            ));
-        } else {
-            broadcastGameEvent(Map.of(
-                    "type", "player_damaged",
-                    "attackerId", attackerId,
-                    "targetId", targetId,
-                    "damage", damage,
-                    "remainingHp", target.hp
-            ));
+                    broadcastGameEvent(Map.of(
+                            "type", "player_killed",
+                            "attackerId", attackerId,
+                            "targetId", targetId,
+                            "xp", 50
+                            ));
+                } else {
+                    broadcastGameEvent(Map.of(
+                            "type", "player_damaged",
+                            "attackerId", attackerId,
+                            "targetId", targetId,
+                            "damage", damage,
+                            "remainingHp", target.hp
+                    ));
+                }
+            }
+
+            if (!hitSomeone) {
+                broadcastGameEvent(Map.of(
+                        "type", "player_attack_miss",
+                        "attackerId", attackerId
+                ));
+            }
+
         }
     }
 

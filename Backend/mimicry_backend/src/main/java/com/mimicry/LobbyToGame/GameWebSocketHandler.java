@@ -92,7 +92,7 @@ public class GameWebSocketHandler implements WebSocketHandler {
                 }
                 case "attack" -> {
                     Long targetId = Long.valueOf(payload.get("target").toString());
-                    game.handlePlayerAttack(userId, targetId);
+                    game.handlePlayerAttack(userId);
                 }
                 case "open_chest" -> game.handleChestOpen(userId, (String) payload.get("chestId"));
                 case "start_game" -> game.startGame();

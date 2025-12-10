@@ -2,6 +2,10 @@ package cs.mimicry.mimicryfrontend.gameEngine;
 
 import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_HEIGHT;
 import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_WIDTH;
+import static cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants.Face_dir.DOWN;
+import static cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants.Face_dir.LEFT;
+import static cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants.Face_dir.RIGHT;
+import static cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants.Face_dir.UP;
 
 import android.content.Context;
 import android.graphics.Canvas;
@@ -71,7 +75,6 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
     private GameLoop gameLoop;
     private long lastAttackTime = 0;
     private static final long ATTACK_COOLDOWN = 300; // ms
-    private boolean attackSentThisFrame = false;
 
     public GamePanel(Context context, long userId, long gameId) {
         super(context);
@@ -266,13 +269,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
             // Get other player's world hitbox
             RectF otherHitbox = otherPlayer.getWorldHitbox();
 
-            // Convert your attack box to world coordinates
-            RectF worldAttackBox = new RectF(
-                    attackBox.left - playerCameraX,
-                    attackBox.top - playerCameraY,
-                    attackBox.right - playerCameraX,
-                    attackBox.bottom - playerCameraY
-            );
+            RectF worldAttackBox = attackBox;
 
             // Check if weapon overlaps with player
             if (RectF.intersects(worldAttackBox, otherHitbox)) {
@@ -284,21 +281,76 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         return null; // No hit
     }
 
+//    private int getAniIndex() {
+//        if (touchEvents.getAttacking()) {
+//
+//            // Only send attack once per attack animation
+//            if (!attackSentThisFrame) {
+//                // Draw all other players
+//                //We need to run the sendPlayerAttack for every player
+//                Long targetId = 43l;
+//                //otherPlayers.put(5l, new otherPlayerCharacter(new PointF(getPlayerWorldX(), getPlayerWorldY()), GameCharacters.OTHER_PLAYER));
+//                for (Map.Entry<Long, otherPlayerCharacter> entry : otherPlayers.entrySet()) {
+//                    targetId = entry.getKey();
+//                    System.out.println(entry.getKey());
+//                    if (targetId != null) {
+//                        // We hit someone! Send attack with target
+//                        Log.i(TAG, "Attacking player: " + targetId);
+//                        GameWebSocketManager.getInstance().sendPlayerAttack(
+//                                userId,
+//                                targetId,
+//                                gameId
+//                        );
+//                    }
+//                }
+////                Log.i(TAG, "Attacking player: " + targetId);
+////                GameWebSocketManager.getInstance().sendPlayerAttack(
+////                        userId,
+////                        gameId,
+////                        targetId
+////                );
+//            }
+//
+//            return 4; // Attack animation frame
+//        } else {
+//            // Reset flag when not attacking
+//            attackSentThisFrame = false;
+//        }
+//
+//        return player.getAnimationIndex();
+//    }
+
+    boolean attackSentThisSwing;
+
+    /**
+     * Updates animation frame and sends attack messages if hit
+     */
     private int getAniIndex() {
         if (touchEvents.getAttacking()) {
+            long now = System.currentTimeMillis();
 
-            // Only send attack once per attack animation
-            if (!attackSentThisFrame) {
-                // Draw all other players
-                //We need to run the sendPlayerAttack for every player
-                Long targetId = 43l;
-                //otherPlayers.put(5l, new otherPlayerCharacter(new PointF(getPlayerWorldX(), getPlayerWorldY()), GameCharacters.OTHER_PLAYER));
+            // Only send attack events once per swing
+            if (!attackSentThisSwing && now - lastAttackTime >= ATTACK_COOLDOWN) {
+                lastAttackTime = now;
+                attackSentThisSwing = true;
+
+                boolean hitSomeone = false;
+
+                // Update weapon hitbox for this swing
+                updateWeaponHitbox();
+
+                // Check all players in range
                 for (Map.Entry<Long, otherPlayerCharacter> entry : otherPlayers.entrySet()) {
-                    targetId = entry.getKey();
-                    System.out.println(entry.getKey());
-                    if (targetId != null) {
-                        // We hit someone! Send attack with target
-                        Log.i(TAG, "Attacking player: " + targetId);
+                    Long targetId = entry.getKey();
+                    otherPlayerCharacter other = entry.getValue();
+
+                    if (!other.isAlive()) continue;
+
+                    if (RectF.intersects(attackBox, other.getWorldHitbox())) {
+                        hitSomeone = true;
+                        Log.i(TAG, "Attack detected on player " + targetId);
+
+                        // Send attack event to backend
                         GameWebSocketManager.getInstance().sendPlayerAttack(
                                 userId,
                                 targetId,
@@ -306,18 +358,18 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
                         );
                     }
                 }
-//                Log.i(TAG, "Attacking player: " + targetId);
-//                GameWebSocketManager.getInstance().sendPlayerAttack(
-//                        userId,
-//                        gameId,
-//                        targetId
-//                );
+
+                if (!hitSomeone) {
+                    // Swinged but no one hit
+                    Log.i(TAG, "Swinged attack but no players in range");
+                }
             }
 
             return 4; // Attack animation frame
         } else {
-            // Reset flag when not attacking
-            attackSentThisFrame = false;
+            // Reset swing flag and clear attack box when not attacking
+            attackSentThisSwing = false;
+            attackBox = null;
         }
 
         return player.getAnimationIndex();
@@ -490,12 +542,12 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
 
     private PointF getWepDrawOffset() {
         return switch(player.getFaceDir()) {
-            case GameConstants.Face_dir.UP -> new PointF(0, 0);
-            case GameConstants.Face_dir.DOWN -> new PointF(0, 0);
-            case GameConstants.Face_dir.LEFT ->
+            case UP -> new PointF(0, 0);
+            case DOWN -> new PointF(0, 0);
+            case LEFT ->
                     new PointF(Weapons.BIG_SWORD.getWidth()/2,
                             -1 * (Weapons.BIG_SWORD.getHeight() / 3));
-            case GameConstants.Face_dir.RIGHT ->
+            case RIGHT ->
                     new PointF(Weapons.BIG_SWORD.getWidth()/2,
                             -1 * (Weapons.BIG_SWORD.getHeight() / 3));
             default -> new PointF(0, 0);
@@ -504,9 +556,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
 
     private float getWepRotation() {
         return switch(player.getFaceDir()) {
-            case GameConstants.Face_dir.RIGHT -> 90;
-            case GameConstants.Face_dir.DOWN -> 180;
-            case GameConstants.Face_dir.LEFT -> 270;
+            case RIGHT -> 90;
+            case DOWN -> 180;
+            case LEFT -> 270;
             default -> 0; // UP
         };
     }
@@ -522,45 +574,45 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
     }
 
     private void updateWeaponHitbox() {
+        if (!touchEvents.getAttacking()) {
+            attackBox = null;
+            return;
+        }
         PointF pos = getWepPos();
         float width = getWepWidth();
         float height = getWepHeight();
-        attackBox = new RectF(pos.x, pos.y, pos.x + height, pos.y + width);
+        attackBox = new RectF(pos.x, pos.y, pos.x + width, pos.y + height);
     }
 
     private float getWepHeight() {
         return switch(player.getFaceDir()) {
-            case GameConstants.Face_dir.LEFT, GameConstants.Face_dir.RIGHT ->
-                    Weapons.BIG_SWORD.getHeight();
-            case GameConstants.Face_dir.UP, GameConstants.Face_dir.DOWN ->
-                    Weapons.BIG_SWORD.getWidth();
+            case UP, DOWN -> Weapons.BIG_SWORD.getHeight();
+            case LEFT, RIGHT -> Weapons.BIG_SWORD.getWidth();
             default -> throw new IllegalStateException("Unexpected value: " + player.getFaceDir());
         };
     }
 
     private float getWepWidth() {
         return switch(player.getFaceDir()) {
-            case GameConstants.Face_dir.UP, GameConstants.Face_dir.DOWN ->
-                    Weapons.BIG_SWORD.getHeight();
-            case GameConstants.Face_dir.LEFT, GameConstants.Face_dir.RIGHT ->
-                    Weapons.BIG_SWORD.getWidth();
+            case UP, DOWN -> Weapons.BIG_SWORD.getWidth();
+            case LEFT, RIGHT -> Weapons.BIG_SWORD.getHeight();
             default -> throw new IllegalStateException("Unexpected value: " + player.getFaceDir());
         };
     }
 
     private PointF getWepPos() {
         return switch(player.getFaceDir()) {
-            case GameConstants.Face_dir.UP ->
+            case UP ->
                     new PointF(player.getHitbox().left,
                             player.getHitbox().top - Weapons.BIG_SWORD.getHeight());
-            case GameConstants.Face_dir.DOWN ->
+            case DOWN ->
                     new PointF(player.getHitbox().left + 2.5f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER,
                             player.getHitbox().bottom);
-            case GameConstants.Face_dir.LEFT ->
+            case LEFT ->
                     new PointF(player.getHitbox().left - Weapons.BIG_SWORD.getHeight(),
                             player.getHitbox().bottom - Weapons.BIG_SWORD.getWidth() -
                                     0.75f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER);
-            case GameConstants.Face_dir.RIGHT ->
+            case RIGHT ->
                     new PointF(player.getHitbox().right,
                             player.getHitbox().bottom - Weapons.BIG_SWORD.getWidth() -
                                     0.75f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER);
@@ -586,10 +638,10 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         // Set facing direction
         if (xSpeed > ySpeed) {
             player.setFaceDir(lastTouchDiff.x > 0 ?
-                    GameConstants.Face_dir.RIGHT : GameConstants.Face_dir.LEFT);
+                    RIGHT : LEFT);
         } else {
             player.setFaceDir(lastTouchDiff.y > 0 ?
-                    GameConstants.Face_dir.DOWN : GameConstants.Face_dir.UP);
+                    DOWN : UP);
         }
 
         if (lastTouchDiff.x < 0) xSpeed *= -1;
