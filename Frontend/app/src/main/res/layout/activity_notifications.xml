@@ -27,6 +27,19 @@
             />
 
         <Button
+            android:id="@+id/notifications_admin_msg_btn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="Send admin message"
+            android:textSize="20dp"
+            android:layout_marginEnd="10dp"
+            android:fontFamily="serif"
+            android:backgroundTint="#4a392b"
+            android:textColor="#997559"/>
+
+
+        <Button
             android:id="@+id/notifications_clear_btn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

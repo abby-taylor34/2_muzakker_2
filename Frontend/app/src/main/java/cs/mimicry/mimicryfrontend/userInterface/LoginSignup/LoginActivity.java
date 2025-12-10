@@ -112,11 +112,15 @@ public class LoginActivity extends AppCompatActivity {
                         String email = response.getString("email");
                         int id = response.getInt("id");
                         int times_user_changes = response.getInt("times_user_changes");
-                        boolean is_admin = response.optBoolean("is_admin");
+                        String isAdmin = response.optString("type");
+                        boolean isAdminBool = false;
+                        if (isAdmin.equals("ADMIN")) {
+                            isAdminBool = true;
+                        }
                         if(checkUser.equals(username)){
                             if(checkPass.equals(password)){
                                 updateUserStatus(id);
-                                userModelInfo = new UserModel(id, username, email, password, times_user_changes, is_admin, "");
+                                userModelInfo = new UserModel(id, username, email, password, times_user_changes, isAdminBool, "");
                                 Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                                 intent.putExtra("UserInfoToStart", userModelInfo);
                                 startActivity(intent);
@@ -133,13 +137,14 @@ public class LoginActivity extends AppCompatActivity {
                         e.printStackTrace();
                     }
                 }, error -> {
-                    // Handle errors that occur due to Volley
-                    testText.setText("Error: " + error.getMessage());
-                    Log.e("Volley", "Error: " + error.getMessage());
-                });
+            // Handle errors that occur due to Volley
+            testText.setText("Error: " + error.getMessage());
+            Log.e("Volley", "Error: " + error.getMessage());
+        });
         Volley.newRequestQueue(this).add(stringRequest);
 
     }
+
 
     /**
      * Called when user successfully logs in, updates user status to online with a successful login

@@ -1,10 +1,14 @@
 package cs.mimicry.mimicryfrontend.userInterface.UserProfile.Notifications;
 
 import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
 import android.util.Log;
+import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.Toast;
 
@@ -41,7 +45,7 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
  {
 
     private ImageButton notifications_back_btn; // back btn to profile
-    private Button clear_notifications_btn; // clear notifications btn
+    private Button clear_notifications_btn, send_admin_msg_btn; // clear notifications btn
     private RecyclerView notifications_list; // recycler view that holds notifications
     private UserModel userModel; // current user object
     private String base_url; // http url
@@ -104,6 +108,9 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         notifications_back_btn = findViewById(R.id.notifications_back_btn);
         clear_notifications_btn = findViewById(R.id.notifications_clear_btn);
         notifications_list = findViewById(R.id.notifications_recycler_view);
+        if (!userModel.getIs_Admin()) {
+            send_admin_msg_btn.setVisibility(View.GONE);
+        }
     }
 
      /**
@@ -123,7 +130,49 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
             // still left to be implemented
             clearNotifications();
         });
+
+        send_admin_msg_btn.setOnClickListener(v -> {
+            sendAdminMessage();
+        });
+
+
+
+
     }
+
+     private void sendAdminMessage() {
+         EditText message = new EditText(this);
+         message.setInputType(InputType.TYPE_CLASS_TEXT);
+         AlertDialog.Builder builder = new AlertDialog.Builder(this);
+         builder.setTitle("Enter admin broadcast");
+         builder.setView(message);
+
+         builder.setPositiveButton("Send broadcast", new DialogInterface.OnClickListener() {
+             @Override
+             public void onClick(DialogInterface dialog, int which) {
+                 String msg = message.getText().toString();
+                 NotificationModel broadcast = new NotificationModel();
+                 broadcast.setMessage(msg);
+                 broadcast.setFromUsername(userModel.getUsername());
+                 broadcast.setToUsername("");
+                 broadcast.setFromId(userModel.getId());
+                 broadcast.setToId(0);
+                 broadcast.setType("ADMIN_BROADCAST");
+                 broadcast.setTimestamp(0);
+                 broadcast.setRead(false);
+                 String jsonString = gson.toJson(broadcast);
+                 ws_manager.sendMessage(jsonString);
+
+             }
+         });
+         builder.setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
+             @Override
+             public void onClick(DialogInterface dialog, int which) {
+                 dialog.cancel();
+             }
+         });
+         builder.show();
+     }
 
      /**
       * sends a notification with type CLEAR_NOTIFICATIONS to clear user's notifications,
