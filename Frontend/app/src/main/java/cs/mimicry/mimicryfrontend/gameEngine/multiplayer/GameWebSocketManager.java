@@ -139,7 +139,6 @@ public class GameWebSocketManager {
 
             // Backend expects "target" not "targetId"
             // NOTE: Backend currently ignores this and does server-side hit detection
-            targetId = 4l;
             if (targetId != null) {
                 message.put("target", targetId);
             }
