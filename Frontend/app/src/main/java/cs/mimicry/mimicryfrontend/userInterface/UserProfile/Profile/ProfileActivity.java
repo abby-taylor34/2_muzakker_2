@@ -172,8 +172,12 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
                         int pfpId = getResources().getIdentifier(pfpName, "drawable", getPackageName());
                         if (pfpId != 0) {
                             profile_picture.setImageResource(pfpId);
+                            profile_picture.setTag(pfpName);
+
                         } else {
                             profile_picture.setImageResource(R.drawable.pfp_default);
+                            profile_picture.setTag("pfp_default");
+
                         }
 
 
@@ -432,7 +436,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             new AlertDialog.Builder(this)
                     .setTitle("Remove friend")
                     .setMessage("Remove this friend from your friends list. Confirm?")
-                    .setPositiveButton("Remove friend", (dialogue, which) -> {
+                    .setPositiveButton("Confirm remove friend", (dialogue, which) -> {
                         removeFriend(owner_userModel.getId(), profile_id);
                     })
                     .setNegativeButton("Cancel", (dialogue, which) -> dialogue.dismiss())
@@ -565,6 +569,8 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
             pfp.setOnClickListener(v -> {
                 String selectedPfp = (String) v.getTag();
                 profile_picture.setImageResource(pfpId);
+                profile_picture.setTag(selectedPfp);
+
 
                 // send PUT request to update pfp change
                 updatePfp(selectedPfp);
