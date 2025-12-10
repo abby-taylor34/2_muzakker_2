@@ -223,13 +223,20 @@ public class GameActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+
+        // Clean up game panel first
+        if (gamePanel != null) {
+            gamePanel.cleanup();
+        }
+
+        // Clean up listener
         if (receivePlayersInfo != null) {
             receivePlayersInfo.cleanup();
         }
-        GameWebSocketManager.disconnectWebSocket();
-    }
 
-    public Long getGameId() {
-        return gameId;
+        // Disconnect websocket (in case it wasn't already)
+        GameWebSocketManager.disconnectWebSocket();
+
+        Log.d(TAG, "GameActivity destroyed");
     }
 }

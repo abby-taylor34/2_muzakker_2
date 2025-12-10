@@ -558,14 +558,29 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
     }
 
     /**
+     * Clean up resources before leaving the game
+     */
+    public void cleanup() {
+        // Stop the game loop thread
+        if (gameLoop != null) {
+            gameLoop.stopGameLoop();
+        }
+
+        // Disconnect websocket
+        GameWebSocketManager.disconnectWebSocket();
+
+        Log.d(TAG, "GamePanel cleaned up");
+    }
+
+    /**
      * Return to main activity (lobby)
      */
     private void returnToMainActivity() {
         Activity activity = (Activity) getContext();
         if (activity != null) {
             activity.runOnUiThread(() -> {
-                // Disconnect from game websocket
-                GameWebSocketManager.disconnectWebSocket();
+                // Clean up first
+                cleanup();
 
                 // Create intent to return to MainActivity
                 Intent intent = new Intent(getContext(), MainActivity.class);
@@ -782,6 +797,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
 
     @Override
     public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
+        if (gameLoop != null) {
+            gameLoop.stopGameLoop();
+        }
     }
 
     public void setPlayerMoveTrue(PointF lastTouchDiff) {
