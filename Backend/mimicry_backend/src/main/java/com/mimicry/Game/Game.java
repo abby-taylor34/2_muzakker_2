@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.mimicry.GameParticipants.GameParticipants;
 import com.mimicry.Lobbies.Lobbies;
+import com.mimicry.Maps.Maps;
 import com.mimicry.User.User;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
