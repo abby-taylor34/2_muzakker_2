@@ -20,8 +20,8 @@ public class HelpMethods {
         /*
         get the tile position
          */
-        int tileX = (int) (x / GameConstants.Sprite.DEFAULT_SIZE);
-        int tileY = (int) (y / GameConstants.Sprite.DEFAULT_SIZE);
+        int tileX = (int) (x / GameConstants.Sprite.MAP_DEFAULT_SIZE);
+        int tileY = (int) (y / GameConstants.Sprite.MAP_DEFAULT_SIZE);
         //use the position to get the tileId
         int tileId = gameMap.getSpriteId(tileX, tileY);
         //return if it is walkable or not

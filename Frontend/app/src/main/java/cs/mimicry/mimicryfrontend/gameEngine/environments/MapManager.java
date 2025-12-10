@@ -86,11 +86,11 @@ public class MapManager {
     multiplier that is. In this case, it is three.
      */
     public int getMaxWidthCurrentMap(){
-        return currentMap.getArrayWidth() * GameConstants.Sprite.DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER;
+        return currentMap.getArrayWidth() * GameConstants.Sprite.MAP_DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER;
     }
 
     public int getMaxHeightCurrentMap(){
-        return currentMap.getArrayHeight() * GameConstants.Sprite.DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER;
+        return currentMap.getArrayHeight() * GameConstants.Sprite.MAP_DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER;
     }
 
     public float getCameraX() {
@@ -145,7 +145,7 @@ public class MapManager {
     private void initTestMap(){
         try{
             //convert the asset folder in main and find the file for the single layer JSON
-            InputStream is = context.getAssets().open("mapCodes/single-layer_sg_map.json");
+            InputStream is = context.getAssets().open("mapCodes/final_single-layer_sabertooth.json");
             //find all the necessary contents and read them/close the file
             int size = is.available();
             byte[] buffer = new byte[size];

@@ -43,9 +43,9 @@ public class GameMap {
         return spriteIds.length;
     }
 
-    public int getMapWidth(){ return getArrayWidth() * GameConstants.Sprite.DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER; }
+    public int getMapWidth(){ return getArrayWidth() * GameConstants.Sprite.MAP_DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER; }
 
-    public int getMapHeight(){ return getArrayHeight() * GameConstants.Sprite.DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER; }
+    public int getMapHeight(){ return getArrayHeight() * GameConstants.Sprite.MAP_DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER; }
 
 
 }
