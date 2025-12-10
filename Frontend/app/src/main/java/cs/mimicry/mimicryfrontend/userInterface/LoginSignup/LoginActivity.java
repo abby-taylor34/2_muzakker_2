@@ -13,6 +13,7 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 
 import org.json.JSONException;
@@ -23,6 +24,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import cs.mimicry.mimicryfrontend.R;
 import cs.mimicry.mimicryfrontend.userInterface.UserProfile.UserModel;
 import cs.mimicry.mimicryfrontend.userInterface.MainActivity;
+import cs.mimicry.mimicryfrontend.userInterface.VolleySingleton;
 
 /**
  * For the logging in and retreival of user data via the database
@@ -100,52 +102,70 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-//        String url = getString(R.string.base_url) + "/user/byUser/" + username;
         String url = "http://coms-3090-035.class.las.iastate.edu:8080" + "/user/byUser/" + username;
-        //String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/14";
-        //String url = "http://localhost:8080/user/byUser/" + username;
         JsonObjectRequest stringRequest = new JsonObjectRequest(Request.Method.GET, url, null,
-                new Response.Listener<JSONObject>() {
-                    @Override
-                    public void onResponse(JSONObject response) {
-                        //handling the successful JSON object response here
-                        try {
-                            String checkUser = response.getString("username");
-                            String checkPass = response.getString("password");
-                            String email = response.getString("email");
-                            int id = response.getInt("id");
-                            int times_user_changes = response.getInt("times_user_changes");
-                            boolean is_admin = response.optBoolean("is_admin");
-                            if(checkUser.equals(username)){
-                                if(checkPass.equals(password)){
-                                    userModelInfo = new UserModel(id, username, email, password, times_user_changes, is_admin, "");
-                                    Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-                                    intent.putExtra("UserInfoToStart", userModelInfo);
-                                    startActivity(intent);
-                                } else {
-                                    testText.setText("Error, password incorrect");
-                                }
+                response -> {
+                    //handling the successful JSON object response here
+                    try {
+                        String checkUser = response.getString("username");
+                        String checkPass = response.getString("password");
+                        String email = response.getString("email");
+                        int id = response.getInt("id");
+                        int times_user_changes = response.getInt("times_user_changes");
+                        boolean is_admin = response.optBoolean("is_admin");
+                        if(checkUser.equals(username)){
+                            if(checkPass.equals(password)){
+                                updateUserStatus(id);
+                                userModelInfo = new UserModel(id, username, email, password, times_user_changes, is_admin, "");
+                                Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                                intent.putExtra("UserInfoToStart", userModelInfo);
+                                startActivity(intent);
                             } else {
-                                testText.setText("Error, username not found");
+                                testText.setText("Error, password incorrect");
                             }
-
-
-
-                        } catch (JSONException e) {
-                            e.printStackTrace();
+                        } else {
+                            testText.setText("Error, username not found");
                         }
+
+
+
+                    } catch (JSONException e) {
+                        e.printStackTrace();
                     }
-                }, new Response.ErrorListener() {
-            @Override
-            public void onErrorResponse(VolleyError error) {
-                // Handle errors that occur due to Volley
-                testText.setText("Error: " + error.getMessage());
-                Log.e("Volley", "Error: " + error.getMessage());
-            }
-
-
-        });
+                }, error -> {
+                    // Handle errors that occur due to Volley
+                    testText.setText("Error: " + error.getMessage());
+                    Log.e("Volley", "Error: " + error.getMessage());
+                });
         Volley.newRequestQueue(this).add(stringRequest);
 
     }
+
+    /**
+     * Called when user successfully logs in, updates user status to online with a successful login
+     * @param playerId
+     */
+    private void updateUserStatus(int playerId) {
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/profiles/player/"
+                + playerId + "/activity-status?status=ONLINE";
+
+        StringRequest putRequest = new StringRequest(
+                Request.Method.PUT,
+                url,
+                response -> {
+                    Log.d("StatusUpdate", "Status updated to: online");
+                },
+                error -> {
+                    Log.e("StatusUpdate", "Error updating status: " + error.toString());
+                }
+        ) {
+            @Override
+            public String getBodyContentType() {
+                return "application/json; charset=utf-8";  // Not required but clean
+            }
+        };
+
+        VolleySingleton.getInstance(this).addToRequestQueue(putRequest);
+    }
+
 }

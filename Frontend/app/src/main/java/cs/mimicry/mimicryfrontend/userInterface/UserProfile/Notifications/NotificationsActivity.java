@@ -148,7 +148,7 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
         newNotification.setFromId(userModel.getId());
         newNotification.setToId(0);
         newNotification.setType("CLEAR_NOTIFICATIONS");
-        newNotification.setTimestamp("");
+        newNotification.setTimestamp(0);
         newNotification.setRead(false);
 
         // construct gson
@@ -260,7 +260,7 @@ public class NotificationsActivity extends AppCompatActivity implements Notifica
          newNotification.setFromId(notification.getToId());
          newNotification.setToId(notification.getFromId());
          newNotification.setType(accepted ? "FRIEND_ACCEPT" : "FRIEND_REJECT");
-         newNotification.setTimestamp("");
+         newNotification.setTimestamp(0);
          newNotification.setRead(false);
 
          // construct json string for the notification using Gson

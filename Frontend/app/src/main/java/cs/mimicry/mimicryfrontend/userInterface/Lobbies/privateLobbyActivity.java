@@ -65,7 +65,7 @@ public class privateLobbyActivity extends AppCompatActivity {
         setContentView(R.layout.activity_private_lobby);
 
         Intent userIntent = getIntent();
-        userModel = (UserModel) userIntent.getParcelableExtra("UserInfoToStart");
+        userModel = (UserModel) userIntent.getParcelableExtra("UserInfoToPrivateLobbies");
 
         privateLobbyJoinButton = findViewById(R.id.join_private_button);
 
@@ -96,7 +96,7 @@ public class privateLobbyActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(privateLobbyActivity.this, publicLobbyActivity.class);
-                intent.putExtra("UserInfoToEdit", userModel);
+                intent.putExtra("StartPageToPublicJoin", userModel);
                 startActivity(intent);
             }
         });
