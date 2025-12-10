@@ -64,7 +64,7 @@ public enum Floor implements BitmapMethods {
     I was experiencing an off by one error so I took the tiles back one and it worked like a charm.
      */
     public Bitmap getSprites(int id){
-        return sprites[id];
+        return sprites[id-1];
     }
 
 
