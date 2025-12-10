@@ -656,7 +656,7 @@ public class ProfileActivity extends AppCompatActivity implements NotificationsW
         n.setFromId(owner_userModel.getId());
         n.setToId(profile_id);
         n.setType("FRIEND_REQUEST");
-        n.setTimestamp("");
+        n.setTimestamp(0);
         n.setRead(false);
 
         // construct gson
