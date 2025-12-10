@@ -103,6 +103,8 @@ public class MapManager {
 
     /**
      * Here we draw the map based off how we get the bitmaps from the Id's in spriteIDs and scale it accordingly
+     *
+     * STAYS SAME FOR RANDOMIZED MAP IMPLEMENT
      * @param c
      */
     public void draw(Canvas c) {
@@ -145,7 +147,19 @@ public class MapManager {
     private void initTestMap(){
         try{
             //convert the asset folder in main and find the file for the single layer JSON
-            InputStream is = context.getAssets().open("mapCodes/final_single-layer_sabertooth.json");
+            /**
+             * BEFORE DOING THE BUFFER AND SIZE
+             * if (mapId == "SGM") {
+             * InputStream is = context.getAssests().open("mapCodes/final_single-layer_sg.json");
+             * }
+             * if (mapId == "SBM") {
+             * InputStream is = context.getAssests().open("mapCodes/final_single-layer_sabertooth.json");
+             * }
+             * and so on...
+             *
+             * EVERYTHING ELSE CAN STAY THE SAME SINCE SIZES OF MAPS ARE READ WITHIN PROGRAMS
+             */
+            InputStream is = context.getAssets().open("mapCodes/final_single-layer_sg.json");
             //find all the necessary contents and read them/close the file
             int size = is.available();
             byte[] buffer = new byte[size];
