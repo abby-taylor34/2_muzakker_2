@@ -706,7 +706,7 @@ public class LobbyWaitingRoomActivity extends AppCompatActivity implements Lobby
      * Check if all players are ready and update UI
      */
     private void checkIfAllPlayersReady() {
-        if (playersList.isEmpty() || playersList.size() < 2) {
+        if (playersList.isEmpty() || playersList.size() < 1) {
             if (isOwner) {
                 startGameButton.setEnabled(false);
             }
