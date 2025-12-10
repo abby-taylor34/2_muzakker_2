@@ -1,268 +1,759 @@
 package cs.mimicry.mimicryfrontend.gameEngine;
 
-/**
- * @author: Cole Flickinger
- * Date last editted: 10/25/2025
- * This is the class that acts as the manager for everything.
- * Used to draw and update the game on a canvas/surfaceView
- */
+import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_HEIGHT;
+import static cs.mimicry.mimicryfrontend.gameEngine.GameActivity.GAME_WIDTH;
 
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PointF;
+import android.graphics.RectF;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 
 import androidx.annotation.NonNull;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.HashMap;
 import java.util.Map;
-import java.util.Random;
 
 import cs.mimicry.mimicryfrontend.gameEngine.entities.Characters;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.GameCharacters;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.Player;
+import cs.mimicry.mimicryfrontend.gameEngine.entities.Weapons;
 import cs.mimicry.mimicryfrontend.gameEngine.entities.otherPlayerCharacter;
 import cs.mimicry.mimicryfrontend.gameEngine.environments.MapManager;
 import cs.mimicry.mimicryfrontend.gameEngine.helpers.GameConstants;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.Coordinates;
 import cs.mimicry.mimicryfrontend.gameEngine.inputs.TouchEvents;
-import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.ReceivePlayersInfo;
-import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.SendPlayerInfo;
+import cs.mimicry.mimicryfrontend.gameEngine.multiplayer.GameWebSocketManager;
 
-public class GamePanel extends SurfaceView implements SurfaceHolder.Callback{
+public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
+    private static final String TAG = "GamePanel";
+
     private Paint redPaint = new Paint();
-    private SurfaceHolder surfaceHolder; //Allows us to acess the surfaceHolder from other methods besides surfaceCreated
-    private float cameraX;
-    private float cameraY;
-    private float playerCameraX, playerCameraY;
-    private float player2PositionX, player2PositionY;
+    private Paint debugPaint = new Paint();
+    private SurfaceHolder surfaceHolder;
+
+    // World position (where you actually are in the game world)
+    private float playerWorldX = 0;
+    private float playerWorldY = 0;
+
+    // Camera offset (for rendering - negative of world position)
+    private float playerCameraX = 0;
+    private float playerCameraY = 0;
+
     protected boolean movePlayer;
     private PointF lastTouchDiff;
-    private Random rand = new Random();
     private TouchEvents touchEvents;
+    private RectF attackBox = null;
 
-    private float distance;
-
-    //Testing map
+    // Map
     private MapManager mapManager;
+    private Coordinates[] spawnCoords;
 
-    //PLAYER
+    // Player
     private Player player;
-    // Network players dynamically managed
-    private Map<Long, otherPlayerCharacter> networkPlayers;
 
-    // Network handlers
-    private SendPlayerInfo sendPlayerInfo;
-    private ReceivePlayersInfo receivePlayersInfo;
-    private Coordinates coordinates;
+    // Other players (use HashMap ONLY, remove player2, player3, player4)
+    private Map<Long, otherPlayerCharacter> otherPlayers = new HashMap<>();
+
+    // IDs
+    private Long userId;
+    private Long gameId;
+    private int mySpawnIndex; // Which spawn point you got (0-3)
 
     private GameLoop gameLoop;
+    private long lastAttackTime = 0;
+    private static final long ATTACK_COOLDOWN = 300; // ms
+    private boolean attackSentThisFrame = false;
 
-    // Game session info
-    private Long gameId; // You'll need to pass this in from your lobby
-
-    public GamePanel(Context context) {
-        this(context, 12345L); // Default gameId, replace with actual
-    }
-
-    /**
-     * Here we run the actual game engine and initialize our variables
-     * @param context
-     */
-    public GamePanel(Context context, Long gameId) {
+    public GamePanel(Context context, long userId, long gameId) {
         super(context);
+        this.userId = userId;
+        this.gameId = gameId;
+
         surfaceHolder = getHolder();
-        surfaceHolder.addCallback(this); //this is the surfaceholder that we already implemented. We do it this way so it's less messy
+        surfaceHolder.addCallback(this);
         touchEvents = new TouchEvents(this);
 
         redPaint.setColor(Color.RED);
+        debugPaint.setColor(Color.CYAN);
+        debugPaint.setStyle(Paint.Style.STROKE);
+        debugPaint.setStrokeWidth(3);
 
         gameLoop = new GameLoop(this);
-
-        mapManager = new MapManager();
-
+        mapManager = new MapManager(context);
         player = new Player();
 
-        /**
-         * Renders the game on a canvas
-         */
+        // Initialize spawn coordinates
+        spawnCoords = new Coordinates[4];
+        mapManager.setPlayerMapPosition(spawnCoords);
+
+        // For now, assume you're spawn 0 (bottom right)
+        // TODO: Backend should tell you which spawn you got
+        mySpawnIndex = (int)(userId % 4);
+        initializePlayerAtSpawn(mySpawnIndex);
+
+        Log.d(TAG, "Player initialized at spawn " + mySpawnIndex +
+                ": world(" + playerWorldX + ", " + playerWorldY + ")");
+    }
+
+    /**
+     * Initialize player at their assigned spawn point
+     */
+    private void initializePlayerAtSpawn(int spawnIndex) {
+        if (spawnIndex < 0 || spawnIndex >= spawnCoords.length) {
+            Log.e(TAG, "Invalid spawn index: " + spawnIndex);
+            spawnIndex = 0;
         }
 
-    public void render () {
-        Canvas c = surfaceHolder.lockCanvas();
-        c.drawColor(Color.BLACK); //This is a temporary fix I think
+        // Set your world position to the spawn point
+        playerWorldX = spawnCoords[spawnIndex].getCoordX();
+        playerWorldY = spawnCoords[spawnIndex].getCoordY();
 
+        // Camera is negative of your world position
+        // This makes YOU appear at the center of the screen
+        playerCameraX = -playerWorldX + (GAME_WIDTH / 2);
+        playerCameraY = -playerWorldY + (GAME_HEIGHT / 2);
+
+        Log.d(TAG, "Camera set to: (" + playerCameraX + ", " + playerCameraY + ")");
+    }
+
+    /**
+     * Render the game
+     */
+    public void render() {
+        Canvas c = surfaceHolder.lockCanvas();
+        if (c == null) return;
+
+        c.drawColor(Color.BLACK);
+
+        // Draw map with camera offset
         mapManager.draw(c);
 
-        //c.drawBitmap(GameCharacters.PLAYER.getSpriteSheet(), 500, 500, null);
-        //c.drawColor(Color.BLACK);
-
+        // Draw the main player (always at center of screen)
         drawPlayer(c);
+
+        // Draw all other players
+        for (otherPlayerCharacter otherPlayer : otherPlayers.values()) {
+            drawOtherPlayer(c, otherPlayer);
+        }
 
         touchEvents.draw(c);
 
-        surfaceHolder.unlockCanvasAndPost(c); //Saying take this canvas and draw it
+        surfaceHolder.unlockCanvasAndPost(c);
     }
 
     /**
-     * draws the player based on their bitmap at the time,
-     * SEE BITMAPMETHODS
-     * @param c
+     * Draw the main player (you)
      */
-    private void drawPlayer (Canvas c){
-        c.drawBitmap(player.getGameCharType().getSprite(
-                        player.getAnimationIndex(), player.getFaceDir()), //Recieving the direction the player is facing
-                player.getHitbox().left, player.getHitbox().top, //Setting the hitbox
-                null); //the paint which is null
+    private void drawPlayer(Canvas c) {
+        // You're always drawn at the center of the screen
+        c.drawBitmap(
+                player.getGameCharType().getSprite(getAniIndex(), player.getFaceDir()),
+                player.getHitbox().left,
+                player.getHitbox().top,
+                null
+        );
+
+        // Draw weapon
+        if (attackBox != null) {
+            c.drawRect(attackBox, redPaint);
+            drawWeapon(c);
+        }
     }
 
-        /**
-         * For further implementation, we use polymorphism(big word!) so we can render whatever character, npc or monster from this
-         * @param canvas
-         * @param c
-         */
-        private void drawCharacter (Canvas canvas, Characters c){
-            canvas.drawBitmap(c.getGameCharType().getSprite(
-                            c.getAnimationIndex(), c.getFaceDir()),
-                    c.getHitbox().left + cameraX, c.getHitbox().top + cameraY,
-                    null);
+    /**
+     * Draw other players with camera offset applied
+     */
+    private void drawOtherPlayer(Canvas c, otherPlayerCharacter otherPlayer) {
+        // Convert world position to screen position
+        float screenX = otherPlayer.getPosX() + playerCameraX;
+        float screenY = otherPlayer.getPosY() + playerCameraY;
+
+        // Use attack animation if attacking
+        int animIndex = otherPlayer.isCurrentlyAttacking() ? 4 : otherPlayer.getAnimationIndex();
+
+        c.drawBitmap(
+                otherPlayer.getGameCharType().getSprite(animIndex, otherPlayer.getFaceDir()),
+                screenX,
+                screenY,
+                null
+        );
+
+        // Debug: Draw hitbox
+        RectF debugHitbox = new RectF(
+                screenX,
+                screenY,
+                screenX + otherPlayer.getHitbox().width(),
+                screenY + otherPlayer.getHitbox().height()
+        );
+        c.drawRect(debugHitbox, debugPaint);
+
+        // Draw weapon if attacking
+        if (otherPlayer.isCurrentlyAttacking()) {
+            drawOtherPlayerWeapon(c, otherPlayer);
+        }
+    }
+
+    /**
+     * Draw another player's weapon
+     */
+    private void drawOtherPlayerWeapon(Canvas c, otherPlayerCharacter player) {
+        // Get weapon hitbox in world space
+        RectF weaponBox = player.getWeaponHitbox();
+
+        // Convert to screen space
+        RectF screenWeaponBox = new RectF(
+                weaponBox.left + playerCameraX,
+                weaponBox.top + playerCameraY,
+                weaponBox.right + playerCameraX,
+                weaponBox.bottom + playerCameraY
+        );
+
+        // Draw weapon hitbox for debugging (yellow)
+        Paint weaponDebugPaint = new Paint();
+        weaponDebugPaint.setColor(Color.YELLOW);
+        weaponDebugPaint.setAlpha(150);
+        c.drawRect(screenWeaponBox, weaponDebugPaint);
+
+        // Save canvas state
+        c.save();
+
+        // Rotate around weapon center
+        c.rotate(player.getWeaponRotation(),
+                screenWeaponBox.centerX(),
+                screenWeaponBox.centerY());
+
+        // Get offset for weapon sprite
+        PointF offset = player.getWeaponDrawOffset();
+
+        // Draw weapon sprite
+        c.drawBitmap(
+                Weapons.BIG_SWORD.getWeaponImage(),
+                screenWeaponBox.left + offset.x,
+                screenWeaponBox.top + offset.y,
+                null
+        );
+
+        // Restore canvas
+        c.restore();
+    }
+
+    /**
+     * Checks if your weapon hitbox overlaps with any other player
+     * Returns the userId of the hit player, or null if no hit
+     */
+    private Long detectPlayerHit() {
+        if (attackBox == null) return null;
+
+        System.out.println("I'm working");
+
+        // Check collision with each other player
+        for (Map.Entry<Long, otherPlayerCharacter> entry : otherPlayers.entrySet()) {
+            Long otherPlayerId = entry.getKey();
+            otherPlayerCharacter otherPlayer = entry.getValue();
+
+            // Skip dead players
+            //if (!otherPlayer.isAlive()) continue;
+
+            // Get other player's world hitbox
+            RectF otherHitbox = otherPlayer.getWorldHitbox();
+
+            // Convert your attack box to world coordinates
+            RectF worldAttackBox = new RectF(
+                    attackBox.left - playerCameraX,
+                    attackBox.top - playerCameraY,
+                    attackBox.right - playerCameraX,
+                    attackBox.bottom - playerCameraY
+            );
+
+            // Check if weapon overlaps with player
+            if (RectF.intersects(worldAttackBox, otherHitbox)) {
+                Log.d(TAG, "Hit detected on player: " + otherPlayerId);
+                return otherPlayerId;
+            }
         }
 
-    /**
-     * Updates all necessary objects, players, and map camera
-     * @param delta
-     */
-    public void update(double delta){
+        return null; // No hit
+    }
 
-        updatePlayerMove(delta);
-        player.update(delta, movePlayer);
-        //Can add the same thing for any characters
+    private int getAniIndex() {
+        if (touchEvents.getAttacking()) {
 
-        mapManager.setCameraValues(cameraX, cameraY);
-        mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);
-        //mapManager.setPlayer2PositionValues(player2PositionX, player2PositionY);
-        //System.out.println(mapManager.getCameraX());
+            // Only send attack once per attack animation
+            if (!attackSentThisFrame) {
+                // Draw all other players
+                //We need to run the sendPlayerAttack for every player
+                Long targetId = 43l;
+                //otherPlayers.put(5l, new otherPlayerCharacter(new PointF(getPlayerWorldX(), getPlayerWorldY()), GameCharacters.OTHER_PLAYER));
+                for (Map.Entry<Long, otherPlayerCharacter> entry : otherPlayers.entrySet()) {
+                    targetId = entry.getKey();
+                    System.out.println(entry.getKey());
+                    if (targetId != null) {
+                        // We hit someone! Send attack with target
+                        Log.i(TAG, "Attacking player: " + targetId);
+                        GameWebSocketManager.getInstance().sendPlayerAttack(
+                                userId,
+                                targetId,
+                                gameId
+                        );
+                    }
+                }
+//                Log.i(TAG, "Attacking player: " + targetId);
+//                GameWebSocketManager.getInstance().sendPlayerAttack(
+//                        userId,
+//                        gameId,
+//                        targetId
+//                );
+            }
 
+            return 4; // Attack animation frame
+        } else {
+            // Reset flag when not attacking
+            attackSentThisFrame = false;
+        }
+
+        return player.getAnimationIndex();
     }
 
     /**
-     * Updates the player position from our delta.
-     * We mutliply by 300 as a sort of magic number, simply multiplies the amount moved by
-     * a bunch in order to get actual results.
-     * From this, we find the angle of movement from the ratio
-     * of the point we got from our TouchEvents touchEvent method.
-     * Inside of this, we check to see if the angle that we're moving
-     * at is greater or less than in certain directions in order to see
-     * what direction the character should be facing.
-     * @param delta
+     * Handle another player's attack animation
      */
-    private void updatePlayerMove(double delta){
-        if(!movePlayer){
-            return;
-        }
-        float baseSpeed = (float)delta * 300;
-        //Change in Y / Change in X
-        //Now we put it into arctan
+    public void handleOtherPlayerAttack(Long attackerId, Long targetId) {
+        otherPlayerCharacter attacker = otherPlayers.get(attackerId);
+        if (attacker != null) {
+            // Start their attack animation
+            attacker.startAttack();
 
-        float ratio = Math.abs(lastTouchDiff.y) / Math.abs(lastTouchDiff.x);
-        double angle = Math.atan(ratio); //Returns the angle in radians
+            Log.d(TAG, "Player " + attackerId + " is attacking player " + targetId);
 
-        float xSpeed = (float)Math.cos(angle);
-        float ySpeed = (float)Math.sin(angle);
-
-        if(xSpeed > ySpeed){
-            if(lastTouchDiff.x > 0){
-                player.setFaceDir( GameConstants.Face_dir.RIGHT );
-            } else {
-                player.setFaceDir( GameConstants.Face_dir.LEFT );
+            // Optional: If YOU are the target, show incoming attack warning
+            if (targetId != null && targetId.equals(userId)) {
+                Log.w(TAG, "You are being attacked by player " + attackerId);
+                // TODO: Show "incoming attack" visual indicator
             }
         } else {
-            if(lastTouchDiff.y > 0){
-                player.setFaceDir( GameConstants.Face_dir.DOWN);
-            } else {
-                player.setFaceDir( GameConstants.Face_dir.UP);
+            Log.w(TAG, "Received attack for unknown player: " + attackerId);
+        }
+    }
+
+    /**
+     * Handle attack miss event
+     */
+    public void handlePlayerAttackMiss(Long attackerId, Long targetId) {
+        Log.d(TAG, "Player " + attackerId + " missed attack on player " + targetId);
+
+        if (attackerId.equals(userId)) {
+            Log.i(TAG, "Your attack missed!");
+            // TODO: Show "MISS" indicator on screen
+        } else if (targetId.equals(userId)) {
+            Log.i(TAG, "Player " + attackerId + " missed you!");
+            // TODO: Show "Dodged!" or visual effect
+        }
+    }
+
+    /**
+     * Handle player damage event
+     */
+    public void handlePlayerDamaged(Long attackerId, Long targetId, int damage, int remainingHp) {
+        // Check if YOU were damaged
+        if (targetId.equals(userId)) {
+            Log.e(TAG, "you took " + damage + " damage from player " + attackerId + ". HP: " + remainingHp);
+
+            // TODO: Update YOUR HP bar/display
+            // player.setHp(remainingHp); // If you track HP in Player class
+
+            // TODO: Visual effects for taking damage
+            // - Flash screen red
+            // - Shake camera
+            // - Show damage number floating up
+            // - Play hurt sound
+
+            // TODO: Check if you're low HP and show warning
+            if (remainingHp < 30) {
+                Log.w(TAG, "Health below 30");
+                // Show low HP indicator (red border, heartbeat sound, etc.)
+            }
+
+        } else {
+            // Another player was damaged
+            otherPlayerCharacter target = otherPlayers.get(targetId);
+            if (target != null) {
+                // Update their HP
+                target.setHp(remainingHp);
+
+                Log.d(TAG, "Player " + targetId + " took " + damage + " damage. HP: " + remainingHp);
+
+                // TODO: Show damage number floating above their head
+                // TODO: Play hit effect (blood particle, spark, etc.)
+                // TODO: Flash their sprite red briefly
             }
         }
 
-        if(lastTouchDiff.x < 0){
-            xSpeed *= -1;
+        // Log the attacker's success
+        if (attackerId.equals(userId)) {
+            Log.i(TAG, "you hit player " + targetId + " for " + damage + " damage");
+            // TODO: Show hit confirmation effect
+            // TODO: Play satisfying "thunk" sound
+            // TODO: Maybe add hit marker or damage number
         }
-        if(lastTouchDiff.y < 0) {
-            ySpeed *= -1;
+    }
+    /**
+     * Handle player kill event
+     */
+    public void handlePlayerKilled(Long attackerId, Long targetId, int xpGained) {
+        // Check if YOU were killed
+        if (targetId.equals(userId)) {
+            Log.e(TAG, "💀 YOU WERE KILLED by player " + attackerId + "!");
+
+
+            // TODO: Show death screen
+            // - "YOU DIED" message
+            // - Show killer's name
+            // - Show respawn timer or spectate option
+
+            // TODO: Play death animation for your character
+            // player.startDeathAnimation();
+
+            // TODO: Play death sound
+
+            // TODO: Transition camera to spectator mode or show game over screen
+
+        }
+        // Check if YOU got the kill
+        else if (attackerId.equals(userId)) {
+            Log.i(TAG, "🏆 YOU KILLED player " + targetId + "! Gained " + xpGained + " XP!");
+
+            // TODO: Show kill notification
+            // - Big "ELIMINATED!" text
+            // - Show victim's name
+            // - Show XP gained
+
+            // TODO: Update your XP display
+            // player.addXp(xpGained);
+
+            // TODO: Play victory sound
+            // TODO: Show satisfying visual effect (burst of particles, etc.)
+            // TODO: Maybe show killstreak counter if applicable
+
+        }
+        // Another player killed someone else
+        else {
+            Log.d(TAG, "Player " + attackerId + " killed player " + targetId);
+
+            // TODO: Show kill feed notification
+            // "[Attacker] eliminated [Target]"
         }
 
-        distance += xSpeed;
+        // Handle the dead player's visual state
+        otherPlayerCharacter deadPlayer = otherPlayers.get(targetId);
+        if (deadPlayer != null) {
+            // Mark as dead
+            deadPlayer.setAlive(false);
 
-        playerCameraX += xSpeed * baseSpeed * -1; //The coords
-        cameraX += xSpeed * baseSpeed * -1; //For tracking the top left part of the screen
-        //Log.d("cameraX", "" + cameraX);
-        //System.out.println(baseSpeed);
-        playerCameraY += ySpeed * baseSpeed * -1; //The coords
-        cameraY += ySpeed * baseSpeed * -1; //For tracking the top left part of the screen
-        //System.out.println(cameraX + ", " + cameraY);
+            // Option 1: Remove immediately
+            // otherPlayers.remove(targetId);
 
+            // Option 2: Show death animation then remove (RECOMMENDED)
+            deadPlayer.startDeathAnimation(); // If you have this
+
+            // TODO: Schedule removal after animation completes
+            // new Handler().postDelayed(() -> {
+            //     otherPlayers.remove(targetId);
+            // }, 1000); // Remove after 1 second
+
+            // Option 3: Keep as corpse/ghost (fade out, make transparent)
+            // deadPlayer.setAlpha(0.3f); // Ghost effect
+
+            Log.d(TAG, "Player " + targetId + " is now dead");
+        }
     }
 
+    private void drawWeapon(Canvas c) {
+        float rotationCenterX = attackBox.centerX();
+        float rotationCenterY = attackBox.centerY();
+        c.save();
+        c.rotate(getWepRotation(), rotationCenterX, rotationCenterY);
+        PointF offset = getWepDrawOffset();
+        float drawX = attackBox.left + offset.x;
+        float drawY = attackBox.top + offset.y;
+        c.drawBitmap(Weapons.BIG_SWORD.getWeaponImage(), drawX, drawY, null);
+        c.restore();
+    }
+
+    private PointF getWepDrawOffset() {
+        return switch(player.getFaceDir()) {
+            case GameConstants.Face_dir.UP -> new PointF(0, 0);
+            case GameConstants.Face_dir.DOWN -> new PointF(0, 0);
+            case GameConstants.Face_dir.LEFT ->
+                    new PointF(Weapons.BIG_SWORD.getWidth()/2,
+                            -1 * (Weapons.BIG_SWORD.getHeight() / 3));
+            case GameConstants.Face_dir.RIGHT ->
+                    new PointF(Weapons.BIG_SWORD.getWidth()/2,
+                            -1 * (Weapons.BIG_SWORD.getHeight() / 3));
+            default -> new PointF(0, 0);
+        };
+    }
+
+    private float getWepRotation() {
+        return switch(player.getFaceDir()) {
+            case GameConstants.Face_dir.RIGHT -> 90;
+            case GameConstants.Face_dir.DOWN -> 180;
+            case GameConstants.Face_dir.LEFT -> 270;
+            default -> 0; // UP
+        };
+    }
 
     /**
-     * See TouchEvents class
-     * @param event The motion event.
-     * @return
+     * Update game state
      */
+    public void update(double delta) {
+        updatePlayerMove(delta);
+        player.update(delta, movePlayer);
+        updateWeaponHitbox();
+        mapManager.setPlayerCameraValues(playerCameraX, playerCameraY);
+    }
+
+    private void updateWeaponHitbox() {
+        PointF pos = getWepPos();
+        float width = getWepWidth();
+        float height = getWepHeight();
+        attackBox = new RectF(pos.x, pos.y, pos.x + height, pos.y + width);
+    }
+
+    private float getWepHeight() {
+        return switch(player.getFaceDir()) {
+            case GameConstants.Face_dir.LEFT, GameConstants.Face_dir.RIGHT ->
+                    Weapons.BIG_SWORD.getHeight();
+            case GameConstants.Face_dir.UP, GameConstants.Face_dir.DOWN ->
+                    Weapons.BIG_SWORD.getWidth();
+            default -> throw new IllegalStateException("Unexpected value: " + player.getFaceDir());
+        };
+    }
+
+    private float getWepWidth() {
+        return switch(player.getFaceDir()) {
+            case GameConstants.Face_dir.UP, GameConstants.Face_dir.DOWN ->
+                    Weapons.BIG_SWORD.getHeight();
+            case GameConstants.Face_dir.LEFT, GameConstants.Face_dir.RIGHT ->
+                    Weapons.BIG_SWORD.getWidth();
+            default -> throw new IllegalStateException("Unexpected value: " + player.getFaceDir());
+        };
+    }
+
+    private PointF getWepPos() {
+        return switch(player.getFaceDir()) {
+            case GameConstants.Face_dir.UP ->
+                    new PointF(player.getHitbox().left,
+                            player.getHitbox().top - Weapons.BIG_SWORD.getHeight());
+            case GameConstants.Face_dir.DOWN ->
+                    new PointF(player.getHitbox().left + 2.5f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER,
+                            player.getHitbox().bottom);
+            case GameConstants.Face_dir.LEFT ->
+                    new PointF(player.getHitbox().left - Weapons.BIG_SWORD.getHeight(),
+                            player.getHitbox().bottom - Weapons.BIG_SWORD.getWidth() -
+                                    0.75f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER);
+            case GameConstants.Face_dir.RIGHT ->
+                    new PointF(player.getHitbox().right,
+                            player.getHitbox().bottom - Weapons.BIG_SWORD.getWidth() -
+                                    0.75f * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER);
+            default -> throw new IllegalStateException("Unexpected value: " + player.getFaceDir());
+        };
+    }
+
+    /**
+     * Update player movement
+     */
+    private void updatePlayerMove(double delta) {
+        if (!movePlayer) {
+            return;
+        }
+
+        float baseSpeed = (float) delta * 600;
+        float ratio = Math.abs(lastTouchDiff.y) / Math.abs(lastTouchDiff.x);
+        double angle = Math.atan(ratio);
+
+        float xSpeed = (float) Math.cos(angle);
+        float ySpeed = (float) Math.sin(angle);
+
+        // Set facing direction
+        if (xSpeed > ySpeed) {
+            player.setFaceDir(lastTouchDiff.x > 0 ?
+                    GameConstants.Face_dir.RIGHT : GameConstants.Face_dir.LEFT);
+        } else {
+            player.setFaceDir(lastTouchDiff.y > 0 ?
+                    GameConstants.Face_dir.DOWN : GameConstants.Face_dir.UP);
+        }
+
+        if (lastTouchDiff.x < 0) xSpeed *= -1;
+        if (lastTouchDiff.y < 0) ySpeed *= -1;
+
+        float deltaX = xSpeed * baseSpeed;
+        float deltaY = ySpeed * baseSpeed;
+
+        // Update world position
+        playerWorldX += deltaX;
+        playerWorldY += deltaY;
+
+        // Update camera (opposite direction)
+        playerCameraX -= deltaX;
+        playerCameraY -= deltaY;
+
+        // Send position to backend
+        GameWebSocketManager.getInstance().sendMovementUpdate(
+                userId,
+                gameId,
+                playerWorldX,  // Send actual world position
+                playerWorldY,
+                player.getFaceDir()
+        );
+    }
+
+    // ========================================================================
+    // MULTIPLAYER METHODS
+    // ========================================================================
+
+    /**
+     * Updates the position of another player
+     */
+    public void updateOtherPlayerPosition(Long userId, float worldX, float worldY, int direction) {
+        otherPlayerCharacter player = otherPlayers.get(userId);
+        System.out.println("otherPlayerCharacter id");
+        if (player != null) {
+            System.out.println("we're making it here");
+            // Store their WORLD position
+            player.setPosition(worldX, worldY);
+            player.setFaceDir(direction);
+
+            Log.d(TAG, "Updated player " + userId + " to world(" + worldX + ", " + worldY + ")");
+        }
+    }
+
+    /**
+     * Adds a new other player to the game
+     */
+    public void addOtherPlayer(Long userId, String username) {
+        if (!otherPlayers.containsKey(userId)) {
+            // Create at world origin (will be updated when we receive their position)
+            otherPlayerCharacter newPlayer = new otherPlayerCharacter(
+                    new PointF(0, 0),
+                    GameCharacters.OTHER_PLAYER
+            );
+            otherPlayers.put(userId, newPlayer);
+            Log.d(TAG, "Added player " + username + " (ID: " + userId + ")");
+        }
+    }
+
+    /**
+     * Removes a player who left the game
+     */
+    public void removeOtherPlayer(Long userId) {
+        otherPlayerCharacter removed = otherPlayers.remove(userId);
+        if (removed != null) {
+            Log.d(TAG, "Removed player ID: " + userId);
+        }
+    }
+
+    /**
+     * Updates all players from a tick update
+     */
+    public void updateAllPlayers(JSONArray players) {
+        try {
+            for (int i = 0; i < players.length(); i++) {
+                JSONObject playerObj = players.getJSONObject(i);
+                Long playerId = playerObj.getLong("id");
+
+                // Skip yourself
+                if (playerId.equals(userId)) {
+                    continue;
+                }
+
+                JSONObject position = playerObj.getJSONObject("position");
+                float worldX = (float) position.getDouble("x");
+                float worldY = (float) position.getDouble("y");
+                boolean alive = playerObj.getBoolean("alive");
+
+                otherPlayerCharacter player = otherPlayers.get(playerId);
+
+                if (player != null && alive) {
+                    player.setPosition(worldX, worldY);
+                } else if (!alive && player != null) {
+                    otherPlayers.remove(playerId);
+                } else if (alive && player == null) {
+                    // Player exists but we haven't added them yet
+                    String username = playerObj.getString("username");
+                    addOtherPlayer(playerId, username);
+                    player = otherPlayers.get(playerId);
+                    if (player != null) {
+                        player.setPosition(worldX, worldY);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error updating all players", e);
+        }
+    }
+
+    // ========================================================================
+    // SURFACE CALLBACKS
+    // ========================================================================
+
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         return touchEvents.touchEvent(event);
-
     }
 
-    /**
-     * See TouchEvents class
-     * @param holder The SurfaceHolder whose surface has changed.
-     * @param format The new {@link PixelFormat} of the surface.
-     * @param width The new width of the surface.
-     * @param height The new height of the surface.
-     */
     @Override
     public void surfaceChanged(@NonNull SurfaceHolder holder, int format, int width, int height) {
-
     }
 
-    /**
-     * See TouchEventsClass
-     * @param holder The SurfaceHolder whose surface is being created.
-     */
     @Override
     public void surfaceCreated(@NonNull SurfaceHolder holder) {
         gameLoop.startGameLoop();
     }
 
-    /**
-     * See TouchEventsClass
-     * @param holder The SurfaceHolder whose surface is being destroyed.
-     */
     @Override
     public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
-
     }
 
-    /**
-     * Gets the points where the user clicks/touches to use
-     * @param lastTouchDiff
-     */
-    public void setPlayerMoveTrue(PointF lastTouchDiff){
+    public void setPlayerMoveTrue(PointF lastTouchDiff) {
         movePlayer = true;
         this.lastTouchDiff = lastTouchDiff;
     }
 
-    /**
-     * Sets player movement on the gamePanel to false
-     */
-    public void setPlayerMoveFalse(){
+    public void setPlayerMoveFalse() {
         movePlayer = false;
         player.resetAnimation();
     }
 
+    // ========================================================================
+    // GETTER METHODS FOR TOUCHEVENTS
+    // ========================================================================
 
+    public Long getUserId() {
+        return userId;
+    }
+
+    public Long getGameId() {
+        return gameId;
+    }
+
+    public float getPlayerWorldX() {
+        return playerWorldX;
+    }
+
+    public float getPlayerWorldY() {
+        return playerWorldY;
+    }
+
+    public Player getPlayer() {
+        return player;
+    }
 }

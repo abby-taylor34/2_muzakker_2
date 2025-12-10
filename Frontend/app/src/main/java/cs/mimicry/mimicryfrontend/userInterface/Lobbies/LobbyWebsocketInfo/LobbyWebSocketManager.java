@@ -67,6 +67,7 @@ public class LobbyWebSocketManager {
             Log.d(TAG, "Disconnecting WebSocket");
             instance.webSocketClient.close();
             instance.webSocketClient = null;
+            instance.getConnectionState();
         }
     }
 

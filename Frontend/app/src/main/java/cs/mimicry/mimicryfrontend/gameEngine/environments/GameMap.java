@@ -1,6 +1,7 @@
+
 package cs.mimicry.mimicryfrontend.gameEngine.environments;
 /**
- * @author: Cole Flickinger
+ * @Author: Cole Flickinger
  * Date last edited: 15/10/2025
  * This is for the rendering of the tilesets for the game found in the drawable tab.
  */
@@ -41,4 +42,10 @@ public class GameMap {
     public int getArrayHeight(){
         return spriteIds.length;
     }
+
+    public int getMapWidth(){ return getArrayWidth() * GameConstants.Sprite.DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER; }
+
+    public int getMapHeight(){ return getArrayHeight() * GameConstants.Sprite.DEFAULT_SIZE * GameConstants.Sprite.MAP_SCALE_MULTIPLIER; }
+
+
 }
