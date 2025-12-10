@@ -1,4 +1,3 @@
-
 package cs.mimicry.mimicryfrontend.gameEngine.multiplayer;
 
 import android.util.Log;
@@ -26,6 +25,12 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
         void onMonsterKilled(Long playerId, String monsterId, int xp);
         void onMonsterDamaged(Long playerId, String monsterId, int damage, int health);
         void onChestOpened(Long playerId, String chestId, int xp, boolean mainChest);
+
+        // New player attack callbacks
+        void onPlayerAttack(Long attackerId, Long targetId);
+        void onPlayerAttackMiss(Long attackerId, Long targetId);
+        void onPlayerDamaged(Long attackerId, Long targetId, int damage, int remainingHp);
+        void onPlayerKilled(Long attackerId, Long targetId, int xp);
     }
 
     private PlayerUpdateCallback callback;
@@ -85,7 +90,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
             Log.d(TAG, "Received message type: " + messageType);
 
             switch (messageType) {
-                case "MOVEMENT_UPDATE":
+                case "player_moved":
                     handleMovementUpdate(jsonMessage);
                     break;
 
@@ -109,6 +114,22 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                     handleMonsterDamaged(jsonMessage);
                     break;
 
+                case "player_attack":
+                    handlePlayerAttack(jsonMessage);
+                    break;
+
+                case "player_attack_miss":
+                    handlePlayerAttackMiss(jsonMessage);
+                    break;
+
+                case "player_damaged":
+                    handlePlayerDamaged(jsonMessage);
+                    break;
+
+                case "player_killed":
+                    handlePlayerKilled(jsonMessage);
+                    break;
+
                 case "chest_opened":
                     handleChestOpened(jsonMessage);
                     break;
@@ -127,7 +148,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
      */
     private void handleMovementUpdate(JSONObject message) {
         try {
-            Long userId = message.getLong("userId");
+            Long userId = message.getLong("playerId");
 
             // Don't process our own movement updates
             if (userId.equals(currentUserId)) {
@@ -149,7 +170,11 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                 // Create new player data if doesn't exist
                 String username = message.optString("username", "Player" + userId);
                 playerData = new OtherPlayerData(x, y, direction, username);
+                if (callback != null) {
+                    callback.onPlayerJoined(userId, username);
+                }
                 otherPlayersData.put(userId, playerData);
+                Log.d(TAG, "New player joined: " + username + " (ID: " + userId + ")");
             }
 
             // Notify callback
@@ -295,6 +320,111 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
     }
 
     /**
+     * Handle player attack event (swing attempt, hit or miss)
+     */
+    private void handlePlayerAttack(JSONObject message) {
+        try {
+            Long attackerId = message.getLong("attackerId");
+            Long targetId = message.getLong("targetId");
+
+            Log.d(TAG, "Player " + attackerId + " attacked player " + targetId);
+
+            if (callback != null) {
+                callback.onPlayerAttack(attackerId, targetId);
+            }
+
+        } catch (Exception e) {
+            Log.e(TAG, "Error handling player attack", e);
+        }
+    }
+
+    /**
+     * Handle player attack miss event
+     */
+    private void handlePlayerAttackMiss(JSONObject message) {
+        try {
+            Long attackerId = message.getLong("attackerId");
+            Long targetId = message.getLong("targetId");
+
+            Log.d(TAG, "Player " + attackerId + " missed attack on player " + targetId);
+
+            if (callback != null) {
+                callback.onPlayerAttackMiss(attackerId, targetId);
+            }
+
+        } catch (Exception e) {
+            Log.e(TAG, "Error handling player attack miss", e);
+        }
+    }
+
+    /**
+     * Handle player damaged event
+     */
+    private void handlePlayerDamaged(JSONObject message) {
+        try {
+            Long attackerId = message.getLong("attackerId");
+            Long targetId = message.getLong("targetId");
+            int damage = message.getInt("damage");
+            int remainingHp = message.getInt("remainingHp");
+
+            Log.d(TAG, "Player " + targetId + " took " + damage + " damage from player " +
+                    attackerId + " (HP remaining: " + remainingHp + ")");
+
+            // Update player HP
+            if (!targetId.equals(currentUserId)) {
+                OtherPlayerData playerData = otherPlayersData.get(targetId);
+                if (playerData != null) {
+                    playerData.hp = remainingHp;
+                }
+            }
+
+            if (callback != null) {
+                callback.onPlayerDamaged(attackerId, targetId, damage, remainingHp);
+            }
+
+        } catch (Exception e) {
+            Log.e(TAG, "Error handling player damaged", e);
+        }
+    }
+
+    /**
+     * Handle player killed event
+     */
+    private void handlePlayerKilled(JSONObject message) {
+        try {
+            Long attackerId = message.getLong("attackerId");
+            Long targetId = message.getLong("targetId");
+            int xp = message.getInt("xp");
+
+            Log.d(TAG, "Player " + attackerId + " killed player " + targetId + " for " + xp + " XP");
+
+            // Update attacker XP if it's another player
+            if (!attackerId.equals(currentUserId)) {
+                OtherPlayerData attackerData = otherPlayersData.get(attackerId);
+                if (attackerData != null) {
+                    attackerData.xp += xp;
+                }
+            }
+
+            // Update target status
+            if (!targetId.equals(currentUserId)) {
+                OtherPlayerData targetData = otherPlayersData.get(targetId);
+                if (targetData != null) {
+                    targetData.alive = false;
+                    targetData.hp = 0;
+                }
+            }
+
+            if (callback != null) {
+                callback.onPlayerKilled(attackerId, targetId, xp);
+            }
+
+        } catch (Exception e) {
+            Log.e(TAG, "Error handling player killed", e);
+        }
+    }
+
+    /**
      * Handle chest opened event
      */
     private void handleChestOpened(JSONObject message) {
@@ -341,5 +471,9 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
     public void cleanup() {
         otherPlayersData.clear();
         callback = null;
+    }
+
+    public void fart(){
+        System.out.println("fart");
     }
 }

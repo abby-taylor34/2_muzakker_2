@@ -496,9 +496,10 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
     private void deleteLobby() {
         String url = BASE_URL + "/lobbies/owner/" + userModel.getId();
 
-        StringRequest deleteReq = new StringRequest(
+
+        JsonObjectRequest deleteReq = new JsonObjectRequest(
                 Request.Method.DELETE,
-                url,
+                url, null,
                 response -> {
                     Toast.makeText(this, "Successfully deleted lobby: " + response, Toast.LENGTH_SHORT).show();
                     Log.d(TAG, "Lobby deleted successfully");
@@ -513,6 +514,7 @@ public class CreateLobbyActivity extends AppCompatActivity implements LobbyWebso
                     }
                 }
         );
+
 
         VolleySingleton.getInstance(this).addToRequestQueue(deleteReq);
     }

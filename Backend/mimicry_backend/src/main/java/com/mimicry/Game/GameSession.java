@@ -283,7 +283,6 @@ public class GameSession {
         }
     }
 
-
     /**
      * Handles a player opening a chest, granting XP and broadcasting the event.
      *
@@ -394,7 +393,6 @@ public class GameSession {
                         .toList()
         ));
 
-        // Archive the game
         GameManager.archiveGame(game.getGameId());
     }
 

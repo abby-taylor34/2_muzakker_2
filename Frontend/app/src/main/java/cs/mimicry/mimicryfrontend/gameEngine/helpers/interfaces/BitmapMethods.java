@@ -16,6 +16,10 @@ public interface BitmapMethods {
         return Bitmap.createScaledBitmap(bitmap, bitmap.getWidth() * GameConstants.Sprite.MAP_SCALE_MULTIPLIER, bitmap.getHeight() * GameConstants.Sprite.MAP_SCALE_MULTIPLIER, false);
     }
 
+    default Bitmap getScaledWeapon(Bitmap bitmap){
+        return Bitmap.createScaledBitmap(bitmap, bitmap.getWidth() * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER, bitmap.getHeight() * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER, false);
+    }
+
     default Bitmap getScaledCharacter(Bitmap bitmap){
         return Bitmap.createScaledBitmap(bitmap, bitmap.getWidth() * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER, bitmap.getHeight() * GameConstants.Sprite.CHARACTER_SCALE_MULTIPLIER, false);
     }

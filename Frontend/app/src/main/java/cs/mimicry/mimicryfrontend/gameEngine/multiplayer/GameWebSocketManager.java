@@ -22,7 +22,7 @@ import cs.mimicry.mimicryfrontend.userInterface.Lobbies.LobbyWebsocketInfo.Lobby
  */
 public class GameWebSocketManager {
 
-    private static final String TAG = "LobbyWebSocketManager";
+    private static final String TAG = "GameWebSocketManager";
     private static GameWebSocketManager instance;
     private GameWebSocketClient webSocketClient;
     private GameWebSocketListener listener;
@@ -84,7 +84,7 @@ public class GameWebSocketManager {
     public void sendMovementUpdate(Long userId, Long gameId, float x, float y, int direction) {
         if (webSocketClient == null || !webSocketClient.isOpen()) {
             Log.w(TAG, "WebSocket not connected. Movement update skipped.");
-            return; // or queue the message for later
+            return;
         }
 
         try {
@@ -103,6 +103,43 @@ public class GameWebSocketManager {
             Log.d(TAG, "Sent movement: " + message.toString());
         } catch (Exception e) {
             Log.e(TAG, "Error sending movement", e);
+        }
+    }
+
+    public void sendAttackUpdate(boolean intersects, long gameId, long attackerId, long victimId){
+        try {
+            JSONObject message = new JSONObject();
+        } catch (Exception e) {
+            Log.e(TAG, "Error sending movement", e);
+        }
+
+
+    }
+
+    /**
+     * Send player attack to server
+     *
+     * @param attackerId The ID of the attacking player
+     * @param targetId The ID of the target player
+     * @param gameId The current game ID
+     */
+    public void sendPlayerAttack(Long attackerId, Long targetId, Long gameId) {
+        if (webSocketClient == null || !webSocketClient.isOpen()) {
+            Log.w(TAG, "WebSocket not connected. Attack skipped.");
+            return;
+        }
+
+        try {
+            JSONObject message = new JSONObject();
+            message.put("action", "player_attack");
+            message.put("attackerId", attackerId);
+            message.put("targetId", targetId);
+            message.put("gameId", gameId);
+
+            webSocketClient.send(message.toString());
+            Log.d(TAG, "Sent player attack: attacker=" + attackerId + ", target=" + targetId);
+        } catch (Exception e) {
+            Log.e(TAG, "Error sending player attack", e);
         }
     }
 
