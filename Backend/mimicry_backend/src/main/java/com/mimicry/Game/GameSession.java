@@ -222,12 +222,7 @@ public class GameSession {
     }
 
     /**
-     * Handles a player attacking a monster.
-     *
-     * @param attackerId the ID of the attacking player
-     */
-    /**
-     * Handles a player attacking another player.
+     * Handles a player attacking another player using weapon hitbox collision.
      *
      * @param attackerId the ID of the attacking player
      */
@@ -250,6 +245,9 @@ public class GameSession {
         boolean hitSomeone = false;
         Long hitTargetId = null;
 
+        // Get attacker's weapon hitbox based on their position and direction
+        Rectangle attackerWeaponHitbox = getWeaponHitbox(attacker);
+
         // Check all potential targets
         for (Map.Entry<Long, Player> entry : players.entrySet()) {
             Long targetId = entry.getKey();
@@ -260,8 +258,11 @@ public class GameSession {
                 continue;
             }
 
-            // Check if within attack range
-            if (distance(attacker.position, target.position) <= 500f) {
+            // Get target's character hitbox
+            Rectangle targetHitbox = getPlayerHitbox(target);
+
+            // Check if weapon hitbox intersects with target's character hitbox
+            if (rectanglesIntersect(attackerWeaponHitbox, targetHitbox)) {
                 hitSomeone = true;
                 hitTargetId = targetId;
                 int damage = 20;
@@ -302,6 +303,130 @@ public class GameSession {
                     "attackerId", attackerId
             ));
         }
+    }
+
+    /**
+     * Helper class to represent a rectangle for collision detection.
+     */
+    private static class Rectangle {
+        float left, top, right, bottom;
+
+        Rectangle(float left, float top, float right, float bottom) {
+            this.left = left;
+            this.top = top;
+            this.right = right;
+            this.bottom = bottom;
+        }
+    }
+
+    /**
+     * Gets the weapon hitbox for a player based on their position and facing direction.
+     * This mirrors the logic from otherPlayerCharacter.java
+     *
+     * Direction mapping:
+     * 0 = DOWN
+     * 1 = UP
+     * 2 = LEFT
+     * 3 = RIGHT
+     *
+     * @param player the player wielding the weapon
+     * @return the weapon's hitbox rectangle
+     */
+    private Rectangle getWeaponHitbox(Player player) {
+        // Character dimensions based on GameConstants
+        // CHARACTER_SIZE = 64 * 8 = 512 pixels (from DEFAULT_SIZE * CHARACTER_SCALE_MULTIPLIER)
+        // But since your positions are in world coordinates (smaller scale), we need to match that
+        final float CHARACTER_SCALE = 8.0f; // CHARACTER_SCALE_MULTIPLIER
+        final float CHARACTER_SIZE = 16.0f * CHARACTER_SCALE; // 128 pixels in world scale
+
+        // Weapon dimensions (BIG_SWORD scaled)
+        // These should match your actual weapon sprite dimensions after scaling
+        // You may need to adjust these based on your actual weapon sprite size
+        final float WEAPON_WIDTH_BASE = 16.0f;  // Base weapon width
+        final float WEAPON_HEIGHT_BASE = 32.0f; // Base weapon height (sword is taller)
+        final float WEAPON_WIDTH = WEAPON_WIDTH_BASE * CHARACTER_SCALE;
+        final float WEAPON_HEIGHT = WEAPON_HEIGHT_BASE * CHARACTER_SCALE;
+
+        Rectangle characterHitbox = getPlayerHitbox(player);
+
+        // Calculate weapon position based on facing direction
+        float weaponLeft, weaponTop, weaponRight, weaponBottom;
+
+        switch (player.direction) {
+            case 1: // UP
+                weaponLeft = characterHitbox.left;
+                weaponTop = characterHitbox.top - WEAPON_HEIGHT;
+                weaponRight = weaponLeft + WEAPON_WIDTH;
+                weaponBottom = characterHitbox.top;
+                break;
+
+            case 0: // DOWN
+                weaponLeft = characterHitbox.left + 2.5f * CHARACTER_SCALE;
+                weaponTop = characterHitbox.bottom;
+                weaponRight = weaponLeft + WEAPON_WIDTH;
+                weaponBottom = weaponTop + WEAPON_HEIGHT;
+                break;
+
+            case 2: // LEFT
+                weaponLeft = characterHitbox.left - WEAPON_HEIGHT;
+                weaponTop = characterHitbox.bottom - WEAPON_WIDTH - 0.75f * CHARACTER_SCALE;
+                weaponRight = characterHitbox.left;
+                weaponBottom = weaponTop + WEAPON_WIDTH;
+                break;
+
+            case 3: // RIGHT
+                weaponLeft = characterHitbox.right;
+                weaponTop = characterHitbox.bottom - WEAPON_WIDTH - 0.75f * CHARACTER_SCALE;
+                weaponRight = weaponLeft + WEAPON_HEIGHT;
+                weaponBottom = weaponTop + WEAPON_WIDTH;
+                break;
+
+            default:
+                // Fallback to UP direction
+                weaponLeft = characterHitbox.left;
+                weaponTop = characterHitbox.top - WEAPON_HEIGHT;
+                weaponRight = weaponLeft + WEAPON_WIDTH;
+                weaponBottom = characterHitbox.top;
+                break;
+        }
+
+        return new Rectangle(weaponLeft, weaponTop, weaponRight, weaponBottom);
+    }
+
+    /**
+     * Gets the character hitbox for a player based on their position.
+     * Character size is 16 * 8 = 128 pixels in world coordinates
+     *
+     * @param player the player
+     * @return the player's character hitbox rectangle
+     */
+    private Rectangle getPlayerHitbox(Player player) {
+        // Character dimensions based on GameConstants
+        // CHARACTER_DEFAULT_SIZE = 16
+        // CHARACTER_SCALE_MULTIPLIER = 8
+        // So character size in world coordinates = 16 * 8 = 128
+        final float CHARACTER_SIZE = 16.0f * 8.0f; // 128 pixels
+
+        return new Rectangle(
+                player.position.x,
+                player.position.y,
+                player.position.x + CHARACTER_SIZE,
+                player.position.y + CHARACTER_SIZE
+        );
+    }
+
+    /**
+     * Checks if two rectangles intersect using AABB collision detection.
+     *
+     * @param a the first rectangle
+     * @param b the second rectangle
+     * @return true if the rectangles intersect, false otherwise
+     */
+    private boolean rectanglesIntersect(Rectangle a, Rectangle b) {
+        return !(a.right < b.left ||
+                a.left > b.right ||
+                a.bottom < b.top ||
+                a.top > b.bottom);
     }
 
     /**
