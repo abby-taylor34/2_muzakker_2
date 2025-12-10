@@ -34,6 +34,8 @@ public class MapsController {
 
     @PostMapping("/mapImplement")
     public void inputMapsIntoTable(){
-        Maps stone_golem = new Maps("SGM", "Stone Golem Map", 128, 128, 21, 2,  );
+        Maps stone_golem = new Maps("Stone Golem Map", "SGM", 128, 128, 21, 2, "mapCodes/jsonfile");
+        Maps sabertooth = new Maps("Sabertooth Map", "STM", 45, 45, );
+        Maps waypoint = new Maps("Waypoint Critter Map", "WPCM", 45, 45, )
     }
 }

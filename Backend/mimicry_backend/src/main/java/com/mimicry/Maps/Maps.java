@@ -17,7 +17,7 @@ public class Maps {
     @Column(name = "map_name", nullable = false)
     private String name;
 
-    @Column(name = "map_id", unique = true, nullable = false)
+    @Column(name = "map_id", nullable = false)
     private String mapId;
 
     @Column(name = "width", nullable = false)
@@ -40,29 +40,19 @@ public class Maps {
     @Column(name = "active")
     private boolean active = true;
 
-    @ElementCollection
-    @CollectionTable(name = "map_bitmap_codes",
-            joinColumns = @JoinColumn(name = "map_id"))
-    @Column(name = "code")
-    private List<Integer> bitmapCodes = new ArrayList<>();
-
     public Maps() {
     }
 
-    public Maps(String name, List<Integer> bitmapCodes) {
+    public Maps(String name, String mapId, int width, int height, int tilesetWidth, int tilesetHeight, String filePath) {
         this.name = name;
-        this.bitmapCodes = bitmapCodes != null ? new ArrayList<>(bitmapCodes) : new ArrayList<>();
-    }
-
-    public Maps(String mapId, String name, int width, int height, int tilesetWidth, int tilesetHeight, String filePath) {
         this.mapId = mapId;
-        this.name = name;
         this.width = width;
         this.height = height;
         this.tilesetWidth = tilesetWidth;
         this.tilesetHeight = tilesetHeight;
         this.filePath = filePath;
         this.active = true;
+
     }
 
     public GameSession.Position[] getCornerSpawns(float margin) {
@@ -104,14 +94,6 @@ public class Maps {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public List<Integer> getBitmapCodes() {
-        return bitmapCodes;
-    }
-
-    public void setBitmapCodes(List<Integer> bitmapCodes) {
-        this.bitmapCodes = bitmapCodes != null ? new ArrayList<>(bitmapCodes) : new ArrayList<>();
     }
 
     // NEW: Getters and setters for new fields
