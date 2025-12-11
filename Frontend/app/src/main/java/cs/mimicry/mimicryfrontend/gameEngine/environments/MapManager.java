@@ -175,7 +175,7 @@ public class MapManager {
              *
              * EVERYTHING ELSE CAN STAY THE SAME SINCE SIZES OF MAPS ARE READ WITHIN PROGRAMS
              */
-            InputStream is = context.getAssets().open("mapCodes/final_single-layer_sabertooth.json");
+            InputStream is = context.getAssets().open("mapCodes/final_single-layer_sg.json");
             //find all the necessary contents and read them/close the file
             int size = is.available();
             byte[] buffer = new byte[size];
