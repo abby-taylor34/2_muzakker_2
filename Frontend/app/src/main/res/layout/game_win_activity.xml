@@ -35,7 +35,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:lineSpacingExtra="8dp"
-            android:text="Kills: 3\nXP Gained: 150"
+            android:text="Your Stats\nKills: 3\nXP Gained: 150"
             android:textColor="@android:color/white"
             android:textSize="24sp" />
 

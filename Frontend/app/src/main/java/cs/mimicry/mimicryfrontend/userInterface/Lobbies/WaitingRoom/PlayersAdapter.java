@@ -64,7 +64,7 @@ public class PlayersAdapter extends RecyclerView.Adapter<PlayersAdapter.PlayerVi
         }
 
         if (player.isOwner) {
-            displayName.append("Owner");
+            displayName.append(": Owner");
         }
 
         holder.usernameText.setText(displayName.toString());

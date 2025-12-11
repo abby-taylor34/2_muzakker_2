@@ -73,7 +73,7 @@ public class GameWinActivity extends AppCompatActivity {
         winnerText.setText("Loading...");
         winnerText.setTextColor(getResources().getColor(android.R.color.holo_orange_light));
 
-        String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/byId/" + winnerId;
+        String url = "http://coms-3090-035.class.las.iastate.edu:8080/user/" + winnerId;
 
         JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.GET,
