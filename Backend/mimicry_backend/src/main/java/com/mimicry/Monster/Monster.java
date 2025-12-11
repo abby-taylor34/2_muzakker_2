@@ -132,7 +132,7 @@ public class Monster {
                 )
                 new Monster(
                         "Mr. Frog",
-                        "A very cold frog tends to skip leg day more times than desirable."
+                        "A very cold frog tends to skip leg day more times than desirable.",
                         "Iceballs | Weapon",
                         "mrfrog_mob",
                         "stonehedgegolem_item"
