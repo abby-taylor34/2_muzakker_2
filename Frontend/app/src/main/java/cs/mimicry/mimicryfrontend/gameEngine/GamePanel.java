@@ -579,7 +579,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
     /**
      * Update game state
      */
-    public void update(double delta) {
+    public void update(double delta) throws InterruptedException {
         // Only allow movement if alive and not spectating
         if (isAlive && !isSpectating) {
             updatePlayerMove(delta);
@@ -702,7 +702,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
     /**
      * Update player movement
      */
-    private void updatePlayerMove(double delta) {
+    private void updatePlayerMove(double delta) throws InterruptedException {
         if (!movePlayer) {
             return;
         }
@@ -745,6 +745,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
                 playerWorldY,
                 player.getFaceDir()
         );
+        Thread.sleep(40);
     }
 
     // MULTIPLAYER METHODS
