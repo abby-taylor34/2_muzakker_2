@@ -68,17 +68,6 @@ public class TouchEvents {
             c.drawCircle(attackButtonCenter.x, attackButtonCenter.y, radius, circlePaint);
         } else {
             c.drawCircle(attackButtonCenter.x, attackButtonCenter.y, radius, disabledPaint);
-
-            // Draw X over disabled attack button
-            Paint xPaint = new Paint();
-            xPaint.setColor(Color.GRAY);
-            xPaint.setStrokeWidth(5);
-            xPaint.setAlpha(150);
-            float offset = radius * 0.6f;
-            c.drawLine(attackButtonCenter.x - offset, attackButtonCenter.y - offset,
-                    attackButtonCenter.x + offset, attackButtonCenter.y + offset, xPaint);
-            c.drawLine(attackButtonCenter.x + offset, attackButtonCenter.y - offset,
-                    attackButtonCenter.x - offset, attackButtonCenter.y + offset, xPaint);
         }
 
         // Draw leave button (always visible)
