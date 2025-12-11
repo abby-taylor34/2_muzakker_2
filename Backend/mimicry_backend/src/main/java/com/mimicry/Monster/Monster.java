@@ -130,6 +130,13 @@ public class Monster {
                         "waypoint_mob",
                         "waypoint_item"
                 )
+                new Monster(
+                        "Mr. Frog",
+                        "A very cold frog tends to skip leg day more times than desirable."
+                        "Iceballs | Weapon",
+                        "mrfrog_mob",
+                        "stonehedgegolem_item"
+                )
         };
     }
 }
