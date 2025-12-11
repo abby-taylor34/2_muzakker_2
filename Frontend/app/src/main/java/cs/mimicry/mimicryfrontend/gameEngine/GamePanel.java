@@ -760,7 +760,7 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
             player.setPosition(worldX, worldY);
             player.setFaceDir(direction);
 
-            Log.d(TAG, "Updated player " + userId + " to world(" + worldX + ", " + worldY + ")");
+            //Log.d(TAG, "Updated player " + userId + " to world(" + worldX + ", " + worldY + ")");
         }
     }
 
