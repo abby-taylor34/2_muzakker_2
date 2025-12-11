@@ -344,9 +344,9 @@ public class GamePanel extends SurfaceView implements SurfaceHolder.Callback {
         if (targetId.equals(userId)) {
             Log.e(TAG, "you took " + damage + " damage from player " + attackerId + ". HP: " + remainingHp);
 
-            if (remainingHp < 30) {
-                Log.w(TAG, "Health below 30");
-            }
+//            if (remainingHp < 30) {
+//                Log.w(TAG, "Health below 30");
+//            }
 
         } else {
             // Another player was damaged

@@ -100,7 +100,7 @@ public class GameWebSocketManager {
             message.put("position", position);
 
             webSocketClient.send(message.toString());
-            Log.d(TAG, "Sent movement: " + message.toString());
+            //Log.d(TAG, "Sent movement: " + message.toString());
         } catch (Exception e) {
             Log.e(TAG, "Error sending movement", e);
         }

@@ -80,7 +80,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
             JSONObject jsonMessage = new JSONObject(message);
             String messageType = jsonMessage.optString("type", "");
 
-            Log.d(TAG, "Received message type: " + messageType);
+            //Log.d(TAG, "Received message type: " + messageType);
 
             switch (messageType) {
                 case "player_moved":
@@ -206,7 +206,7 @@ public class ReceivePlayersInfo implements GameWebSocketListener {
                 callback.onPlayerPositionUpdate(userId, x, y, direction);
             }
 
-            Log.d(TAG, "Player " + userId + " moved to: (" + x + ", " + y + ")");
+            //Log.d(TAG, "Player " + userId + " moved to: (" + x + ", " + y + ")");
 
         } catch (Exception e) {
             Log.e(TAG, "Error handling movement update", e);
