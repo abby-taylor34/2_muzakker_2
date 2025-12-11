@@ -115,7 +115,7 @@ public class GameWinActivity extends AppCompatActivity {
         Intent intent = new Intent(GameWinActivity.this, MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
         if (userModel != null) {
-            intent.putExtra("user", userModel);
+            intent.putExtra("UserInfoToStart", userModel);
         }
         startActivity(intent);
         finish();
