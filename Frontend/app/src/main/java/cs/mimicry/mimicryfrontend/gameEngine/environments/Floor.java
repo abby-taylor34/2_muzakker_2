@@ -51,7 +51,7 @@ public enum Floor implements BitmapMethods {
      *     }
      * }
      */
-    OUTSIDE(R.drawable.final_waypoint_tileset,6,4);
+    OUTSIDE(R.drawable.final_sabertooth_tileset_v2,10,2);
     private Bitmap[] sprites;
 
 
