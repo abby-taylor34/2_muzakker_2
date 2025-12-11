@@ -47,6 +47,7 @@ public class GameWinActivity extends AppCompatActivity {
 
         // Set stats immediately
         statsText.setText(
+                "Your stats" + "\n" +
                 "Kills: " + kills + "\n" +
                         "XP Gained: " + xpGained
         );
