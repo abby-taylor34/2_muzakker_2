@@ -55,7 +55,7 @@ public class GameWinActivity extends AppCompatActivity {
         if (isWinner) {
             // You won - show VICTORY immediately
             winnerText.setText("VICTORY!");
-            winnerText.setTextColor(getResources().getColor(android.R.color.holo_green_light));
+            winnerText.setTextColor(getResources().getColor(android.R.color.holo_orange_light));
         } else {
             // Someone else won - fetch their username
             fetchWinnerUsername(winnerId);
