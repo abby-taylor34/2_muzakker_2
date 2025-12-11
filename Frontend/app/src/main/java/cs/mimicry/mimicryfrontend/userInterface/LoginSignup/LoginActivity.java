@@ -37,7 +37,6 @@ public class LoginActivity extends AppCompatActivity {
     private Button loginButton;         // define login button variable
     private Button signupButton;        // define signup button variable
     private boolean loggedIn;
-    private TextView testText;
 
     /**
      *
@@ -56,7 +55,6 @@ public class LoginActivity extends AppCompatActivity {
             passwordEditText = findViewById(R.id.login_password_edt);
             loginButton = findViewById(R.id.login_login_btn);    // link to login button in the Login activity XML
             signupButton = findViewById(R.id.login_signup_btn);  // link to signup button in the Login activity XML
-            testText = findViewById(R.id.testText);
 
             loginButton.setOnClickListener(new View.OnClickListener() {
                 /**
@@ -125,10 +123,11 @@ public class LoginActivity extends AppCompatActivity {
                                 intent.putExtra("UserInfoToStart", userModelInfo);
                                 startActivity(intent);
                             } else {
-                                testText.setText("Error, password incorrect");
+                                Toast.makeText(this, "Error: Password is incorrect", Toast.LENGTH_SHORT).show();
                             }
                         } else {
-                            testText.setText("Error, username not found");
+                            Toast.makeText(this, "Error: Username is incorrect", Toast.LENGTH_SHORT).show();
+
                         }
 
 
@@ -138,7 +137,6 @@ public class LoginActivity extends AppCompatActivity {
                     }
                 }, error -> {
             // Handle errors that occur due to Volley
-            testText.setText("Error: " + error.getMessage());
             Log.e("Volley", "Error: " + error.getMessage());
         });
         Volley.newRequestQueue(this).add(stringRequest);
