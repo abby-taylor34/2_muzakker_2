@@ -130,6 +130,7 @@ public class Monster {
                         "waypoint_mob",
                         "waypoint_item"
                 )
+<<<<<<< HEAD
                 new Monster(
                         "Mr. Frog",
                         "A very cold frog tends to skip leg day more times than desirable.",
@@ -137,6 +138,8 @@ public class Monster {
                         "mrfrog_mob",
                         "stonehedgegolem_item"
                 )
+=======
+>>>>>>> 4f949b4b97b63d6df557e1598552659026e50920
         };
     }
 }
