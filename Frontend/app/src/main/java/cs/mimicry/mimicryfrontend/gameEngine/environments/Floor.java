@@ -51,7 +51,7 @@ public enum Floor implements BitmapMethods {
      *     }
      * }
      */
-    OUTSIDE(R.drawable.final_sg_tileset,21,2);
+    OUTSIDE(R.drawable.final_snow_tileset,12,3);
     private Bitmap[] sprites;
 
 
