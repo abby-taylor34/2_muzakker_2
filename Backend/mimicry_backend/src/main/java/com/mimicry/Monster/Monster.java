@@ -129,7 +129,7 @@ public class Monster {
                         "Waypoint | Interactive",
                         "waypoint_mob",
                         "waypoint_item"
-                )
+                ),
                 new Monster(
                         "Mr. Frog",
                         "A very cold frog that tends to skip leg day more times than desirable.",
